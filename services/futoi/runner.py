@@ -26,6 +26,13 @@ MAX_CONSECUTIVE_DHAN_TRANSIENT_WARN = 5
 MAX_CONSECUTIVE_DHAN_AUTH = 2
 MIN_DISTINCT_LTP = 5
 
+# Belief (plan section 9.3-shaped, G2c): a grid point whose :30 target is already more than
+# CATCHUP_S seconds in the past is not worth attempting -- Dhan (10s timeout) + psql (60s timeout)
+# + a count/distinct read can legitimately occupy most of one grid minute on a single slow cycle,
+# so 20s of slack past the NEXT point's own target is the line between "briefly late" and "the grid
+# has drifted out from under us and attempting it now would write a stale minute under a fresh ts."
+CATCHUP_S = 20
+
 _SYMBOLS = ("NIFTY", "SENSEX")
 
 
@@ -165,13 +172,15 @@ def _append_csv(day_dir, rows):
 
 
 def _write_heartbeat(day_dir, day_iso, state, grid_point, contracts_resolved, attempted_n,
-                      no_response_n, reason=None, rows_written=0, write_state="none"):
+                      no_response_n, reason=None, rows_written=0, write_state="none",
+                      rows_read_error=None):
     path = os.path.join(day_dir, "heartbeat.json")
     payload = {
         "state": state, "reason": reason, "pid": os.getpid(), "day": day_iso,
         "grid_point": grid_point, "updated_utc": _now_utc_iso(),
         "contracts_resolved": contracts_resolved, "attempted_n": attempted_n,
         "no_response_n": no_response_n, "rows_written": rows_written,
+        "rows_read_error": rows_read_error,
         "write": {"state": write_state},
     }
     _atomic_write_json(path, payload)
@@ -326,7 +335,8 @@ def _send_rows(sink, rows_for_point, out, day_iso, gp):
 
 def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_points=None,
             db_write=False, kill_after=None, resume_from=None, on_event=None, row_source=None,
-            cred_reader=None, ledger_factory=None, env=None, clock_impl=None, rss_cap_mb=None):
+            cred_reader=None, ledger_factory=None, env=None, clock_impl=None, rss_cap_mb=None,
+            startup_check_fn=None):
     out = out or "."
     os.makedirs(out, exist_ok=True)
 
@@ -363,9 +373,19 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
         from services.futoi.live import RealClock
         clock_impl = RealClock()
 
-    scripmaster_rows = row_source()
+    try:
+        scripmaster_rows = row_source()
+    except Exception as exc:  # noqa: BLE001 -- a read failure is a named refusal, not a crash
+        _write_heartbeat(day_dir, day_iso, "error", None, {}, 0, 0, reason="scripmaster_read_failed")
+        return 2
+
     resolved = contracts.resolve_from_rows(scripmaster_rows, day_iso)
     contracts_resolved = {sym: len(resolved.get(sym, [])) for sym in _SYMBOLS}
+    for _sym in _SYMBOLS:
+        if contracts_resolved[_sym] == 0:
+            _write_heartbeat(day_dir, day_iso, "error", None, contracts_resolved, 0, 0,
+                              reason="no_contracts_%s" % _sym)
+            return 2
     total_contracts = sum(contracts_resolved.values())
     counters["C"] = total_contracts
 
@@ -379,8 +399,13 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
     if exhausted_already:
         instance_id = str(uuid.uuid4())
         _persist_instance(counters_path, counters, instance_id, [], [], 0, 0, verdict_written=False)
+        # Orphan/exhausted recovery (plan section 10.1, G2c item M): construct the REAL sink when
+        # one is configured, so rows_written/distinct_ltp come from the table -- not a trivial pass
+        # that never actually looked. No Dhan call happens either way (this path never reaches the
+        # per-grid-point loop).
+        orphan_sink = sink_factory() if (db_write and sink_factory) else None
         return _finalize_verdict(out, day_dir, counters_path, counters, contracts_resolved,
-                                  sink=None)
+                                  sink=orphan_sink)
 
     if env is not None:
         for key in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"):
@@ -397,6 +422,20 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
         return exc.code if exc.code is not None else 0
 
     sink = sink_factory() if (db_write and sink_factory) else None
+
+    # Start-up check (plan section 8.2 / G2c item I): the SAME login check --check runs, before the
+    # FIRST Dhan call of a real --db-write session. A refusal here means the role/grants/strings
+    # check failed -- the session must not even TRY to send, let alone call Dhan.
+    if db_write and sink is not None and startup_check_fn is not None:
+        sc_passed, sc_reason = startup_check_fn(out, env or {})
+        if not sc_passed:
+            _write_heartbeat(day_dir, day_iso, "error", None, contracts_resolved, 0, 0, reason=sc_reason)
+            try:
+                ledger.exit_with_reason("DEPENDENCY_MISSING", exit_code=2, error_message=sc_reason)
+            except Exception:  # noqa: BLE001 -- the ledger must never break the refusal itself
+                pass
+            return 2
+
     flat = _resolved_flat(resolved)
 
     start_idx = gp_list.index(resume_from) if resume_from else 0
@@ -410,10 +449,23 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
 
     def persist():
         # rows_written in the heartbeat is read from the table, not tallied from this session's own
-        # sends (ROWS-WRITTEN-FROM-COUNTER) -- a prior process's writes must be visible too.
-        hb_rows_written = sink.count_today() if sink is not None else rows_written_session
+        # sends (ROWS-WRITTEN-FROM-COUNTER) -- a prior process's writes must be visible too. A read
+        # that fails (even after PsqlSink's own retry) must NOT crash the session -- a mid-session
+        # DB blip reported here is just a degraded heartbeat for one grid point, never a reason to
+        # restart (which, combined with H's catch-up skip, would cost real missed minutes). Only
+        # _finalize_verdict lets the same failure become the day's actual verdict.
+        hb_rows_written = 0
+        hb_rows_error = None
+        if sink is not None:
+            try:
+                hb_rows_written = sink.count_today()
+            except Exception as exc:  # noqa: BLE001 -- degrade the heartbeat, never crash the loop
+                hb_rows_written = None
+                hb_rows_error = getattr(exc, "category", type(exc).__name__)
+        else:
+            hb_rows_written = rows_written_session
         _write_heartbeat(day_dir, day_iso, "cycling", gp_now, contracts_resolved, len(attempted),
-                          len(no_response), hb_reason, hb_rows_written)
+                          len(no_response), hb_reason, hb_rows_written, rows_read_error=hb_rows_error)
         _persist_instance(counters_path, counters, instance_id, attempted, no_response, b_count, 0)
 
     if kill_after:
@@ -449,6 +501,17 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
             persist()
             return 3
         gp = gp_list[idx]
+
+        if clock == "real" and clock_impl is not None:
+            # Restart burst / overrun (plan section 9.3, G2c H): re-evaluated FRESH for every grid
+            # point, so a restart that starts at idx 0 does not fire 09:15..11:06 back-to-back
+            # under today's wall clock, and a single overrunning point does not drag the next one
+            # late too. Left OUT of `attempted` entirely -- it counts in M exactly as the rest of
+            # this formula already expects a never-attempted point to.
+            if clock_impl.seconds_late(day_iso, gp) > CATCHUP_S:
+                idx += 1
+                continue
+
         gp_now = gp
         n_attempted_this_call += 1
 
@@ -533,9 +596,19 @@ def _finalize_verdict(out, day_dir, counters_path, counters, contracts_resolved,
     latch_present = dbwrite.read_latch(out) is not None
     sentinel_present = os.path.isfile(os.path.join(day_dir, "DHAN_AUTH_STOPPED"))
     if sink is not None:
-        rows_written = sink.count_today()
-        distinct_ltp = {sym: sink.table.distinct_ltp(sym, 1) for sym, n in contracts_resolved.items()
-                        if n > 0}
+        try:
+            rows_written = sink.count_today()
+            distinct_ltp = {sym: sink.table.distinct_ltp(sym, 1) for sym, n in contracts_resolved.items()
+                            if n > 0}
+        except Exception as exc:  # noqa: BLE001 -- a read failure IS the verdict here, not a crash
+            # Distinct from row_count_mismatch (a genuinely short/frozen day): the table could not
+            # be read at all, twice, so there is no verdict to compute -- never a silent 0.
+            counters["verdict_written"] = True
+            _atomic_write_json(counters_path, counters)
+            category = getattr(exc, "category", type(exc).__name__)
+            _write_heartbeat(day_dir, counters.get("day", ""), "error", None, contracts_resolved, 0, 0,
+                              reason="verdict_read_failed", rows_read_error=category)
+            return 4
     else:
         # No sink at all (db_write=False, or an orphan-recovery start with no session run) means
         # there is nothing to verify against a real table -- clauses 1 and 6 exist to catch a

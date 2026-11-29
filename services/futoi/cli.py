@@ -15,7 +15,7 @@ import resource
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
-from services.futoi import dbwrite, runner
+from services.futoi import creds, dbwrite, runner
 
 _IST = ZoneInfo("Asia/Kolkata")
 
@@ -56,7 +56,8 @@ def _parse_args(argv):
 
 
 def main(argv, env, dhan=None, sink_factory=None, row_source=None, cred_reader=None,
-         ledger_factory=None, clock_impl=None, real_check_fn=None):
+         ledger_factory=None, clock_impl=None, real_check_fn=None, startup_check_fn=None,
+         gate_env_fn=None):
     """`env` IS the caller's own dict (never copied) -- FUTOI_W_DSN must be visibly popped from
     the CALLER's object, matching core.execution_log's own "pop the secret" convention."""
     env = env if env is not None else {}
@@ -86,12 +87,23 @@ def main(argv, env, dhan=None, sink_factory=None, row_source=None, cred_reader=N
         if args.db_write and not dsn:
             return 2
         db_write = bool(args.db_write and dsn)
+
+        # G2c item J: zero-arg, injected -- exactly like dhan/sink_factory, a caller that does not
+        # pass gate_env_fn gets the OLD behaviour (nothing read, proceed). __main__ is the only
+        # caller that passes one for real; the frozen g_off guards never do, so they never cause
+        # the real engine .env at /home/ssm-user/meridian-engine/.env to be read (rule 19). A
+        # result of None means the gate credential was missing/empty -- exit 2.
+        if gate_env_fn is not None:
+            engine_env = gate_env_fn()
+            if engine_env is None:
+                return 2
+
         day_iso = args.day or datetime.now(_IST).date().isoformat()
         return runner.run_day(
             day_iso, dhan=dhan, sink_factory=sink_factory if db_write else None, out=args.out,
             clock=args.clock or "sim", max_grid_points=args.max_grid_points, db_write=db_write,
             row_source=row_source, cred_reader=cred_reader, ledger_factory=ledger_factory,
-            clock_impl=clock_impl, rss_cap_mb=args.rss_cap_mb,
+            clock_impl=clock_impl, rss_cap_mb=args.rss_cap_mb, startup_check_fn=startup_check_fn,
         )
 
     if args.cmd == "write-clear":
@@ -198,27 +210,53 @@ def _real_adapters(env, dsn_snapshot):
     plain zero-argument callable, matching the one every existing caller of main() already uses."""
     from services.futoi.live import (
         DhanQuoteClient, PsqlSink, ScripmasterSource, build_cred_reader, build_ledger_factory,
-        real_check,
+        build_startup_check_fn, real_check,
     )
 
     dhan = DhanQuoteClient(env)
     row_source = ScripmasterSource(env)
     cred_reader = build_cred_reader(env)
     ledger_factory = build_ledger_factory(env)
+    startup_check_fn = build_startup_check_fn(dsn_snapshot)
 
     def sink_factory():
         return PsqlSink(dsn_snapshot, base_env=os.environ)
 
-    return dhan, sink_factory, row_source, cred_reader, ledger_factory, real_check
+    return dhan, sink_factory, row_source, cred_reader, ledger_factory, real_check, startup_check_fn
+
+
+def _gate_env_or_exit(engine_env_path):
+    """G2c item J: parse the engine .env, check preflight_gate_credential on it, and -- only if
+    that passes -- set SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY into os.environ, BEFORE core.* is
+    ever imported (plan section 6.6, Q-OP-10; core.trading_calendar_gate/core.execution_log are
+    both imported lazily, inside runner.run_day, never at this module's own import time, so this
+    function running first -- from main(), only on the live path, only after the ENABLED and
+    DSN/--db-write checks -- is enough to guarantee the order).
+
+    Returns the parsed engine-env dict on success. On a missing/empty gate credential, prints the
+    refusal reason (never a value from the dict) and returns None -- the caller exits 2."""
+    import sys as _sys
+    from services.futoi import live
+    engine_env = live.read_engine_env(engine_env_path)
+    if not runner.preflight_gate_credential(engine_env):
+        print("refused: the calendar gate credential is not available", file=_sys.stderr)
+        return None
+    live.set_supabase_env_from_engine(engine_env)
+    return engine_env
 
 
 if __name__ == "__main__":
     import sys
 
     _dsn_snapshot = os.environ.get(W_DSN_ENV)
-    _dhan, _sink_factory, _row_source, _cred_reader, _ledger_factory, _real_check = _real_adapters(
-        os.environ, _dsn_snapshot)
+    (_dhan, _sink_factory, _row_source, _cred_reader, _ledger_factory, _real_check,
+     _startup_check_fn) = _real_adapters(os.environ, _dsn_snapshot)
+
+    def _gate_env_fn():
+        return _gate_env_or_exit(creds.resolve_engine_env_path(os.environ))
+
     sys.exit(main(
         sys.argv[1:], os.environ, dhan=_dhan, sink_factory=_sink_factory, row_source=_row_source,
         cred_reader=_cred_reader, ledger_factory=_ledger_factory, real_check_fn=_real_check,
+        startup_check_fn=_startup_check_fn, gate_env_fn=_gate_env_fn,
     ))

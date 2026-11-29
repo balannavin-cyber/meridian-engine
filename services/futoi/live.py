@@ -2,9 +2,9 @@
 ONLY by services.futoi.cli's `__main__` block for a live session -- no guard, fake or test anywhere
 imports this module's network/subprocess/credential-reading paths for real; tests/test_futoi_1m_live.py
 injects fakes for urllib.request, subprocess and time at the exact seams this module defines
-(RealClock's now_fn/sleep_fn, DhanQuoteClient's _urlopen, PsqlSink's _run_psql, ScripmasterSource's
-_run_psql). Nothing here is reached when MERDIAN_FUTOI_1M_ENABLED != "1" -- services/futoi/cli.py's
-__main__ constructs all of this lazily, after that check, never before it.
+(RealClock's now_fn/sleep_fn, DhanQuoteClient's _urlopen, PsqlSink/ScripmasterSource's _run_psql).
+Nothing here is reached when MERDIAN_FUTOI_1M_ENABLED != "1" -- services/futoi/cli.py's __main__
+constructs all of this lazily, after that check, never before it.
 """
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ from services.futoi import rows as rows_mod
 _IST = ZoneInfo("Asia/Kolkata")
 DHAN_QUOTE_URL = "https://api.dhan.co/v2/marketfeed/quote"
 DHAN_TIMEOUT_S = 10
+VERDICT_READ_RETRY_DELAY_S = 5
 
 
 # ------------------------------------------------------------------------------------------- clock
@@ -50,6 +51,11 @@ class RealClock:
         delta = (target - self._now()).total_seconds()
         if delta > 0:
             self._sleep(delta)
+
+    def seconds_late(self, day_iso, grid_point):
+        """now() minus this grid point's own :30 target, in seconds. Positive means the target has
+        already passed; negative means it is still in the future."""
+        return (self._now() - self.target_for(day_iso, grid_point)).total_seconds()
 
     def past_last_grid(self, day_iso):
         """True once now() is already past 15:40:30 IST for `day_iso` -- the orphan path (plan
@@ -138,6 +144,30 @@ def _run_psql(argv, child_env, script_text, timeout=60):
     )
 
 
+class VerdictReadFailed(Exception):
+    """Raised by PsqlSink.count_today() / ._TodayTableProxy.distinct_ltp() when BOTH the original
+    read and its one retry fail, OR when a successful (rc=0) read's stdout cannot be parsed as an
+    integer -- an empty or garbled scalar is exactly as unusable as a non-zero rc, and must not
+    read as a silent 0 either. Carries `.category` (plan section 9.2's classification, or the
+    literal string "unparseable_scalar" for a parse failure) so the caller
+    (runner._finalize_verdict) can record WHY, never silently substitute 0."""
+
+    def __init__(self, category):
+        super().__init__(category)
+        self.category = category
+
+
+def _parse_scalar_int(text):
+    """int(text.strip()), with ANY failure (empty string, garbled output) raising
+    VerdictReadFailed("unparseable_scalar") rather than a bare ValueError escaping to a caller that
+    does not know to catch it (plan section 10.1: a read that cannot be interpreted is a read
+    failure, not a 0)."""
+    try:
+        return int(text.strip())
+    except (ValueError, AttributeError):
+        raise VerdictReadFailed("unparseable_scalar") from None
+
+
 class _TodayTableProxy:
     """Compatibility shim for runner.py's EXISTING sink.table.distinct_ltp(symbol, expiry_rank)
     read -- the real sink has no in-memory table, only this one query. (The parallel
@@ -154,22 +184,19 @@ class _TodayTableProxy:
             "AND trading_day = ((now() AT TIME ZONE 'Asia/Kolkata'))::date;"
         ) % (dbwrite.lit(symbol, "text"), dbwrite.lit(expiry_rank, "smallint"))
         rc, out, err = self._sink._query_scalar(sql)
-        if rc != 0:
-            return 0
-        try:
-            return int(out.strip())
-        except ValueError:
-            return 0
+        return _parse_scalar_int(out)
 
 
 class PsqlSink:
     """The write path: one psql invocation per grid point, script on stdin, DSN never on argv
     (plan section 8.1). `dsn` is popped from the environment by cli.py before this is constructed;
-    nothing here reads it from anywhere else."""
+    nothing here reads it from anywhere else. `sleep_fn` (default time.sleep) is the one retry-delay
+    seam a guard patches to avoid a real 5 s wait."""
 
-    def __init__(self, dsn, base_env=None):
+    def __init__(self, dsn, base_env=None, sleep_fn=None):
         self._parts = _parse_dsn(dsn)
         self._base_env = dict(base_env or os.environ)
+        self._sleep = sleep_fn or _time_mod.sleep
         self.table = _TodayTableProxy(self)
 
     def send(self, script_text, rows=None):
@@ -186,24 +213,30 @@ class PsqlSink:
         """Runs ONE read-only query, as futoi_w, through -t --csv (mode="check") so stdout is the
         bare value with no header/footer/row-count noise to parse around. BEGIN READ ONLY /
         ROLLBACK bracket it so a scalar read can never write, and -q keeps those two statements
-        silent, leaving the SELECT's own output as the only thing on stdout."""
+        silent, leaving the SELECT's own output as the only thing on stdout.
+
+        Retries ONCE, after VERDICT_READ_RETRY_DELAY_S, on a non-zero rc; a second failure raises
+        VerdictReadFailed -- the verdict is a judgement about the table's real state, and a read
+        that failed twice must be reported as "could not be read," never silently folded into "the
+        table says 0" (which would be indistinguishable from a genuinely short/frozen day)."""
         argv = dbwrite.write_argv(self._parts, mode="check")
         child_env = dbwrite.w_env(self._base_env, self._parts)
         script = "\\set ON_ERROR_STOP 1\n\\set VERBOSITY sqlstate\nBEGIN READ ONLY;\n%s\nROLLBACK;\n" % sql
         proc = _run_psql(argv, child_env, script)
-        return proc.returncode, proc.stdout.decode("utf-8", "replace"), proc.stderr
+        if proc.returncode == 0:
+            return proc.returncode, proc.stdout.decode("utf-8", "replace"), proc.stderr
+        self._sleep(VERDICT_READ_RETRY_DELAY_S)
+        proc2 = _run_psql(argv, child_env, script)
+        if proc2.returncode == 0:
+            return proc2.returncode, proc2.stdout.decode("utf-8", "replace"), proc2.stderr
+        raise VerdictReadFailed(dbwrite.classify_sqlstate(proc2.returncode, proc2.stderr))
 
     def count_today(self):
         """SELECT count(*) for today's trading_day, as futoi_w (plan section 10.1: rows_written
         comes from the table, with no WHERE clause needed beyond what the futoi_w_select RLS
         policy already scopes to today -- this issues no WHERE itself, matching that policy)."""
-        rc, out, _err = self._query_scalar("SELECT count(*) FROM public.futures_oi_1m;")
-        if rc != 0:
-            return 0
-        try:
-            return int(out.strip())
-        except ValueError:
-            return 0
+        _rc, out, _err = self._query_scalar("SELECT count(*) FROM public.futures_oi_1m;")
+        return _parse_scalar_int(out)
 
 
 # ------------------------------------------------------------------------------------------- scripmaster (merdian_ro)
@@ -211,11 +244,23 @@ class PsqlSink:
 DEFAULT_RO_ENV_FILE = os.path.expanduser("~/.merdian_ro_env")
 
 
+class ScripmasterReadFailed(Exception):
+    """Raised by ScripmasterSource.fetch on a non-zero psql return code (a connection failure, a
+    bad query, a permissions problem) -- distinct from a successful query that returns zero rows,
+    which is a `no_contracts_<SYMBOL>` runner.py decision, not a read failure."""
+
+
 class ScripmasterSource:
     """Reads public.dhan_scripmaster as merdian_ro, via psql, using MERDIAN_RO_DSN from
     contracts.read_ro_credential($MERDIAN_RO_ENV_FILE or ~/.merdian_ro_env) -- the same mode-gated
     read path bin/roq.sh uses (plan section 6.2). Returns rows in resolve_from_rows's own input
-    shape, for both symbols, never the fixture DEFAULT_SCRIPMASTER_ROWS."""
+    shape, for both symbols, never the fixture DEFAULT_SCRIPMASTER_ROWS.
+
+    Every dhan_scripmaster column is TEXT, including SM_EXPIRY_DATE (measured: 'YYYY-MM-DD', e.g.
+    NIFTY 2026-11-23/2026-12-29/2027-01-25, SENSEX 2026-11-26/2026-12-31/2027-01-28) -- the filter
+    and ORDER BY compare it as plain text, NEVER cast to ::date (lexical order equals date order for
+    this fixed-width ISO format, and casting a text column that might hold something unparseable
+    would turn a resolver query into a runtime error instead of a comparison)."""
 
     def __init__(self, env=None):
         self._env = dict(env or {})
@@ -242,9 +287,11 @@ class ScripmasterSource:
                 "FROM public.dhan_scripmaster WHERE \"UNDERLYING_SYMBOL\" = "
                 + dbwrite.lit(symbol, "text")
                 + " AND \"INSTRUMENT\" = 'FUTIDX' AND \"SM_EXPIRY_DATE\" >= "
-                + dbwrite.lit(today_iso, "date") + " ORDER BY \"SM_EXPIRY_DATE\" ASC;\n"
+                + dbwrite.lit(today_iso, "text") + " ORDER BY \"SM_EXPIRY_DATE\" ASC;\n"
             )
             proc = _run_psql(argv, child_env, script)
+            if proc.returncode != 0:
+                raise ScripmasterReadFailed(dbwrite.classify_sqlstate(proc.returncode, proc.stderr))
             out[symbol] = _parse_scripmaster_csv(proc.stdout.decode("utf-8", "replace"))
         return out
 
@@ -299,13 +346,11 @@ def build_cred_reader(env):
     return lambda: creds.read_dhan_credential(path)
 
 
-# ------------------------------------------------------------------------------------------- --check
+# ------------------------------------------------------------------------------------------- --check / startup check
 
-def real_check(out, env):
-    """The real startup verification behind `futoi live --check` (plan section 8.2): login as
-    futoi_w, run dbwrite.CHECK_SQL, parse it, and run dbwrite.startup_verdict against today. Writes
-    nothing, sends no Dhan request. Returns (passed: bool, reason: str | None)."""
-    dsn = env.get("FUTOI_W_DSN")
+def _real_check_via_dsn(dsn):
+    """Shared by real_check (reads the DSN from `env`, for `--check`) and build_startup_check_fn
+    (closes over a DSN snapshot taken before cli.main pops it, for the at-session-start check)."""
     if not dsn:
         return False, "no_dsn"
     parts = _parse_dsn(dsn)
@@ -321,3 +366,20 @@ def real_check(out, env):
     if reason:
         return False, reason
     return True, None
+
+
+def real_check(out, env):
+    """The real startup verification behind `futoi live --check` (plan section 8.2): login as
+    futoi_w, run dbwrite.CHECK_SQL, parse it, and run dbwrite.startup_verdict against today. Writes
+    nothing, sends no Dhan request. Returns (passed: bool, reason: str | None)."""
+    return _real_check_via_dsn(env.get("FUTOI_W_DSN"))
+
+
+def build_startup_check_fn(dsn_snapshot):
+    """Returns a (out, env) -> (passed, reason) callable for run_day's startup_check_fn, using a
+    DSN captured BEFORE cli.main pops FUTOI_W_DSN from the real environment -- the same snapshot
+    sink_factory's closure uses, and for the same reason: by the time run_day calls this, the
+    popped key is already gone from `env`."""
+    def _fn(out, env):
+        return _real_check_via_dsn(dsn_snapshot)
+    return _fn

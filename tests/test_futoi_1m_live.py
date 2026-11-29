@@ -20,6 +20,8 @@ import re
 import subprocess
 import sys
 import traceback
+import types
+import uuid
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -30,7 +32,8 @@ from tests.test_futoi_1m import (  # noqa: E402 -- path insert must come first
     FakeDhanTransport, FakeWriteSink, patched_attr, tmp_out_dir, _write_text, _write_mode,
     _parse_py, _source_constants, load_fixtures,
 )
-from services.futoi import rows as rows_mod  # noqa: E402
+from services.futoi import contracts, rows as rows_mod  # noqa: E402
+from services.futoi.runner import _read_json as _runner_read_json  # noqa: E402
 
 
 # ------------------------------------------------------------------------------------------- live-entry
@@ -39,7 +42,10 @@ def g_live_entry():
     """live-entry: `python3 -m services.futoi.cli live --out <tmp>` as a REAL subprocess. Mutant
     NO-MAIN: deleting the `if __name__ == "__main__":` block. Caught because, with no entry point,
     EVERY invocation exits via Python's own "module imported, nothing executed" path -- always 0 --
-    so the two cases below, which must differ (0 vs 2), would both read 0."""
+    so the two cases below, which must differ (0 vs 2), would both read 0. The ENABLED-unset case
+    ALSO doubles as a G2c item J assertion: MERDIAN_FUTOI_ENGINE_ENV points at a path that does not
+    exist, so if __main__ ever read the engine .env before checking ENABLED, this would crash
+    (FileNotFoundError) instead of exiting 0."""
     bad = []
     env_base = {
         "PATH": os.environ.get("PATH", ""),
@@ -408,6 +414,506 @@ def g_live_rss():
     return True, "a cap far below any real RSS trips on the first grid point with zero Dhan calls"
 
 
+# ------------------------------------------------------------------------------------------- live-restart-catchup (H)
+
+def g_live_restart_catchup():
+    """live-restart-catchup: under clock="real", a grid point whose :30 target is already more
+    than CATCHUP_S (20s) in the past at the moment it would be attempted is NOT attempted -- left
+    out of `attempted`, counted in M, no Dhan call, no row. Re-evaluated fresh every grid point, so
+    a single overrun skips only the point(s) it actually makes late, never the whole rest of the
+    day. Mutants RESTART-BURST (the skip removed entirely) and CATCHUP-NEVER (CATCHUP_S set so
+    large nothing is ever skipped) -- both caught by the same cases, since either produces extra
+    Dhan calls / a wrong M where there should be none."""
+    from services.futoi import live, runner
+
+    bad = []
+    day_iso = "2026-11-28"
+    base_clock = live.RealClock()
+
+    # Case 1 (the restart burst): now() fixed at 11:07:05 on a FRESH day. 09:15..11:06 (112 grid
+    # points) are all >20s late and must be skipped; 11:07 is 25s in the FUTURE of its own target
+    # and must be the FIRST call. The clock never advances (sleep_fn is a no-op and now_fn is
+    # constant), so every point from 11:07 onward is attempted normally (never late relative to a
+    # frozen clock) -- the day completes with exactly 265 calls (377 - 112), and M must be 112.
+    fixed_now_1 = base_clock.target_for(day_iso, "11:07") - timedelta(seconds=25)
+    calls_1 = []
+
+    class _TrackDhan1:
+        def call(self, body, grid_point=None, second=None):
+            calls_1.append(grid_point)
+            return {"http_status": 200, "body": None}
+
+    clock1 = live.RealClock(now_fn=lambda: fixed_now_1, sleep_fn=lambda d: None)
+    with tmp_out_dir() as out:
+        runner.run_day(day_iso, dhan=_TrackDhan1(), out=out, clock="real", clock_impl=clock1)
+        counters_1 = _runner_read_json(os.path.join(out, day_iso, "counters.json"))
+
+    if not calls_1 or calls_1[0] != "11:07":
+        bad.append("first Dhan call was %r, want '11:07' (RESTART-BURST)" % (calls_1[0] if calls_1 else None))
+    if len(calls_1) != 265:
+        bad.append("%d Dhan call(s) made after the restart burst, want 265 (377-112) (RESTART-BURST)" % len(calls_1))
+    union_1 = runner.union_counters(counters_1) if counters_1 else {}
+    if union_1.get("M") != 112:
+        bad.append("M=%r after the restart-burst case, want 112 (RESTART-BURST/CATCHUP-NEVER)" % union_1.get("M"))
+
+    # Case 2: the 10:00 point (attempted at its target 10:00:30) takes 90s -- now() becomes
+    # 10:02:00 -- so 10:01 (target 10:01:30, 30s late) is SKIPPED, and 10:02 (target 10:02:30) is
+    # waited for and attempted.
+    t_1000 = base_clock.target_for(day_iso, "10:00")
+    now_box_2 = [t_1000]
+    calls_2 = []
+
+    class _TrackDhan2:
+        def call(self, body, grid_point=None, second=None):
+            calls_2.append(grid_point)
+            if grid_point == "10:00":
+                now_box_2[0] = now_box_2[0] + timedelta(seconds=90)
+            return {"http_status": 200, "body": None}
+
+    clock2 = live.RealClock(now_fn=lambda: now_box_2[0], sleep_fn=lambda d: None)
+    with tmp_out_dir() as out2:
+        runner.run_day(day_iso, dhan=_TrackDhan2(), out=out2, clock="real", clock_impl=clock2,
+                        resume_from="10:00", max_grid_points=2)
+    if calls_2 != ["10:00", "10:02"]:
+        bad.append("calls were %r after a 90s overrun at 10:00, want ['10:00', '10:02'] (10:01 "
+                   "skipped, 30s late) (RESTART-BURST)" % calls_2)
+
+    # Boundary: an overrun of exactly 80s (now=10:01:50 when 10:01 is checked, i.e. 20s late, NOT
+    # strictly >20) must NOT skip 10:01 -- pins the strict inequality.
+    now_box_b = [t_1000]
+    calls_b = []
+
+    class _TrackDhanB:
+        def call(self, body, grid_point=None, second=None):
+            calls_b.append(grid_point)
+            if grid_point == "10:00":
+                now_box_b[0] = now_box_b[0] + timedelta(seconds=80)
+            return {"http_status": 200, "body": None}
+
+    clock_b = live.RealClock(now_fn=lambda: now_box_b[0], sleep_fn=lambda d: None)
+    with tmp_out_dir() as out_b:
+        runner.run_day(day_iso, dhan=_TrackDhanB(), out=out_b, clock="real", clock_impl=clock_b,
+                        resume_from="10:00", max_grid_points=2)
+    if calls_b != ["10:00", "10:01"]:
+        bad.append("calls were %r at exactly an 80s overrun (20s late, not >20), want ['10:00', "
+                   "'10:01'] (CATCHUP-NEVER boundary)" % calls_b)
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, "a restart burst skips every stale point (M=112); a single overrun skips exactly the next point; the 20s boundary is exact"
+
+
+# ------------------------------------------------------------------------------------------- live-startup-check (I)
+
+def g_live_startup_check():
+    """live-startup-check: before the FIRST Dhan call of a live --db-write session, run_day runs
+    the same login check --check uses (via the injected startup_check_fn). A refusal means exit 2,
+    the reason in the heartbeat, and zero Dhan calls -- a wrong role never reaches send(). Mutant
+    STARTUP-CHECK-SKIPPED: the call to startup_check_fn removed."""
+    from services.futoi import live, runner
+
+    bad = []
+
+    def failing_startup_check(out, env):
+        return False, "wrong_role"
+
+    probe = _CountingDhan()
+    with tmp_out_dir() as out:
+        rc = runner.run_day("2026-11-28", dhan=probe, sink_factory=lambda: FakeWriteSink(), out=out,
+                             clock="sim", db_write=True, startup_check_fn=failing_startup_check,
+                             max_grid_points=3)
+        hb = _runner_read_json(os.path.join(out, "2026-11-28", "heartbeat.json"))
+
+    if rc != 2:
+        bad.append("a failing startup check returned rc=%r, want 2 (STARTUP-CHECK-SKIPPED)" % rc)
+    if probe.calls:
+        bad.append("%d Dhan call(s) made despite a failing startup check (STARTUP-CHECK-SKIPPED)" % probe.calls)
+    if not hb or hb.get("reason") != "wrong_role":
+        bad.append("heartbeat reason was %r, want 'wrong_role' (STARTUP-CHECK-SKIPPED)" % (hb.get("reason") if hb else None))
+
+    # Control: a PASSING startup check must not block the session (the case above would be vacuous
+    # if every session refused regardless of the check's own answer).
+    def passing_startup_check(out, env):
+        return True, None
+
+    probe_ok = FakeDhanTransport([{"http_status": 200, "body": None}] * 2)
+    with tmp_out_dir() as out_ok:
+        rc_ok = runner.run_day("2026-11-28", dhan=probe_ok, out=out_ok, clock="sim",
+                                startup_check_fn=passing_startup_check, max_grid_points=2)
+    if not probe_ok.calls:
+        bad.append("control: a PASSING startup check still blocked the session (the case above would be vacuous)")
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, "a failing startup check refuses before any Dhan call, with its reason in the heartbeat; a passing one does not block"
+
+
+# ------------------------------------------------------------------------------------------- live-gate-env (J)
+
+def g_live_gate_env():
+    """live-gate-env: cli.main's `gate_env_fn` (injected, zero-arg, exactly like dhan/sink_factory)
+    is the ONLY way the engine .env gets read for the gate credential, and ONLY after the ENABLED
+    and DSN/--db-write checks -- never for ENABLED-unset, never for --check/write-clear. A missing
+    key refuses (exit 2, zero Dhan calls); both keys present set os.environ BEFORE
+    core.execution_log is first imported. Mutant GATE-ENV-NOT-SET: the gate_env_fn call (or the
+    os.environ set inside it) removed."""
+    from services.futoi import cli, live
+    from tests.test_futoi_1m import import_order_probe
+    import sys as _sys
+
+    bad = []
+    call_log = []
+
+    def make_gate_env_fn(path):
+        def _fn():
+            call_log.append(1)
+            engine_env = live.read_engine_env(path)
+            if not cli.runner.preflight_gate_credential(engine_env):
+                return None
+            live.set_supabase_env_from_engine(engine_env)
+            return engine_env
+        return _fn
+
+    with tmp_out_dir() as d:
+        missing_path = os.path.join(d, "missing.env")
+        _write_text(missing_path, "SUPABASE_URL=https://example.invalid\n")  # no SERVICE_ROLE_KEY
+
+        # ENABLED unset: gate_env_fn must never be called at all.
+        probe0 = _CountingDhan()
+        cli.main(["live", "--out", d, "--db-write"], env={}, dhan=probe0,
+                 gate_env_fn=make_gate_env_fn(missing_path))
+        if call_log:
+            bad.append("gate_env_fn was called even though ENABLED was unset (GATE-ENV-NOT-SET)")
+
+        # ENABLED=1, DSN present, --db-write, gate key missing: exit 2, zero Dhan calls.
+        call_log.clear()
+        probe1 = _CountingDhan()
+        env1 = {cli.ENABLED_ENV: "1", cli.W_DSN_ENV: "postgresql://futoi_w:x@db.example.invalid:5432/postgres"}
+        rc1 = cli.main(["live", "--out", d, "--db-write"], env=env1, dhan=probe1,
+                        gate_env_fn=make_gate_env_fn(missing_path))
+        if rc1 != 2:
+            bad.append("ENABLED=1 with the gate key missing: rc=%r, want 2 (GATE-ENV-NOT-SET)" % rc1)
+        if probe1.calls:
+            bad.append("%d Dhan call(s) made despite a missing gate credential (GATE-ENV-NOT-SET)" % probe1.calls)
+        if not call_log:
+            bad.append("test setup error: gate_env_fn was never called for a genuine live session")
+
+        # both keys present: os.environ holds them BEFORE core.execution_log is first imported.
+        ok_path = os.path.join(d, "ok.env")
+        _write_text(ok_path, "SUPABASE_URL=https://example.invalid\nSUPABASE_SERVICE_ROLE_KEY=dummy-not-real\n")
+        saved = {k: os.environ.pop(k, None) for k in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY")}
+        try:
+            probe2 = FakeDhanTransport([])
+            with import_order_probe("core.execution_log") as records:
+                cli.main(["live", "--out", d, "--max-grid-points", "0"], env={cli.ENABLED_ENV: "1"},
+                          dhan=probe2, gate_env_fn=make_gate_env_fn(ok_path))
+            if not records:
+                bad.append("core.execution_log was never imported during this run_day (ordering cannot be checked)")
+            else:
+                snap = records[0]
+                if not snap.get("SUPABASE_URL") or not snap.get("SUPABASE_SERVICE_ROLE_KEY"):
+                    bad.append("SUPABASE_* were not both in os.environ at the moment core.execution_log "
+                               "was first imported: %r (GATE-ENV-NOT-SET)" % {
+                                   k: snap.get(k) for k in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY")})
+        finally:
+            for k, v in saved.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, "gate_env_fn runs only for a genuine live session, refuses on a missing key, and sets os.environ before core.execution_log is imported"
+
+
+# ------------------------------------------------------------------------------------------- live-scripmaster-failure (K, with the text-comparison amendment)
+
+def g_live_scripmaster_failure():
+    """live-scripmaster-failure: a non-zero psql rc raises ScripmasterReadFailed, and run_day exits
+    2 with reason scripmaster_read_failed before any Dhan call. Zero contracts for either symbol
+    (a successful but empty read) exits 2 with reason no_contracts_<SYMBOL>, also before any Dhan
+    call. Mutant SCRIPMASTER-RC-IGNORED: either check removed."""
+    from services.futoi import live, runner
+
+    bad = []
+
+    def failing_run_psql(argv, child_env, script_text, timeout=60):
+        return _FakeProc(1, b"", b"ERROR:  connection failed\n")
+
+    probe1 = _CountingDhan()
+    with tmp_out_dir() as d, tmp_out_dir() as out:
+        ro_path = os.path.join(d, "ro.env")
+        _write_mode(ro_path, "MERDIAN_RO_DSN=postgresql://merdian_ro:x@db.example.invalid:5432/postgres\n", 0o600)
+        src = live.ScripmasterSource({"MERDIAN_RO_ENV_FILE": ro_path})
+        with patched_attr(live, "_run_psql", failing_run_psql):
+            rc1 = runner.run_day("2026-11-28", dhan=probe1, out=out, clock="sim", row_source=src)
+        hb1 = _runner_read_json(os.path.join(out, "2026-11-28", "heartbeat.json"))
+    if rc1 != 2:
+        bad.append("a failing psql rc returned run_day rc=%r, want 2 (SCRIPMASTER-RC-IGNORED)" % rc1)
+    if probe1.calls:
+        bad.append("%d Dhan call(s) made despite a failed scripmaster read (SCRIPMASTER-RC-IGNORED)" % probe1.calls)
+    if not hb1 or hb1.get("reason") != "scripmaster_read_failed":
+        bad.append("heartbeat reason was %r, want 'scripmaster_read_failed'" % (hb1.get("reason") if hb1 else None))
+
+    probe2 = _CountingDhan()
+
+    def empty_sensex_row_source():
+        return {"NIFTY": contracts.DEFAULT_SCRIPMASTER_ROWS["NIFTY"], "SENSEX": []}
+
+    with tmp_out_dir() as out2:
+        rc2 = runner.run_day("2026-11-28", dhan=probe2, out=out2, clock="sim",
+                              row_source=empty_sensex_row_source)
+        hb2 = _runner_read_json(os.path.join(out2, "2026-11-28", "heartbeat.json"))
+    if rc2 != 2:
+        bad.append("zero SENSEX contracts returned run_day rc=%r, want 2 (SCRIPMASTER-RC-IGNORED)" % rc2)
+    if probe2.calls:
+        bad.append("%d Dhan call(s) made despite zero SENSEX contracts (SCRIPMASTER-RC-IGNORED)" % probe2.calls)
+    if not hb2 or hb2.get("reason") != "no_contracts_SENSEX":
+        bad.append("heartbeat reason was %r, want 'no_contracts_SENSEX'" % (hb2.get("reason") if hb2 else None))
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, "a failed scripmaster read, or zero contracts for either symbol, refuses before any Dhan call, with the reason in the heartbeat"
+
+
+def g_live_scripmaster_expired():
+    """live-scripmaster-expired (K amendment): dhan_scripmaster's columns are all TEXT, including
+    SM_EXPIRY_DATE ('YYYY-MM-DD'), so the filter and ORDER BY compare it as plain text -- NEVER
+    ::date -- lexical order equalling date order for this fixed-width format. An expired row (its
+    SM_EXPIRY_DATE before today) must be excluded. Mutant EXPIRED-INCLUDED: the comparison removed
+    or cast to ::date against a text column that can't be relied on to cast cleanly."""
+    from services.futoi import live
+
+    bad = []
+    rows_by_symbol = {
+        "NIFTY": [
+            ("88001", "2026-11-23", "65.0", "NSE"),
+            ("58875", "2026-12-29", "65.0", "NSE"),
+            ("54749", "2027-01-25", "65.0", "NSE"),
+        ],
+        "SENSEX": [
+            ("88002", "2026-11-26", "20.0", "BSE"),
+            ("1145756", "2026-12-31", "20.0", "BSE"),
+            ("1172959", "2027-01-28", "25.0", "BSE"),
+        ],
+    }
+    today = "2026-11-30"
+
+    def fake_run_psql(argv, child_env, script_text, timeout=60):
+        if "::date" in script_text:
+            return _FakeProc(1, b"", b"ERROR: query casts to ::date, want plain text comparison\n")
+        m = re.search(r">=\s*'([0-9]{4}-[0-9]{2}-[0-9]{2})'", script_text)
+        if not m:
+            return _FakeProc(1, b"", b"ERROR: no date bound found in query\n")
+        bound = m.group(1)
+        symbol = "SENSEX" if "'SENSEX'" in script_text else "NIFTY"
+        lines = []
+        for sec_id, exp, lot, exch in rows_by_symbol[symbol]:
+            if exp >= bound:  # lexical == date order for fixed-width YYYY-MM-DD
+                instrument_type = "FUT" if exch == "NSE" else "FUTIDX"
+                lines.append("%s,Test,FUTIDX,%s,%s,%s,D,%s,%s" % (
+                    sec_id, instrument_type, symbol, exp, exch, lot))
+        return _FakeProc(0, ("\n".join(lines) + "\n").encode(), b"")
+
+    with tmp_out_dir() as d:
+        ro_path = os.path.join(d, "ro.env")
+        _write_mode(ro_path, "MERDIAN_RO_DSN=postgresql://merdian_ro:x@db.example.invalid:5432/postgres\n", 0o600)
+        src = live.ScripmasterSource({"MERDIAN_RO_ENV_FILE": ro_path})
+        with patched_attr(live, "_run_psql", fake_run_psql):
+            rows = src.fetch(today)
+
+    nifty_ids = [r["SECURITY_ID"] for r in rows.get("NIFTY", [])]
+    sensex_ids = [r["SECURITY_ID"] for r in rows.get("SENSEX", [])]
+    if "88001" in nifty_ids or len(nifty_ids) != 2:
+        bad.append("NIFTY rows %r still include the expired 2026-11-23 contract, or wrong count (EXPIRED-INCLUDED)" % nifty_ids)
+    if "88002" in sensex_ids or len(sensex_ids) != 2:
+        bad.append("SENSEX rows %r still include the expired 2026-11-26 contract, or wrong count (EXPIRED-INCLUDED)" % sensex_ids)
+
+    resolved = contracts.resolve_from_rows(rows, today)
+    nifty_lots = [r["lot_size"] for r in resolved.get("NIFTY", [])]
+    sensex_lots = [r["lot_size"] for r in resolved.get("SENSEX", [])]
+    if nifty_lots != [65, 65]:
+        bad.append("NIFTY lots %r, want [65, 65]" % nifty_lots)
+    if sensex_lots != [20, 25]:
+        bad.append("SENSEX lots %r, want [20, 25]" % sensex_lots)
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, "an expired scripmaster row is excluded via plain text comparison (no ::date), giving 2/2 contracts, lots 65/65 and 20/25"
+
+
+# ------------------------------------------------------------------------------------------- live-orphan-verdict (M)
+
+def g_live_orphan_verdict():
+    """live-orphan-verdict: the exhausted/orphan-recovery path constructs the REAL sink (when
+    db_write and sink_factory are given) and feeds it to _finalize_verdict, so rows_written and
+    distinct_ltp come from the table instead of a trivial pass that never looked. Mutant
+    ORPHAN-VERDICT-NO-SINK: sink=None kept regardless of db_write/sink_factory."""
+    from services.futoi import runner
+
+    bad = []
+    sink_calls = []
+
+    class _FakeRealSink:
+        def __init__(self):
+            self.table = types.SimpleNamespace(distinct_ltp=lambda sym, rank: 2)
+
+        def count_today(self):
+            return 999  # deliberately NOT the formula's own result, to prove it was actually READ
+
+    def sink_factory():
+        s = _FakeRealSink()
+        sink_calls.append(s)
+        return s
+
+    with tmp_out_dir() as out:
+        day_dir = os.path.join(out, "2026-11-29")
+        os.makedirs(day_dir, exist_ok=True)
+        full_attempted = "%095x" % ((1 << runner.G_GRID_POINTS) - 1)
+        _write_text(os.path.join(day_dir, "counters.json"), json.dumps(
+            {"day": "2026-11-29", "G": runner.G_GRID_POINTS, "C": 4, "verdict_written": False,
+             "instances": [{"instance_id": str(uuid.uuid4()), "attempted": full_attempted,
+                             "no_response": "0" * 95, "b": 0, "l": 0}]}))
+        rc = runner.run_day("2026-11-29", dhan=_CountingDhan(), sink_factory=sink_factory, out=out,
+                             clock="sim", db_write=True)
+
+    if not sink_calls:
+        bad.append("sink_factory was never called on the orphan/exhausted path (ORPHAN-VERDICT-NO-SINK)")
+    if rc == 0:
+        bad.append("verdict passed despite the fake sink's deliberately-wrong count_today()=999 -- "
+                   "the sink was not actually consulted (ORPHAN-VERDICT-NO-SINK)")
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, "the orphan/exhausted path constructs and consults the real sink, never a trivial sink=None pass"
+
+
+# ------------------------------------------------------------------------------------------- live-verdict-read (N)
+
+def g_live_verdict_read():
+    """live-verdict-read: PsqlSink.count_today()/distinct_ltp() retry once (after
+    VERDICT_READ_RETRY_DELAY_S) on a non-zero rc; a second failure raises VerdictReadFailed, which
+    _finalize_verdict turns into the verdict reason verdict_read_failed (exit 4) -- distinct from a
+    genuinely short/frozen day (row_count_mismatch), never a silent 0. A read that fails mid-session
+    (via persist()'s own heartbeat read) degrades the heartbeat (rows_written: null, rows_read_error:
+    <category>) and the session CONTINUES -- a DB blip must not crash the writer. rc=0 with
+    unparseable stdout ALSO raises VerdictReadFailed("unparseable_scalar"), never a bare ValueError.
+    Mutants HB-READ-CRASHES (persist() lets the exception propagate) and SCALAR-PARSE-UNCAUGHT
+    (int() called directly, uncaught)."""
+    from services.futoi import live, runner
+
+    bad = []
+
+    # 1. Retry-then-succeed: the first attempt fails, the retry (after a FAKE sleep) succeeds.
+    attempts = []
+    sleeps = []
+
+    def flaky_then_ok(argv, child_env, script_text, timeout=60):
+        attempts.append(1)
+        if len(attempts) == 1:
+            return _FakeProc(3, b"", b"ERROR:  57014\n")
+        return _FakeProc(0, b"42\n", b"")
+
+    with patched_attr(live, "_run_psql", flaky_then_ok):
+        sink = live.PsqlSink("postgresql://futoi_w:x@db.example.invalid:5432/postgres",
+                              base_env={"PATH": "/bin"}, sleep_fn=lambda d: sleeps.append(d))
+        got = sink.count_today()
+    if got != 42:
+        bad.append("count_today() after one retry returned %r, want 42" % got)
+    if sleeps != [live.VERDICT_READ_RETRY_DELAY_S]:
+        bad.append("retry delay was %r, want [%r]" % (sleeps, live.VERDICT_READ_RETRY_DELAY_S))
+
+    # 2. Retry-then-fail: BOTH attempts fail -- must raise VerdictReadFailed, never return 0.
+    def always_fails(argv, child_env, script_text, timeout=60):
+        return _FakeProc(3, b"", b"ERROR:  57014\n")
+
+    with patched_attr(live, "_run_psql", always_fails):
+        sink2 = live.PsqlSink("postgresql://futoi_w:x@db.example.invalid:5432/postgres",
+                               base_env={"PATH": "/bin"}, sleep_fn=lambda d: None)
+        try:
+            result = sink2.count_today()
+            bad.append("count_today() returned %r instead of raising after two failures" % result)
+        except live.VerdictReadFailed as exc:
+            if exc.category != "statement_timeout":
+                bad.append("VerdictReadFailed.category was %r, want 'statement_timeout'" % exc.category)
+
+    # 3. SCALAR-PARSE-UNCAUGHT: rc=0 with EMPTY stdout must raise VerdictReadFailed
+    # ("unparseable_scalar"), never let a bare ValueError escape.
+    def rc0_empty(argv, child_env, script_text, timeout=60):
+        return _FakeProc(0, b"", b"")
+
+    with patched_attr(live, "_run_psql", rc0_empty):
+        sink3 = live.PsqlSink("postgresql://futoi_w:x@db.example.invalid:5432/postgres",
+                               base_env={"PATH": "/bin"}, sleep_fn=lambda d: None)
+        try:
+            sink3.count_today()
+            bad.append("count_today() did not raise on rc=0 with empty stdout (SCALAR-PARSE-UNCAUGHT)")
+        except ValueError:
+            bad.append("count_today() let a bare ValueError escape instead of VerdictReadFailed "
+                       "(SCALAR-PARSE-UNCAUGHT)")
+        except live.VerdictReadFailed as exc:
+            if exc.category != "unparseable_scalar":
+                bad.append("VerdictReadFailed.category on empty stdout was %r, want 'unparseable_scalar'" % exc.category)
+
+    # 4. _finalize_verdict: a sink whose count_today() always raises must fail the DAY as
+    # verdict_read_failed (exit 4), distinct from row_count_mismatch.
+    class _AlwaysFailingSink:
+        table = types.SimpleNamespace(distinct_ltp=lambda sym, rank: 5)
+
+        def count_today(self):
+            raise live.VerdictReadFailed("statement_timeout")
+
+    with tmp_out_dir() as out:
+        day_dir = os.path.join(out, "2026-11-29")
+        os.makedirs(day_dir, exist_ok=True)
+        full_attempted = "%095x" % ((1 << runner.G_GRID_POINTS) - 1)
+        _write_text(os.path.join(day_dir, "counters.json"), json.dumps(
+            {"day": "2026-11-29", "G": runner.G_GRID_POINTS, "C": 4, "verdict_written": False,
+             "instances": [{"instance_id": str(uuid.uuid4()), "attempted": full_attempted,
+                             "no_response": "0" * 95, "b": 0, "l": 0}]}))
+        rc = runner.run_day("2026-11-29", dhan=_CountingDhan(), sink_factory=lambda: _AlwaysFailingSink(),
+                             out=out, clock="sim", db_write=True)
+        hb = _runner_read_json(os.path.join(day_dir, "heartbeat.json"))
+    if rc != 4:
+        bad.append("a sink whose count_today() always raises returned run_day rc=%r, want 4" % rc)
+    if not hb or hb.get("reason") != "verdict_read_failed":
+        bad.append("heartbeat reason was %r, want 'verdict_read_failed'" % (hb.get("reason") if hb else None))
+
+    # 5. HB-READ-CRASHES: a sink whose count_today() raises on exactly ONE mid-session grid point
+    # must NOT crash run_day -- the heartbeat degrades (rows_written None, rows_read_error set) and
+    # the NEXT grid point is still attempted.
+    class _OnceFailingSink:
+        def __init__(self):
+            self.calls = 0
+            self.table = types.SimpleNamespace(distinct_ltp=lambda sym, rank: 5)
+
+        def send(self, script_text, rows=None):
+            pass  # every write succeeds; only the READ (count_today) is under test here
+
+        def count_today(self):
+            self.calls += 1
+            if self.calls == 2:
+                raise live.VerdictReadFailed("connect")
+            return self.calls
+
+    once_failing = _OnceFailingSink()
+    probe_hb = FakeDhanTransport([{"http_status": 200, "body": None}] * 3)
+    with tmp_out_dir() as out2:
+        rc2 = runner.run_day("2026-11-28", dhan=probe_hb, sink_factory=lambda: once_failing, out=out2,
+                              clock="sim", db_write=True, max_grid_points=3)
+        hb2 = _runner_read_json(os.path.join(out2, "2026-11-28", "heartbeat.json"))
+    if len(probe_hb.calls) != 3:
+        bad.append("a mid-session heartbeat-read failure crashed the session: only %d of 3 grid "
+                   "points attempted (HB-READ-CRASHES)" % len(probe_hb.calls))
+    if not hb2:
+        bad.append("heartbeat.json missing after a degraded read (HB-READ-CRASHES)")
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, "count_today/distinct_ltp retry once then raise; a mid-session read failure degrades the heartbeat without crashing; _finalize_verdict reports verdict_read_failed"
+
+
 # ------------------------------------------------------------------------------------------- live-no-secrets
 
 _SECRET_VALUE_RE = re.compile(r"(?i)(token|password|access-token)['\"]?\s*[:=]\s*['\"][^'\"]{4,}")
@@ -450,6 +956,13 @@ GUARDS = [
     ("live-distinct-ltp", g_live_distinct_ltp),
     ("live-scripmaster", g_live_scripmaster),
     ("live-rss", g_live_rss),
+    ("live-restart-catchup", g_live_restart_catchup),
+    ("live-startup-check", g_live_startup_check),
+    ("live-gate-env", g_live_gate_env),
+    ("live-scripmaster-failure", g_live_scripmaster_failure),
+    ("live-scripmaster-expired", g_live_scripmaster_expired),
+    ("live-orphan-verdict", g_live_orphan_verdict),
+    ("live-verdict-read", g_live_verdict_read),
     ("live-no-secrets", g_live_no_secrets),
 ]
 

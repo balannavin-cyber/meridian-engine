@@ -1,0 +1,104 @@
+== Step 0: vega unit (near 1 = per volatility point)
+   NIFTY: median 1.018 over 4218 legs
+   SENSEX: median 1.0189 over 4168 legs
+   runs sampled (a): [1042, 949, 850]  run-expiries with no parity forward: [0, 0, 0]
+
+== Gate G1 (median |ln(vendor/BS)| <= 0.10, calls and puts) and G2 (sigma x1.5 must fail)
+   NIFTY P1: G1 legs<=0.10 CE 16495/19733, PE 18501/19733 -> pass; G2 CE 4242/19733, PE 3199/19733 -> fails as required; spec PASSES
+   NIFTY P2: G1 legs<=0.10 CE 13363/19733, PE 16397/19733 -> pass; G2 CE 4289/19733, PE 3099/19733 -> fails as required; spec PASSES
+   NIFTY P3: G1 legs<=0.10 CE 17523/19733, PE 19089/19733 -> pass; G2 CE 3825/19733, PE 2731/19733 -> fails as required; spec PASSES
+   NIFTY P4: G1 legs<=0.10 CE 14561/19733, PE 16677/19733 -> pass; G2 CE 3883/19733, PE 2657/19733 -> fails as required; spec PASSES
+   NIFTY: passing specs ['P1', 'P2', 'P3', 'P4']
+   SENSEX P1: G1 legs<=0.10 CE 16933/19187, PE 17500/19187 -> pass; G2 CE 2247/19187, PE 1662/19187 -> fails as required; spec PASSES
+   SENSEX P2: G1 legs<=0.10 CE 17372/19187, PE 17969/19187 -> pass; G2 CE 2293/19187, PE 1717/19187 -> fails as required; spec PASSES
+   SENSEX P3: G1 legs<=0.10 CE 18105/19187, PE 18500/19187 -> pass; G2 CE 1533/19187, PE 1003/19187 -> fails as required; spec PASSES
+   SENSEX P4: G1 legs<=0.10 CE 18249/19187, PE 18715/19187 -> pass; G2 CE 1554/19187, PE 1015/19187 -> fails as required; spec PASSES
+   SENSEX: passing specs ['P1', 'P2', 'P3', 'P4']
+
+== Question (a): which leg is nearer, by symbol, stratum and side (verdict stands only if all passing specs agree)
+   NIFTY S2 below P1: call 177, put 17, W None, CI None -> insufficient   [common-IV view: call 16, put 178]
+   NIFTY S2 below P2: call 176, put 18, W None, CI None -> insufficient   [common-IV view: call 17, put 177]
+   NIFTY S2 below P3: call 175, put 19, W None, CI None -> insufficient   [common-IV view: call 178, put 16]
+   NIFTY S2 below P4: call 176, put 17, W None, CI None -> insufficient   [common-IV view: call 178, put 16]
+   => NIFTY S2 below: insufficient
+   NIFTY S2 above P1: call 24, put 154, W None, CI None -> insufficient   [common-IV view: call 154, put 24]
+   NIFTY S2 above P2: call 26, put 152, W None, CI None -> insufficient   [common-IV view: call 153, put 25]
+   NIFTY S2 above P3: call 23, put 155, W None, CI None -> insufficient   [common-IV view: call 23, put 155]
+   NIFTY S2 above P4: call 22, put 155, W None, CI None -> insufficient   [common-IV view: call 23, put 155]
+   => NIFTY S2 above: insufficient
+   NIFTY S3 below P1: call 36, put 15, W None, CI None -> insufficient   [common-IV view: call 26, put 27]
+   NIFTY S3 below P2: call 26, put 24, W None, CI None -> insufficient   [common-IV view: call 27, put 27]
+   NIFTY S3 below P3: call 33, put 20, W None, CI None -> insufficient   [common-IV view: call 37, put 17]
+   NIFTY S3 below P4: call 31, put 18, W None, CI None -> insufficient   [common-IV view: call 37, put 17]
+   => NIFTY S3 below: insufficient
+   NIFTY S3 above P1: call 14, put 51, W None, CI None -> insufficient   [common-IV view: call 55, put 8]
+   NIFTY S3 above P2: call 14, put 51, W None, CI None -> insufficient   [common-IV view: call 39, put 26]
+   NIFTY S3 above P3: call 35, put 19, W None, CI None -> insufficient   [common-IV view: call 15, put 50]
+   NIFTY S3 above P4: call 7, put 56, W None, CI None -> insufficient   [common-IV view: call 17, put 49]
+   => NIFTY S3 above: insufficient
+   NIFTY S4 below P1: call 1, put 52, W None, CI None -> insufficient   [common-IV view: call 1, put 55]
+   NIFTY S4 below P2: call 1, put 54, W None, CI None -> insufficient   [common-IV view: call 1, put 55]
+   NIFTY S4 below P3: call 0, put 56, W None, CI None -> insufficient   [common-IV view: call 1, put 55]
+   NIFTY S4 below P4: call 1, put 55, W None, CI None -> insufficient   [common-IV view: call 1, put 55]
+   => NIFTY S4 below: insufficient
+   NIFTY S4 above P1: call 21, put 23, W None, CI None -> insufficient   [common-IV view: call 29, put 16]
+   NIFTY S4 above P2: call 26, put 19, W None, CI None -> insufficient   [common-IV view: call 12, put 33]
+   NIFTY S4 above P3: call 26, put 18, W None, CI None -> insufficient   [common-IV view: call 27, put 18]
+   NIFTY S4 above P4: call 26, put 20, W None, CI None -> insufficient   [common-IV view: call 16, put 29]
+   => NIFTY S4 above: insufficient
+   SENSEX S2 below P1: call 7, put 6, W None, CI None -> insufficient   [common-IV view: call 6, put 7]
+   SENSEX S2 below P2: call 2, put 10, W None, CI None -> insufficient   [common-IV view: call 3, put 10]
+   SENSEX S2 below P3: call 9, put 4, W None, CI None -> insufficient   [common-IV view: call 9, put 4]
+   SENSEX S2 below P4: call 3, put 6, W None, CI None -> insufficient   [common-IV view: call 9, put 4]
+   => SENSEX S2 below: insufficient
+   SENSEX S2 above P1: call 13, put 3, W None, CI None -> insufficient   [common-IV view: call 6, put 10]
+   SENSEX S2 above P2: call 14, put 0, W None, CI None -> insufficient   [common-IV view: call 8, put 8]
+   SENSEX S2 above P3: call 9, put 7, W None, CI None -> insufficient   [common-IV view: call 8, put 8]
+   SENSEX S2 above P4: call 8, put 2, W None, CI None -> insufficient   [common-IV view: call 8, put 8]
+   => SENSEX S2 above: insufficient
+   SENSEX S3 below P1: call 2, put 3, W None, CI None -> insufficient   [common-IV view: call 4, put 1]
+   SENSEX S3 below P2: call 0, put 3, W None, CI None -> insufficient   [common-IV view: call 4, put 1]
+   SENSEX S3 below P3: call 2, put 3, W None, CI None -> insufficient   [common-IV view: call 3, put 2]
+   SENSEX S3 below P4: call 3, put 1, W None, CI None -> insufficient   [common-IV view: call 3, put 2]
+   => SENSEX S3 below: insufficient
+   SENSEX S3 above P1: call 2, put 2, W None, CI None -> insufficient   [common-IV view: call 1, put 2]
+   SENSEX S3 above P2: call 1, put 1, W None, CI None -> insufficient   [common-IV view: call 3, put 0]
+   SENSEX S3 above P3: call 2, put 2, W None, CI None -> insufficient   [common-IV view: call 1, put 3]
+   SENSEX S3 above P4: call 1, put 1, W None, CI None -> insufficient   [common-IV view: call 1, put 3]
+   => SENSEX S3 above: insufficient
+   SENSEX S4 below P1: call 0, put 0, W None, CI None -> insufficient   [common-IV view: call 0, put 0]
+   SENSEX S4 below P2: call 0, put 0, W None, CI None -> insufficient   [common-IV view: call 0, put 0]
+   SENSEX S4 below P3: call 0, put 0, W None, CI None -> insufficient   [common-IV view: call 0, put 0]
+   SENSEX S4 below P4: call 0, put 0, W None, CI None -> insufficient   [common-IV view: call 0, put 0]
+   => SENSEX S4 below: insufficient
+   SENSEX S4 above P1: call 0, put 0, W None, CI None -> insufficient   [common-IV view: call 0, put 0]
+   SENSEX S4 above P2: call 0, put 0, W None, CI None -> insufficient   [common-IV view: call 0, put 0]
+   SENSEX S4 above P3: call 0, put 0, W None, CI None -> insufficient   [common-IV view: call 0, put 0]
+   SENSEX S4 above P4: call 0, put 0, W None, CI None -> insufficient   [common-IV view: call 0, put 0]
+   => SENSEX S4 above: insufficient
+
+== Question (b): far-strike gammas above 5e-5 (verdict for NIFTY; conditional on the reference holding at small gamma)
+   NIFTY 5-6% P1: n 8355, consistent 5966, above-reference 23, negative control 30281/33054 -> unstable across days
+   NIFTY 5-6% P2: n 8355, consistent 5236, above-reference 21, negative control 27044/33054 -> no verdict (negative control failed)
+   NIFTY 5-6% P3: n 8355, consistent 6511, above-reference 9, negative control 30419/33054 -> unstable across days
+   NIFTY 5-6% P4: n 8355, consistent 5795, above-reference 8, negative control 27134/33054 -> no verdict (negative control failed)
+   => NIFTY 5-6% (verdict): depends on the convention, no verdict
+   NIFTY 6-7.5% P1: n 6354, consistent 4774, above-reference 18, negative control 30281/33054 -> unstable across days
+   NIFTY 6-7.5% P2: n 6354, consistent 4467, above-reference 22, negative control 27044/33054 -> no verdict (negative control failed)
+   NIFTY 6-7.5% P3: n 6354, consistent 5280, above-reference 12, negative control 30419/33054 -> unstable across days
+   NIFTY 6-7.5% P4: n 6354, consistent 5197, above-reference 8, negative control 27134/33054 -> no verdict (negative control failed)
+   => NIFTY 6-7.5% (verdict): depends on the convention, no verdict
+   SENSEX 5-6% P1: n 894, consistent 869, above-reference 0, negative control 22706/24387 -> real
+   SENSEX 5-6% P2: n 894, consistent 880, above-reference 0, negative control 22683/24387 -> real
+   SENSEX 5-6% P3: n 894, consistent 881, above-reference 0, negative control 22894/24387 -> real
+   SENSEX 5-6% P4: n 894, consistent 888, above-reference 0, negative control 22818/24387 -> real
+   => SENSEX 5-6% (comparison only): real
+   SENSEX 6-7.5% P1: n 79, consistent 78, above-reference 0, negative control 22706/24387 -> insufficient
+   SENSEX 6-7.5% P2: n 79, consistent 79, above-reference 0, negative control 22683/24387 -> insufficient
+   SENSEX 6-7.5% P3: n 79, consistent 78, above-reference 0, negative control 22894/24387 -> insufficient
+   SENSEX 6-7.5% P4: n 79, consistent 79, above-reference 0, negative control 22818/24387 -> insufficient
+   => SENSEX 6-7.5% (comparison only): insufficient
+
+== S1 (dte 0 after 15:30 IST): descriptive only, no verdict
+   [{"n_runs": 23, "symbol": "NIFTY", "n_strikes": 594, "ratio_p25": 0.1, "ratio_p50": 0.16, "ratio_p75": 0.265525876460768, "ratio_p90": 4, "ratio_call_over_put_p10": 0.0680952380952381}, {"n_runs": 22, "symbol": "SENSEX", "n_strikes": 276, "ratio_p25": 0.0769230769230769, "ratio_p50": 0.0909090909090909, "ratio_p75": 0.117662337662338, "ratio_p90": 0.165315462569467, "ratio_call_over_put_p10": 0.0597147950089127}]
+   [{"n": 63, "spec": "P3", "symbol": "NIFTY", "med_e_put": 0.1713, "med_e_call": 0.741}, {"n": 63, "spec": "P4", "symbol": "NIFTY", "med_e_put": 0.1693, "med_e_call": 0.7401}, {"n": 26, "spec": "P3", "symbol": "SENSEX", "med_e_put": 0.0666, "med_e_call": 0.5945}, {"n": 26, "spec": "P4", "symbol": "SENSEX", "med_e_put": 0.0665, "med_e_call": 0.5985}]

@@ -1,0 +1,422 @@
+[
+  {
+    "kind": "view",
+    "name": "active_breadth_universe",
+    "def_md5": "edb0d5d46cbeb022bdbd4496e0cf3f6a"
+  },
+  {
+    "kind": "view",
+    "name": "active_breadth_universe_members_nse",
+    "def_md5": "d00b1ce3dea9cd6d197f6572ae5d5b02"
+  },
+  {
+    "kind": "view",
+    "name": "active_breadth_universe_nse",
+    "def_md5": "46ca7565e64cda7c978a9b94c1cf174a"
+  },
+  {
+    "kind": "view",
+    "name": "breadth_coverage_latest",
+    "def_md5": "3fda9b50dda59a53b4d2d30d7eb6f6cb"
+  },
+  {
+    "kind": "view",
+    "name": "breadth_universe_nse_only",
+    "def_md5": "9420c7ec450809d3130e23f2dff12976"
+  },
+  {
+    "kind": "view",
+    "name": "dashboard_last_updated",
+    "def_md5": "97fcd37d9b75dfd23c36dd6e0fc937c8"
+  },
+  {
+    "kind": "view",
+    "name": "dhan_nse_equity_norm",
+    "def_md5": "159b42fb854f0a8e541bfa733d06e2f1"
+  },
+  {
+    "kind": "view",
+    "name": "equity_eod_norm",
+    "def_md5": "9c73b525c768f2868fb6c1b15e8063c5"
+  },
+  {
+    "kind": "view",
+    "name": "latest_atm_neighborhood",
+    "def_md5": "07dda15e1226943d6783ae0af38ac2d8"
+  },
+  {
+    "kind": "view",
+    "name": "latest_gamma_metrics",
+    "def_md5": "76775b84dfdc2017583784c4dc2bdcea"
+  },
+  {
+    "kind": "view",
+    "name": "latest_gamma_metrics_v2",
+    "def_md5": "0506360818b13fdded74772878594d1d"
+  },
+  {
+    "kind": "view",
+    "name": "latest_gamma_walls",
+    "def_md5": "ada467ee5b17e81d70e3c45afb03383e"
+  },
+  {
+    "kind": "view",
+    "name": "latest_market_breadth",
+    "def_md5": "38873619c06d5d2290fcbff6c607d4a9"
+  },
+  {
+    "kind": "view",
+    "name": "latest_market_breadth_intraday",
+    "def_md5": "47566b7b7c3f148a044ce71d03835b02"
+  },
+  {
+    "kind": "view",
+    "name": "latest_market_breadth_nse",
+    "def_md5": "1bdf8e1898cae385341da497f7f62012"
+  },
+  {
+    "kind": "view",
+    "name": "latest_net_gamma_by_strike",
+    "def_md5": "7ddfce1839284261dae1fe46bb5de687"
+  },
+  {
+    "kind": "view",
+    "name": "latest_option_chain_run",
+    "def_md5": "2424b04414225011341489460dd3a53b"
+  },
+  {
+    "kind": "view",
+    "name": "latest_option_chain_snapshots",
+    "def_md5": "5b7f6ccc78005edcfe0199db41c0a160"
+  },
+  {
+    "kind": "view",
+    "name": "latest_run_id",
+    "def_md5": "d4047c5c5a19517b535c1af014b6cdbb"
+  },
+  {
+    "kind": "view",
+    "name": "latest_signal",
+    "def_md5": "2f098e26528f554d89bf00cda38c90a6"
+  },
+  {
+    "kind": "view",
+    "name": "latest_signal_inputs",
+    "def_md5": "15e976979e1a7f8a314322803d44957e"
+  },
+  {
+    "kind": "view",
+    "name": "latest_signal_inputs_v2",
+    "def_md5": "ff5560f9a0fed8ef841c8bb337c8765b"
+  },
+  {
+    "kind": "view",
+    "name": "latest_signal_intraday",
+    "def_md5": "990471dd94e7d2418584537180cb2367"
+  },
+  {
+    "kind": "view",
+    "name": "latest_signal_snapshots",
+    "def_md5": "6ce917887cc8a5f0d667f39a08b837cc"
+  },
+  {
+    "kind": "view",
+    "name": "latest_signal_v1",
+    "def_md5": "8d11990955351ff3bac7c873fa05bdee"
+  },
+  {
+    "kind": "view",
+    "name": "latest_signal_v1_gated",
+    "def_md5": "b3e79ed586938ee7d8222d1c4c82c95c"
+  },
+  {
+    "kind": "view",
+    "name": "latest_signal_v2",
+    "def_md5": "340bd555e9c844e95ad6ca35882572de"
+  },
+  {
+    "kind": "view",
+    "name": "latest_top_gamma_strikes",
+    "def_md5": "302f3d5c3d6c5dfd4c450e1a151d4830"
+  },
+  {
+    "kind": "view",
+    "name": "shadow_signal_validation_v1",
+    "def_md5": "01017a0463298d8a3ef28d57d6a35d42"
+  },
+  {
+    "kind": "view",
+    "name": "signal_outcome_audit_dedup",
+    "def_md5": "a3837137eaab7366244379555a349d05"
+  },
+  {
+    "kind": "view",
+    "name": "signal_outcome_audit_v2_intraday_clean",
+    "def_md5": "55b477554a8723d6aa5ed728a6e59b86"
+  },
+  {
+    "kind": "view",
+    "name": "signal_outcome_research_v1",
+    "def_md5": "2590396b7c981947ecfced8ebc1937c3"
+  },
+  {
+    "kind": "view",
+    "name": "signal_outcome_research_v2",
+    "def_md5": "87c65ebc5f6ccd420acd0f78a75e8e3d"
+  },
+  {
+    "kind": "view",
+    "name": "signal_regret_log_v1_latest",
+    "def_md5": "8264ce515aaae30d0c86f03a6ee33945"
+  },
+  {
+    "kind": "view",
+    "name": "v_close_print",
+    "def_md5": "92a4eac45d64017649504a05913f12d9"
+  },
+  {
+    "kind": "view",
+    "name": "v_cycle_health_daily",
+    "def_md5": "830f67453625eb6b500a6de628af689a"
+  },
+  {
+    "kind": "view",
+    "name": "v_dealer_flow_sim",
+    "def_md5": "166948d6c7429d5c8765bf48c8f58d3d"
+  },
+  {
+    "kind": "view",
+    "name": "v_delta_drift_flow_vs_book",
+    "def_md5": "8d45a6ccd411e3a76bf09a7835df4396"
+  },
+  {
+    "kind": "view",
+    "name": "v_dex_flow_vs_book",
+    "def_md5": "fd3f6b553e4c537b30a52e9b9889db36"
+  },
+  {
+    "kind": "view",
+    "name": "v_dex_repriced_zero",
+    "def_md5": "5656c0ccb19b5ee2d4549069a8305e68"
+  },
+  {
+    "kind": "view",
+    "name": "v_dex_standing_book",
+    "def_md5": "2f8e0a4028f5ec27f6056c51377c8097"
+  },
+  {
+    "kind": "view",
+    "name": "v_dhan_token_probe_today",
+    "def_md5": "b08fe6658dbe8067d0faaef756f0726d"
+  },
+  {
+    "kind": "view",
+    "name": "v_expiry_base_rates",
+    "def_md5": "d4c6a48bdca478a00a93784b73b95cf9"
+  },
+  {
+    "kind": "view",
+    "name": "v_gamma_metrics_1pct",
+    "def_md5": "ed2e9a53c32a683ecf60f5dd8d27a359"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_abs_exposure",
+    "def_md5": "3ae144c73e4191f4c906709aa7b5d5a0"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_abs_exposure_1pct",
+    "def_md5": "c0c59ecf0921f50ee245311bb8abe966"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_concentration",
+    "def_md5": "5c075092325391d869b3397bcdca832a"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_greeks_l2_leg",
+    "def_md5": "e66be9f4aee80c6e981ba1774f6d0228"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_greeks_l2_net",
+    "def_md5": "dd74b2b79d6ed46fd259e8e55059697f"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_greeks_l2_net_1pct",
+    "def_md5": "528ee96cced70676c522252c7a16e463"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_greeks_l2_strike",
+    "def_md5": "8cbd78e543e8eb77eaf4ef87bb5d758b"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_greeks_l2_strike_1pct",
+    "def_md5": "dab146e402424f64f36d4c2752e86a2d"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_max_pain",
+    "def_md5": "9d34f90e1b6fd0f710ee93d200511d27"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_net_gamma_river",
+    "def_md5": "8f7bb678085c9a2c41d7b37ee8937204"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_net_gamma_river_1pct",
+    "def_md5": "44813e088b92024e01a4b08d223e5745"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_pin_gross",
+    "def_md5": "e622b8bb88f5850e777da33aeec68a9d"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_pin_maxpain",
+    "def_md5": "6f5e67f8b3cb91b8c3fa9a93bbea146b"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_repriced_flip",
+    "def_md5": "f44215cd4a0949be6281ea9c6dcfc0ab"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_strike_accel_zone",
+    "def_md5": "c34bc2a228d615bc63080425805ff69a"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_strike_pin_zone",
+    "def_md5": "2503e61efde43af0f5f747339087deca"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_strike_rank",
+    "def_md5": "9cc07f97e0b7862e265d5422439d304c"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_strike_rank_gross",
+    "def_md5": "0bc06659709de0f7d1c850bd5046d84d"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_strike_snapshots_1pct",
+    "def_md5": "d45a16a29eb2c3ab5f5ebf45382cb3da"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_strike_terrain",
+    "def_md5": "25f0fd7d088426b8458a8e3f0e2fddcb"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_strike_terrain_1pct",
+    "def_md5": "c8a5624e1dffa0309f3b55499de99c4f"
+  },
+  {
+    "kind": "view",
+    "name": "v_gex_strike_walls",
+    "def_md5": "bfdf4c57de0b2e3a4a972375a5016f5d"
+  },
+  {
+    "kind": "view",
+    "name": "v_iv_surface",
+    "def_md5": "72a4aee15cb6de9522a0791c81508a2e"
+  },
+  {
+    "kind": "view",
+    "name": "v_iv_term_structure",
+    "def_md5": "737a8facbd7cd996277a6bc5a933dc80"
+  },
+  {
+    "kind": "view",
+    "name": "v_market_ticks_eq_latest",
+    "def_md5": "ef5c323533b60f5d10b407c8ac6e6c05"
+  },
+  {
+    "kind": "view",
+    "name": "v_max_pain_by_strike",
+    "def_md5": "74f1e95620c40468f10c7b63c3cb0bc3"
+  },
+  {
+    "kind": "view",
+    "name": "v_merdian_parameter_audit",
+    "def_md5": "f07f0b1a187951485e3bd16c25a58e64"
+  },
+  {
+    "kind": "view",
+    "name": "v_oi_prev_close_snapshots",
+    "def_md5": "9f65bd2dd12dc90a6a705ee8351356de"
+  },
+  {
+    "kind": "view",
+    "name": "v_oi_rotation_since_open",
+    "def_md5": "32438e137b4aac025baa27aea7b311f4"
+  },
+  {
+    "kind": "view",
+    "name": "v_oi_since_preopen",
+    "def_md5": "b9e13b61211a7fdda4731ce7c98eb82b"
+  },
+  {
+    "kind": "view",
+    "name": "v_participant_oi_latest",
+    "def_md5": "2820a111698d37defbe8159a792bec01"
+  },
+  {
+    "kind": "view",
+    "name": "v_pin_board",
+    "def_md5": "0cf9c82f1ad5090dd3bc615e8fe42004"
+  },
+  {
+    "kind": "view",
+    "name": "v_provenance_coverage_daily",
+    "def_md5": "c5153fe3a1197d0b944721377ea68fe2"
+  },
+  {
+    "kind": "view",
+    "name": "v_run_ledger_daily",
+    "def_md5": "eefa3efce432fb9050f156dfdd5b8daa"
+  },
+  {
+    "kind": "view",
+    "name": "v_run_trace",
+    "def_md5": "127b8225ffa1f22bfaf0f3195a14f5b8"
+  },
+  {
+    "kind": "view",
+    "name": "v_script_execution_health_30m",
+    "def_md5": "a7c3d20372d7c1c88dc89b1db98c9a78"
+  },
+  {
+    "kind": "view",
+    "name": "v_wcb_active_weights",
+    "def_md5": "d556db28d3ef509395719c8022c5ec87"
+  },
+  {
+    "kind": "view",
+    "name": "v_wcb_weight_totals",
+    "def_md5": "1595ca6252a6e9bf7d7cf948a882cf86"
+  },
+  {
+    "kind": "view",
+    "name": "wcb_signal_validation_v1",
+    "def_md5": "9e5c46d772ee71c6c665571d7834eb02"
+  },
+  {
+    "kind": "view",
+    "name": "wcb_signal_validation_v2",
+    "def_md5": "fdbe94256d02b82db5123c6d48cfd4ac"
+  }
+]

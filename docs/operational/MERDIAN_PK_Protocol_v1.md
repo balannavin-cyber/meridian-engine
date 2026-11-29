@@ -143,7 +143,7 @@ Each lane records `knowledge_size` at its close (P4 step 6), so the trend is vis
 
 - PK is reached only from chats, never from a box. Boxes reach git only. Every PK↔git move is therefore two steps, done by the lane: the chat gives the content, then a box commits it, or a box commits it and the operator uploads it. Name the box and shell for every command (Local PowerShell, production `ssm-user@ip-172-31-35-90` bash, retail `ubuntu@ip-172-31-30-166` bash).
 - A lane commits only in its own git home (P2.1) and its own tree. One CC session per tree. The engine never commits into a lane's working tree (v5.1 Rule 13(e)). Lanes whose mirror is in `meridian-engine` commit the records on their own branch or worktree and merge to `main` at their close. Otherwise they hand the files to the next engine close through intake.
-- Production-box rules still apply: no box analysis 08:30–15:40 IST Mon–Fri. `git ls-files` and `git fetch` count as light checks, but confirm the box time first.
+- Production-box rules still apply. From 2026-11-30 (ruling S108-J, `docs/research/s108/rulings_s108.md`): reads, git and jobs under `ulimit -v` are allowed 08:30–15:40 IST Mon–Fri; the full fixture suite, backfills and replays are not, until the engine has measured one live session on the resized box. Confirm the box time first.
 
 ## P9 — Opening a new lane (v1.1)
 

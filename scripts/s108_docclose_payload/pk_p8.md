@@ -1,0 +1,1 @@
+- Production-box rules still apply. From 2026-11-30 (ruling S108-J, `docs/research/s108/rulings_s108.md`): reads, git and jobs under `ulimit -v` are allowed 08:30–15:40 IST Mon–Fri; the full fixture suite, backfills and replays are not, until the engine has measured one live session on the resized box. Confirm the box time first.

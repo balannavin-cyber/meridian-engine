@@ -1,0 +1,50 @@
+{
+  "session": "S108",
+  "date": "2026-11-26 -> 2026-11-29 (engine lane; documentation prepared on the operator's request; Doc Protocol v5.1, PK Protocol v1.1)",
+  "scope": "Gamma V2's source rule was settled and its writer hook put into the live gamma script with its flag off. Two pre-registered read-only studies were run by the operator: vendor gamma against Black-Scholes (no verdict) and the far-strike guard's effect on the V2 net figures (not material). ADR-033 moved PROPOSED -> ACCEPTED with scope. The production box was upsized to t3.medium. The engine reviewed the futures-OI lane's DDL, which the operator applied. Intake I-004: no lane close.",
+  "origin_main_at_open": "84fbe14 (PR #7, the S107 close, merged 2026-11-26 14:20 IST). Since then: cee6654 and b9ecffa on branch engine/v2-hook-timeout, merged as PR #8 b24ff39 (2026-11-28 10:49 IST).",
+  "close_branch": "engine/s108-close, cut from origin/main b24ff39. New files under docs/research/s108/, docs/registers/intake/I004.md, scripts/patch_s108_docclose.py with scripts/s108_docclose_payload/, and the register edits that script makes. No code. The operator merges; the merge sha is recorded in the next session's CURRENT.",
+  "adr_033": "ACCEPTED by the operator 2026-11-29 14:03 IST (S108-G), scope in ADR section 10: one gamma per strike (mean of the two legs) for net exposure within 5 % of spot, in session, as a stopgap; AR D.61.2 stands; R9 open. Guard (rule v1.2 step 3) unchanged, question closed (S108-L). No rule v1.3. Not approved: p3b2 job, v_gex2_* views, Board tiles on V2.",
+  "files_changed_on_main_in_session": {
+    "compute_gamma_metrics_local.py": "b9ecffa: three insertions calling gamma_v2_writer.write_v2_bounded after the V1 writes; prints gamma_v2_status=<status> per run. sha256 starts 68316364. LIVE on the box from 2026-11-28 with MERDIAN_GAMMA_V2 unset.",
+    "gamma_v2_writer.py": "cee6654: write_v2_bounded (daemon thread, join with MERDIAN_GAMMA_V2_TIMEOUT_S, default 10 s; returns TIMEOUT or THREAD_ERROR). sha256 starts b93ff77e.",
+    "scripts/gamma_v2_writer_hook_patch.py": "cee6654: calls write_v2_bounded.",
+    "tests/test_gamma_v2_hook_isolation.py": "cee6654, new: check 1 on 486 golden runs, check 7 fault cases, 4 mutants.",
+    "tests/test_gamma_v2_hook_patch_roundtrip.py": "cee6654, new: patch apply and revert byte-identical, LF and CRLF."
+  },
+  "supabase": {
+    "gex_run_v2": "19,224 runs, 2026-05-25 -> 2026-11-26, all v2-1.2-gss (26 Nov written 2026-11-27 and kept, S108-B). Live rows will carry v2-1.2 from the first cycle after stage two.",
+    "gex_strike_v2": "2,679,771 + 32,934 strike rows (sum 2,712,705 is arithmetic, not a count).",
+    "p3b2_invariant_checks": "D1 planted-fault check run on production 2026-11-27 18:28 IST inside a transaction and rolled back: 7 of 7. No job.",
+    "futures_oi_1m": "CREATED 2026-11-29 ~15:20 IST by the operator for the futures-OI lane (sql/2026-11-30_futoi_futures_oi_1m.sql, 1a91342 on branch foi/live-ingest). RLS on. Writer role futoi_w; readers merdian_ro, service_role. Empty at this close.",
+    "role_futoi_w": "CREATED 2026-11-29. LOGIN, connection limit 1, statement_timeout 15 s, idle_in_transaction_session_timeout 10 s; INSERT/UPDATE/SELECT on futures_oi_1m for the current IST trading day only.",
+    "data_contracts": "+2 rows: futures_oi_1m:NIFTY, futures_oi_1m:SENSEX (tier 3, cadence 1, freshness 5, session_end_ist NULL)."
+  },
+  "production_box": {
+    "instance": "i-0878c118835386ec2, eu-north-1, EIP 13.63.27.85; t3.medium from 2026-11-28 (was t3.small); kernel 6.8.0-1070-aws; fallback image ami-0fdc2f922a5f874e4.",
+    "deploy_tree": "~/meridian-engine at b24ff39 from 2026-11-28 (was 0b9aa10, TD-S108-NEW-1).",
+    "market_hours_rule": "S108-J, from 2026-11-30: reads, git and ulimit -v jobs allowed 08:30-15:40 IST; fixture suite, backfills, replays not, until a measured session. CLAUDE.md rule 23 annotated.",
+    "mumbai_move": "planned, box only, not started: docs/research/s108/engine_box_move_plan_stockholm_to_mumbai_2026-11-28.md."
+  },
+  "studies": {
+    "vendor_greeks": "prereg sha256 1419b1e5...c0de5, frozen 2026-11-27 18:35 IST; 9 statements, run once, no amendment; gate passed P1-P4 both symbols; (a) insufficient 12 of 12 cells; (b) NIFTY depends on the convention, no verdict. docs/research/s108/engine_result_vendor_greeks_2026-11-29.md.",
+    "guard_sensitivity": "prereg sha256 ff2784ba...9d1a, frozen 2026-11-29 14:49 IST; 7 statements, run once, no amendment; C1-C5 pass on 19,224 runs; not material on NIFTY and SENSEX against no guard, gamma x spot > 1.2 and > 4.0. docs/research/s108/engine_result_guard_sensitivity_2026-11-29.md."
+  },
+  "tds": "TDs_NEW=7: TD-S108-NEW-1 (deploy tree behind main, S2), -2 (unbooted kernels, S3), -3 (NIFTY far-leg IV outside 1-100, S3 VERIFY), -4 (expiry-day post-close runs in latest-run views, S3 DECIDE), -5 (default ACL / service_role write, S2 VERIFY), -6 (no monitor for the futures-OI writer, S3), -7 (throwaway clones and image, S4). TDs_CLOSED=0. TD-PIN2-NEW-12 resized, stays open pending a measured session.",
+  "assumption_register": "D.63, 11 rows. D.61.2 stands unedited.",
+  "enhancement_register": "No new id (next free ENH-151). ENH-150 updated by a dated table and its index row.",
+  "decision_index": "ADRs_NEW=0, ADRs_AMENDED=0; ADR-033 status row annotated ACCEPTED; next-free ADR-034+.",
+  "rulings": "S108-A...O, docs/research/s108/rulings_s108.md.",
+  "claude_md": "v1.81. Rule 23 annotated (S108-J). No other rule changed.",
+  "tracker": "v2.24, no section 2.2 row moved.",
+  "streams": "v0.4: lane rows engine, FOI, PIN; objects row FOI; X2, X9, X11, X12 updated; X13 added.",
+  "open": [
+    "Stage-one check Mon 2026-11-30 after 15:40 IST; stage two after 16:30 IST (operator appends MERDIAN_GAMMA_V2=1 to the engine .env).",
+    "Checks 3 and 4 after the first live V2 day (Tue 2026-12-01): per-view fingerprint against docs/research/s108/step11/R2_view_fingerprint_BEFORE_2026-11-27.json, V1 checker rows, p3b2_sweep on live rows.",
+    "Step 12 design (views, near-zero flag, expiry day after 15:30): not approved to build.",
+    "Second ruling on CPU-heavy box jobs after a measured session.",
+    "Mumbai move: operator's four items, then a weekend.",
+    "TD-S107-NEW-6 read not returned; TD-S107-NEW-2 data_contracts rows for the V2 tables."
+  ],
+  "process": "The engine chat cannot push and the operator runs git (S108-E). The close was built in a read-only clone and handed over as a git bundle of branch engine/s108-close. Every production SQL statement of the session was run once by the operator after a scratch rehearsal; none was amended."
+}

@@ -168,7 +168,7 @@ Sortable table of all 122 IDs. For full detail see Part 4.
 | ENH-147 | Post-parity Candidate B — multi-timeframe leverage context (S89 track Q3) | context | **PROPOSED (minted S103 close, 2026-11-01; owed since the S89 close)** — gate "post-parity"; research only in parallel with Q1, display-only until a holdout passes; ADR-018 scrape governance; H1–H3 pre-registered; overlap check ENH-115 / ENH-116 owed. Same record limit as ENH-146. |
 | ENH-148 | Marketview data-path latency — HTTP/2, then the Supabase project in Mumbai (`ap-south-1`) | infrastructure | **PROPOSED (minted S104 close, 2026-11-04);** step 1 (HTTP/2) ready, step 2 (region migration) needs a ruling and a plan |
 | ENH-149 | Gross pin — `v_gex_strike_rank_gross` (revision 3) and the Board Pin on it through `v_gex_pin_gross`; the earlier pin shown as "Net peak" | 1 | **LIVE** — view applied 2026-11-23, wrapper applied and Board Pin switched 2026-11-25 (Marketview `d7642c2`); id allocated in intake I-002, body written at the S107 close |
-| ENH-150 | Gamma V2 beside V1 (ADR-033) — `merdian_compute/gamma_v2.py`, `gex_strike_v2`, `gex_run_v2`, `p3b2` checker | compute | **BUILT and BACKFILLED** (tables applied 2026-11-25; 19,050 runs backfilled 2026-11-25/26; minted S107 close); **live writer, `p3b2` job, `v_gex2_*` views and Board tiles NOT APPROVED** |
+| ENH-150 | Gamma V2 beside V1 (ADR-033) — `merdian_compute/gamma_v2.py`, `gex_strike_v2`, `gex_run_v2`, `p3b2` checker | compute | **BUILT and BACKFILLED** (tables applied 2026-11-25; 19,224 runs to 2026-11-26; minted S107 close); **ADR ACCEPTED 2026-11-29; live writer hook DEPLOYED with its flag OFF 2026-11-28 (stage one), stage two approved for 2026-11-30**; `p3b2` job, `v_gex2_*` views and Board tiles NOT APPROVED |
 | ENH-SDM | Structural Divergence Monitor (ADR-018 D4) | context | **PROPOSED** |
 
 ## Part 2 -- Active Work (not yet delivered or under monitoring)
@@ -4876,8 +4876,23 @@ operator's decision.
 
 **Status.** **BUILT and BACKFILLED; live writer, job, views and Board tiles NOT APPROVED.**
 
+**ENH-150, update at the S108 close (2026-11-29).** The block above is left as written on 2026-11-26.
+
+| Part | State on 2026-11-29 | Record |
+|---|---|---|
+| ADR-033 | **ACCEPTED** by the operator (S108-G), scope in ADR §10 | `docs/research/s108/rulings_s108.md` |
+| The gate's eight checks | 2, 5, 6 closed on production (27 Nov: identity read; D1 planted faults 7 of 7; kill at 45 s, recovery to 174 runs and 32,934 strike rows exactly, second `--apply` writes nothing). 1, 7, 8 shown offline and on the box (Python 3.10.12): 486 of 486 golden runs identical with the hook on; fault cases; patch round trip. **3 and 4 close after a live V2 day** | `docs/research/s108/step11/` |
+| Live writer hook | **Stage one DEPLOYED 2026-11-28, flag off.** `write_v2_bounded` (10 s) in `gamma_v2_writer.py`; three insertions in `compute_gamma_metrics_local.py`; two tests added (`cee6654`, `b9ecffa`, PR #8 `b24ff39`). Stage two (`MERDIAN_GAMMA_V2=1` in the engine `.env`) approved for Mon 2026-11-30 evening; first V2 rows Tue 2026-12-01, stamp `v2-1.2` | S108-D |
+| Backfill | 26 Nov added and kept: **19,224 runs** | S108-B |
+| Source rule | Leg averaging accepted within 5 % of spot, in session, as a stopgap; **guard unchanged, question closed**; no v1.3 | S108-G, S108-L; two result records in `docs/research/s108/` |
+| `p3b2` job; `v_gex2_*` views; Board tiles | **Not approved.** Views not authored. Two design points wait: expiry day after 15:30 (TD-S108-NEW-4) and the near-zero flag (S108-M) | — |
+
+**Status.** **BUILT, BACKFILLED, hook deployed with its flag off; views and Board tiles NOT APPROVED.**
+
 *Part 13 (Sessions 98–103; written at the S103 close, 2026-11-01) — **Two new ENH ids minted: ENH-146** (post-parity Candidate A, the 1-minute re-pricing pass) **and ENH-147** (post-parity Candidate B, MTF leverage context), both PROPOSED with gate "post-parity", checked free against highest ENH-145; owed since the S89 close (`claude/parity_dovetail_and_post_parity_plan_S89.md` §2: "At the S89 doc-close: mint ENH IDs for Candidates A and B"). The S89 detail document `claude/post_parity_candidates_S89.md` was deleted from project knowledge in the S104 prune on a mistaken identity with `docs/research/post_parity_candidates.md` (PPC-1 only); the blocks are written from the surviving summary (§D.57.16). No other id: S98–S103 shipped fixes and views under existing ids (`v_close_print` is R20 / TD-S97-NEW-13 maintenance; the `_1pct` wrappers are ADR-032 D1). Rulings `docs/research/s92_parity/rulings_s103.md`.*
 
 *Part 14 (Session 104; written at the S104 close, 2026-11-04) — **One new ENH id minted: ENH-148** (Marketview data-path latency: HTTP/2, then the Supabase project in Mumbai), PROPOSED, checked free against highest ENH-147; filed by TD-S104-NEW-1 after the anon-exposure plug (`docs/decisions/CASE-2026-11-03-marketview-anon-key-exposure.md`).*
 
 *Part 15 (Session 107; written at the S107 close, 2026-11-26) — **Two ENH bodies written: ENH-149** (gross pin and the Board Pin on it; LIVE; the id was allocated in intake I-002 on 2026-11-23) **and ENH-150** (gamma V2 beside V1, ADR-033; BUILT and BACKFILLED, live writer not approved; minted here, checked free against highest ENH-149). **ENH-125 and ENH-122 are not edited:** each describes a net quantity and says so; the Board shows that quantity as "Net peak" from 2026-11-25 (cross-reference in ENH-149; intake I-002 row 17). ENH-131 (the repriced flip) is labelled "experimental" on the Board; its leg filter is TD-PIN3-NEW-2. Rulings `docs/research/s107/rulings_s107.md`.*
+
+*Part 16 (Session 108; written at the S108 close, 2026-11-29) — **No new ENH id minted** (next free ENH-151). **ENH-150 updated** by a dated table after its block and in its index row: ADR-033 ACCEPTED with scope; the V2 writer hook deployed with its flag off; the guard question closed on a pre-registered study. ENH-149 is not edited. The futures-OI lane's live writer (`futures_oi_1m`, applied 2026-11-29) gets its ENH id at the intake of that lane's close. Rulings `docs/research/s108/rulings_s108.md`.*

@@ -1,0 +1,2 @@
+
+*Part 16 (Session 108; written at the S108 close, 2026-11-29) — **No new ENH id minted** (next free ENH-151). **ENH-150 updated** by a dated table after its block and in its index row: ADR-033 ACCEPTED with scope; the V2 writer hook deployed with its flag off; the guard question closed on a pre-registered study. ENH-149 is not edited. The futures-OI lane's live writer (`futures_oi_1m`, applied 2026-11-29) gets its ENH id at the intake of that lane's close. Rulings `docs/research/s108/rulings_s108.md`.*

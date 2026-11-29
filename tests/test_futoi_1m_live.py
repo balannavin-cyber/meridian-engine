@@ -599,14 +599,42 @@ def g_live_gate_env():
             bad.append("test setup error: gate_env_fn was never called for a genuine live session")
 
         # both keys present: os.environ holds them BEFORE core.execution_log is first imported.
+        # With real creds present (even fake-but-present ones), core.trading_calendar_gate's own
+        # is_trading_day_today() takes the requests.get branch instead of its own no-creds fail-open
+        # -- so this guard, left unstubbed, sends a real DNS/HTTP attempt to "example.invalid" on
+        # every run. Stubbing requests.get (not is_trading_day_today) keeps the assertion meaningful:
+        # the fake is only reachable if _creds() actually resolved non-empty values from the env this
+        # guard just set, so a stub call recorded here is itself evidence the creds path was taken.
+        import requests as _requests_mod
+
+        gate_calls = []
+
+        class _FakeGateResponse:
+            status_code = 200
+
+            def json(self):
+                return [{"is_open": True, "open_time": "09:15:00"}]
+
+        def _fake_requests_get(url, headers=None, params=None, timeout=None):
+            gate_calls.append((url, params))
+            return _FakeGateResponse()
+
         ok_path = os.path.join(d, "ok.env")
         _write_text(ok_path, "SUPABASE_URL=https://example.invalid\nSUPABASE_SERVICE_ROLE_KEY=dummy-not-real\n")
         saved = {k: os.environ.pop(k, None) for k in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY")}
         try:
             probe2 = FakeDhanTransport([])
-            with import_order_probe("core.execution_log") as records:
-                cli.main(["live", "--out", d, "--max-grid-points", "0"], env={cli.ENABLED_ENV: "1"},
-                          dhan=probe2, gate_env_fn=make_gate_env_fn(ok_path))
+            with patched_attr(_requests_mod, "get", _fake_requests_get):
+                with import_order_probe("core.execution_log") as records:
+                    cli.main(["live", "--out", d, "--max-grid-points", "0"], env={cli.ENABLED_ENV: "1"},
+                              dhan=probe2, gate_env_fn=make_gate_env_fn(ok_path))
+            if not gate_calls:
+                bad.append("the calendar gate never reached requests.get with the creds set -- either "
+                           "it short-circuited before the gate, or it took the no-creds fail-open "
+                           "branch instead of the real-creds branch this sub-case means to exercise")
+            elif not any("example.invalid" in (url or "") for url, _params in gate_calls):
+                bad.append("requests.get was called, but not with the example.invalid URL this "
+                           "sub-case set: %r" % gate_calls)
             if not records:
                 bad.append("core.execution_log was never imported during this run_day (ordering cannot be checked)")
             else:
@@ -914,6 +942,204 @@ def g_live_verdict_read():
     return True, "count_today/distinct_ltp retry once then raise; a mid-session read failure degrades the heartbeat without crashing; _finalize_verdict reports verdict_read_failed"
 
 
+# ------------------------------------------------------------------------------------------- live-verdict-read-fail-keeps-day-open (G2d item 1)
+
+def g_live_verdict_read_fail_keeps_day_open():
+    """live-verdict-read-fail-keeps-day-open: a verdict-read failure does NOT set
+    verdict_written=True -- it records verdict_read_failed_at and returns 4, so a LATER restart
+    (the orphan path) tries again instead of the day being permanently unverdicted. Mutant
+    READ-FAIL-CLOSES-DAY: verdict_written set True on a read failure."""
+    from services.futoi import live, runner
+
+    bad = []
+
+    class _FailingSink:
+        def __init__(self):
+            self.table = types.SimpleNamespace(distinct_ltp=lambda sym, rank: 5)
+
+        def count_today(self):
+            raise live.VerdictReadFailed("statement_timeout")
+
+    class _HealthySink:
+        def __init__(self):
+            self.table = types.SimpleNamespace(distinct_ltp=lambda sym, rank: 5)
+
+        def count_today(self):
+            return 0
+
+    with tmp_out_dir() as out:
+        day_dir = os.path.join(out, "2026-11-29")
+        os.makedirs(day_dir, exist_ok=True)
+        full_attempted = "%095x" % ((1 << runner.G_GRID_POINTS) - 1)
+        _write_text(os.path.join(day_dir, "counters.json"), json.dumps(
+            {"day": "2026-11-29", "G": runner.G_GRID_POINTS, "C": 4, "verdict_written": False,
+             "instances": [{"instance_id": str(uuid.uuid4()), "attempted": full_attempted,
+                             "no_response": "0" * 95, "b": 0, "l": 0}]}))
+
+        rc1 = runner.run_day("2026-11-29", dhan=_CountingDhan(), sink_factory=lambda: _FailingSink(),
+                              out=out, clock="sim", db_write=True)
+        counters_after_1 = _runner_read_json(os.path.join(day_dir, "counters.json"))
+        if rc1 != 4:
+            bad.append("first finalize (read failure) returned rc=%r, want 4" % rc1)
+        if not counters_after_1 or counters_after_1.get("verdict_written"):
+            bad.append("verdict_written was set True after a READ failure (READ-FAIL-CLOSES-DAY)")
+        if not counters_after_1 or "verdict_read_failed_at" not in counters_after_1:
+            bad.append("counters.json has no verdict_read_failed_at after a read failure")
+
+        probe2 = _CountingDhan()
+        rc2 = runner.run_day("2026-11-29", dhan=probe2, sink_factory=lambda: _HealthySink(), out=out,
+                              clock="sim", db_write=True)
+        counters_after_2 = _runner_read_json(os.path.join(day_dir, "counters.json"))
+    if probe2.calls:
+        bad.append("%d Dhan call(s) made on the second (orphan) start, want 0" % probe2.calls)
+    if not counters_after_2 or not counters_after_2.get("verdict_written"):
+        bad.append("verdict_written was still False after a SECOND start with healthy reads (the "
+                   "orphan path never re-tried) (READ-FAIL-CLOSES-DAY)")
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, "a verdict-read failure keeps the day open (verdict_written stays False); a later restart with healthy reads writes the verdict, with zero Dhan calls"
+
+
+# ------------------------------------------------------------------------------------------- live-ledger-lifecycle (G2d item 2)
+
+class _FakeLedger:
+    def __init__(self):
+        self.record_write_calls = []
+        self.complete_calls = 0
+        self.exit_with_reason_calls = []
+
+    def record_write(self, table, n):
+        self.record_write_calls.append((table, n))
+
+    def set_symbol(self, *a, **kw):
+        pass
+
+    def set_run_id(self, *a, **kw):
+        pass
+
+    def complete(self, *a, **kw):
+        self.complete_calls += 1
+        return 0
+
+    def exit_with_reason(self, reason, exit_code=0, notes=None, error_message=None):
+        self.exit_with_reason_calls.append((reason, exit_code, error_message))
+        return exit_code
+
+
+def _varied_x1_body(i):
+    """A real X1 body with the NIFTY/SENSEX rank-1 last_price cycled through 6 values, so a FULL
+    simulated day gives distinct_ltp >= 5 for both symbols (clause 6) and the verdict can actually
+    PASS -- needed to observe ledger.complete() rather than exit_with_reason()."""
+    b = json.loads(json.dumps(json.loads(load_fixtures()["X1"]["raw_text"])))
+    b["data"]["NSE_FNO"]["58875"]["last_price"] = 100 + (i % 6)
+    b["data"]["BSE_FNO"]["1145756"]["last_price"] = 200 + (i % 6)
+    return json.dumps(b)
+
+
+def g_live_ledger_lifecycle():
+    """live-ledger-lifecycle: the ledger's RUNNING row (inserted at core.execution_log.ExecutionLog
+    construction) is closed EXACTLY ONCE on every exit path reached after construction --
+    complete() on a passing verdict, exit_with_reason() with a mapped reason otherwise -- and
+    ledger.record_write is invoked after every successful send, with n = the rows in that send. A
+    ledger call that itself raises never changes the exit code. Mutants LEDGER-NEVER-CLOSED (the
+    closing call removed), LEDGER-CLOSED-TWICE (closed from two paths), LEDGER-WRITES-NOT-RECORDED
+    (record_write never called, or called with the wrong n), LEDGER-ERROR-MESSAGE-LEAKS (str(exc)
+    used instead of the exception's class name)."""
+    from services.futoi import runner
+
+    bad = []
+
+    # 1. A normal, FULL sim day (377 points, varied ltp so clause 6 passes) must close exactly
+    # once, via complete(), with rc=0; record_write's total must equal every row actually sent.
+    ledger1 = _FakeLedger()
+    dhan1 = FakeDhanTransport([{"http_status": 200, "body": _varied_x1_body(i)} for i in range(377)])
+    sink1 = FakeWriteSink()
+    with tmp_out_dir() as out1:
+        rc1 = runner.run_day("2026-11-28", dhan=dhan1, sink_factory=lambda: sink1, out=out1,
+                              clock="sim", db_write=True,
+                              ledger_factory=lambda expected_writes=None: ledger1)
+        table_count_1 = sink1.table.count()
+    closes1 = ledger1.complete_calls + len(ledger1.exit_with_reason_calls)
+    if closes1 != 1:
+        bad.append("a full sim day produced %d closing call(s), want exactly 1 "
+                   "(LEDGER-NEVER-CLOSED/LEDGER-CLOSED-TWICE)" % closes1)
+    if rc1 != 0 or ledger1.complete_calls != 1:
+        bad.append("a passing day's close was rc=%r (complete_calls=%d, exit_with_reason=%r), "
+                   "want complete() once and rc=0" % (rc1, ledger1.complete_calls, ledger1.exit_with_reason_calls))
+    sent_total = sum(n for _t, n in ledger1.record_write_calls)
+    if sent_total != table_count_1:
+        bad.append("record_write totalled %d, want %d (= the table's real row count) "
+                   "(LEDGER-WRITES-NOT-RECORDED)" % (sent_total, table_count_1))
+
+    # 2. RSS cap: exactly one exit_with_reason, exit 3, no complete().
+    ledger2 = _FakeLedger()
+    dhan2 = FakeDhanTransport([{"http_status": 200, "body": None}] * 2)
+    with tmp_out_dir() as out2:
+        rc2 = runner.run_day("2026-11-28", dhan=dhan2, out=out2, clock="sim", max_grid_points=2,
+                              rss_cap_mb=0.001, ledger_factory=lambda expected_writes=None: ledger2)
+    if rc2 != 3:
+        bad.append("rss cap returned rc=%r, want 3" % rc2)
+    if ledger2.complete_calls != 0 or len(ledger2.exit_with_reason_calls) != 1:
+        bad.append("rss cap produced complete_calls=%d, exit_with_reason=%d, want 0 and 1 "
+                   "(LEDGER-NEVER-CLOSED/LEDGER-CLOSED-TWICE)" % (
+                       ledger2.complete_calls, len(ledger2.exit_with_reason_calls)))
+
+    # 3. An unexpected exception mid-loop (triggered OUTSIDE the per-point dhan-call try/except, via
+    # cred_reader -- a genuinely unhandled bug, not a classified Dhan fault): exactly one
+    # exit_with_reason, carrying ONLY the exception's class name (never str(exc)), then a re-raise
+    # (so systemd sees exit 1).
+    ledger3 = _FakeLedger()
+    secret_text = "live-ledger-lifecycle-secret-marker-5k2"
+
+    def raising_cred_reader():
+        raise KeyError(secret_text)
+
+    dhan3 = FakeDhanTransport([{"http_status": 200, "body": None}] * 2)
+    raised = []
+    with tmp_out_dir() as out3:
+        try:
+            runner.run_day("2026-11-28", dhan=dhan3, out=out3, clock="sim", max_grid_points=2,
+                            cred_reader=raising_cred_reader,
+                            ledger_factory=lambda expected_writes=None: ledger3)
+        except KeyError as exc:
+            raised.append(exc)
+    if not raised:
+        bad.append("an unexpected exception did not propagate (no re-raise)")
+    if ledger3.complete_calls != 0 or len(ledger3.exit_with_reason_calls) != 1:
+        bad.append("an unexpected exception produced complete_calls=%d, exit_with_reason=%d, "
+                   "want 0 and 1" % (ledger3.complete_calls, len(ledger3.exit_with_reason_calls)))
+    elif ledger3.exit_with_reason_calls:
+        reason3, _code3, msg3 = ledger3.exit_with_reason_calls[0]
+        if secret_text in str(msg3) or secret_text in str(reason3):
+            bad.append("the exception's own text leaked into the ledger close: %r "
+                       "(LEDGER-ERROR-MESSAGE-LEAKS)" % (msg3,))
+        if msg3 != "KeyError":
+            bad.append("error_message was %r, want the bare class name 'KeyError' "
+                       "(LEDGER-ERROR-MESSAGE-LEAKS)" % msg3)
+
+    # 4. A ledger whose complete() raises must still exit 0 -- the exit code is decided before the
+    # ledger is consulted, never changed by it.
+    class _RaisingCompleteLedger(_FakeLedger):
+        def complete(self, *a, **kw):
+            self.complete_calls += 1
+            raise RuntimeError("ledger backend down")
+
+    ledger4 = _RaisingCompleteLedger()
+    dhan4 = FakeDhanTransport([{"http_status": 200, "body": _varied_x1_body(i)} for i in range(377)])
+    sink4 = FakeWriteSink()
+    with tmp_out_dir() as out4:
+        rc4 = runner.run_day("2026-11-28", dhan=dhan4, sink_factory=lambda: sink4, out=out4,
+                              clock="sim", db_write=True,
+                              ledger_factory=lambda expected_writes=None: ledger4)
+    if rc4 != 0:
+        bad.append("a ledger whose complete() raises changed the exit code to %r, want 0" % rc4)
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, "the ledger closes exactly once on every exit path, record_write totals match real sends, no error text leaks, and a raising ledger never changes the exit code"
+
+
 # ------------------------------------------------------------------------------------------- live-no-secrets
 
 _SECRET_VALUE_RE = re.compile(r"(?i)(token|password|access-token)['\"]?\s*[:=]\s*['\"][^'\"]{4,}")
@@ -963,6 +1189,8 @@ GUARDS = [
     ("live-scripmaster-expired", g_live_scripmaster_expired),
     ("live-orphan-verdict", g_live_orphan_verdict),
     ("live-verdict-read", g_live_verdict_read),
+    ("live-verdict-read-fail-keeps-day-open", g_live_verdict_read_fail_keeps_day_open),
+    ("live-ledger-lifecycle", g_live_ledger_lifecycle),
     ("live-no-secrets", g_live_no_secrets),
 ]
 

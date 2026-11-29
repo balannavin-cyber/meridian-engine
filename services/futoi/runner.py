@@ -403,6 +403,12 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
         # one is configured, so rows_written/distinct_ltp come from the table -- not a trivial pass
         # that never actually looked. No Dhan call happens either way (this path never reaches the
         # per-grid-point loop).
+        #
+        # No ledger is constructed on this path (G2d item 2): this branch runs only when every grid
+        # point was already attempted by an EARLIER instance (or the real clock is past 15:40:30),
+        # so there is no new session for a RUNNING row to describe -- the ledger row for the day
+        # already belongs to whichever instance reached the grid, and _close_ledger below is never
+        # called because _finalize_verdict's own ledger=None default applies.
         orphan_sink = sink_factory() if (db_write and sink_factory) else None
         return _finalize_verdict(out, day_dir, counters_path, counters, contracts_resolved,
                                   sink=orphan_sink)
@@ -430,14 +436,28 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
         sc_passed, sc_reason = startup_check_fn(out, env or {})
         if not sc_passed:
             _write_heartbeat(day_dir, day_iso, "error", None, contracts_resolved, 0, 0, reason=sc_reason)
-            try:
-                ledger.exit_with_reason("DEPENDENCY_MISSING", exit_code=2, error_message=sc_reason)
-            except Exception:  # noqa: BLE001 -- the ledger must never break the refusal itself
-                pass
+            _close_ledger(ledger, "DEPENDENCY_MISSING", 2, error_message=sc_reason)
             return 2
 
-    flat = _resolved_flat(resolved)
+    try:
+        return _run_grid(day_iso, dhan, out, day_dir, counters_path, counters, resolved,
+                          contracts_resolved, max_grid_points, db_write, kill_after, resume_from,
+                          on_event, cred_reader, sink, clock, clock_impl, rss_cap_mb, G, gp_list,
+                          union_before, ledger)
+    except Exception as exc:  # noqa: BLE001 -- the ONE unexpected-exception close, then re-raise
+        _close_ledger(ledger, "CRASH", 1, error_message=type(exc).__name__)
+        raise
 
+
+def _run_grid(day_iso, dhan, out, day_dir, counters_path, counters, resolved, contracts_resolved,
+              max_grid_points, db_write, kill_after, resume_from, on_event, cred_reader, sink,
+              clock, clock_impl, rss_cap_mb, G, gp_list, union_before, ledger):
+    """The per-grid-point loop + kill_after test-shortcut + end-of-grid finalize, extracted from
+    run_day so that run_day's ONE `except Exception` (G2d item 2, the unexpected-exception close)
+    wraps this entire body without needing to re-indent it under a try. Every return path here is
+    reached from run_day's own try/except, so a ledger invocation that raises inside _close_ledger
+    can never be mistaken for a NEW unexpected exception (it swallows its own)."""
+    flat = _resolved_flat(resolved)
     start_idx = gp_list.index(resume_from) if resume_from else 0
     instance_id = str(uuid.uuid4())
     attempted, no_response = set(), set()
@@ -499,6 +519,7 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
             break
         if rss_cap_mb is not None and _current_rss_mb() > rss_cap_mb:
             persist()
+            _close_ledger(ledger, "DATA_ERROR", 3, error_message="rss_cap_exceeded")
             return 3
         gp = gp_list[idx]
 
@@ -549,6 +570,10 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
                     if on_event:
                         on_event("db_sent", gp)
                     rows_written_session += len(rows_for_point)
+                    try:
+                        ledger.record_write("futures_oi_1m", len(rows_for_point))
+                    except Exception:  # noqa: BLE001 -- the ledger must never break the writer
+                        pass
                     consecutive_db_skip = 0
                 else:
                     if cat in dbwrite.SKIP_TIER.values():
@@ -557,23 +582,25 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
                             dbwrite.write_latch(out, reason=cat, category="db_stop", at=gp,
                                                  day=day_iso)
                             persist()
+                            _close_ledger(ledger, "DATA_ERROR", 4, error_message=cat)
                             return 4
                     else:
                         dbwrite.write_latch(out, reason=cat, category="db_stop", at=gp,
                                              day=day_iso)
                         persist()
+                        _close_ledger(ledger, "DATA_ERROR", 4, error_message=cat)
                         return 4
         elif cls in quote_source.AUTH_CLASSES:
             no_response.add(idx)
             consecutive_transient = 0
             consecutive_auth += 1
             if consecutive_auth >= MAX_CONSECUTIVE_DHAN_AUTH:
-                from services.futoi import dbwrite as _dbw
                 sentinel = os.path.join(day_dir, "DHAN_AUTH_STOPPED")
                 with open(sentinel, "w", encoding="utf-8") as fh:
                     fh.write("dhan_auth_stopped\n")
                 hb_reason = "dhan_auth_stopped"
                 persist()
+                _close_ledger(ledger, "DATA_ERROR", 4, error_message="dhan_auth_stopped")
                 return 4
         else:
             no_response.add(idx)
@@ -588,11 +615,29 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
     new_union = union_before | _bits_to_int(attempted)
     now_max_idx = new_union.bit_length() - 1 if new_union else -1
     if now_max_idx >= G - 1 and not counters.get("verdict_written"):
-        return _finalize_verdict(out, day_dir, counters_path, counters, contracts_resolved, sink)
+        return _finalize_verdict(out, day_dir, counters_path, counters, contracts_resolved, sink,
+                                  ledger=ledger)
     return 0
 
 
-def _finalize_verdict(out, day_dir, counters_path, counters, contracts_resolved, sink):
+def _close_ledger(ledger, reason, exit_code, error_message=None):
+    """Closes the ledger row exactly once, from whichever single site reaches it (each return path
+    in run_day invokes this at most once, by construction -- no shared flag needed). `ledger=None`
+    (the orphan/exhausted path, which constructs no ledger at all -- see run_day) is a no-op. A
+    ledger invocation that itself raises is swallowed here: it must never change the exit code the
+    caller already decided on (G2d item 2)."""
+    if ledger is None:
+        return
+    try:
+        if reason == "SUCCESS" and exit_code == 0:
+            ledger.complete()
+        else:
+            ledger.exit_with_reason(reason, exit_code=exit_code, error_message=error_message)
+    except Exception:  # noqa: BLE001 -- the ledger must never change what already happened
+        pass
+
+
+def _finalize_verdict(out, day_dir, counters_path, counters, contracts_resolved, sink, ledger=None):
     latch_present = dbwrite.read_latch(out) is not None
     sentinel_present = os.path.isfile(os.path.join(day_dir, "DHAN_AUTH_STOPPED"))
     if sink is not None:
@@ -601,13 +646,17 @@ def _finalize_verdict(out, day_dir, counters_path, counters, contracts_resolved,
             distinct_ltp = {sym: sink.table.distinct_ltp(sym, 1) for sym, n in contracts_resolved.items()
                             if n > 0}
         except Exception as exc:  # noqa: BLE001 -- a read failure IS the verdict here, not a crash
-            # Distinct from row_count_mismatch (a genuinely short/frozen day): the table could not
-            # be read at all, twice, so there is no verdict to compute -- never a silent 0.
-            counters["verdict_written"] = True
+            # G2d item 1 (READ-FAIL-CLOSES-DAY): do NOT set verdict_written=True -- a read failure
+            # is not a verdict, it is "we don't know yet." verdict_read_failed_at records that this
+            # was tried and failed, so a LATER restart (the orphan path) tries again instead of the
+            # day being permanently unverdicted. Distinct from row_count_mismatch (a genuinely
+            # short/frozen day, which DOES set verdict_written -- that IS a verdict).
+            counters["verdict_read_failed_at"] = _now_utc_iso()
             _atomic_write_json(counters_path, counters)
             category = getattr(exc, "category", type(exc).__name__)
             _write_heartbeat(day_dir, counters.get("day", ""), "error", None, contracts_resolved, 0, 0,
                               reason="verdict_read_failed", rows_read_error=category)
+            _close_ledger(ledger, "DATA_ERROR", 4, error_message="verdict_read_failed:%s" % category)
             return 4
     else:
         # No sink at all (db_write=False, or an orphan-recovery start with no session run) means
@@ -621,4 +670,13 @@ def _finalize_verdict(out, day_dir, counters_path, counters, contracts_resolved,
                                             sentinel_present, contracts_resolved)
     counters["verdict_written"] = True
     _atomic_write_json(counters_path, counters)
+    if passed:
+        _close_ledger(ledger, "SUCCESS", 0)
+    else:
+        # Plan section 3.3: clause 3 (writer_stopped) is "the writer stopped" -> DATA_ERROR ->
+        # status MISSING; every other failing clause is "the day ran but the data looks wrong" ->
+        # SUCCESS with exit_code=4 -> status DEGRADED. The specific clause name is the diagnostic
+        # detail (error_message), not the ledger's own coarse reason.
+        ledger_reason = "DATA_ERROR" if reason == "writer_stopped" else "SUCCESS"
+        _close_ledger(ledger, ledger_reason, code, error_message=reason)
     return code

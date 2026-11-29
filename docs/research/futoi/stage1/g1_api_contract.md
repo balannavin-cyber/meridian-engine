@@ -50,6 +50,15 @@ def check(out: str, db_write: bool = True) -> int: ...
   process environment, so `--db-write`/DSN-popped behaviour is observable without ever touching real
   env vars. Flags consumed from `argv`: `"live"`, `"--day"`, `"--out"`, `"--db-write"`,
   `"--max-grid-points"` (test-only addition, below).
+- **`--day` is OPTIONAL and defaults to today in Asia/Kolkata (G2 fix).** `systemd`'s `ExecStart=`
+  cannot expand `%Y`/`%m`/`%d` strftime codes — those are literal percent-escapes in a unit file, not
+  a shell — so `futoi-1m.service.template`'s `ExecStart=` never passes `--day` at all; the live cron
+  invocation always relies on this default. **No guard exercises the default**: every `cli.main(...)`
+  call in `tests/test_futoi_1m.py` passes `"--day", "2026-11-28"` explicitly (verified by grep — five
+  call sites, all in `g_off`, all explicit). The default is implemented
+  (`services/futoi/cli.py`: `day_iso = args.day or datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()`)
+  but is **asserted, not proven** by G1/G2 — add to the running list in plan section 16 if this file
+  is revised again.
 - `--max-grid-points N` **(test-only addition)**: the plan's `live` subcommand runs a whole trading
   day (377 grid points); a guard needs to drive exactly 1-7 grid points without waiting out a full
   simulated session every time. Tested at `tests/test_futoi_1m.py:419-421` and throughout.
@@ -77,15 +86,22 @@ def block_to_row(block: dict, symbol: str, expiry_date: str, expiry_rank: int, s
 ```python
 SELECT_COLUMNS: tuple[str, ...]   # the 9 columns, section 6.2
 
+class CredentialModeRefused(Exception): ...   # services.futoi.contracts.CredentialModeRefused
+
 def resolve_from_rows(rows_by_symbol: dict, today_iso: str) -> dict:
     # {"NIFTY": [{"security_id", "expiry_date", "expiry_rank", "lot_size", "segment"}, ...], ...}
     ...
 
-def read_ro_credential(path: str) -> str: ...   # raises on a disallowed file mode (not 600/400)
+def read_ro_credential(path: str) -> str: ...
+    # raises contracts.CredentialModeRefused -- NAMED, never a bare Exception -- on a disallowed
+    # file mode (not 600/400).
 ```
 
 - `resolve_from_rows` is a **pure function over already-fetched rows** — the DB fetch itself and the
   "once per session" property are the runner's concern (`row_source`, below), not this function's.
+- `CredentialModeRefused` **(test-only addition, named at the G2 vacuous-pass fix)**: the X19 mode
+  check previously caught a bare `Exception` as "refused", which would also accept a wrong-kind crash
+  on an ALLOWED mode as a legitimate refusal. A named class closes that.
 
 ## `services/futoi/creds.py`
 

@@ -1,0 +1,13 @@
+# FOI Stage 1 timer (plan section 3.2). DRAFT -- not installed. On install (gate G11), the timer is
+# enabled last and only after `systemctl is-enabled futoi-1m.timer` is confirmed `disabled` right
+# after install; the first run is manual (G13).
+
+[Unit]
+Description=FOI Stage 1 capture_futures_oi_1m daily trigger
+
+[Timer]
+OnCalendar=Mon..Fri 09:10 Asia/Kolkata
+Persistent=no
+
+[Install]
+WantedBy=timers.target

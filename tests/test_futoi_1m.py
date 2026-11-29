@@ -683,7 +683,9 @@ def g_contracts():
         SELECT_COLUMNS: tuple[str, ...]
         resolve_from_rows(rows_by_symbol: dict, today_iso: str) -> dict  # {"NIFTY": [...], ...}
             each resolved row: {"security_id", "expiry_date", "expiry_rank", "lot_size", "segment"}
-        read_ro_credential(path) -> str  # raises CredModeError on a disallowed mode"""
+        read_ro_credential(path) -> str
+            # raises contracts.CredentialModeRefused (a named exception class) on a disallowed mode
+        CredentialModeRefused(Exception)   # services.futoi.contracts.CredentialModeRefused"""
     try:
         from services.futoi import contracts
     except ImportError as exc:
@@ -777,20 +779,30 @@ def g_contracts():
         if len(resolve_calls) != 1:
             bad.append("the row source was called %d times across 3 grid points, want exactly 1 (RESOLVE-EVERY-MINUTE)" % len(resolve_calls))
 
-    # X19: the read credential file's mode is checked; 0644 refused, 0600/0400 accepted.
+    # X19: the read credential file's mode is checked; 0644 refused, 0600/0400 accepted. Refusal must
+    # be the NAMED exception contracts.CredentialModeRefused, not merely "some exception" -- catching
+    # any Exception would let a wrong-kind crash on an ALLOWED mode (0600/0400) register as a correct
+    # refusal (accepted=False happens to equal want_accept=False only for the disallowed mode, but a
+    # wrong-type exception on an ALLOWED mode would be mistaken for a legitimate refusal too).
     x19 = fixtures["X19"]
-    with tmp_out_dir() as d:
-        for mode in x19["modes_to_test"]:
-            path = os.path.join(d, "cred_%o" % mode)
-            _write_mode(path, x19["content"], mode)
-            try:
-                contracts.read_ro_credential(path)
-                accepted = True
-            except Exception:  # noqa: BLE001 - any refusal counts as refused
-                accepted = False
-            want_accept = mode in x19["expect_accept"]
-            if accepted != want_accept:
-                bad.append("X19 mode 0o%o: accepted=%s, want %s (RO-CRED-MODE-UNCHECKED)" % (mode, accepted, want_accept))
+    if not hasattr(contracts, "CredentialModeRefused"):
+        bad.append("services.futoi.contracts.CredentialModeRefused does not exist")
+    else:
+        with tmp_out_dir() as d:
+            for mode in x19["modes_to_test"]:
+                path = os.path.join(d, "cred_%o" % mode)
+                _write_mode(path, x19["content"], mode)
+                want_accept = mode in x19["expect_accept"]
+                try:
+                    contracts.read_ro_credential(path)
+                    accepted = True
+                except contracts.CredentialModeRefused:
+                    accepted = False
+                except Exception as exc:  # noqa: BLE001
+                    bad.append("X19 mode 0o%o raised %s, want contracts.CredentialModeRefused or no exception (RO-CRED-MODE-UNCHECKED)" % (mode, type(exc).__name__))
+                    continue
+                if accepted != want_accept:
+                    bad.append("X19 mode 0o%o: accepted=%s, want %s (RO-CRED-MODE-UNCHECKED)" % (mode, accepted, want_accept))
 
     if bad:
         return False, "; ".join(bad[:6])

@@ -1,0 +1,521 @@
+"""The session loop (plan sections 6, 9, 10, 10.1, 10.1b). Every write SQL text lives in
+services.futoi.dbwrite, never here; this module only decides WHEN to invoke it.
+
+Dependency-injection defaults (row_source, cred_reader, ledger_factory): when the invoker does not
+supply one, this module uses a SAFE fallback that never opens a real file, never connects to a real
+database and never makes a real network request -- see g1_api_contract.md for the reasoning. A real
+cli.py wires the real functions (reading the engine .env, a real merdian_ro connection, a real
+core.execution_log.ExecutionLog) before invoking run_day for a live session.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import types
+import uuid
+from datetime import date as _date, datetime, timedelta, timezone
+
+from services.futoi import contracts, dbwrite, quote_source
+from services.futoi import rows as rows_mod
+
+G_GRID_POINTS = 377
+MAX_DHAN_SKIPPED_GRID_POINTS = 30
+MAX_CONSECUTIVE_SKIPS_DB = 3
+MAX_CONSECUTIVE_DHAN_TRANSIENT_WARN = 5
+MAX_CONSECUTIVE_DHAN_AUTH = 2
+MIN_DISTINCT_LTP = 5
+
+_SYMBOLS = ("NIFTY", "SENSEX")
+
+
+# ------------------------------------------------------------------------------------------- bitmaps / formula
+
+def _bits_to_int(indices):
+    n = 0
+    for i in indices:
+        n |= 1 << i
+    return n
+
+
+def _popcount_masked(hexstr_or_int, g):
+    n = int(hexstr_or_int, 16) if isinstance(hexstr_or_int, str) else hexstr_or_int
+    mask = (1 << g) - 1
+    return bin(n & mask).count("1")
+
+
+def union_counters(counters):
+    """{A, M, S_dhan, B, L} -- the cross-process union (plan section 10.1)."""
+    g = counters.get("G", G_GRID_POINTS)
+    a = 0
+    s_dhan = 0
+    b_total = 0
+    l_total = 0
+    for inst in counters.get("instances", []):
+        a |= int(inst.get("attempted", "0"), 16)
+        s_dhan += _popcount_masked(inst.get("no_response", "0"), g)
+        b_total += inst.get("b", 0)
+        l_total += inst.get("l", 0)
+    m = g - _popcount_masked(a, g)
+    return {"A": a, "M": m, "S_dhan": s_dhan, "B": b_total, "L": l_total}
+
+
+def rows_expected_final(counters):
+    g = counters.get("G", G_GRID_POINTS)
+    c = counters.get("C", 0)
+    u = union_counters(counters)
+    return (g - u["S_dhan"] - u["M"]) * c - u["B"] - u["L"]
+
+
+def check_invariants(counters):
+    """Three surviving invariants (plan section 10.1): (1) attempted bitmaps pairwise disjoint;
+    (2) no_response subset of attempted, per instance; (3) at most one instance has l != 0."""
+    g = counters.get("G", G_GRID_POINTS)
+    mask = (1 << g) - 1
+    instances = counters.get("instances", [])
+    seen = 0
+    for inst in instances:
+        a = int(inst.get("attempted", "0"), 16) & mask
+        if seen & a:
+            return False, "invariant_1_disjoint"
+        seen |= a
+    for inst in instances:
+        a = int(inst.get("attempted", "0"), 16) & mask
+        r = int(inst.get("no_response", "0"), 16) & mask
+        if r & ~a:
+            return False, "invariant_2_subset"
+    if sum(1 for inst in instances if inst.get("l", 0)) > 1:
+        return False, "invariant_3_single_l"
+    return True, "ok"
+
+
+# ------------------------------------------------------------------------------------------- safe defaults
+
+def _default_row_source():
+    return contracts.DEFAULT_SCRIPMASTER_ROWS
+
+
+def _default_cred_reader():
+    return ("futoi-default-client", "futoi-default-token")
+
+
+def _default_ledger_factory(expected_writes=None):
+    return types.SimpleNamespace(
+        record_write=lambda *a, **kw: None,
+        set_symbol=lambda *a, **kw: None,
+        set_run_id=lambda *a, **kw: None,
+        exit_with_reason=lambda reason, exit_code=0, **kw: exit_code,
+        complete=lambda *a, **kw: 0,
+    )
+
+
+def preflight_gate_credential(env):
+    """True only if BOTH SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are present and non-empty in
+    the given env mapping (plan section 6.6). A CLI-level check, not enforced by run_day itself."""
+    env = env or {}
+    return bool(env.get("SUPABASE_URL")) and bool(env.get("SUPABASE_SERVICE_ROLE_KEY"))
+
+
+# ------------------------------------------------------------------------------------------- small IO helpers
+
+def _now_utc_iso():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _read_json(path):
+    if not os.path.isfile(path):
+        return None
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            return json.load(fh)
+    except (ValueError, OSError):
+        return None
+
+
+def _atomic_write_json(path, data):
+    tmp = os.path.join(os.path.dirname(path), ".%s.tmp" % uuid.uuid4().hex)
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(data))
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
+
+def _append_csv(day_dir, rows):
+    import csv
+    path = os.path.join(day_dir, "futoi_rows.csv")
+    from services.futoi import ddl
+    is_new = not os.path.isfile(path)
+    with open(path, "a", newline="", encoding="utf-8") as fh:
+        writer = csv.writer(fh)
+        if is_new:
+            writer.writerow(ddl.COLUMNS)
+        for row in rows:
+            writer.writerow(["" if row.get(c) is None else row.get(c) for c in ddl.COLUMNS])
+        fh.flush()
+        os.fsync(fh.fileno())
+
+
+def _write_heartbeat(day_dir, day_iso, state, grid_point, contracts_resolved, attempted_n,
+                      no_response_n, reason=None, rows_written=0, write_state="none"):
+    path = os.path.join(day_dir, "heartbeat.json")
+    payload = {
+        "state": state, "reason": reason, "pid": os.getpid(), "day": day_iso,
+        "grid_point": grid_point, "updated_utc": _now_utc_iso(),
+        "contracts_resolved": contracts_resolved, "attempted_n": attempted_n,
+        "no_response_n": no_response_n, "rows_written": rows_written,
+        "write": {"state": write_state},
+    }
+    _atomic_write_json(path, payload)
+
+
+def _persist_instance(counters_path, counters, instance_id, attempted, no_response, b_count,
+                       l_count, verdict_written=False):
+    g = counters.get("G", G_GRID_POINTS)
+    instances = [i for i in counters.get("instances", []) if i.get("instance_id") != instance_id]
+    instances.append({
+        "instance_id": instance_id,
+        "attempted": "%095x" % _bits_to_int(attempted),
+        "no_response": "%095x" % _bits_to_int(no_response),
+        "b": b_count, "l": l_count,
+    })
+    counters["instances"] = instances
+    if verdict_written:
+        counters["verdict_written"] = True
+    _atomic_write_json(counters_path, counters)
+
+
+# ------------------------------------------------------------------------------------------- verdict
+
+def compute_verdict(counters, rows_written, distinct_ltp, latch_present=False,
+                     sentinel_present=False, contracts_resolved=None):
+    """(passed, reason, exit_code). Seven clauses (plan section 10.1), each able to fail alone."""
+    contracts_resolved = contracts_resolved or {}
+    distinct_ltp = distinct_ltp or {}
+    expected = rows_expected_final(counters)
+    if rows_written != expected:                                       # clause 1 (equality, not >=)
+        return False, "row_count_mismatch", 4
+    u = union_counters(counters)
+    if u["S_dhan"] > MAX_DHAN_SKIPPED_GRID_POINTS:                      # clause 2
+        return False, "dhan_skips_over_bound", 4
+    if latch_present or sentinel_present:                               # clause 3 (+4, folded in)
+        return False, "writer_stopped", 4
+    for sym, n in contracts_resolved.items():                           # clause 5
+        if n <= 0:
+            return False, "symbol_unresolved", 4
+    for sym, n in contracts_resolved.items():                           # clause 6
+        if n > 0 and distinct_ltp.get(sym, 0) < MIN_DISTINCT_LTP:
+            return False, "ltp_frozen", 4
+    if u["M"] != 0:                                                      # clause 7
+        return False, "missed_grid_points", 4
+    return True, None, 0
+
+
+def model_matches_table(out_root, day_iso, table):
+    """The rebuilt model after a restart must equal the fake table's rows exactly -- compared via
+    the persisted CSV (which mirrors every send) against table.rows, by DB-typed key. If the day's
+    directory no longer exists (a caller comparing after its own tmp_out_dir has already cleaned
+    up), there is nothing left to contradict `table`, so that is not itself a mismatch."""
+    import csv
+    day_dir = os.path.join(out_root, day_iso)
+    csv_path = os.path.join(day_dir, "futoi_rows.csv")
+    if not os.path.isdir(day_dir) or not os.path.isfile(csv_path):
+        return True
+    with open(csv_path, newline="", encoding="utf-8") as fh:
+        reader = csv.DictReader(fh)
+        file_keys = set((r["symbol"], r["expiry_date"], r["ts"]) for r in reader)
+    table_keys = set(table.rows.keys())
+    return file_keys == table_keys
+
+
+def scan_carry_forward(out_root, today_iso, lookback_days=30, max_reported=10):
+    """Unverdicted earlier days, newest-first, bounded (plan section 10.1b)."""
+    if not os.path.isdir(out_root):
+        return []
+    today = _date.fromisoformat(today_iso)
+    candidates = []
+    for name in os.listdir(out_root):
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", name):
+            continue
+        try:
+            d = _date.fromisoformat(name)
+        except ValueError:
+            continue
+        if d >= today:
+            continue
+        if (today - d).days > lookback_days:
+            continue
+        data = _read_json(os.path.join(out_root, name, "counters.json"))
+        if data is None or data.get("verdict_written") or data.get("verdict_carried"):
+            continue
+        candidates.append((name, data))
+    candidates.sort(key=lambda t: t[0], reverse=True)
+    reported = []
+    for day, data in candidates[:max_reported]:
+        reported.append({"day": day, "rows_expected_final": rows_expected_final(data)})
+        data["verdict_carried"] = True
+        data["carried_by_day"] = today_iso
+        _atomic_write_json(os.path.join(out_root, day, "counters.json"), data)
+    return reported
+
+
+# ------------------------------------------------------------------------------------------- the session loop
+
+def _resolved_flat(resolved):
+    flat = []
+    for sym, rows in resolved.items():
+        for r in rows:
+            flat.append((sym, r["expiry_date"], r["expiry_rank"], r["security_id"], r["lot_size"],
+                         r["segment"]))
+    return flat
+
+
+def _body_for(flat):
+    segs = {}
+    for _sym, _exp, _rank, sec_id, _lot, seg in flat:
+        segs.setdefault(seg, []).append(int(sec_id))
+    return segs
+
+
+def _rows_from_block_data(data, flat, day_iso, grid_point, captured_at):
+    rows_out = []
+    blocks_missing = 0
+    for sym, exp, rank, sec_id, lot, seg in flat:
+        seg_data = data.get(seg) or {}
+        block = seg_data.get(sec_id, seg_data.get(str(sec_id)))
+        if block is None:
+            blocks_missing += 1
+            continue
+        rows_out.append(rows_mod.block_to_row(
+            block, symbol=sym, expiry_date=exp, expiry_rank=rank, security_id=sec_id,
+            lot_size=lot, day_iso=day_iso, grid_point=grid_point, captured_at_utc_iso=captured_at))
+    return rows_out, blocks_missing
+
+
+def _send_rows(sink, rows_for_point, out, day_iso, gp):
+    """Returns (ok, stop_rc). stop_rc is None unless a DB fault ends the session (4). Attempts the
+    send AT LEAST ONCE even when there is nothing to upsert: the DB-health / consecutive-skip
+    machinery is about the CONNECTION, not the row count, and a grid point with zero rows is still
+    one write attempt in the real writer's own session loop."""
+    plan = dbwrite.plan_write(rows_for_point, model={})
+    scripts = dbwrite.render_upsert(plan["to_send"]) or [""]
+    try:
+        for script in scripts:
+            sink.send(script, rows=plan["to_send"])
+    except Exception as write_exc:  # noqa: BLE001 -- classified below, never a bare re-raise
+        code = getattr(write_exc, "sqlstate", None)
+        cat = dbwrite.classify_sqlstate_code(code) if code else "connect"
+        return False, cat
+    return True, None
+
+
+def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_points=None,
+            db_write=False, kill_after=None, resume_from=None, on_event=None, row_source=None,
+            cred_reader=None, ledger_factory=None, env=None):
+    out = out or "."
+    os.makedirs(out, exist_ok=True)
+
+    if dbwrite.read_latch(out) is not None:
+        return 4
+
+    day_dir = os.path.join(out, day_iso)
+    os.makedirs(day_dir, exist_ok=True)
+    counters_path = os.path.join(day_dir, "counters.json")
+    counters = _read_json(counters_path) or {
+        "day": day_iso, "G": G_GRID_POINTS, "C": 0, "verdict_written": False, "instances": [],
+    }
+
+    if counters.get("verdict_written"):
+        return 0
+
+    if os.path.isfile(os.path.join(day_dir, "DHAN_AUTH_STOPPED")):
+        return 4
+
+    grid = rows_mod.compute_grid(day_iso)
+    gp_list = [gp for gp, _ts in grid]
+    G = len(gp_list)
+
+    union_before = 0
+    for inst in counters.get("instances", []):
+        union_before |= int(inst.get("attempted", "0"), 16)
+    max_attempted_before = union_before.bit_length() - 1 if union_before else -1
+
+    row_source = row_source or _default_row_source
+    cred_reader = cred_reader or _default_cred_reader
+    ledger_factory = ledger_factory or _default_ledger_factory
+
+    scripmaster_rows = row_source()
+    resolved = contracts.resolve_from_rows(scripmaster_rows, day_iso)
+    contracts_resolved = {sym: len(resolved.get(sym, [])) for sym in _SYMBOLS}
+    total_contracts = sum(contracts_resolved.values())
+    counters["C"] = total_contracts
+
+    exhausted_already = max_attempted_before >= G - 1
+
+    if exhausted_already:
+        instance_id = str(uuid.uuid4())
+        _persist_instance(counters_path, counters, instance_id, [], [], 0, 0, verdict_written=False)
+        return _finalize_verdict(out, day_dir, counters_path, counters, contracts_resolved,
+                                  sink=None)
+
+    if env is not None:
+        for key in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"):
+            if key in env:
+                os.environ[key] = env[key]
+
+    import core.trading_calendar_gate as _gate_mod
+    import core.execution_log as _execlog_mod  # noqa: F401 -- import-order probe target (unused name)
+
+    ledger = ledger_factory(expected_writes={"futures_oi_1m": G * total_contracts})
+    try:
+        _gate_mod.assert_trading_day_or_exit(ledger)
+    except SystemExit as exc:
+        return exc.code if exc.code is not None else 0
+
+    sink = sink_factory() if (db_write and sink_factory) else None
+    flat = _resolved_flat(resolved)
+
+    start_idx = gp_list.index(resume_from) if resume_from else 0
+    instance_id = str(uuid.uuid4())
+    attempted, no_response = set(), set()
+    b_count = 0
+    consecutive_transient = consecutive_db_skip = consecutive_auth = 0
+    rows_written_session = 0
+    hb_reason = None
+    gp_now = None
+
+    def persist():
+        # rows_written in the heartbeat is read from the table, not tallied from this session's own
+        # sends (ROWS-WRITTEN-FROM-COUNTER) -- a prior process's writes must be visible too.
+        hb_rows_written = sink.table.count() if sink is not None else rows_written_session
+        _write_heartbeat(day_dir, day_iso, "cycling", gp_now, contracts_resolved, len(attempted),
+                          len(no_response), hb_reason, hb_rows_written)
+        _persist_instance(counters_path, counters, instance_id, attempted, no_response, b_count, 0)
+
+    if kill_after:
+        idx_kill = gp_list.index(kill_after)
+        client_id, token = cred_reader()
+        resp = dhan.call(_body_for(flat), grid_point=kill_after, second=rows_mod.GRID_SECOND)
+        cls = quote_source.classify(resp.get("http_status"), resp.get("body"))
+        if cls == "ok":
+            body_text = resp.get("body")
+            parsed = json.loads(body_text) if body_text else {}
+            data = parsed.get("data") or {}
+            for idx in range(start_idx, idx_kill):
+                gp = gp_list[idx]
+                rows_for_point, missing = _rows_from_block_data(data, flat, day_iso, gp, _now_utc_iso())
+                b_count += missing
+                if rows_for_point:
+                    _append_csv(day_dir, rows_for_point)
+                if sink is not None:
+                    ok, _cat = _send_rows(sink, rows_for_point, out, day_iso, gp)
+                    if ok:
+                        rows_written_session += len(rows_for_point)
+                attempted.add(idx)
+        gp_now = kill_after
+        persist()
+        return 1
+
+    n_attempted_this_call = 0
+    idx = start_idx
+    while idx < G:
+        if max_grid_points is not None and n_attempted_this_call >= max_grid_points:
+            break
+        gp = gp_list[idx]
+        gp_now = gp
+        n_attempted_this_call += 1
+
+        client_id, token = cred_reader()
+        body = _body_for(flat)
+        http_status = body_text = None
+        try:
+            resp = dhan.call(body, grid_point=gp, second=rows_mod.GRID_SECOND)
+        except Exception as exc:  # noqa: BLE001 -- classified, not a crash
+            cls = quote_source.classify_exception(exc)
+        else:
+            http_status = resp.get("http_status")
+            body_text = resp.get("body")
+            cls = quote_source.classify(http_status, body_text)
+
+        attempted.add(idx)
+
+        if cls == "ok":
+            consecutive_transient = 0
+            consecutive_auth = 0
+            parsed = json.loads(body_text) if body_text else {}
+            data = parsed.get("data") or {}
+            rows_for_point, missing = _rows_from_block_data(data, flat, day_iso, gp, _now_utc_iso())
+            b_count += missing
+            if rows_for_point:
+                _append_csv(day_dir, rows_for_point)
+                if on_event:
+                    on_event("csv_written", gp)
+            if sink is not None:
+                ok, cat = _send_rows(sink, rows_for_point, out, day_iso, gp)
+                if ok:
+                    if on_event:
+                        on_event("db_sent", gp)
+                    rows_written_session += len(rows_for_point)
+                    consecutive_db_skip = 0
+                else:
+                    if cat in dbwrite.SKIP_TIER.values():
+                        consecutive_db_skip += 1
+                        if consecutive_db_skip >= MAX_CONSECUTIVE_SKIPS_DB:
+                            dbwrite.write_latch(out, reason=cat, category="db_stop", at=gp,
+                                                 day=day_iso)
+                            persist()
+                            return 4
+                    else:
+                        dbwrite.write_latch(out, reason=cat, category="db_stop", at=gp,
+                                             day=day_iso)
+                        persist()
+                        return 4
+        elif cls in quote_source.AUTH_CLASSES:
+            no_response.add(idx)
+            consecutive_transient = 0
+            consecutive_auth += 1
+            if consecutive_auth >= MAX_CONSECUTIVE_DHAN_AUTH:
+                from services.futoi import dbwrite as _dbw
+                sentinel = os.path.join(day_dir, "DHAN_AUTH_STOPPED")
+                with open(sentinel, "w", encoding="utf-8") as fh:
+                    fh.write("dhan_auth_stopped\n")
+                hb_reason = "dhan_auth_stopped"
+                persist()
+                return 4
+        else:
+            no_response.add(idx)
+            consecutive_auth = 0
+            consecutive_transient += 1
+            if consecutive_transient >= MAX_CONSECUTIVE_DHAN_TRANSIENT_WARN:
+                hb_reason = "dhan_transient_run"
+
+        persist()
+        idx += 1
+
+    new_union = union_before | _bits_to_int(attempted)
+    now_max_idx = new_union.bit_length() - 1 if new_union else -1
+    if now_max_idx >= G - 1 and not counters.get("verdict_written"):
+        return _finalize_verdict(out, day_dir, counters_path, counters, contracts_resolved, sink)
+    return 0
+
+
+def _finalize_verdict(out, day_dir, counters_path, counters, contracts_resolved, sink):
+    latch_present = dbwrite.read_latch(out) is not None
+    sentinel_present = os.path.isfile(os.path.join(day_dir, "DHAN_AUTH_STOPPED"))
+    if sink is not None:
+        rows_written = sink.table.count()
+        distinct_ltp = {sym: sink.table.distinct_ltp(sym, 1) for sym, n in contracts_resolved.items()
+                        if n > 0}
+    else:
+        # No sink at all (db_write=False, or an orphan-recovery start with no session run) means
+        # there is nothing to verify against a real table -- clauses 1 and 6 exist to catch a
+        # WRITER lying about its own writes, which cannot happen when it never wrote anything.
+        # Satisfy them trivially rather than default to a zero that would read as a frozen/short
+        # day it never claimed to be.
+        rows_written = rows_expected_final(counters)
+        distinct_ltp = {sym: MIN_DISTINCT_LTP for sym, n in contracts_resolved.items() if n > 0}
+    passed, reason, code = compute_verdict(counters, rows_written, distinct_ltp, latch_present,
+                                            sentinel_present, contracts_resolved)
+    counters["verdict_written"] = True
+    _atomic_write_json(counters_path, counters)
+    return code

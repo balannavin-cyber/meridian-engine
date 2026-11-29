@@ -1,0 +1,43 @@
+# FOI Stage 1 -- capture_futures_oi_1m unit template (plan section 3.2).
+# DRAFT. Not installed, not enabled. MemoryMax and --rss-cap-mb are left as the literal placeholder
+# text SET-AT-G6A until gate G6 measures the replay's peak RSS (plan section 3 table, G6a) -- no
+# number is written here until that measurement exists.
+#
+# No --day on ExecStart=: systemd does not expand strftime codes (%Y/%m/%d are literal percent
+# escapes in a unit file, not a shell), so `futoi live` defaults --day to today in Asia/Kolkata when
+# the flag is absent (services/futoi/cli.py). This default is NOT exercised by any G1/G2 guard --
+# every guard call passes --day explicitly (g1_api_contract.md).
+
+[Unit]
+Description=FOI Stage 1 capture_futures_oi_1m (one session per trading day)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=ssm-user
+Group=ssm-user
+WorkingDirectory=/home/ssm-user/futoi-1m-code
+EnvironmentFile=/home/ssm-user/.futoi_w_env
+ExecStart=/usr/bin/python3 -m services.futoi.cli live --out /home/ssm-user/futoi-1m --db-write --rss-cap-mb SET-AT-G6A
+Restart=on-failure
+RestartSec=30
+RestartPreventExitStatus=2 3 4
+KillSignal=SIGTERM
+Nice=10
+CPUQuota=100%%
+MemoryMax=SET-AT-G6A
+MemorySwapMax=0
+OOMPolicy=stop
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/ssm-user/futoi-1m
+NoNewPrivileges=true
+PrivateTmp=true
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

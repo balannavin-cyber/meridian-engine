@@ -1,0 +1,496 @@
+{
+  "X1": {
+    "description": "the 4-contract quote response (futoi_stage1_writer_plan.md section 11)",
+    "raw_text": "{\n  \"data\": {\n    \"BSE_FNO\": {\n      \"1145756\": {\n        \"52_week_high\": 0,\n        \"52_week_low\": 0,\n        \"average_price\": 84166.65,\n        \"buy_quantity\": 0,\n        \"depth\": {\n          \"buy\": [\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            }\n          ],\n          \"sell\": [\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            }\n          ]\n        },\n        \"last_price\": 83780,\n        \"last_quantity\": 20,\n        \"last_trade_time\": \"27/11/2026 15:39:59\",\n        \"lower_circuit_limit\": 81328.95,\n        \"net_change\": -1031.9,\n        \"ohlc\": {\n          \"close\": 84811.9,\n          \"high\": 84700,\n          \"low\": 83764.3,\n          \"open\": 84525\n        },\n        \"oi\": 34480,\n        \"oi_day_high\": 0,\n        \"oi_day_low\": 0,\n        \"sell_quantity\": 0,\n        \"upper_circuit_limit\": 86359.55,\n        \"volume\": 24320\n      },\n      \"1172959\": {\n        \"52_week_high\": 0,\n        \"52_week_low\": 0,\n        \"average_price\": 84624.23,\n        \"buy_quantity\": 0,\n        \"depth\": {\n          \"buy\": [\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            }\n          ],\n          \"sell\": [\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            }\n          ]\n        },\n        \"last_price\": 84350,\n        \"last_quantity\": 25,\n        \"last_trade_time\": \"27/11/2026 15:37:26\",\n        \"lower_circuit_limit\": 81903.15,\n        \"net_change\": -858.6,\n        \"ohlc\": {\n          \"close\": 85208.6,\n          \"high\": 85238.85,\n          \"low\": 84215.5,\n          \"open\": 84800.05\n        },\n        \"oi\": 3275,\n        \"oi_day_high\": 0,\n        \"oi_day_low\": 0,\n        \"sell_quantity\": 0,\n        \"upper_circuit_limit\": 86969.25,\n        \"volume\": 1875\n      }\n    },\n    \"NSE_FNO\": {\n      \"54749\": {\n        \"52_week_high\": 0,\n        \"52_week_low\": 0,\n        \"average_price\": 25974.13,\n        \"buy_quantity\": 25675,\n        \"depth\": {\n          \"buy\": [\n            {\n              \"orders\": 2,\n              \"price\": 25852,\n              \"quantity\": 260\n            },\n            {\n              \"orders\": 1,\n              \"price\": 25851,\n              \"quantity\": 130\n            },\n            {\n              \"orders\": 2,\n              \"price\": 25850,\n              \"quantity\": 130\n            },\n            {\n              \"orders\": 3,\n              \"price\": 25848,\n              \"quantity\": 845\n            },\n            {\n              \"orders\": 2,\n              \"price\": 25846,\n              \"quantity\": 130\n            }\n          ],\n          \"sell\": [\n            {\n              \"orders\": 1,\n              \"price\": 25855,\n              \"quantity\": 65\n            },\n            {\n              \"orders\": 1,\n              \"price\": 25857.3,\n              \"quantity\": 650\n            },\n            {\n              \"orders\": 1,\n              \"price\": 25857.8,\n              \"quantity\": 65\n            },\n            {\n              \"orders\": 1,\n              \"price\": 25858.2,\n              \"quantity\": 325\n            },\n            {\n              \"orders\": 1,\n              \"price\": 25858.4,\n              \"quantity\": 325\n            }\n          ]\n        },\n        \"last_price\": 25852,\n        \"last_quantity\": 65,\n        \"last_trade_time\": \"27/11/2026 15:39:59\",\n        \"lower_circuit_limit\": 25091.9,\n        \"net_change\": -336.5,\n        \"ohlc\": {\n          \"close\": 26188.5,\n          \"high\": 26179.6,\n          \"low\": 25841,\n          \"open\": 26179.6\n        },\n        \"oi\": 928265,\n        \"oi_day_high\": 965965,\n        \"oi_day_low\": 927810,\n        \"sell_quantity\": 44330,\n        \"upper_circuit_limit\": 26643.9,\n        \"volume\": 270335\n      },\n      \"58875\": {\n        \"52_week_high\": 0,\n        \"52_week_low\": 0,\n        \"average_price\": 25810.36,\n        \"buy_quantity\": 129285,\n        \"depth\": {\n          \"buy\": [\n            {\n              \"orders\": 1,\n              \"price\": 25698.3,\n              \"quantity\": 910\n            },\n            {\n              \"orders\": 1,\n              \"price\": 25690,\n              \"quantity\": 65\n            },\n            {\n              \"orders\": 1,\n              \"price\": 25682,\n              \"quantity\": 65\n            },\n            {\n              \"orders\": 2,\n              \"price\": 25681,\n              \"quantity\": 260\n            },\n            {\n              \"orders\": 1,\n              \"price\": 25680.8,\n              \"quantity\": 65\n            }\n          ],\n          \"sell\": [\n            {\n              \"orders\": 1,\n              \"price\": 25699.2,\n              \"quantity\": 130\n            },\n            {\n              \"orders\": 1,\n              \"price\": 25699.3,\n              \"quantity\": 130\n            },\n            {\n              \"orders\": 1,\n              \"price\": 25699.6,\n              \"quantity\": 65\n            },\n            {\n              \"orders\": 1,\n              \"price\": 25699.7,\n              \"quantity\": 1300\n            },\n            {\n              \"orders\": 1,\n              \"price\": 25699.8,\n              \"quantity\": 130\n            }\n          ]\n        },\n        \"last_price\": 25699.3,\n        \"last_quantity\": 65,\n        \"last_trade_time\": \"27/11/2026 15:39:59\",\n        \"lower_circuit_limit\": 24937.6,\n        \"net_change\": -330.1,\n        \"ohlc\": {\n          \"close\": 26029.4,\n          \"high\": 26000,\n          \"low\": 25681,\n          \"open\": 25952\n        },\n        \"oi\": 12467325,\n        \"oi_day_high\": 12591540,\n        \"oi_day_low\": 12455885,\n        \"sell_quantity\": 293605,\n        \"upper_circuit_limit\": 26480,\n        \"volume\": 3216915\n      }\n    }\n  },\n  \"status\": \"success\"\n}",
+    "sha256": "f0044dce748db1f8684b6ee0dd2b7d34e5944764997eee4b8878238c36b06e9c",
+    "source": "docs/research/futoi/stage0/sample_response_fields.json"
+  },
+  "X10": {
+    "based_on": "X1",
+    "delete_key": {
+      "key": "oi",
+      "security_id": "58875",
+      "segment": "NSE_FNO"
+    },
+    "description": "missing 'oi' key in one block (X1 with oi deleted)",
+    "expect_null_not_zero": true
+  },
+  "X11": {
+    "based_on": "X1",
+    "delete_top_level_key": "data",
+    "description": "missing 'data' block entirely (X1 with data deleted)",
+    "expect_class": "dhan_no_data"
+  },
+  "X12": {
+    "G": 377,
+    "description": "clock edges",
+    "edges": [
+      {
+        "in_grid": false,
+        "t": "09:14:30"
+      },
+      {
+        "grid_point": "09:15",
+        "in_grid": true,
+        "t": "09:15:30"
+      },
+      {
+        "grid_point": "15:30",
+        "in_grid": true,
+        "t": "15:30:30"
+      },
+      {
+        "in_grid": false,
+        "t": "15:31:30"
+      },
+      {
+        "grid_point": "15:40",
+        "in_grid": true,
+        "t": "15:40:30"
+      }
+    ]
+  },
+  "X13": {
+    "description": "non-trading day (gate fake returns a computed closure)",
+    "expect_dhan_calls": 0,
+    "expect_exit_code": 0,
+    "trading_calendar_gate_result": false
+  },
+  "X14": {
+    "description": "hostile literals + NUL (tape's corpus, services/tape_live/dbwrite.py:196-205)",
+    "literal_cases": [
+      [
+        "it's",
+        "text",
+        "it's"
+      ],
+      [
+        "back\\slash",
+        "text",
+        "back\\slash"
+      ],
+      [
+        "a,b;c",
+        "text",
+        "a,b;c"
+      ],
+      [
+        "line1\nline2",
+        "text",
+        "line1\nline2"
+      ],
+      [
+        "\u00fcn\u00ef\u2603",
+        "text",
+        "\u00fcn\u00ef\u2603"
+      ],
+      [
+        "$$x$$ --c /*d*/",
+        "text",
+        "$$x$$ --c /*d*/"
+      ],
+      [
+        "'' ; semi; --",
+        "text",
+        "'' ; semi; --"
+      ],
+      [
+        "  pad and trail  ",
+        "text",
+        "  pad and trail  "
+      ],
+      [
+        "tab\there",
+        "text",
+        "tab\there"
+      ],
+      [
+        "q\"uote",
+        "text",
+        "q\"uote"
+      ]
+    ],
+    "nul_case": {
+      "expect": "Refused",
+      "value": "a\u0000b"
+    }
+  },
+  "X15": {
+    "based_on": "X2",
+    "description": "SENSEX far-month leg, oi=25, flat all day (derived from X2)",
+    "expect_min_distinct_ltp_applies": false,
+    "expiry_rank": 3,
+    "ltp_series_all_equal": true,
+    "oi": 25,
+    "security_id": "838045",
+    "symbol": "SENSEX"
+  },
+  "X16": {
+    "description": "fixture engine .env scenarios (section 6.5)",
+    "scenarios": {
+      "key_absent": "DHAN_CLIENT_ID=abc123\n",
+      "key_commented_out": "# DHAN_API_TOKEN=should-not-be-read\nDHAN_CLIENT_ID=abc123\n",
+      "key_duplicated_last_wins": "DHAN_API_TOKEN=old\nDHAN_API_TOKEN=new\n",
+      "key_quoted": "DHAN_API_TOKEN=\"quoted-token\"\n",
+      "token_changes_between_reads": {
+        "read_1": "DHAN_CLIENT_ID=abc123\nDHAN_API_TOKEN=token-morning\n",
+        "read_2": "DHAN_CLIENT_ID=abc123\nDHAN_API_TOKEN=token-after-0820-remint\n"
+      }
+    }
+  },
+  "X17": {
+    "description": "401 then 401, and 401 then 200 (section 6.5 boundary)",
+    "expect": {
+      "401_then_200": {
+        "latch": false,
+        "stop_day": false
+      },
+      "401_then_401": {
+        "latch": false,
+        "next_day_calls": true,
+        "next_day_needs_write_clear": false,
+        "stop_day": true,
+        "stop_scope": "dhan_only_this_day"
+      }
+    },
+    "sequences": {
+      "401_then_200": [
+        401,
+        200
+      ],
+      "401_then_401": [
+        401,
+        401
+      ]
+    }
+  },
+  "X18": {
+    "description": "gate credential absent / empty in the fixture .env (section 6.6)",
+    "expect_core_imported": false,
+    "expect_dhan_calls": 0,
+    "expect_exit_code": 2,
+    "variants": {
+      "absent": "DHAN_CLIENT_ID=abc123\nDHAN_API_TOKEN=tok\n",
+      "empty_key": "SUPABASE_URL=https://x.supabase.co\nSUPABASE_SERVICE_ROLE_KEY=\n",
+      "empty_url": "SUPABASE_URL=\nSUPABASE_SERVICE_ROLE_KEY=x\n"
+    }
+  },
+  "X19": {
+    "content": "MERDIAN_RO_DSN=postgresql://merdian_ro:x@db.example.invalid:5432/postgres?sslmode=require\n",
+    "description": "merdian_ro_env-shaped file at mode 0644 (refused) and 0600 (accepted)",
+    "expect_accept": [
+      384,
+      256
+    ],
+    "expect_refuse": [
+      420
+    ],
+    "modes_to_test": [
+      420,
+      384,
+      256
+    ]
+  },
+  "X2": {
+    "description": "the 2-contract far-month response",
+    "raw_text": "{\n  \"data\": {\n    \"BSE_FNO\": {\n      \"838045\": {\n        \"52_week_high\": 0,\n        \"52_week_low\": 0,\n        \"average_price\": 85532.7,\n        \"buy_quantity\": 0,\n        \"depth\": {\n          \"buy\": [\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            }\n          ],\n          \"sell\": [\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            },\n            {\n              \"orders\": 0,\n              \"price\": 0,\n              \"quantity\": 0\n            }\n          ]\n        },\n        \"last_price\": 85532.7,\n        \"last_quantity\": 25,\n        \"last_trade_time\": \"27/11/2026 10:18:01\",\n        \"lower_circuit_limit\": 82966.75,\n        \"net_change\": 85532.7,\n        \"ohlc\": {\n          \"close\": 0,\n          \"high\": 85532.7,\n          \"low\": 85532.7,\n          \"open\": 85532.7\n        },\n        \"oi\": 25,\n        \"oi_day_high\": 0,\n        \"oi_day_low\": 0,\n        \"sell_quantity\": 0,\n        \"upper_circuit_limit\": 88098.65,\n        \"volume\": 25\n      }\n    },\n    \"NSE_FNO\": {\n      \"67118\": {\n        \"52_week_high\": 0,\n        \"52_week_low\": 0,\n        \"average_price\": 26134.68,\n        \"buy_quantity\": 9100,\n        \"depth\": {\n          \"buy\": [\n            {\n              \"orders\": 1,\n              \"price\": 26019,\n              \"quantity\": 65\n            },\n            {\n              \"orders\": 1,\n              \"price\": 26016,\n              \"quantity\": 325\n            },\n            {\n              \"orders\": 1,\n              \"price\": 26011,\n              \"quantity\": 65\n            },\n            {\n              \"orders\": 4,\n              \"price\": 26010,\n              \"quantity\": 325\n            },\n            {\n              \"orders\": 1,\n              \"price\": 26008,\n              \"quantity\": 260\n            }\n          ],\n          \"sell\": [\n            {\n              \"orders\": 1,\n              \"price\": 26024.1,\n              \"quantity\": 65\n            },\n            {\n              \"orders\": 1,\n              \"price\": 26024.9,\n              \"quantity\": 130\n            },\n            {\n              \"orders\": 1,\n              \"price\": 26025.3,\n              \"quantity\": 65\n            },\n            {\n              \"orders\": 1,\n              \"price\": 26026.5,\n              \"quantity\": 195\n            },\n            {\n              \"orders\": 2,\n              \"price\": 26026.9,\n              \"quantity\": 195\n            }\n          ]\n        },\n        \"last_price\": 26030.2,\n        \"last_quantity\": 130,\n        \"last_trade_time\": \"27/11/2026 15:39:58\",\n        \"lower_circuit_limit\": 25256.6,\n        \"net_change\": -326.9,\n        \"ohlc\": {\n          \"close\": 26357.1,\n          \"high\": 26320.6,\n          \"low\": 26010.2,\n          \"open\": 26300\n        },\n        \"oi\": 128440,\n        \"oi_day_high\": 128440,\n        \"oi_day_low\": 87880,\n        \"sell_quantity\": 17225,\n        \"upper_circuit_limit\": 26818.8,\n        \"volume\": 103090\n      }\n    }\n  },\n  \"status\": \"success\"\n}",
+    "sha256": "28281e4a824da689eb8487c4cfa78fbef89370ba19693d256f0357c163a17177",
+    "source": "docs/research/futoi/stage0/farmonth_quote_sample.json"
+  },
+  "X20": {
+    "clear_stale_s": 180,
+    "description": "a live heartbeat of today vs a stale one",
+    "live": {
+      "pid": "self",
+      "state": "cycling",
+      "updated_utc_age_s": 5
+    },
+    "stale": {
+      "pid": 999999999,
+      "state": "cycling",
+      "updated_utc_age_s": 7200
+    }
+  },
+  "X21": {
+    "base": {
+      "M": 7,
+      "gap_grid_points": 7,
+      "kill_at": "11:00",
+      "restart_at": "11:07"
+    },
+    "description": "kill at 11:00, restart at 11:07 (7-point gap); variants",
+    "variant_late_start": {
+      "M": 45,
+      "first_start": "10:00"
+    },
+    "variant_two_restarts": {
+      "M": 11,
+      "gap_grid_points": [
+        7,
+        4
+      ],
+      "kills_at": [
+        "11:00",
+        "13:00"
+      ],
+      "restarts_at": [
+        "11:07",
+        "13:04"
+      ]
+    }
+  },
+  "X22": {
+    "days": {
+      "2026-12-12": {
+        "counters_json_corrupt": true,
+        "expect_reported": false,
+        "expect_warning": true
+      },
+      "2026-12-13": {
+        "expect_reported": false,
+        "verdict_carried": true,
+        "verdict_written": false
+      },
+      "2026-12-14": {
+        "expect_reported": true,
+        "verdict_carried": false,
+        "verdict_written": false
+      },
+      "max_reported_per_startup": 10,
+      "one_day_outside_window_days_old": 35,
+      "unverdicted_count_in_window": 14
+    },
+    "description": "out dir with several earlier day directories (carry-forward scan, section 10.1b)",
+    "today": "2026-12-15"
+  },
+  "X23": {
+    "cases": {
+      "no_response_not_subset": {
+        "instances": [
+          {
+            "attempted_bits": [
+              0,
+              1,
+              2
+            ],
+            "no_response_bits": [
+              5
+            ]
+          }
+        ],
+        "violates": "invariant_2_subset"
+      },
+      "overlapping_attempted": {
+        "instances": [
+          {
+            "attempted_bits": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "attempted_bits": [
+              2,
+              3,
+              4
+            ]
+          }
+        ],
+        "violates": "invariant_1_disjoint"
+      },
+      "two_instances_l_nonzero": {
+        "instances": [
+          {
+            "l": 4
+          },
+          {
+            "l": 2
+          }
+        ],
+        "violates": "invariant_3_single_l"
+      }
+    },
+    "description": "planted counter files violating each surviving invariant"
+  },
+  "X24": {
+    "already_written": {
+      "expect_dhan_calls": 0,
+      "expect_exit_code": 0,
+      "expect_reason": "verdict_already_written",
+      "verdict_written": true
+    },
+    "description": "the orphan: owner killed before writing the verdict, plus already-written, plus 15:45 exhausted start",
+    "late_start_exhausted": {
+      "grid_exhausted": true,
+      "makes_dhan_calls": 0,
+      "start_at": "15:45",
+      "writes_verdict": true
+    },
+    "orphan": {
+      "owner_attempts_1540": true,
+      "owner_dies_before_write": true,
+      "restart_makes_dhan_calls": 0,
+      "restart_writes_verdict": true
+    }
+  },
+  "X25": {
+    "description": "latch written at 11:00, restart at 11:07 (clause 3 must still fail)",
+    "expect_clause_3_fails": true,
+    "expect_in_memory_flag_after_restart": false,
+    "latch_written_at": "11:00",
+    "reason": "writer_stopped",
+    "restart_at": "11:07"
+  },
+  "X3": {
+    "description": "roll day: scripmaster holds 3 per symbol, the nearest expires today",
+    "expect_expiry_rank_1": {
+      "NIFTY": "58875",
+      "SENSEX": "1145756"
+    },
+    "scripmaster_rows": {
+      "NIFTY": [
+        {
+          "EXCH_ID": "NSE",
+          "INSTRUMENT": "FUTIDX",
+          "INSTRUMENT_TYPE": "FUT",
+          "LOT_SIZE": "65.0",
+          "SECURITY_ID": "58875",
+          "SM_EXPIRY_DATE": "2026-12-29"
+        },
+        {
+          "EXCH_ID": "NSE",
+          "INSTRUMENT": "FUTIDX",
+          "INSTRUMENT_TYPE": "FUT",
+          "LOT_SIZE": "65.0",
+          "SECURITY_ID": "54749",
+          "SM_EXPIRY_DATE": "2027-01-25"
+        },
+        {
+          "EXCH_ID": "NSE",
+          "INSTRUMENT": "FUTIDX",
+          "INSTRUMENT_TYPE": "FUT",
+          "LOT_SIZE": "65.0",
+          "SECURITY_ID": "67118",
+          "SM_EXPIRY_DATE": "2027-02-23"
+        }
+      ],
+      "SENSEX": [
+        {
+          "EXCH_ID": "BSE",
+          "INSTRUMENT": "FUTIDX",
+          "INSTRUMENT_TYPE": "FUTIDX",
+          "LOT_SIZE": "20.0",
+          "SECURITY_ID": "1145756",
+          "SM_EXPIRY_DATE": "2026-12-31"
+        },
+        {
+          "EXCH_ID": "BSE",
+          "INSTRUMENT": "FUTIDX",
+          "INSTRUMENT_TYPE": "FUTIDX",
+          "LOT_SIZE": "25.0",
+          "SECURITY_ID": "1172959",
+          "SM_EXPIRY_DATE": "2027-01-28"
+        },
+        {
+          "EXCH_ID": "BSE",
+          "INSTRUMENT": "FUTIDX",
+          "INSTRUMENT_TYPE": "FUTIDX",
+          "LOT_SIZE": "25.0",
+          "SECURITY_ID": "838045",
+          "SM_EXPIRY_DATE": "2027-02-25"
+        }
+      ]
+    },
+    "today_iso": "2026-12-29"
+  },
+  "X4": {
+    "contracts_resolved": {
+      "NIFTY": 2,
+      "SENSEX": 2
+    },
+    "description": "2 contracts per symbol (today's live state, M2 of the plan)",
+    "rows_expected_final_clean_day": 1508,
+    "scripmaster_rows": {
+      "NIFTY": [
+        {
+          "EXCH_ID": "NSE",
+          "INSTRUMENT": "FUTIDX",
+          "INSTRUMENT_TYPE": "FUT",
+          "LOT_SIZE": "65.0",
+          "SECURITY_ID": "58875",
+          "SM_EXPIRY_DATE": "2026-12-29"
+        },
+        {
+          "EXCH_ID": "NSE",
+          "INSTRUMENT": "FUTIDX",
+          "INSTRUMENT_TYPE": "FUT",
+          "LOT_SIZE": "65.0",
+          "SECURITY_ID": "54749",
+          "SM_EXPIRY_DATE": "2027-01-25"
+        }
+      ],
+      "SENSEX": [
+        {
+          "EXCH_ID": "BSE",
+          "INSTRUMENT": "FUTIDX",
+          "INSTRUMENT_TYPE": "FUTIDX",
+          "LOT_SIZE": "20.0",
+          "SECURITY_ID": "1145756",
+          "SM_EXPIRY_DATE": "2026-12-31"
+        },
+        {
+          "EXCH_ID": "BSE",
+          "INSTRUMENT": "FUTIDX",
+          "INSTRUMENT_TYPE": "FUTIDX",
+          "LOT_SIZE": "25.0",
+          "SECURITY_ID": "1172959",
+          "SM_EXPIRY_DATE": "2027-01-28"
+        }
+      ]
+    },
+    "today_iso": "2026-11-28"
+  },
+  "X5": {
+    "body": null,
+    "class": "dhan_throttle",
+    "description": "429 (dhan_throttle)",
+    "http_status": 429
+  },
+  "X6": {
+    "description": "a single 401, followed by ok responses for the rest of the day (plan section 11, corrected)",
+    "expect_latch": false,
+    "expect_s_dhan_added": 1,
+    "expect_stop": false,
+    "expect_verdict_passes": true,
+    "sequence": [
+      {
+        "body": null,
+        "class": "dhan_auth",
+        "http_status": 401
+      },
+      {
+        "body": "X1",
+        "class": "ok",
+        "http_status": 200
+      }
+    ]
+  },
+  "X7": {
+    "body": "{\"data\": null, \"status\": \"error\", \"remarks\": {\"error_code\": \"DH-904\", \"error_message\": \"Too many requests\"}}",
+    "class": "dhan_throttle",
+    "description": "DH-904 body (dhan_throttle, same class as 429)",
+    "http_status": 200
+  },
+  "X8": {
+    "class": "dhan_timeout",
+    "description": "timeout / connection error",
+    "exception": "requests.Timeout"
+  },
+  "X9": {
+    "body": "<html><body>502 Bad Gateway</body></html>",
+    "class": "dhan_nonjson",
+    "description": "non-JSON body",
+    "http_status": 200
+  }
+}

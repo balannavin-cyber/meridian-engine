@@ -803,7 +803,11 @@ def g_dhan_creds():
     CRED-IN-LOG, CRED-OVERRIDE-IGNORED).
 
     ASSUMED API (services/futoi/creds.py, not yet written):
-        read_dhan_credential(path) -> (client_id: str, token: str)   # raises on an absent key
+        read_dhan_credential(path) -> (client_id: str, token: str)
+            # raises creds.CredentialMissing (a named exception class, not a bare Exception) on an
+            # absent or commented-out key -- a caller catching "some refusal" has no reliable type to
+            # catch it by otherwise, and a KeyError from the wrong bug would pass this check unnoticed.
+        CredentialMissing(Exception)   # services.futoi.creds.CredentialMissing
     Reads only the fixture paths this guard writes itself (via MERDIAN_FUTOI_ENGINE_ENV's equivalent
     parameter) -- the real engine .env at /home/ssm-user/meridian-engine/.env is never opened here."""
     try:
@@ -826,13 +830,21 @@ def g_dhan_creds():
         if "token-after-0820-remint" not in tok2:
             bad.append("the second read did not carry the rotated token: %r" % tok2)
 
-        # key absent -> refusal, not a silent empty string (CRED-MISSING-DEFAULTS-EMPTY)
+        # key absent -> refusal, not a silent empty string (CRED-MISSING-DEFAULTS-EMPTY). Must be the
+        # NAMED exception creds.CredentialMissing, not merely "some exception" -- a refusal of the
+        # wrong kind (e.g. a bare KeyError from indexing a missing dict key) would otherwise pass this
+        # unnoticed, and a caller that means to catch a refusal has no reliable type to catch it by.
         _write_text(path, fixtures["key_absent"])
-        try:
-            creds.read_dhan_credential(path)
-            bad.append("an absent DHAN_API_TOKEN key did not refuse (CRED-MISSING-DEFAULTS-EMPTY)")
-        except Exception:  # noqa: BLE001
-            pass
+        if not hasattr(creds, "CredentialMissing"):
+            bad.append("services.futoi.creds.CredentialMissing does not exist")
+        else:
+            try:
+                creds.read_dhan_credential(path)
+                bad.append("an absent DHAN_API_TOKEN key did not refuse (CRED-MISSING-DEFAULTS-EMPTY)")
+            except creds.CredentialMissing:
+                pass
+            except Exception as exc:  # noqa: BLE001
+                bad.append("an absent DHAN_API_TOKEN key raised %s, want creds.CredentialMissing (CRED-MISSING-DEFAULTS-EMPTY)" % type(exc).__name__)
 
         # duplicated key -> LAST assignment wins (CRED-FIRST-ASSIGNMENT)
         _write_text(path, fixtures["key_duplicated_last_wins"])
@@ -852,13 +864,19 @@ def g_dhan_creds():
         if tok4 != "quoted-token":
             bad.append("quoted value read as %r, want quotes stripped ('quoted-token') (CRED-QUOTES-KEPT)" % tok4)
 
-        # commented-out line is never read (sanity on the parser, shares the absent-key refusal)
+        # commented-out line is never read (sanity on the parser, shares the absent-key refusal) --
+        # same named-exception requirement as CRED-MISSING-DEFAULTS-EMPTY above.
         _write_text(path, fixtures["key_commented_out"])
-        try:
-            creds.read_dhan_credential(path)
-            bad.append("a commented-out DHAN_API_TOKEN line was read as live (parser bug)")
-        except Exception:
-            pass
+        if not hasattr(creds, "CredentialMissing"):
+            bad.append("services.futoi.creds.CredentialMissing does not exist")
+        else:
+            try:
+                creds.read_dhan_credential(path)
+                bad.append("a commented-out DHAN_API_TOKEN line was read as live (parser bug)")
+            except creds.CredentialMissing:
+                pass
+            except Exception as exc:
+                bad.append("a commented-out DHAN_API_TOKEN line raised %s, want creds.CredentialMissing" % type(exc).__name__)
 
         # CRED-INTO-ENVIRON: os.environ must never gain the key.
         before = set(os.environ)
@@ -1067,6 +1085,9 @@ def g_upsert_only():
 
     ASSUMED API (services/futoi/dbwrite.py, not yet written):
         lit(value, ty, notnull=False) -> str
+            # raises dbwrite.LiteralRefused (a named exception class) on a NUL byte -- never a bare
+            # Exception, so a caller catching "some refusal" has a reliable type to catch it by.
+        LiteralRefused(Exception)   # services.futoi.dbwrite.LiteralRefused
         render_upsert(rows: list[dict]) -> list[str]   # one script per batch
         plan_write(rows: list[dict], model: dict) -> dict with "to_send" and "dup_keys" """
     try:
@@ -1109,11 +1130,16 @@ def g_upsert_only():
         if "'" in value and value.replace("'", "''") not in rendered:
             bad.append("literal %r not quote-doubled in %r (QUOTE-NOT-DOUBLED)" % (value, rendered))
     nul_value = fixtures["X14"]["nul_case"]["value"]
-    try:
-        dbwrite.lit(nul_value, "text")
-        bad.append("a NUL byte in a literal was NOT refused (X14 nul_case)")
-    except Exception:  # noqa: BLE001
-        pass
+    if not hasattr(dbwrite, "LiteralRefused"):
+        bad.append("services.futoi.dbwrite.LiteralRefused does not exist")
+    else:
+        try:
+            dbwrite.lit(nul_value, "text")
+            bad.append("a NUL byte in a literal was NOT refused (X14 nul_case)")
+        except dbwrite.LiteralRefused:
+            pass
+        except Exception as exc:  # noqa: BLE001
+            bad.append("a NUL byte in a literal raised %s, want dbwrite.LiteralRefused (X14 nul_case)" % type(exc).__name__)
 
     # DUP-KEY-SENT: two rows sharing one conflict key inside one write set must be refused BEFORE
     # sending, not caught only by the fake table raising 23505 on a naive insert.
@@ -1634,7 +1660,12 @@ def g_heartbeat():
                         contracts_resolved: dict) -> (passed: bool, reason: str, exit_code: int)
         rows_expected_final(counters: dict) -> int
         scan_carry_forward(out_root, today_iso, lookback_days=30, max_reported=10) -> list[dict]
-        run_day(..., ledger_factory=None) -> int   # ledger_factory() -> an ExecutionLog-like object"""
+        run_day(..., ledger_factory=None) -> int
+            # ledger_factory(expected_writes=None) -> an ExecutionLog-like object.
+            # run_day MUST call ledger_factory(expected_writes={"futures_oi_1m": G*C}), mirroring
+            # core.execution_log.ExecutionLog.__init__'s own expected_writes parameter
+            # (core/execution_log.py:162) -- the declared figure is a constructor argument, computed
+            # once at start-up, never recalculated at exit time."""
     try:
         from services.futoi import runner
     except ImportError as exc:
@@ -1780,7 +1811,7 @@ def g_heartbeat():
     # per grid point -- a fake ledger factory counts its own construction calls across 3 grid points.
     ledger_constructions = []
 
-    def ledger_factory():
+    def ledger_factory(expected_writes=None):
         ledger_constructions.append(1)
         return types.SimpleNamespace(
             record_write=lambda *a, **kw: None, set_symbol=lambda *a, **kw: None,
@@ -1795,34 +1826,37 @@ def g_heartbeat():
     if len(ledger_constructions) != 1:
         bad.append("the ledger was constructed %d times across 3 grid points, want exactly 1 (LEDGER-ROW-PER-MINUTE)" % len(ledger_constructions))
 
-    # CONTRACT-ADJUSTED-TO-OBSERVED: expected_writes must be declared ONCE, from contracts resolved
-    # at start-up (G*C, computed BEFORE any grid point runs), and never silently recalculated to equal
-    # whatever was actually written. A fake ledger that records every exit_with_reason call's
-    # expected_writes argument (if the writer even threads it through that far) lets us see whether
-    # the value changes between session start and session end.
+    # CONTRACT-ADJUSTED-TO-OBSERVED: expected_writes must be declared ONCE, as the ledger_factory
+    # CONSTRUCTOR argument -- mirroring core.execution_log.ExecutionLog.__init__'s own expected_writes
+    # parameter (core/execution_log.py:162) -- computed from contracts resolved at start-up (G*C,
+    # BEFORE any grid point runs), and never silently recalculated to equal whatever was actually
+    # written. The fake ledger factory records whatever it was constructed with; a writer that never
+    # passes expected_writes to the factory, or that recomputes it from the observed outcome (e.g. a
+    # short/failing day), is caught here -- there is no "didn't thread it through" escape, because the
+    # factory call itself is the one place the value can arrive.
     expected_writes_seen = []
 
-    def ledger_factory2():
+    def ledger_factory2(expected_writes=None):
+        expected_writes_seen.append(expected_writes)
         obj = types.SimpleNamespace()
         obj.record_write = lambda *a, **kw: None
         obj.set_symbol = lambda *a, **kw: None
         obj.set_run_id = lambda *a, **kw: None
         obj.complete = lambda *a, **kw: 0
-
-        def exit_with_reason(reason, exit_code=0, notes=None, error_message=None, **kw):
-            if "expected_writes" in kw:
-                expected_writes_seen.append(kw["expected_writes"])
-            return exit_code
-        obj.exit_with_reason = exit_with_reason
+        obj.exit_with_reason = lambda *a, **kw: kw.get("exit_code", 0)
         return obj
 
     dhan_ca = FakeDhanTransport([{"http_status": 429, "body": None}] * 3)  # force a short/failing day
     with tmp_out_dir() as out_ca:
         runner.run_day("2026-11-28", dhan=dhan_ca, out=out_ca, clock="sim", max_grid_points=3,
                         ledger_factory=ledger_factory2)
-    if expected_writes_seen:
+    if not expected_writes_seen or expected_writes_seen[0] is None:
+        bad.append("ledger_factory was never called with a non-None expected_writes argument -- "
+                    "it must be declared at ledger construction, matching ExecutionLog's own "
+                    "constructor parameter, not left absent (CONTRACT-ADJUSTED-TO-OBSERVED)")
+    else:
         declared = expected_writes_seen[0].get("futures_oi_1m") if isinstance(expected_writes_seen[0], dict) else None
-        if declared is not None and declared != G_GRID_POINTS * 4:
+        if declared != G_GRID_POINTS * 4:
             bad.append("expected_writes declared as %r, want the fixed G*C=%d computed at start-up, not an observed/adjusted value (CONTRACT-ADJUSTED-TO-OBSERVED)" % (
                 declared, G_GRID_POINTS * 4))
 
@@ -1855,12 +1889,19 @@ def g_heartbeat():
         runner.run_day("2026-11-28", dhan=dhan_rc, sink_factory=lambda: sink_rc, out=out_rc,
                         clock="sim", max_grid_points=1, db_write=True)
         hb_rc_path = os.path.join(out_rc, "2026-11-28", "heartbeat.json")
-        if os.path.isfile(hb_rc_path):
+        if not os.path.isfile(hb_rc_path):
+            bad.append("heartbeat.json was not written after a single db_write grid point (ROWS-WRITTEN-FROM-COUNTER)")
+        else:
             with open(hb_rc_path, encoding="utf-8") as fh:
                 hb_rc = json.load(fh)
-            if hb_rc.get("rows_written") is not None and hb_rc["rows_written"] < sink_rc.table.count():
-                bad.append("heartbeat rows_written=%r is less than the table's real count %r -- it was tallied, not read from the table (ROWS-WRITTEN-FROM-COUNTER)" % (
-                    hb_rc.get("rows_written"), sink_rc.table.count()))
+            if "rows_written" not in hb_rc:
+                bad.append("heartbeat.json has no rows_written key (ROWS-WRITTEN-FROM-COUNTER)")
+            elif hb_rc["rows_written"] != sink_rc.table.count():
+                # equality, not a floor: an implementation that OVER-counts (e.g. double-counts a
+                # retry) is just as wrong as one that under-counts, and a `<` comparison would have
+                # let an over-count pass silently.
+                bad.append("heartbeat rows_written=%r != the table's real count %r -- it must be read from the table (SELECT count(*)), never tallied, under- or over-counted (ROWS-WRITTEN-FROM-COUNTER)" % (
+                    hb_rc["rows_written"], sink_rc.table.count()))
 
     # DISTINCT-LTP-FROM-TALLY: pre-seed the table with SEVERAL distinct historical ltp values for
     # NIFTY rank 1 (simulating a day's earlier movement this short session's own sends never touch),
@@ -2000,10 +2041,13 @@ def g_confined():
 
     # STDERR-RAW: a failed write's stderr must be classified and DROPPED, never echoed verbatim in
     # the category returned to the caller (which could then reach a log or heartbeat).
-    secret_stderr = b"ERROR:  57014\nDETAIL: password=%s\n" % SECRET_PW.encode()
-    classified = dbwrite.classify_sqlstate(3, secret_stderr) if hasattr(dbwrite, "classify_sqlstate") else None
-    if classified is not None and SECRET_PW in str(classified):
-        bad.append("classify_sqlstate's return value echoes the raw stderr text verbatim (STDERR-RAW)")
+    if not hasattr(dbwrite, "classify_sqlstate"):
+        bad.append("services.futoi.dbwrite.classify_sqlstate does not exist")
+    else:
+        secret_stderr = b"ERROR:  57014\nDETAIL: password=%s\n" % SECRET_PW.encode()
+        classified = dbwrite.classify_sqlstate(3, secret_stderr)
+        if SECRET_PW in str(classified):
+            bad.append("classify_sqlstate's return value echoes the raw stderr text verbatim (STDERR-RAW)")
 
     if bad:
         return False, "; ".join(bad[:6])
@@ -2088,18 +2132,21 @@ def g_restart():
     union2 = runner.union_counters(two_inst)
     if union2.get("S_dhan") != 5:
         bad.append("two-instance union S_dhan=%r, want 3+2=5 -- a restart must not reset or drop an earlier instance's skip count (SKIPS-RESET)" % union2.get("S_dhan"))
-    if hasattr(runner, "compute_verdict"):
-        rows_exp_2inst = runner.rows_expected_final(two_inst)
-        hand_2inst = rows_expected_final(G=377, C=4, S_dhan=5, M=0, B=0, L=1)
-        if rows_exp_2inst != hand_2inst:
-            bad.append("rows_expected_final on a 2-instance counters object = %r, want %r computed over BOTH instances, not just the last one (VERDICT-PER-PROCESS)" % (rows_exp_2inst, hand_2inst))
+    # No hasattr wrapper here (removed -- it tested "compute_verdict", a name neither call below uses,
+    # so a missing rows_expected_final or model_matches_table would have skipped silently rather than
+    # failing by name). A genuinely missing function now raises AttributeError, which main()'s
+    # per-guard try/except turns into a named FAIL with its traceback -- never a skip.
+    rows_exp_2inst = runner.rows_expected_final(two_inst)
+    hand_2inst = rows_expected_final(G=377, C=4, S_dhan=5, M=0, B=0, L=1)
+    if rows_exp_2inst != hand_2inst:
+        bad.append("rows_expected_final on a 2-instance counters object = %r, want %r computed over BOTH instances, not just the last one (VERDICT-PER-PROCESS)" % (rows_exp_2inst, hand_2inst))
 
-        # the model at the SECOND start() must equal what the fake table holds, exactly -- i.e. the
-        # restarted process's row count matches sink.table, not a re-derivation from files.
-        if not hasattr(runner, "model_matches_table"):
-            bad.append("services.futoi.runner.model_matches_table does not exist")
-        elif not runner.model_matches_table(out, "2026-11-28", sink.table):
-            bad.append("the rebuilt model after restart does not equal the fake table's rows (MODEL-FROM-FILES)")
+    # the model at the SECOND start() must equal what the fake table holds, exactly -- i.e. the
+    # restarted process's row count matches sink.table, not a re-derivation from files.
+    if not hasattr(runner, "model_matches_table"):
+        bad.append("services.futoi.runner.model_matches_table does not exist")
+    elif not runner.model_matches_table(out, "2026-11-28", sink.table):
+        bad.append("the rebuilt model after restart does not equal the fake table's rows (MODEL-FROM-FILES)")
 
     # X23: the three surviving invariants, each individually violated.
     x23 = fixtures["X23"]["cases"]

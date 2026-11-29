@@ -11,6 +11,28 @@ and are inventions of this test file, needed because a black-box guard cannot ob
 ordering, call counts, or credential-read timing any other way. Each is marked **(test-only
 addition)** below, with the reason it had to be invented.
 
+**Updated after the vacuous-pass fix pass at this file's second revision.** Three further additions,
+each because a vacuous `except Exception: pass` or a silently-absent value was replaced with a named,
+checkable contract:
+
+- `creds.CredentialMissing(Exception)` — the exception `read_dhan_credential` must raise on an absent
+  or commented-out key. Previously the guard caught a bare `Exception`, so any refusal of any kind —
+  including the wrong kind, such as an accidental `KeyError` from indexing a missing dict key —
+  satisfied it. A named class makes "refused for the right reason" checkable.
+- `dbwrite.LiteralRefused(Exception)` — the exception `lit` must raise on a NUL byte, for the same
+  reason.
+- `ledger_factory`'s contract now **requires** an `expected_writes` keyword argument:
+  `ledger_factory(expected_writes: dict | None = None) -> <ExecutionLog-like object>`. `run_day` must
+  call it as `ledger_factory(expected_writes={"futures_oi_1m": G*C})`, mirroring
+  `core.execution_log.ExecutionLog.__init__`'s own `expected_writes` parameter
+  (`core/execution_log.py:162`) — the declared figure is a **constructor** argument, computed once at
+  start-up from contracts resolved, never recalculated at exit time from what was actually written.
+  Previously the guard only checked `exit_with_reason`'s kwargs *if the writer happened to pass
+  `expected_writes` that far*, which meant a writer that never threaded the value through anywhere
+  passed silently. Routing it through the constructor removes that escape: `run_day` must construct
+  the ledger with this argument on every call, so there is exactly one place the value can be observed,
+  and its absence there is itself the failure.
+
 ---
 
 ## `services/futoi/cli.py`
@@ -68,13 +90,21 @@ def read_ro_credential(path: str) -> str: ...   # raises on a disallowed file mo
 ## `services/futoi/creds.py`
 
 ```python
-def read_dhan_credential(path: str) -> tuple[str, str]: ...   # (client_id, token); raises if a key is absent
+class CredentialMissing(Exception): ...   # services.futoi.creds.CredentialMissing
+
+def read_dhan_credential(path: str) -> tuple[str, str]: ...   # (client_id, token)
+    # raises creds.CredentialMissing -- NAMED, never a bare Exception -- on an absent key or a
+    # key present only as a commented-out line.
 def resolve_engine_env_path(env: dict) -> str: ...             # env.get("MERDIAN_FUTOI_ENGINE_ENV", DEFAULT_ENGINE_ENV_PATH)
 ```
 
 - `read_dhan_credential` must parse the file **fresh on every call** — never cache — tested by
   rewriting the file between two calls and requiring the second read to see the new value
   (`tests/test_futoi_1m.py:816-824`).
+- `CredentialMissing` **(test-only addition, named at the vacuous-pass fix pass)**: the guard originally
+  caught a bare `Exception` on an absent/commented-out key, which a wrong-kind exception (e.g. an
+  accidental `KeyError`) would also satisfy. A named class is required so "refused, and for the right
+  reason" is distinguishable from "crashed for an unrelated reason."
 - `resolve_engine_env_path` **(test-only addition)**: the plan names `MERDIAN_FUTOI_ENGINE_ENV` as an
   override but does not name the function that resolves it; this name is needed so the guard can test
   CRED-OVERRIDE-IGNORED without ever opening the real engine `.env`.
@@ -98,7 +128,10 @@ def classify_exception(exc: Exception) -> str: ...
 ```python
 CHECK_SQL: str                      # one UNION ALL chain, section 8.2
 
+class LiteralRefused(Exception): ...   # services.futoi.dbwrite.LiteralRefused
+
 def lit(value, ty: str, notnull: bool = False) -> str: ...
+    # raises dbwrite.LiteralRefused -- NAMED, never a bare Exception -- on a NUL byte in value.
 def render_upsert(rows: list[dict]) -> list[str]: ...          # one script per batch
 def plan_write(rows: list[dict], model: dict) -> dict: ...     # {"to_send": [...], "dup_keys": [...]}
 def classify_sqlstate(rc: int, stderr: bytes) -> str: ...
@@ -168,9 +201,20 @@ wording:
   witness can compare the rebuilt in-memory model directly against the fake table's rows, rather than
   inferring agreement indirectly.
 
-### The ledger object `ledger_factory()` must return
+### `ledger_factory(expected_writes=None)` and the object it must return
+
+**Fixed at the vacuous-pass fix pass — no longer speculative.** `run_day` must call
+`ledger_factory(expected_writes={"futures_oi_1m": G*C})` — the `expected_writes` figure is a
+**constructor argument**, mirroring `core.execution_log.ExecutionLog.__init__`'s own
+`expected_writes` parameter (`core/execution_log.py:162`) exactly, rather than a kwarg threaded
+speculatively through `exit_with_reason`. This closes the earlier escape, where a writer that never
+passed `expected_writes` to `exit_with_reason` made the CONTRACT-ADJUSTED-TO-OBSERVED assertion a
+no-op instead of a failure: now there is exactly one call (the factory call itself) where the value
+must appear, and its absence there — not merely at exit — is the failure.
 
 ```python
+def ledger_factory(expected_writes: dict | None = None): ...   # -> an ExecutionLog-like object
+
 ledger.record_write(table: str, n_rows: int) -> None
 ledger.set_symbol(symbol: str | None) -> None
 ledger.set_run_id(run_id: str | None) -> None
@@ -179,16 +223,11 @@ ledger.exit_with_reason(reason: str, exit_code: int = 0, notes=None, error_messa
 ledger.complete(notes=None) -> int
 ```
 
-This mirrors `core/execution_log.py`'s real `ExecutionLog` public surface (verified against that file
-this session: `record_write`, `set_symbol`, `set_run_id`, `exit_with_reason`, `complete` are its only
-public methods, `core/execution_log.py:200-282`). `exit_with_reason`'s test double additionally
-accepts and records an `expected_writes` kwarg if the real implementation threads one through, for the
-CONTRACT-ADJUSTED-TO-OBSERVED check — this is speculative (the real `ExecutionLog.exit_with_reason`
-does not take that kwarg today), and is listed as an **open question for G2**, not a requirement: if
-the writer does not thread `expected_writes` through `exit_with_reason` at all, that specific
-assertion in `g_heartbeat` degrades to a no-op (`if expected_writes_seen:` guards it) rather than a
-false failure, but the mutant it is meant to catch is then unverified. See the `asserted, not proven`
-list this implies in the session's final report.
+The five methods mirror `core/execution_log.py`'s real `ExecutionLog` public surface (verified against
+that file this session: `record_write`, `set_symbol`, `set_run_id`, `exit_with_reason`, `complete` are
+its only public methods, `core/execution_log.py:200-282`); `expected_writes` is the one constructor
+argument added to the fake, matching the real class's own constructor signature
+(`core/execution_log.py:159-171`).
 
 ### Required behavioural properties, not just signatures
 
@@ -210,12 +249,17 @@ list this implies in the session's final report.
 
 ---
 
-## Summary: six test-only additions, by name
+## Summary: test-only additions, by name
 
 `--max-grid-points` (cli flag), `resolve_engine_env_path` (creds.py function),
 `classify_exception` (quote_source.py function), `write_argv` taking `parts`
 (dbwrite.py — a fix, not purely new), and `run_day`'s `kill_after`/`resume_from`/`row_source`/
 `cred_reader`/`ledger_factory`/`on_event` keyword arguments (six more, all on one function). None of
-these appear in `docs/research/futoi/stage1/futoi_stage1_writer_plan.md`'s own text. G2 must either
-implement all of them as named here, or this file and the guards that depend on each one must be
-revised together, in the same change — never one without the other.
+these appear in `docs/research/futoi/stage1/futoi_stage1_writer_plan.md`'s own text.
+
+**Added at the vacuous-pass fix pass:** `creds.CredentialMissing` and `dbwrite.LiteralRefused` (two
+named exception classes, replacing bare `except Exception` catches), and `ledger_factory`'s
+`expected_writes` keyword argument (making the constructor, not `exit_with_reason`, the one place the
+declared write count must appear). G2 must either implement all of them as named here, or this file
+and the guards that depend on each one must be revised together, in the same change — never one
+without the other.

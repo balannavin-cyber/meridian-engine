@@ -18,10 +18,10 @@ GUARD futoi-unchanged      PASS  every tracked file at b24ff39 (except tests/run
 FUTOI GUARDS FAIL (2/17)
 
 REDCHECK futoi-unchanged      MUTATION CAUGHT  1 tracked file(s) differ from b24ff39: capture_index_futures_snapshot_local.py: sha256 16f0e650a4a1 at b24ff39 != 4e234c01cc7e here
-REDCHECK futoi-monitor-gap    MUTATION CAUGHT  hung-run probe no longer scoped to one script_name in /tmp/futoi_g1_monitor_gap_qdv6dgb9.py -- the gap this guard pins may have CLOSED; revisit plan section 3.1
+REDCHECK futoi-monitor-gap    MUTATION CAUGHT  hung-run probe no longer scoped to one script_name in /tmp/futoi_g1_monitor_gap_rsp8o2iv.py -- the gap this guard pins may have CLOSED; revisit plan section 3.1
 
 SELFTEST PASS  22/22 selftest cases passed (fakes and helpers can both fire and clear)
 
-real	1m11.907s
-user	0m38.063s
-sys	0m36.070s
+real	1m11.876s
+user	0m37.681s
+sys	0m36.243s

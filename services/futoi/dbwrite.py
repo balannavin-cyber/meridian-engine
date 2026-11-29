@@ -230,7 +230,12 @@ def w_env(base, parts):
     return env
 
 
-def write_argv(parts):
+def write_argv(parts, mode="run"):
     """No value from `parts` ever appears in argv -- the DSN is decomposed into libpq PG* env vars
-    by w_env() instead (plan section 8.1, PW-IN-ARGV)."""
+    by w_env() instead (plan section 8.1, PW-IN-ARGV). Two shapes (plan section 8.1): `mode="run"`
+    (the default, a plain script run) and `mode="check"` (quiet, tuples-only, CSV -- for a query
+    whose output must be parsed back, e.g. the startup check or a scalar read like
+    PsqlSink.count_today())."""
+    if mode == "check":
+        return ["psql", "-X", "-q", "-t", "--csv", "-f", "-"]
     return ["psql", "-X", "-f", "-"]

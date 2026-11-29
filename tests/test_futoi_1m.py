@@ -196,6 +196,14 @@ class FakeWriteSink:
         for row in rows or []:
             self.table.insert(row, upsert=True)
 
+    def count_today(self):
+        """Mirrors PsqlSink.count_today() (services/futoi/live.py): the real sink issues an
+        unconditional SELECT count(*), relying on the futoi_w_select RLS policy to scope it to
+        today (plan section 7.5) -- the application text never adds its own WHERE clause. The fake
+        has no RLS, so the equivalent is simply "every row this fake table holds," i.e. exactly
+        what every existing caller of the now-removed sink.table.count() already got."""
+        return self.table.count()
+
 
 @contextlib.contextmanager
 def patched_attr(obj, name, value):

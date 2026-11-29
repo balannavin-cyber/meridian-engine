@@ -1,11 +1,17 @@
 """futoi live / write-clear / db-literal-check (plan sections 4, 5, 8.1, 8.2, 9.4). Owns every
 CLI-level refusal (ENABLED gate, --db-write/DSN wiring) -- run_day() itself enforces none of these,
-so cli.main is the only place they can be bypassed."""
+so cli.main is the only place they can be bypassed.
+
+The __main__ block at the bottom is the ONLY caller that constructs real adapters
+(services.futoi.live) -- every adapter constructor there is cheap (stores config, opens nothing),
+so nothing risky happens before main()'s own ENABLED/db-write/DSN gates have already run.
+"""
 from __future__ import annotations
 
 import argparse
 import os
 import re
+import resource
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -17,6 +23,13 @@ ENABLED_ENV = "MERDIAN_FUTOI_1M_ENABLED"
 W_DSN_ENV = "FUTOI_W_DSN"
 CLEAR_STALE_S = 180
 
+# Options named in the plan but NOT implemented this round -- removed from the parser rather than
+# left inert (G2b finding #7): --kill-file (no designed external-kill-signal check),
+# --disk-floor-mb (no designed disk-space check), --start (no designed override beyond
+# resume_from, which is test-only), --db-batch-rows (dbwrite.render_upsert's batch_size stays at
+# its coded default; nothing threads an override through yet), --test-redate-today (the `live`
+# subcommand's redate path is not wired; write-clear's OWN --test-redate is unrelated and unchanged).
+
 
 def _parse_args(argv):
     ap = argparse.ArgumentParser(prog="futoi")
@@ -27,14 +40,9 @@ def _parse_args(argv):
                                  # cannot expand strftime codes, so the unit template never passes it
     live.add_argument("--out", required=True)
     live.add_argument("--clock", default="sim")
-    live.add_argument("--start")
     live.add_argument("--db-write", action="store_true")
-    live.add_argument("--db-batch-rows", type=int, default=500)
     live.add_argument("--check", action="store_true")
-    live.add_argument("--kill-file")
     live.add_argument("--rss-cap-mb", type=int)
-    live.add_argument("--disk-floor-mb", type=int)
-    live.add_argument("--test-redate-today", action="store_true")
     live.add_argument("--max-grid-points", type=int)
 
     wc = sub.add_parser("write-clear")
@@ -47,13 +55,29 @@ def _parse_args(argv):
     return ap.parse_args(argv)
 
 
-def main(argv, env, dhan=None, sink_factory=None):
+def main(argv, env, dhan=None, sink_factory=None, row_source=None, cred_reader=None,
+         ledger_factory=None, clock_impl=None, real_check_fn=None):
     """`env` IS the caller's own dict (never copied) -- FUTOI_W_DSN must be visibly popped from
     the CALLER's object, matching core.execution_log's own "pop the secret" convention."""
     env = env if env is not None else {}
     args = _parse_args(argv)
 
     if args.cmd == "live":
+        if args.check:
+            # --check is a diagnostic: it runs regardless of the ENABLED gate (an operator wants
+            # to verify the role/grants even while the writer is disabled), writes nothing, and
+            # makes no Dhan request (plan section 8.1/8.2).
+            rc = check(args.out, db_write=True)
+            if rc != 0:
+                print("CHECK FAIL liveness_refused")
+                return rc
+            fn = real_check_fn
+            if fn is None:
+                from services.futoi.live import real_check as fn
+            passed, reason = fn(args.out, env)
+            print("CHECK PASS" if passed else "CHECK FAIL %s" % reason)
+            return 0 if passed else 1
+
         if env.get(ENABLED_ENV) != "1":
             return 0  # requirement 1: unset or anything but "1" is OFF, exit 0 before any Dhan call
         dsn = env.pop(W_DSN_ENV, None)
@@ -66,6 +90,8 @@ def main(argv, env, dhan=None, sink_factory=None):
         return runner.run_day(
             day_iso, dhan=dhan, sink_factory=sink_factory if db_write else None, out=args.out,
             clock=args.clock or "sim", max_grid_points=args.max_grid_points, db_write=db_write,
+            row_source=row_source, cred_reader=cred_reader, ledger_factory=ledger_factory,
+            clock_impl=clock_impl, rss_cap_mb=args.rss_cap_mb,
         )
 
     if args.cmd == "write-clear":
@@ -115,8 +141,10 @@ def _any_day_heartbeat_alive(out):
 
 
 def check(out, db_write=True):
-    """--check: refused while a session of ANY day is live (CHECK-DURING-SESSION), so an operator
-    sanity check can never contend for the one permitted write-role connection."""
+    """--check's LIVENESS half: refused while a session of ANY day is live (CHECK-DURING-SESSION),
+    so an operator sanity check can never contend for the one permitted write-role connection. This
+    function's own signature/behaviour is unchanged from G2 -- main()'s --check dispatch runs it
+    first, then (only if it returns 0) performs the real role/privilege verification."""
     if _any_day_heartbeat_alive(out):
         return 2
     if dbwrite.read_latch(out) is not None:
@@ -155,3 +183,42 @@ def write_clear(out, note, day=None, test_redate=False):
     with open(log_path, "a", encoding="utf-8") as fh:
         fh.write("%s %s\n" % (datetime.now(timezone.utc).isoformat(), note))
     return 0
+
+
+def _real_adapters(env, dsn_snapshot):
+    """Constructed ONLY from __main__, after argv is parsed -- every constructor here is cheap
+    (stores config; none opens a file, a socket or a subprocess), so building this tuple is safe
+    regardless of what main() goes on to decide. The actual credential read, network request,
+    psql invocation and ExecutionLog insert all happen lazily, inside the methods main()/run_day()
+    reach only once the ENABLED/db-write/DSN gates have already passed.
+
+    `dsn_snapshot` is `os.environ[W_DSN_ENV]` read BEFORE main() pops it (main() must still pop it
+    from the real os.environ -- OFF-DSN-KEPT -- so sink_factory cannot read it from there once
+    main() has run; it is captured here, once, into this closure instead). sink_factory stays a
+    plain zero-argument callable, matching the one every existing caller of main() already uses."""
+    from services.futoi.live import (
+        DhanQuoteClient, PsqlSink, ScripmasterSource, build_cred_reader, build_ledger_factory,
+        real_check,
+    )
+
+    dhan = DhanQuoteClient(env)
+    row_source = ScripmasterSource(env)
+    cred_reader = build_cred_reader(env)
+    ledger_factory = build_ledger_factory(env)
+
+    def sink_factory():
+        return PsqlSink(dsn_snapshot, base_env=os.environ)
+
+    return dhan, sink_factory, row_source, cred_reader, ledger_factory, real_check
+
+
+if __name__ == "__main__":
+    import sys
+
+    _dsn_snapshot = os.environ.get(W_DSN_ENV)
+    _dhan, _sink_factory, _row_source, _cred_reader, _ledger_factory, _real_check = _real_adapters(
+        os.environ, _dsn_snapshot)
+    sys.exit(main(
+        sys.argv[1:], os.environ, dhan=_dhan, sink_factory=_sink_factory, row_source=_row_source,
+        cred_reader=_cred_reader, ledger_factory=_ledger_factory, real_check_fn=_real_check,
+    ))

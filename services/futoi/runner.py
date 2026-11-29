@@ -122,6 +122,14 @@ def _now_utc_iso():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _current_rss_mb():
+    """Peak RSS so far, in MB. resource.getrusage reports ru_maxrss in KB on Linux (the only
+    platform this writer targets, plan section 3.2) -- never bytes, which would silently read
+    1024x too low."""
+    import resource
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
+
+
 def _read_json(path):
     if not os.path.isfile(path):
         return None
@@ -303,15 +311,22 @@ def _send_rows(sink, rows_for_point, out, day_iso, gp):
         for script in scripts:
             sink.send(script, rows=plan["to_send"])
     except Exception as write_exc:  # noqa: BLE001 -- classified below, never a bare re-raise
-        code = getattr(write_exc, "sqlstate", None)
-        cat = dbwrite.classify_sqlstate_code(code) if code else "connect"
+        # The real PsqlSink already resolves a category (from psql's rc + stderr) and attaches it
+        # directly; the FAKE's SqlError carries a bare sqlstate instead, resolved here the same way
+        # futoi-errors-db's unit tests exercise dbwrite.classify_sqlstate_code. Checking `.category`
+        # first keeps both working through the one return shape without requiring the fake to
+        # change at all.
+        cat = getattr(write_exc, "category", None)
+        if cat is None:
+            code = getattr(write_exc, "sqlstate", None)
+            cat = dbwrite.classify_sqlstate_code(code) if code else "connect"
         return False, cat
     return True, None
 
 
 def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_points=None,
             db_write=False, kill_after=None, resume_from=None, on_event=None, row_source=None,
-            cred_reader=None, ledger_factory=None, env=None):
+            cred_reader=None, ledger_factory=None, env=None, clock_impl=None, rss_cap_mb=None):
     out = out or "."
     os.makedirs(out, exist_ok=True)
 
@@ -344,13 +359,22 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
     cred_reader = cred_reader or _default_cred_reader
     ledger_factory = ledger_factory or _default_ledger_factory
 
+    if clock == "real" and clock_impl is None:
+        from services.futoi.live import RealClock
+        clock_impl = RealClock()
+
     scripmaster_rows = row_source()
     resolved = contracts.resolve_from_rows(scripmaster_rows, day_iso)
     contracts_resolved = {sym: len(resolved.get(sym, [])) for sym in _SYMBOLS}
     total_contracts = sum(contracts_resolved.values())
     counters["C"] = total_contracts
 
-    exhausted_already = max_attempted_before >= G - 1
+    # Real clock, orphan path (plan section 10.1): a start after 15:40:30 IST has no grid point
+    # left to attempt regardless of what the persisted counters say -- treat it exactly like the
+    # already-everything-attempted case below, never as a session that attempts nothing and never
+    # finalises.
+    past_last_grid = clock == "real" and clock_impl is not None and clock_impl.past_last_grid(day_iso)
+    exhausted_already = max_attempted_before >= G - 1 or past_last_grid
 
     if exhausted_already:
         instance_id = str(uuid.uuid4())
@@ -387,7 +411,7 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
     def persist():
         # rows_written in the heartbeat is read from the table, not tallied from this session's own
         # sends (ROWS-WRITTEN-FROM-COUNTER) -- a prior process's writes must be visible too.
-        hb_rows_written = sink.table.count() if sink is not None else rows_written_session
+        hb_rows_written = sink.count_today() if sink is not None else rows_written_session
         _write_heartbeat(day_dir, day_iso, "cycling", gp_now, contracts_resolved, len(attempted),
                           len(no_response), hb_reason, hb_rows_written)
         _persist_instance(counters_path, counters, instance_id, attempted, no_response, b_count, 0)
@@ -421,9 +445,15 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
     while idx < G:
         if max_grid_points is not None and n_attempted_this_call >= max_grid_points:
             break
+        if rss_cap_mb is not None and _current_rss_mb() > rss_cap_mb:
+            persist()
+            return 3
         gp = gp_list[idx]
         gp_now = gp
         n_attempted_this_call += 1
+
+        if clock == "real" and clock_impl is not None:
+            clock_impl.wait_until(day_iso, gp)
 
         client_id, token = cred_reader()
         body = _body_for(flat)
@@ -503,7 +533,7 @@ def _finalize_verdict(out, day_dir, counters_path, counters, contracts_resolved,
     latch_present = dbwrite.read_latch(out) is not None
     sentinel_present = os.path.isfile(os.path.join(day_dir, "DHAN_AUTH_STOPPED"))
     if sink is not None:
-        rows_written = sink.table.count()
+        rows_written = sink.count_today()
         distinct_ltp = {sym: sink.table.distinct_ltp(sym, 1) for sym, n in contracts_resolved.items()
                         if n > 0}
     else:

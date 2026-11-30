@@ -1,0 +1,51 @@
+G5 -- LF export check (plan section 15, G5)
+
+Method: `git -c core.autocrlf=false clone --no-hardlinks` of the local worktree into a fresh temp
+dir, then `git -c core.autocrlf=false checkout <HEAD_SHA>` inside it. A bare `git archive` export
+was tried first and rejected: `_scratch_copy_tree`/`_git_show_bytes` (futoi-unchanged's own
+mechanism, and the selftest's red-first demonstrations) shell out to `git show`/`git archive`
+against the repo they are running in, which a bare archive (no `.git`) cannot provide --
+`fatal: not a git repository`. A real clone at the same commit keeps `.git` intact while still
+being a clean, independent tree, so it is the LF-identity check this gate actually needs: the
+clone's own `core.autocrlf=false` setting is what governs line endings on checkout, not the
+presence/absence of `.git`.
+
+HEAD_SHA = 4861ee9f16b18fbbf1fff8db089c946d78c68c4c
+
+Re-run inside the clean clone, compared against the same commands run in the real worktree:
+
+| Check | Worktree | Clone | Identical? |
+|---|---|---|---|
+| `python3 tests/test_futoi_1m.py` | `FUTOI GUARDS PASS (17/17)` | `FUTOI GUARDS PASS (17/17)` | yes |
+| `python3 tests/test_futoi_1m_live.py` | `FUTOI LIVE GUARDS PASS (18/18)` | `FUTOI LIVE GUARDS PASS (18/18)` | yes |
+| `python3 tests/futoi_1m_mutants.py -j 2` | `FUTOI MUTANTS PASS (162/162 caught x1, 1 skipped (DISTINCT-LTP-FROM-TALLY), 33/33 controls x1)` | identical line | yes |
+| worktree services/futoi+docs/futoi sha256 (printed by the harness) | `2d638148a7b0b45b409f2a3fd6b749927c6d9d85500bc94f9f02f0974dc8fba5` | `2d638148a7b0b45b409f2a3fd6b749927c6d9d85500bc94f9f02f0974dc8fba5` | yes (byte-identical content) |
+
+No guard's result depended on the export method once a real `.git` was present. The one method
+that WAS tried and failed (bare `git archive`, no `.git`) would have broken `futoi-unchanged`'s own
+guard and the selftest's two scratch-copy red-first demonstrations identically in both environments
+had it been forced through -- that is a property of those checks needing `git`, not of this gate's
+line-ending concern, so it is recorded here as the reason the method changed, not as a surviving
+discrepancy.
+
+CODE_SHA = sha256 over the sorted (path, sha256-of-blob-at-HEAD) list of services/futoi/*.py (9
+files), tests/test_futoi_1m.py, tests/test_futoi_1m_live.py, tests/futoi_1m_mutants.py (13 files
+total), each entry's path and hex digest fed into one running sha256:
+
+```
+services/futoi/__init__.py       86ef73444521b03ba50625f86625a0849b07a230c4788dff769c484433ef2e60
+services/futoi/cli.py            879e6144150dd541423316388f6add03a71477ed90bb3ec3dfef1208d975c13c
+services/futoi/contracts.py      c70460d9f3e925cb9fbd4144c16cb70bea98a2bc3ddd13b45ea34fbfae844011
+services/futoi/creds.py          8930561c6f1d6d70b83ef3be291243f6ff3679f003da314a62cf419911ab5d1d
+services/futoi/dbwrite.py        e1d4177bdf62d8fbe0dfd56f56bbda531a38abae8ccf404ebe3c810df49853f1
+services/futoi/ddl.py            5d7cbfcf14c72d6e51bcc37c312eba6adb6ddcd6deef191c28b8b22427e73e8e
+services/futoi/live.py           7d16762442a6b248b11878eadd6c3c768225aafb1c3c6370fa831ec9a39d60c7
+services/futoi/quote_source.py   8b9a8ab4f234be5e572e5a8dfc56e5ed56089c8379de529a9b4df7ddcd0b5ae6
+services/futoi/rows.py           774bab4f926b6328a706ded08b0d8d86725f73d584a53ec8e4fe32dd9e6fb8cf
+services/futoi/runner.py         e38fa41be935a271d17022a95aaea28899e4ea3d0f0a1002f834162dc317fc6f
+tests/futoi_1m_mutants.py        86c65b0a54bd72a9aa3e785ce643f3d54497f032af7071ea40bdc5ed29210353
+tests/test_futoi_1m.py           3c03353d9e2265396a95b88c532189ce514ca550987235d38163dc1d9b4276fe
+tests/test_futoi_1m_live.py      ee6776af12d0744f325b699aff4e44039b97c3f171890fe8e67ca6a2f9b73c83
+```
+
+**CODE_SHA = cccf99f25de3b38c900544e1734e30886b61f6cf7448394c6fd8f20636f79295**

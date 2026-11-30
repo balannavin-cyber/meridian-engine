@@ -14,6 +14,7 @@ import re
 import subprocess
 import time as _time_mod
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -121,8 +122,8 @@ def _parse_dsn(dsn):
     if not m:
         raise ValueError("unparseable DSN")
     parts = {
-        "PGUSER": m.group("user"),
-        "PGPASSWORD": m.group("password") or "",
+        "PGUSER": urllib.parse.unquote(m.group("user")),
+        "PGPASSWORD": urllib.parse.unquote(m.group("password") or ""),
         "PGHOST": m.group("host"),
         "PGPORT": m.group("port") or "5432",
         "PGDATABASE": m.group("database"),

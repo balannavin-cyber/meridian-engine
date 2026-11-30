@@ -1220,6 +1220,27 @@ def g_live_no_secrets():
     return True, "no string constant (nor a two-constant quoted-key/quoted-value pair) in live.py embeds a token/password/access-token VALUE (both regexes proven non-vacuous)"
 
 
+# ------------------------------------------------------------------------------------------- live-dsn-decode
+
+def g_live_dsn_decode():
+    """live-dsn-decode: _parse_dsn URL-decodes the user and password components (merdian_ro's
+    stored password contains '%', so psql must receive the DECODED value, not the percent-encoded
+    text literally). Mutant DSN-NOT-DECODED: the unquote() calls removed."""
+    from services.futoi import live
+
+    bad = []
+    dsn = "postgresql://u%2Eb:p%40ss%25w@h:5432/postgres"
+    parts = live._parse_dsn(dsn)
+    if parts.get("PGUSER") != "u.b":
+        bad.append("PGUSER = %r, want 'u.b' (DSN-NOT-DECODED)" % parts.get("PGUSER"))
+    if parts.get("PGPASSWORD") != "p@ss%w":
+        bad.append("PGPASSWORD = %r, want 'p@ss%%w' (DSN-NOT-DECODED)" % parts.get("PGPASSWORD"))
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, "_parse_dsn URL-decodes both the user and password components"
+
+
 # ------------------------------------------------------------------------------------------- main
 
 GUARDS = [
@@ -1241,6 +1262,7 @@ GUARDS = [
     ("live-verdict-read-fail-keeps-day-open", g_live_verdict_read_fail_keeps_day_open),
     ("live-ledger-lifecycle", g_live_ledger_lifecycle),
     ("live-no-secrets", g_live_no_secrets),
+    ("live-dsn-decode", g_live_dsn_decode),
 ]
 
 

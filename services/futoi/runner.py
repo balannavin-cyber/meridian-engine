@@ -576,7 +576,7 @@ def _run_grid(day_iso, dhan, out, day_dir, counters_path, counters, resolved, co
                         pass
                     consecutive_db_skip = 0
                 else:
-                    if cat in dbwrite.SKIP_TIER.values():
+                    if cat in dbwrite.SKIP_CATEGORIES:
                         consecutive_db_skip += 1
                         if consecutive_db_skip >= MAX_CONSECUTIVE_SKIPS_DB:
                             dbwrite.write_latch(out, reason=cat, category="db_stop", at=gp,

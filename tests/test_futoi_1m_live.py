@@ -1241,6 +1241,85 @@ def g_live_dsn_decode():
     return True, "_parse_dsn URL-decodes both the user and password components"
 
 
+# ------------------------------------------------------------------------------------------- live-connect-skip
+
+def g_live_connect_skip():
+    """live-connect-skip: "connect" (no SQLSTATE at all) is SKIP tier per plan section 9.2
+    ("57014 statement_timeout, 55P03/40P01 lock, connect") -- a single connect failure costs that
+    grid point's rows and nothing else; three CONSECUTIVE connect failures latch and stop (the
+    same MAX_CONSECUTIVE_SKIPS_DB=3 boundary as any other skip-tier fault). A 42501 (STOP tier)
+    still latches on the FIRST occurrence regardless. Mutant CONNECT-STOPS: the "connect" member
+    removed from dbwrite.SKIP_CATEGORIES, so a single blip latches the writer (measured live,
+    2026-11-30 11:02: exactly this, reason "connect", category db_stop, exit 4)."""
+    from services.futoi import runner, dbwrite
+
+    bad = []
+    ok_body = load_fixtures()["X1"]["raw_text"]
+
+    class _ConnectErr(Exception):
+        category = "connect"
+
+    class _RlsErr(Exception):
+        category = "rls_refused"
+
+    # One connect failure (grid point 1 of 3): no latch, the next points still attempted and sent.
+    calls_1 = [0]
+
+    class _Sink1:
+        table = types.SimpleNamespace(rows={})
+
+        def send(self, script_text, rows=None):
+            calls_1[0] += 1
+            if calls_1[0] == 1:
+                raise _ConnectErr("connect")
+
+    dhan_1 = FakeDhanTransport([{"http_status": 200, "body": ok_body}] * 3)
+    with tmp_out_dir() as out1:
+        runner.run_day("2026-11-28", dhan=dhan_1, sink_factory=lambda: _Sink1(), out=out1,
+                        clock="sim", max_grid_points=3, db_write=True)
+        if os.path.isfile(os.path.join(out1, "FUTOI_WRITE_LATCH.json")):
+            bad.append("a SINGLE connect failure wrote the cross-day latch (CONNECT-STOPS)")
+        if len(dhan_1.calls) != 3:
+            bad.append("a single connect failure stopped the writer: %d of 3 Dhan calls made "
+                       "(CONNECT-STOPS)" % len(dhan_1.calls))
+
+    # Three CONSECUTIVE connect failures: latch written, exit 4.
+    class _Sink2:
+        table = types.SimpleNamespace(rows={})
+
+        def send(self, script_text, rows=None):
+            raise _ConnectErr("connect")
+
+    dhan_2 = FakeDhanTransport([{"http_status": 200, "body": ok_body}] * 3)
+    with tmp_out_dir() as out2:
+        rc2 = runner.run_day("2026-11-28", dhan=dhan_2, sink_factory=lambda: _Sink2(), out=out2,
+                              clock="sim", max_grid_points=3, db_write=True)
+        if not os.path.isfile(os.path.join(out2, "FUTOI_WRITE_LATCH.json")):
+            bad.append("3 consecutive connect failures did not write the cross-day latch")
+        if rc2 != 4:
+            bad.append("3 consecutive connect failures returned rc=%r, want 4" % rc2)
+
+    # A 42501 (STOP tier) still latches on the FIRST occurrence, unaffected by this change.
+    class _Sink3:
+        table = types.SimpleNamespace(rows={})
+
+        def send(self, script_text, rows=None):
+            raise _RlsErr("42501")
+
+    dhan_3 = FakeDhanTransport([{"http_status": 200, "body": ok_body}])
+    with tmp_out_dir() as out3:
+        rc3 = runner.run_day("2026-11-28", dhan=dhan_3, sink_factory=lambda: _Sink3(), out=out3,
+                              clock="sim", max_grid_points=1, db_write=True)
+        if not os.path.isfile(os.path.join(out3, "FUTOI_WRITE_LATCH.json")):
+            bad.append("a single 42501 (STOP tier) did not latch on the first occurrence")
+        if rc3 != 4:
+            bad.append("a single 42501 returned rc=%r, want 4" % rc3)
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, "connect is skip-tier (one blip costs nothing, 3 consecutive latch+stop); 42501 still latches on the first"
+
+
 # ------------------------------------------------------------------------------------------- main
 
 GUARDS = [
@@ -1263,6 +1342,7 @@ GUARDS = [
     ("live-ledger-lifecycle", g_live_ledger_lifecycle),
     ("live-no-secrets", g_live_no_secrets),
     ("live-dsn-decode", g_live_dsn_decode),
+    ("live-connect-skip", g_live_connect_skip),
 ]
 
 

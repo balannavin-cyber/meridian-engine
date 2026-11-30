@@ -14,6 +14,11 @@ from services.futoi import ddl
 LATCH_NAME = "FUTOI_WRITE_LATCH.json"
 
 SKIP_TIER = {"57014": "statement_timeout", "55P03": "lock", "40P01": "lock"}
+# "connect" (no SQLSTATE at all -- classify_sqlstate's own text-based fallback) is skip-tier too,
+# per plan section 9.2 ("57014 statement_timeout, 55P03/40P01 lock, connect"), but it is not a
+# SQLSTATE code and so cannot live in SKIP_TIER (keyed by SQLSTATE); runner.py's own membership
+# test needs the full set of skip-tier CATEGORY NAMES, not just the SQLSTATE-keyed subset.
+SKIP_CATEGORIES = frozenset(SKIP_TIER.values()) | {"connect"}
 STOP_TIER = {"42501": "rls_refused", "53300": "connection_limit", "25P03": "idle_tx_timeout",
              "23505": "unique"}
 

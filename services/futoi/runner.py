@@ -171,16 +171,24 @@ def _append_csv(day_dir, rows):
         os.fsync(fh.fileno())
 
 
+def _peak_rss_kb():
+    """resource.getrusage's ru_maxrss, verbatim KB on Linux (the only platform this writer
+    targets, plan section 3.2) -- the raw figure _current_rss_mb() divides by 1024."""
+    import resource
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+
+
 def _write_heartbeat(day_dir, day_iso, state, grid_point, contracts_resolved, attempted_n,
                       no_response_n, reason=None, rows_written=0, write_state="none",
-                      rows_read_error=None):
+                      rows_read_error=None, exit_code=None):
     path = os.path.join(day_dir, "heartbeat.json")
     payload = {
         "state": state, "reason": reason, "pid": os.getpid(), "day": day_iso,
         "grid_point": grid_point, "updated_utc": _now_utc_iso(),
         "contracts_resolved": contracts_resolved, "attempted_n": attempted_n,
         "no_response_n": no_response_n, "rows_written": rows_written,
-        "rows_read_error": rows_read_error,
+        "rows_read_error": rows_read_error, "exit_code": exit_code,
+        "peak_rss_kb": _peak_rss_kb(),
         "write": {"state": write_state},
     }
     _atomic_write_json(path, payload)
@@ -369,6 +377,15 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
     cred_reader = cred_reader or _default_cred_reader
     ledger_factory = ledger_factory or _default_ledger_factory
 
+    # Moved ahead of the contract read (G2e item 2): both refusal branches below now construct a
+    # ledger row of their own (via this SAME ledger_factory, which -- when it is the real one from
+    # cli.py -- imports core.execution_log lazily, at CALL time), so SUPABASE_* must already be in
+    # os.environ before either of those calls, not just before the main-flow ledger at line ~440.
+    if env is not None:
+        for key in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"):
+            if key in env:
+                os.environ[key] = env[key]
+
     if clock == "real" and clock_impl is None:
         from services.futoi.live import RealClock
         clock_impl = RealClock()
@@ -377,6 +394,8 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
         scripmaster_rows = row_source()
     except Exception as exc:  # noqa: BLE001 -- a read failure is a named refusal, not a crash
         _write_heartbeat(day_dir, day_iso, "error", None, {}, 0, 0, reason="scripmaster_read_failed")
+        _close_ledger(ledger_factory(expected_writes=None), "DEPENDENCY_MISSING", 2,
+                       error_message="scripmaster_read_failed")
         return 2
 
     resolved = contracts.resolve_from_rows(scripmaster_rows, day_iso)
@@ -385,6 +404,8 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
         if contracts_resolved[_sym] == 0:
             _write_heartbeat(day_dir, day_iso, "error", None, contracts_resolved, 0, 0,
                               reason="no_contracts_%s" % _sym)
+            _close_ledger(ledger_factory(expected_writes=None), "DEPENDENCY_MISSING", 2,
+                           error_message="no_contracts_%s" % _sym)
             return 2
     total_contracts = sum(contracts_resolved.values())
     counters["C"] = total_contracts
@@ -412,11 +433,6 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
         orphan_sink = sink_factory() if (db_write and sink_factory) else None
         return _finalize_verdict(out, day_dir, counters_path, counters, contracts_resolved,
                                   sink=orphan_sink)
-
-    if env is not None:
-        for key in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"):
-            if key in env:
-                os.environ[key] = env[key]
 
     import core.trading_calendar_gate as _gate_mod
     import core.execution_log as _execlog_mod  # noqa: F401 -- import-order probe target (unused name)
@@ -670,6 +686,13 @@ def _finalize_verdict(out, day_dir, counters_path, counters, contracts_resolved,
                                             sentinel_present, contracts_resolved)
     counters["verdict_written"] = True
     _atomic_write_json(counters_path, counters)
+    # G2e item 1: the computed verdict itself is written to the heartbeat (state "verdict", reason
+    # = the failing clause name or "pass", plus the exit code) -- the previous revision only wrote
+    # a heartbeat on the exception path above, so a day's FINAL disposition was never recorded
+    # anywhere a later reader (an operator, a monitor) could see without re-deriving it.
+    _write_heartbeat(day_dir, counters.get("day", ""), "verdict", None, contracts_resolved, 0, 0,
+                      reason=(reason if reason is not None else "pass"), rows_written=rows_written,
+                      exit_code=code)
     if passed:
         _close_ledger(ledger, "SUCCESS", 0)
     else:

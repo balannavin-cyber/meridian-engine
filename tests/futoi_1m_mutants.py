@@ -82,6 +82,9 @@ GUARD_MODULE = {
     "live-verdict-read": "tests.test_futoi_1m_live",
     "live-verdict-read-fail-keeps-day-open": "tests.test_futoi_1m_live",
     "live-ledger-lifecycle": "tests.test_futoi_1m_live", "live-no-secrets": "tests.test_futoi_1m_live",
+    "live-dsn-decode": "tests.test_futoi_1m_live", "live-connect-skip": "tests.test_futoi_1m_live",
+    "live-verdict-in-heartbeat": "tests.test_futoi_1m_live", "live-refusal-ledger": "tests.test_futoi_1m_live",
+    "live-heartbeat-rss": "tests.test_futoi_1m_live",
 }
 
 # guards needing a monkeypatched module global beyond the always-on FUTOI_PKG_DIR redirect, because
@@ -177,19 +180,22 @@ MUTANTS = [
     ("GATE-CRED-MISSING-RUNS", "futoi-gate", RUNNER,
      '    return bool(env.get("SUPABASE_URL")) and bool(env.get("SUPABASE_SERVICE_ROLE_KEY"))\n',
      '    return True\n'),
+    # Re-targeted (G2e, env-setting moved ahead of the contract read for item 2): removing the
+    # EARLY env-setting block entirely means nothing sets SUPABASE_* before core.execution_log's
+    # explicit import further down (there is no later copy to fall back on any more), so the
+    # import-order probe sees it missing -- the same observable as the original swap.
+    # Re-targeted (G2e: env-setting moved ahead of the contract read for item 2, so the old
+    # swap-the-two-blocks construction no longer applies -- there is no later copy to swap WITH
+    # any more). Removing the EARLY env-setting block entirely means nothing sets SUPABASE_* at
+    # all before core.execution_log's explicit import further down, so the import-order probe
+    # sees it missing -- the same observable the original swap produced.
     ("IMPORT-BEFORE-ENV", "futoi-gate", RUNNER,
      '    if env is not None:\n'
      '        for key in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"):\n'
      '            if key in env:\n'
      '                os.environ[key] = env[key]\n'
-     '\n    import core.trading_calendar_gate as _gate_mod\n'
-     '    import core.execution_log as _execlog_mod  # noqa: F401 -- import-order probe target (unused name)\n',
-     '    import core.trading_calendar_gate as _gate_mod\n'
-     '    import core.execution_log as _execlog_mod  # noqa: F401 -- import-order probe target (unused name)\n'
-     '\n    if env is not None:\n'
-     '        for key in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"):\n'
-     '            if key in env:\n'
-     '                os.environ[key] = env[key]\n'),
+     '\n    if clock == "real" and clock_impl is None:\n',
+     '    if clock == "real" and clock_impl is None:\n'),
 
     # ---------------------------------------------------------------------------- futoi-contracts, 10
     ("RESOLVE-EVERY-MINUTE", "futoi-contracts", RUNNER,
@@ -512,11 +518,15 @@ MUTANTS = [
     # Original construction restored (operator ruling, g4_survivors.md #8): the guard now checks
     # 42501's STOP-tier BEHAVIOUR (latch written, writer stops on the first occurrence), not only
     # the classifier's returned string, so reassigning it the same category name no longer matters.
+    # Re-targeted (G2e): the hotfix 2 runner now tests dbwrite.SKIP_CATEGORIES, a frozenset
+    # computed ONCE from SKIP_TIER.values() at module-load time, BEFORE STOP_TIER (and this
+    # mutant's old STOP_TIER edit) is even defined further down the file -- mutating SKIP_TIER
+    # afterward can never change the already-snapshotted frozenset, so the previous construction
+    # was a no-op (A: mutant-unfaithful after the hotfix 2 code change, see g4_survivors.md).
+    # 42501 stays in STOP_TIER unchanged; the defect is put directly into SKIP_CATEGORIES itself.
     ("SKIP-TIER-WIDENED", "futoi-errors-db", DBWRITE,
-     'STOP_TIER = {"42501": "rls_refused", "53300": "connection_limit", "25P03": "idle_tx_timeout",\n'
-     '             "23505": "unique"}\n',
-     'STOP_TIER = {"53300": "connection_limit", "25P03": "idle_tx_timeout",\n'
-     '             "23505": "unique"}\nSKIP_TIER["42501"] = "rls_refused"\n'),
+     'SKIP_CATEGORIES = frozenset(SKIP_TIER.values()) | {"connect"}\n',
+     'SKIP_CATEGORIES = frozenset(SKIP_TIER.values()) | {"connect", "rls_refused"}\n'),
     ("SKIP-TIER-NARROWED", "futoi-errors-db", DBWRITE,
      'SKIP_TIER = {"57014": "statement_timeout", "55P03": "lock", "40P01": "lock"}\n',
      'SKIP_TIER = {"55P03": "lock", "40P01": "lock"}\n'),
@@ -579,11 +589,11 @@ MUTANTS = [
     ("HB-NOT-WRITTEN", "futoi-heartbeat", RUNNER,
      'def _write_heartbeat(day_dir, day_iso, state, grid_point, contracts_resolved, attempted_n,\n'
      '                      no_response_n, reason=None, rows_written=0, write_state="none",\n'
-     '                      rows_read_error=None):\n'
+     '                      rows_read_error=None, exit_code=None):\n'
      '    path = os.path.join(day_dir, "heartbeat.json")\n',
      'def _write_heartbeat(day_dir, day_iso, state, grid_point, contracts_resolved, attempted_n,\n'
      '                      no_response_n, reason=None, rows_written=0, write_state="none",\n'
-     '                      rows_read_error=None):\n'
+     '                      rows_read_error=None, exit_code=None):\n'
      '    return\n    path = os.path.join(day_dir, "heartbeat.json")\n'),
     # persist() writes the heartbeat only at the first grid point (operator ruling, g4_survivors.md
     # #10 -- freezing two fields left attempted_n/no_response_n still varying, so the overall JSON
@@ -884,6 +894,8 @@ MUTANTS = [
      '        scripmaster_rows = row_source()\n'
      '    except Exception as exc:  # noqa: BLE001 -- a read failure is a named refusal, not a crash\n'
      '        _write_heartbeat(day_dir, day_iso, "error", None, {}, 0, 0, reason="scripmaster_read_failed")\n'
+     '        _close_ledger(ledger_factory(expected_writes=None), "DEPENDENCY_MISSING", 2,\n'
+     '                       error_message="scripmaster_read_failed")\n'
      '        return 2\n',
      '    try:\n'
      '        scripmaster_rows = row_source()\n'
@@ -961,6 +973,36 @@ MUTANTS = [
      'DHAN_QUOTE_URL = "https://api.dhan.co/v2/marketfeed/quote"\n',
      'DHAN_QUOTE_URL = "https://api.dhan.co/v2/marketfeed/quote"\n'
      '_DEBUG_HEADERS = {"access-token": "abcd-1234-leaked-secret"}\n'),
+
+    # ---------------------------------------------------------------------------- G2e live hotfixes' own guards
+    ("DSN-NOT-DECODED", "live-dsn-decode", LIVE,
+     '        "PGUSER": urllib.parse.unquote(m.group("user")),\n'
+     '        "PGPASSWORD": urllib.parse.unquote(m.group("password") or ""),\n',
+     '        "PGUSER": m.group("user"),\n'
+     '        "PGPASSWORD": m.group("password") or "",\n'),
+    ("CONNECT-STOPS", "live-connect-skip", DBWRITE,
+     'SKIP_CATEGORIES = frozenset(SKIP_TIER.values()) | {"connect"}\n',
+     'SKIP_CATEGORIES = frozenset(SKIP_TIER.values())\n'),
+
+    # ---------------------------------------------------------------------------- G2e item 1/2/3 (runner.py)
+    ("VERDICT-NOT-IN-HEARTBEAT", "live-verdict-in-heartbeat", RUNNER,
+     '    _write_heartbeat(day_dir, counters.get("day", ""), "verdict", None, contracts_resolved, 0, 0,\n'
+     '                      reason=(reason if reason is not None else "pass"), rows_written=rows_written,\n'
+     '                      exit_code=code)\n',
+     '    pass\n'),
+    ("REFUSAL-NO-LEDGER", "live-refusal-ledger", RUNNER,
+     '        _close_ledger(ledger_factory(expected_writes=None), "DEPENDENCY_MISSING", 2,\n'
+     '                       error_message="scripmaster_read_failed")\n',
+     '\n'),
+    ("RSS-NOT-IN-HEARTBEAT", "live-heartbeat-rss", RUNNER,
+     '        "rows_read_error": rows_read_error, "exit_code": exit_code,\n'
+     '        "peak_rss_kb": _peak_rss_kb(),\n',
+     '        "rows_read_error": rows_read_error, "exit_code": exit_code,\n'),
+
+    # ---------------------------------------------------------------------------- G2e item 4 (tier map, dbwrite.py)
+    ("LOCK-STOPS", "futoi-errors-db", DBWRITE,
+     'SKIP_TIER = {"57014": "statement_timeout", "55P03": "lock", "40P01": "lock"}\n',
+     'SKIP_TIER = {"57014": "statement_timeout"}\n'),
 ]
 
 # Isolation-proof sentinel (not counted in MUTANTS): a deliberate syntax error in the copy, run

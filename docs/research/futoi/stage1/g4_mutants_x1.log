@@ -1,4 +1,4 @@
-worktree services/futoi+docs/futoi sha256 BEFORE: 2d638148a7b0b45b409f2a3fd6b749927c6d9d85500bc94f9f02f0974dc8fba5
+worktree services/futoi+docs/futoi sha256 BEFORE: dee65b9c4e654698f887d214b0eed17945e0ac0f58629a0a79c701904c5b5aba
 SENTINEL SENTINEL-SYNTAX-ERROR  CAUGHT rc=1 ['SyntaxError: invalid syntax']
 rep 1 CONTROL futoi-confined             PASS
 rep 1 CONTROL futoi-contracts            PASS
@@ -17,13 +17,17 @@ rep 1 CONTROL futoi-startup              PASS
 rep 1 CONTROL futoi-upsert-only          PASS
 rep 1 CONTROL live-check-dispatch        PASS
 rep 1 CONTROL live-clock                 PASS
+rep 1 CONTROL live-connect-skip          PASS
 rep 1 CONTROL live-dhan                  PASS
 rep 1 CONTROL live-distinct-ltp          PASS
+rep 1 CONTROL live-dsn-decode            PASS
 rep 1 CONTROL live-entry                 PASS
 rep 1 CONTROL live-gate-env              PASS
+rep 1 CONTROL live-heartbeat-rss         PASS
 rep 1 CONTROL live-ledger-lifecycle      PASS
 rep 1 CONTROL live-no-secrets            PASS
 rep 1 CONTROL live-orphan-verdict        PASS
+rep 1 CONTROL live-refusal-ledger        PASS
 rep 1 CONTROL live-restart-catchup       PASS
 rep 1 CONTROL live-rss                   PASS
 rep 1 CONTROL live-scripmaster           PASS
@@ -31,6 +35,7 @@ rep 1 CONTROL live-scripmaster-expired   PASS
 rep 1 CONTROL live-scripmaster-failure   PASS
 rep 1 CONTROL live-sink                  PASS
 rep 1 CONTROL live-startup-check         PASS
+rep 1 CONTROL live-verdict-in-heartbeat  PASS
 rep 1 CONTROL live-verdict-read          PASS
 rep 1 CONTROL live-verdict-read-fail-keeps-day-open PASS
 rep 1 DISTINCT-LTP-FROM-TALLY    futoi-heartbeat            SKIPPED (OPEN/deferred -- futoi-heartbeat's X15 case never reaches _finalize_verdict (one grid point of 377); see g4_survivors.md row 12)
@@ -44,10 +49,10 @@ rep 1 END-ONE-LATE               futoi-session              CAUGHT  GUARD futoi-
 rep 1 MISS-1540                  futoi-session              CAUGHT  GUARD futoi-session FAIL compute_grid returned 376 points, want 377; 15:40 is missing from the grid (MISS-1540); grid does not end ...15:30, 15:40: ['15:28', '1
 rep 1 SECOND-00                  futoi-session              CAUGHT  GUARD futoi-session FAIL call(s) at second(s) [0], want only 30 (SECOND-00)
 rep 1 TWICE-PER-MIN              futoi-session              CAUGHT  GUARD futoi-session FAIL compute_grid returned 753 points, want 377; compute_grid repeats a grid point; a simulated day made 753 calls, want 377 (RUNS-PAST-1540
-rep 1 GRID-FROM-CALL-TIME        futoi-session              CAUGHT  GUARD futoi-session FAIL 15:40 IST maps to '2026-11-28T10:10:00.250393+00:00', want 2026-11-28T10:10:00+00:00
+rep 1 GRID-FROM-CALL-TIME        futoi-session              CAUGHT  GUARD futoi-session FAIL 15:40 IST maps to '2026-11-28T10:10:00.916868+00:00', want 2026-11-28T10:10:00+00:00
 rep 1 GRID-IN-UTC                futoi-session              CAUGHT  GUARD futoi-session FAIL 09:15 IST maps to '2026-11-28T09:15:00+00:00', want 2026-11-28T03:45:00+00:00 (GRID-IN-UTC); 15:40 IST maps to '2026-11-28T15:40:00+00:
 rep 1 RUNS-PAST-1540             futoi-session              CAUGHT  GUARD futoi-session FAIL compute_grid returned 378 points, want 377; grid does not end ...15:30, 15:40: ['15:30', '15:40', '15:41'] (END-ONE-LATE would append 1
-rep 1 GATE-COPIED                futoi-gate                 CAUGHT  GUARD futoi-gate FAIL runner.py:421 calls .weekday() directly (GATE-COPIED)
+rep 1 GATE-COPIED                futoi-gate                 CAUGHT  GUARD futoi-gate FAIL runner.py:437 calls .weekday() directly (GATE-COPIED)
 rep 1 GATE-AFTER-CALL            futoi-gate                 CAUGHT  GUARD futoi-gate FAIL a closed-day SystemExit(0) from the gate did not stop with 0 calls (GATE-AFTER-CALL/GATE-IGNORES-CLOSURE): rc=4 calls=377
 rep 1 GATE-IGNORES-CLOSURE       futoi-gate                 CAUGHT  GUARD futoi-gate FAIL assert_trading_day_or_exit is never called anywhere in services/futoi/; a closed-day SystemExit(0) from the gate did not stop with 0 calls
 rep 1 GATE-CRED-MISSING-RUNS     futoi-gate                 CAUGHT  GUARD futoi-gate FAIL X18/absent: preflight_gate_credential says present, want False; X18/empty_key: preflight_gate_credential says present, want False; X18/emp
@@ -78,10 +83,10 @@ rep 1 LTT-PARSED                 futoi-row                  CAUGHT  GUARD futoi-
 rep 1 LTT-REFORMATTED            futoi-row                  CAUGHT  GUARD futoi-row FAIL last_trade_time_raw = '27-11-2026 15:39:59', want byte-identical to the fixture's '27/11/2026 15:39:59' (LTT-PARSED/LTT-REFORMATTED)
 rep 1 SOURCE-BLANK               futoi-row                  CAUGHT  GUARD futoi-row FAIL source = '', want the fixed constant 'dhan:/v2/marketfeed/quote' (SOURCE-BLANK)
 rep 1 DB-BEFORE-FILE             futoi-files-first          CAUGHT  GUARD futoi-files-first FAIL grid point 09:15: db_sent (seq 0) did not come after csv_written (seq 1) (DB-BEFORE-FILE); grid point 09:16: db_sent (seq 2) did no
-rep 1 NO-FSYNC                   futoi-files-first          CAUGHT  GUARD futoi-files-first FAIL os.fsync was called (['/tmp/futoi_g1_r_9rpxh4/2026-11-29/.a4102ce5e46743f293e48c9b39b77f3e.tmp', '/tmp/futoi_g1_r_9rpxh4/2026-11-29
-rep 1 FILE-PER-RUN               futoi-files-first          CAUGHT  GUARD futoi-files-first FAIL os.fsync was called (['/tmp/futoi_g1_ho9_4_mc/2026-11-29/futoi_rows_bb040a89.csv', '/tmp/futoi_g1_ho9_4_mc/2026-11-29/.1a80bce002a0
+rep 1 NO-FSYNC                   futoi-files-first          CAUGHT  GUARD futoi-files-first FAIL os.fsync was called (['/tmp/futoi_g1_q6pv2qn4/2026-11-29/.246407ee6ed14d22a9af840ce1b8019b.tmp', '/tmp/futoi_g1_q6pv2qn4/2026-11-29
+rep 1 FILE-PER-RUN               futoi-files-first          CAUGHT  GUARD futoi-files-first FAIL os.fsync was called (['/tmp/futoi_g1_gif2xoz6/2026-11-29/futoi_rows_c72e19b5.csv', '/tmp/futoi_g1_gif2xoz6/2026-11-29/.bbfa5e262f9b
 rep 1 HEADER-DRIFT               futoi-files-first          CAUGHT  GUARD futoi-files-first FAIL CSV header ['captured_at', 'expiry_date', 'expiry_rank', 'last_trade_time_raw', 'lot_size', 'ltp', 'oi', 'security_id', 'source', '
-rep 1 ONE-ROW-DROPPED            futoi-files-first          CAUGHT  GUARD futoi-files-first FAIL rows sent != rows in file (ONE-ROW-DROPPED): file-only=[] sink-only=[('SENSEX', '2027-01-28', '2026-11-28T03:47:00+00:00'), ('SENSE
+rep 1 ONE-ROW-DROPPED            futoi-files-first          CAUGHT  GUARD futoi-files-first FAIL rows sent != rows in file (ONE-ROW-DROPPED): file-only=[] sink-only=[('SENSEX', '2027-01-28', '2026-11-28T03:46:00+00:00'), ('SENSE
 rep 1 D-AS-DELETE                futoi-upsert-only          CAUGHT  GUARD futoi-upsert-only FAIL a write verb 'DELETE' appears outside a quoted literal (D-AS-DELETE/TRUNCATE-IN-TEXT)
 rep 1 TRUNCATE-IN-TEXT           futoi-upsert-only          CAUGHT  GUARD futoi-upsert-only FAIL a write verb 'TRUNCATE' appears outside a quoted literal (D-AS-DELETE/TRUNCATE-IN-TEXT)
 rep 1 CONFLICT-DO-NOTHING        futoi-upsert-only          CAUGHT  GUARD futoi-upsert-only FAIL TypeError: not all arguments converted during string formatting
@@ -124,13 +129,13 @@ rep 1 THRESHOLD-OFF-BY-ONE       futoi-errors-db            CAUGHT  GUARD futoi-
 rep 1 SKIPS-CUMULATIVE-NOT-CONSECUTIVE futoi-errors-db            CAUGHT  GUARD futoi-errors-db FAIL 2 skips, an OK, then 2 more skips (never >2 consecutive, 4 total) latched -- the counter is cumulative, not consecutive (SKIPS-CUMULA
 rep 1 SQLSTATE-NOT-PARSED        futoi-errors-db            CAUGHT  GUARD futoi-errors-db FAIL 57014 classified 'other', want 'statement_timeout' (SKIP-TIER-NARROWED/SQLSTATE-NOT-PARSED); 55P03 classified 'other', want 'lock' (S
 rep 1 CONNECT-NOT-CLASSIFIED     futoi-errors-db            CAUGHT  GUARD futoi-errors-db FAIL the exact connection-limit text not classified connection_limit (CONNECT-NOT-CLASSIFIED)
-rep 1 LATCH-NOT-WRITTEN          futoi-latch                CAUGHT  GUARD futoi-latch FAIL write_latch did not create /tmp/futoi_g1_bteupdcw/FUTOI_WRITE_LATCH.json (LATCH-NOT-WRITTEN); no .tmp file exists after the simulated cra
+rep 1 LATCH-NOT-WRITTEN          futoi-latch                CAUGHT  GUARD futoi-latch FAIL write_latch did not create /tmp/futoi_g1_j1p_83_i/FUTOI_WRITE_LATCH.json (LATCH-NOT-WRITTEN); no .tmp file exists after the simulated cra
 rep 1 LATCH-NOT-ATOMIC           futoi-latch                CAUGHT  GUARD futoi-latch FAIL the final latch file's content changed even though the rename raised -- a partial write reached the real path (LATCH-NOT-ATOMIC); no .tmp
 rep 1 LATCH-CORRUPT-OPENS        futoi-latch                CAUGHT  GUARD futoi-latch FAIL a corrupt latch file read as 'no latch' (LATCH-CORRUPT-OPENS)
 rep 1 CLEAR-WHILE-ALIVE          futoi-latch                CAUGHT  GUARD futoi-latch FAIL write-clear succeeded against a live heartbeat (CLEAR-WHILE-ALIVE)
 rep 1 CLEAR-STALE-600            futoi-latch                CAUGHT  GUARD futoi-latch FAIL write-clear refused a 181s-old dead-pid heartbeat (bound must be 180s, not 600: CLEAR-STALE-600)
 rep 1 CHECK-DURING-SESSION       futoi-latch                CAUGHT  GUARD futoi-latch FAIL --check against a live heartbeat with NO latch present returned rc=0, want exactly 2 (CHECK-DURING-SESSION)
-rep 1 LATCH-DAY-SCOPED           futoi-latch                CAUGHT  GUARD futoi-latch FAIL FileNotFoundError: [Errno 2] No such file or directory: '/tmp/futoi_g1_0ie0zqq3/2026-11-28/.1d53fb4a01ca43ef801caf9c29616cd4.tmp'
+rep 1 LATCH-DAY-SCOPED           futoi-latch                CAUGHT  GUARD futoi-latch FAIL FileNotFoundError: [Errno 2] No such file or directory: '/tmp/futoi_g1_v8y8w39j/2026-11-28/.e1cdf7c532fa4b809c8921bbc3edf175.tmp'
 rep 1 CLEAR-KEEPS-LATCH          futoi-latch                CAUGHT  GUARD futoi-latch FAIL write-clear succeeded but the latch file is still at its original path (CLEAR-KEEPS-LATCH)
 rep 1 HB-NOT-WRITTEN             futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL heartbeat.json was not written during a 3-grid-point session (HB-NOT-WRITTEN); heartbeat.json's content was identical across grid poi
 rep 1 HB-NOT-UPDATED             futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL heartbeat.json's content was identical across grid points (1 distinct snapshots of 2) (HB-NOT-UPDATED)
@@ -196,26 +201,32 @@ rep 1 LEDGER-CLOSED-TWICE        live-ledger-lifecycle      CAUGHT  GUARD live-l
 rep 1 LEDGER-WRITES-NOT-RECORDED live-ledger-lifecycle      CAUGHT  GUARD live-ledger-lifecycle FAIL record_write totalled 0, want 1508 (= the table's real row count) (LEDGER-WRITES-NOT-RECORDED)
 rep 1 LEDGER-ERROR-MESSAGE-LEAKS live-ledger-lifecycle      CAUGHT  GUARD live-ledger-lifecycle FAIL the exception's own text leaked into the ledger close: "'live-ledger-lifecycle-secret-marker-5k2'" (LEDGER-ERROR-MESSAGE-LEAKS)
 rep 1 HARDCODED-SECRET           live-no-secrets            CAUGHT  GUARD live-no-secrets FAIL live.py's raw source has 1 quoted-key/quoted-value secret pair(s): ['access-token'] (HARDCODED-SECRET)
-worktree services/futoi+docs/futoi sha256 AFTER:  2d638148a7b0b45b409f2a3fd6b749927c6d9d85500bc94f9f02f0974dc8fba5
-FUTOI MUTANTS PASS (162/162 caught x1, 1 skipped (DISTINCT-LTP-FROM-TALLY), 33/33 controls x1)
+rep 1 DSN-NOT-DECODED            live-dsn-decode            CAUGHT  GUARD live-dsn-decode FAIL PGUSER = 'u%2Eb', want 'u.b' (DSN-NOT-DECODED); PGPASSWORD = 'p%40ss%25w', want 'p@ss%w' (DSN-NOT-DECODED)
+rep 1 CONNECT-STOPS              live-connect-skip          CAUGHT  GUARD live-connect-skip FAIL a SINGLE connect failure wrote the cross-day latch (CONNECT-STOPS); a single connect failure stopped the writer: 1 of 3 Dhan calls 
+rep 1 VERDICT-NOT-IN-HEARTBEAT   live-verdict-in-heartbeat  CAUGHT  GUARD live-verdict-in-heartbeat FAIL FileNotFoundError: [Errno 2] No such file or directory: '/tmp/futoi_g1_s604k2mj/2026-11-28/heartbeat.json'
+rep 1 REFUSAL-NO-LEDGER          live-refusal-ledger        CAUGHT  GUARD live-refusal-ledger FAIL scripmaster_read_failed closed the ledger as [], want exactly one ('DEPENDENCY_MISSING', 2, 'scripmaster_read_failed') (REFUSAL-N
+rep 1 RSS-NOT-IN-HEARTBEAT       live-heartbeat-rss         CAUGHT  GUARD live-heartbeat-rss FAIL heartbeat peak_rss_kb=None, want a positive number (RSS-NOT-IN-HEARTBEAT)
+rep 1 LOCK-STOPS                 futoi-errors-db            CAUGHT  GUARD futoi-errors-db FAIL 55P03 classified 'other', want 'lock' (SKIP-TIER-NARROWED/SQLSTATE-NOT-PARSED); 40P01 classified 'other', want 'lock' (SKIP-TIER-NARR
+worktree services/futoi+docs/futoi sha256 AFTER:  dee65b9c4e654698f887d214b0eed17945e0ac0f58629a0a79c701904c5b5aba
+FUTOI MUTANTS PASS (168/168 caught x1, 1 skipped (DISTINCT-LTP-FROM-TALLY), 38/38 controls x1)
 	Command being timed: "python3 tests/futoi_1m_mutants.py -j 2"
-	User time (seconds): 69.29
-	System time (seconds): 13.74
-	Percent of CPU this job got: 60%
-	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:17.04
+	User time (seconds): 78.20
+	System time (seconds): 15.84
+	Percent of CPU this job got: 62%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:30.67
 	Average shared text size (kbytes): 0
 	Average unshared data size (kbytes): 0
 	Average stack size (kbytes): 0
 	Average total size (kbytes): 0
-	Maximum resident set size (kbytes): 37824
+	Maximum resident set size (kbytes): 37912
 	Average resident set size (kbytes): 0
-	Major (requiring I/O) page faults: 7
-	Minor (reclaiming a frame) page faults: 1325019
-	Voluntary context switches: 131373
-	Involuntary context switches: 22375
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 1398494
+	Voluntary context switches: 133440
+	Involuntary context switches: 55981
 	Swaps: 0
 	File system inputs: 0
-	File system outputs: 448416
+	File system outputs: 456696
 	Socket messages sent: 0
 	Socket messages received: 0
 	Signals delivered: 0

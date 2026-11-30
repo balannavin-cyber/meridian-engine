@@ -416,3 +416,36 @@ their own minimal diff — plus 15, 16, 17 against the non-frozen `test_futoi_1m
 A fixes are applied; `python3 tests/test_futoi_1m.py` reads `FUTOI GUARDS PASS (17/17)` and `python3
 tests/test_futoi_1m_live.py` reads `FUTOI LIVE GUARDS PASS (18/18)` on the corrected tree, confirmed
 before re-running the mutant harness.
+
+---
+
+## G2e round: SKIP-TIER-WIDENED re-survived after hotfix 2, re-targeted
+
+G2e (2026-11-30, after the two live hotfixes) added `services/futoi/dbwrite.py`'s
+`SKIP_CATEGORIES = frozenset(SKIP_TIER.values()) | {"connect"}` (hotfix 2, commit `ce237d9`) and
+re-pointed `runner.py`'s tier check at it. The existing `SKIP-TIER-WIDENED` mutant (which edits
+`STOP_TIER`'s definition, further down the file, to drop `"42501"` and then runs
+`SKIP_TIER["42501"] = "rls_refused"` as a trailing statement) survived the next full G4 run.
+
+**A) MUTANT-UNFAITHFUL, caused by the hotfix itself.** `SKIP_CATEGORIES` is computed ONCE, as a
+`frozenset`, immediately after `SKIP_TIER`'s own definition — which is BEFORE `STOP_TIER` (and
+this mutant's edit, which lives on `STOP_TIER`'s line) is even reached in file order. Mutating the
+`SKIP_TIER` dict afterward cannot retroactively change an already-built, immutable `frozenset`
+snapshot, so the mutant's real-world effect on `SKIP_CATEGORIES` — the only thing `runner.py` now
+reads — is nothing at all. The mutant was faithful to the file as it stood before hotfix 2; hotfix
+2 changed the code underneath it without the mutant being re-examined against the new control flow.
+
+Fix: re-target directly onto the `SKIP_CATEGORIES` literal itself, keeping `42501` in `STOP_TIER`
+unchanged: `SKIP_CATEGORIES = frozenset(SKIP_TIER.values()) | {"connect"}` →
+`frozenset(SKIP_TIER.values()) | {"connect", "rls_refused"}`. This reproduces the named defect (a
+single `42501`/`rls_refused` failure treated as skip-tier) through the actual code path the guard
+exercises. The guard itself needed no change — it already drove a single `42501` through `run_day`
+and asserted the cross-day latch; it was always capable of catching this, the mutant just stopped
+reaching it.
+
+**Lesson, stated because it will recur:** any mutant that edits a NAME a later top-level statement
+(`frozenset(...)`, a tuple, any value computed once from a mutable source) has already consumed
+must be re-verified whenever that later statement is added or moved — a correct mutant against
+yesterday's control flow can become a silent no-op against today's without any error, warning, or
+anchor-check failure (the anchor still matches the text; the text just no longer has the effect it
+used to).

@@ -1320,6 +1320,133 @@ def g_live_connect_skip():
     return True, "connect is skip-tier (one blip costs nothing, 3 consecutive latch+stop); 42501 still latches on the first"
 
 
+# ------------------------------------------------------------------------------------------- live-verdict-in-heartbeat
+
+def g_live_verdict_in_heartbeat():
+    """live-verdict-in-heartbeat (G2e item 1): _finalize_verdict writes the heartbeat with state
+    "verdict" and reason = the failing clause name (or "pass" on a clean day), plus the exit code.
+    Mutant VERDICT-NOT-IN-HEARTBEAT: that heartbeat write removed."""
+    from services.futoi import runner, dbwrite
+
+    bad = []
+    sink = FakeWriteSink()
+    with tmp_out_dir() as out:
+        day_dir = os.path.join(out, "2026-11-28")
+        os.makedirs(day_dir, exist_ok=True)
+        counters = {"day": "2026-11-28", "G": 1, "C": 0, "verdict_written": False,
+                    "instances": [{"instance_id": str(uuid.uuid4()),
+                                   "attempted": "%095x" % runner._bits_to_int([0]),
+                                   "no_response": "0" * 95, "b": 0, "l": 0}]}
+        counters_path = os.path.join(day_dir, "counters.json")
+        with open(counters_path, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(counters))
+        code = runner._finalize_verdict(out, day_dir, counters_path, counters, {}, sink)
+        hb_path = os.path.join(day_dir, "heartbeat.json")
+        if code != 0:
+            bad.append("test setup error: the clean-day direct call did not pass (code=%r)" % code)
+        if not os.path.isfile(hb_path):
+            bad.append("no heartbeat.json after a clean _finalize_verdict (VERDICT-NOT-IN-HEARTBEAT)")
+        else:
+            with open(hb_path, encoding="utf-8") as fh:
+                hb = json.load(fh)
+            if hb.get("state") != "verdict":
+                bad.append("heartbeat state=%r, want 'verdict' (VERDICT-NOT-IN-HEARTBEAT)" % hb.get("state"))
+            if hb.get("reason") != "pass":
+                bad.append("heartbeat reason=%r on a clean day, want 'pass' (VERDICT-NOT-IN-HEARTBEAT)" % hb.get("reason"))
+            if hb.get("exit_code") != code:
+                bad.append("heartbeat exit_code=%r != the real code %r (VERDICT-NOT-IN-HEARTBEAT)" % (hb.get("exit_code"), code))
+
+        # a FAILING day (a latch on disk -> clause 3): the heartbeat must carry THAT reason+code.
+        dbwrite.write_latch(out, reason="57014", category="db_stop", at="11:00", day="2026-11-28")
+        code2 = runner._finalize_verdict(out, day_dir, counters_path, counters, {}, sink)
+        with open(hb_path, encoding="utf-8") as fh:
+            hb2 = json.load(fh)
+        if code2 != 4 or hb2.get("reason") != "writer_stopped" or hb2.get("exit_code") != 4:
+            bad.append("a failing day's heartbeat was state=%r reason=%r exit_code=%r code=%r, "
+                       "want 'verdict'/'writer_stopped'/4/4 (VERDICT-NOT-IN-HEARTBEAT)" % (
+                           hb2.get("state"), hb2.get("reason"), hb2.get("exit_code"), code2))
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, "_finalize_verdict writes the heartbeat with state 'verdict', the clause reason (or 'pass'), and the exit code"
+
+
+# ------------------------------------------------------------------------------------------- live-refusal-ledger
+
+def g_live_refusal_ledger():
+    """live-refusal-ledger (G2e item 2): refusals BEFORE contracts are resolved
+    (scripmaster_read_failed, no_contracts_<SYM>) still close exactly one ledger row, via
+    exit_with_reason("DEPENDENCY_MISSING", exit_code=2, error_message=<reason>). Mutant
+    REFUSAL-NO-LEDGER: the ledger construct+close removed from those two paths."""
+    from services.futoi import runner
+
+    bad = []
+    closes = []
+
+    def ledger_factory(expected_writes=None):
+        def _exit_with_reason(reason, exit_code=0, error_message=None, **kw):
+            closes.append((reason, exit_code, error_message))
+            return exit_code
+        return types.SimpleNamespace(
+            record_write=lambda *a, **kw: None, set_symbol=lambda *a, **kw: None,
+            set_run_id=lambda *a, **kw: None, complete=lambda *a, **kw: 0,
+            exit_with_reason=_exit_with_reason,
+        )
+
+    def failing_row_source():
+        raise RuntimeError("simulated scripmaster read failure")
+
+    with tmp_out_dir() as out1:
+        runner.run_day("2026-11-28", dhan=FakeDhanTransport([]), out=out1, clock="sim",
+                        row_source=failing_row_source, ledger_factory=ledger_factory)
+    if closes != [("DEPENDENCY_MISSING", 2, "scripmaster_read_failed")]:
+        bad.append("scripmaster_read_failed closed the ledger as %r, want exactly one "
+                   "('DEPENDENCY_MISSING', 2, 'scripmaster_read_failed') (REFUSAL-NO-LEDGER)" % closes)
+
+    closes.clear()
+
+    def empty_sensex_row_source():
+        return {"NIFTY": contracts.DEFAULT_SCRIPMASTER_ROWS["NIFTY"], "SENSEX": []}
+
+    with tmp_out_dir() as out2:
+        runner.run_day("2026-11-28", dhan=FakeDhanTransport([]), out=out2, clock="sim",
+                        row_source=empty_sensex_row_source, ledger_factory=ledger_factory)
+    if closes != [("DEPENDENCY_MISSING", 2, "no_contracts_SENSEX")]:
+        bad.append("no_contracts_SENSEX closed the ledger as %r, want exactly one "
+                   "('DEPENDENCY_MISSING', 2, 'no_contracts_SENSEX') (REFUSAL-NO-LEDGER)" % closes)
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, "scripmaster_read_failed and no_contracts_<SYM> each close exactly one ledger row (DEPENDENCY_MISSING, 2, reason)"
+
+
+# ------------------------------------------------------------------------------------------- live-heartbeat-rss
+
+def g_live_heartbeat_rss():
+    """live-heartbeat-rss (G2e item 3): every heartbeat write carries peak_rss_kb from
+    resource.getrusage(RUSAGE_SELF).ru_maxrss. Mutant RSS-NOT-IN-HEARTBEAT: the field removed."""
+    from services.futoi import runner
+
+    bad = []
+    ok_body = load_fixtures()["X1"]["raw_text"]
+    dhan = FakeDhanTransport([{"http_status": 200, "body": ok_body}] * 2)
+    with tmp_out_dir() as out:
+        runner.run_day("2026-11-28", dhan=dhan, out=out, clock="sim", max_grid_points=2)
+        hb_path = os.path.join(out, "2026-11-28", "heartbeat.json")
+        if not os.path.isfile(hb_path):
+            bad.append("test setup error: heartbeat.json was not written")
+        else:
+            with open(hb_path, encoding="utf-8") as fh:
+                hb = json.load(fh)
+            rss = hb.get("peak_rss_kb")
+            if not isinstance(rss, (int, float)) or rss <= 0:
+                bad.append("heartbeat peak_rss_kb=%r, want a positive number (RSS-NOT-IN-HEARTBEAT)" % rss)
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, "every heartbeat write carries a positive peak_rss_kb"
+
+
 # ------------------------------------------------------------------------------------------- main
 
 GUARDS = [
@@ -1343,6 +1470,9 @@ GUARDS = [
     ("live-no-secrets", g_live_no_secrets),
     ("live-dsn-decode", g_live_dsn_decode),
     ("live-connect-skip", g_live_connect_skip),
+    ("live-verdict-in-heartbeat", g_live_verdict_in_heartbeat),
+    ("live-refusal-ledger", g_live_refusal_ledger),
+    ("live-heartbeat-rss", g_live_heartbeat_rss),
 ]
 
 

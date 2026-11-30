@@ -1551,9 +1551,45 @@ def g_errors_db():
         if len(dhan3.calls) != 5:
             bad.append("the interleaved-skip run stopped early: %d of 5 Dhan calls made" % len(dhan3.calls))
 
+    # Tier map (G2e item 4, operator-approved change request): for EVERY category plan section 9.2
+    # names, drive ONE send failure of that exact category through run_day and assert the tier
+    # ACTUALLY taken -- skip tier must survive one occurrence with no latch; stop tier must latch
+    # on the first. A category-string check alone (classify_sqlstate_code's return value, tested
+    # above) cannot tell "classified correctly, but the wrong tier dict is consulted" apart from
+    # "classified and gated correctly" -- this drives it through the real per-grid-point dispatch.
+    class _CatError(Exception):
+        def __init__(self, category):
+            Exception.__init__(self, category)
+            self.category = category
+
+    SKIP_CATEGORIES_EXPECTED = ("statement_timeout", "lock", "connect")
+    STOP_CATEGORIES_EXPECTED = ("rls_refused", "connection_limit", "idle_tx_timeout", "unique", "other")
+
+    for cat in SKIP_CATEGORIES_EXPECTED:
+        sink_tier = FakeWriteSink()
+        sink_tier.send = (lambda c: (lambda *a, **kw: (_ for _ in ()).throw(_CatError(c))))(cat)
+        dhan_tier = FakeDhanTransport([{"http_status": 200, "body": ok_body}])
+        with tmp_out_dir() as out_tier:
+            runner.run_day("2026-11-28", dhan=dhan_tier, sink_factory=lambda: sink_tier, out=out_tier,
+                            clock="sim", max_grid_points=1, db_write=True)
+            if os.path.isfile(os.path.join(out_tier, "FUTOI_WRITE_LATCH.json")):
+                bad.append("category %r (declared SKIP tier) latched on a SINGLE occurrence "
+                           "(%s-STOPS)" % (cat, cat.upper()))
+
+    for cat in STOP_CATEGORIES_EXPECTED:
+        sink_tier = FakeWriteSink()
+        sink_tier.send = (lambda c: (lambda *a, **kw: (_ for _ in ()).throw(_CatError(c))))(cat)
+        dhan_tier = FakeDhanTransport([{"http_status": 200, "body": ok_body}])
+        with tmp_out_dir() as out_tier:
+            runner.run_day("2026-11-28", dhan=dhan_tier, sink_factory=lambda: sink_tier, out=out_tier,
+                            clock="sim", max_grid_points=1, db_write=True)
+            if not os.path.isfile(os.path.join(out_tier, "FUTOI_WRITE_LATCH.json")):
+                bad.append("category %r (declared STOP tier) did NOT latch on the first occurrence "
+                           "(%s-SKIPS)" % (cat, cat.upper()))
+
     if bad:
         return False, "; ".join(bad[:6])
-    return True, "SQLSTATE split, connect-by-text, and the 2-continues/3-stops boundary all hold"
+    return True, "SQLSTATE split, connect-by-text, the 2-continues/3-stops boundary, and every plan-9.2 category's actual tier all hold"
 
 
 def g_latch():

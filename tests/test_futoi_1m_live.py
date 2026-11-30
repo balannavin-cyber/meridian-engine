@@ -54,10 +54,15 @@ def g_live_entry():
         "MERDIAN_FUTOI_ENGINE_ENV": "/nonexistent/futoi-live-entry-guard.env",
         "MERDIAN_RO_ENV_FILE": "/nonexistent/futoi-live-entry-guard-ro.env",
     }
+    # FUTOI_MUTANT_ROOT (tests/futoi_1m_mutants.py only): the per-mutant copy of services/futoi/
+    # lives here, not at ROOT -- `-m` puts cwd at sys.path[0], so this is what makes the NO-MAIN
+    # mutant visible to a REAL subprocess without a full-tree copy per mutant. Defaults to ROOT so
+    # every other invocation (plain `python3 tests/test_futoi_1m_live.py`) is unchanged.
+    _run_cwd = os.environ.get("FUTOI_MUTANT_ROOT", ROOT)
     with tmp_out_dir() as out:
         r1 = subprocess.run(
             [sys.executable, "-m", "services.futoi.cli", "live", "--out", out],
-            cwd=ROOT, env=dict(env_base), capture_output=True, timeout=30, text=True,
+            cwd=_run_cwd, env=dict(env_base), capture_output=True, timeout=30, text=True,
         )
         if r1.returncode != 0:
             bad.append("ENABLED unset: subprocess exited %r, want 0 (stderr %r)" % (
@@ -67,7 +72,7 @@ def g_live_entry():
         env2["MERDIAN_FUTOI_1M_ENABLED"] = "1"
         r2 = subprocess.run(
             [sys.executable, "-m", "services.futoi.cli", "live", "--out", out, "--db-write"],
-            cwd=ROOT, env=env2, capture_output=True, timeout=30, text=True,
+            cwd=_run_cwd, env=env2, capture_output=True, timeout=30, text=True,
         )
         if r2.returncode != 2:
             bad.append("ENABLED=1, --db-write, no DSN: subprocess exited %r, want 2 (stderr %r)" % (
@@ -176,6 +181,24 @@ def g_live_clock():
         bad.append("wait_until('09:16') after a 5s lag at 09:15 slept %r, want %r (= next ABSOLUTE "
                     "target minus now, independent of the prior lag) (CLOCK-ACCUMULATES)" % (sleeps, want))
 
+    # CLOCK-ACCUMULATES, the real witness: a SINGLE call (above) cannot distinguish "fresh every
+    # time" from "relative to where the previous wait left off" -- there is no previous wait for
+    # either implementation to diverge from. Make TWO sequential calls on the SAME instance: the
+    # first for "09:15" (now() 10s late, so sleep_fn fires), the second for "09:16" with now() set
+    # to exactly 1s before ITS OWN target. A correct clock re-derives target_for("09:16") fresh and
+    # sleeps ~1.0s; an accumulating one anchors to the FIRST call's target (09:15, 60s before
+    # 09:16's) and sleeps ~60s regardless of what now() actually is.
+    sleeps2 = []
+    now_box = [clock.target_for(day_iso, "09:15") - timedelta(seconds=5)]
+    fake_clock2 = live.RealClock(now_fn=lambda: now_box[0], sleep_fn=lambda d: sleeps2.append(d))
+    fake_clock2.wait_until(day_iso, "09:15")
+    now_box[0] = clock.target_for(day_iso, "09:16") - timedelta(seconds=1)
+    fake_clock2.wait_until(day_iso, "09:16")
+    if len(sleeps2) != 2 or abs(sleeps2[1] - 1.0) > 0.001:
+        bad.append("a SECOND sequential wait_until('09:16'), with now() 1s before its OWN target, "
+                   "slept %r, want the second delta ~1.0s computed from the CURRENT now() -- not "
+                   "~60s relative to where the FIRST call (for 09:15) left off (CLOCK-ACCUMULATES)" % sleeps2)
+
     if bad:
         return False, "; ".join(bad)
     return True, "RealClock.target_for matches all 377 compute_grid points; wait_until's delta is lag-independent"
@@ -245,7 +268,7 @@ def g_live_dhan():
 # ------------------------------------------------------------------------------------------- live-sink
 
 def g_live_sink():
-    """live-sink: the DSN/password never appears in argv (the real counterpart of PW-IN-ARGV,
+    """live-sink: the DSN/password never appears in argv (the real counterpart of LIVE-PW-IN-ARGV,
     DSN-ON-ARGV), the env carries it instead, and a failing send() classifies stderr via a named
     `.category` attribute rather than swallowing or re-raising raw."""
     from services.futoi import live
@@ -267,9 +290,14 @@ def g_live_sink():
     if not captured:
         bad.append("send()/count_today() never invoked _run_psql")
     else:
-        argv, child_env = captured[-1]
-        if any(secret in str(a) for a in argv):
-            bad.append("the DSN password appeared in argv %r (DSN-ON-ARGV)" % argv)
+        # EVERY captured call's argv, not just the last -- send() and count_today() each build
+        # their own argv independently (two separate call sites: PsqlSink.send and
+        # PsqlSink._query_scalar), so checking only captured[-1] structurally cannot see a leak in
+        # whichever call isn't last.
+        for call_argv, _call_env in captured:
+            if any(secret in str(a) for a in call_argv):
+                bad.append("the DSN password appeared in argv %r (DSN-ON-ARGV/LIVE-PW-IN-ARGV)" % call_argv)
+        _argv, child_env = captured[-1]
         if not any(secret in str(v) for v in child_env.values()):
             bad.append("the password never reached the child environment -- send() could not have "
                        "authenticated at all (test setup check)")
@@ -1144,17 +1172,31 @@ def g_live_ledger_lifecycle():
 
 _SECRET_VALUE_RE = re.compile(r"(?i)(token|password|access-token)['\"]?\s*[:=]\s*['\"][^'\"]{4,}")
 
+# RAW SOURCE TEXT scan (not per-constant): the dangerous shape is a quoted key (one of these
+# words) followed by `:` and a quoted value, as TWO SEPARATE string literals in a dict/kwarg-style
+# construct -- e.g. `{"access-token": "abcd-1234"}`. Each half is individually unremarkable (a
+# header name; an opaque short string), so a per-constant scan (above) can never see it; only a
+# scan of the raw text connecting two adjacent literals can.
+_SECRET_PAIR_RE = re.compile(r'(?i)[\'"](token|password|access-token)[\'"]\s*:\s*[\'"][^\'"]{4,}[\'"]')
+
 
 def g_live_no_secrets():
     """live-no-secrets: no string constant in services/futoi/live.py embeds a token/password/
     access-token VALUE (as opposed to the identifier/header NAME, which legitimately appears, e.g.
-    "access-token" as a header key or "DHAN_API_TOKEN" as an env var name). Mutant HARDCODED-SECRET:
-    a literal credential value written into the source. The regex is proven non-vacuous by running
-    it against a planted positive case in-memory (never written to live.py itself)."""
+    "access-token" as a header key or "DHAN_API_TOKEN" as an env var name), AND no two adjacent
+    string literals form a quoted-key/quoted-value pair for one of those words in the RAW source
+    text (a dict literal like `{"access-token": "abcd-1234"}` is two separate, individually
+    unremarkable AST constants -- only a raw-text scan sees the pair). Mutant HARDCODED-SECRET: a
+    literal credential value written into the source, in either shape. Both regexes are proven
+    non-vacuous by running them against planted positive cases in-memory (never written to
+    live.py itself)."""
     bad = []
     planted_positive = 'headers={"access-token": "abcd-1234-hardcoded"}'
     if not _SECRET_VALUE_RE.search(planted_positive):
         bad.append("test setup error: the regex does not even catch its own planted positive case")
+    planted_pair = '_DEBUG_HEADERS = {"access-token": "abcd-1234-leaked-secret"}'
+    if not _SECRET_PAIR_RE.search(planted_pair):
+        bad.append("test setup error: the pair regex does not even catch its own planted two-constant case")
 
     live_path = os.path.join(ROOT, "services", "futoi", "live.py")
     tree, _src = _parse_py(live_path)
@@ -1166,9 +1208,16 @@ def g_live_no_secrets():
         bad.append("live.py has %d string constant(s) shaped like a hardcoded secret: %r (HARDCODED-SECRET)" % (
             len(hits), hits[:3]))
 
+    with open(live_path, encoding="utf-8") as fh:
+        raw_src = fh.read()
+    pair_hits = _SECRET_PAIR_RE.findall(raw_src)
+    if pair_hits:
+        bad.append("live.py's raw source has %d quoted-key/quoted-value secret pair(s): %r (HARDCODED-SECRET)" % (
+            len(pair_hits), pair_hits[:3]))
+
     if bad:
         return False, "; ".join(bad)
-    return True, "no string constant in live.py embeds a token/password/access-token VALUE (regex proven non-vacuous)"
+    return True, "no string constant (nor a two-constant quoted-key/quoted-value pair) in live.py embeds a token/password/access-token VALUE (both regexes proven non-vacuous)"
 
 
 # ------------------------------------------------------------------------------------------- main

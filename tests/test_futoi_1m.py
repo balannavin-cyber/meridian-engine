@@ -898,13 +898,18 @@ def g_dhan_creds():
             except Exception as exc:
                 bad.append("a commented-out DHAN_API_TOKEN line raised %s, want creds.CredentialMissing" % type(exc).__name__)
 
-        # CRED-INTO-ENVIRON: os.environ must never gain the key.
-        before = set(os.environ)
+        # CRED-INTO-ENVIRON: os.environ must never gain OR CHANGE a key -- compared by value, not
+        # just by key membership, so a mutation that writes to an ALREADY-present key (e.g. the
+        # ambient process already defines DHAN_API_TOKEN) is not masked by a before/after key-set
+        # that was never going to differ.
+        before = dict(os.environ)
         _write_text(path, fixtures["token_changes_between_reads"]["read_1"])
         creds.read_dhan_credential(path)
-        after = set(os.environ)
-        if after - before:
-            bad.append("read_dhan_credential added %r to os.environ (CRED-INTO-ENVIRON)" % (after - before))
+        after = dict(os.environ)
+        changed = {k: (before.get(k), after.get(k)) for k in set(before) | set(after)
+                   if before.get(k) != after.get(k)}
+        if changed:
+            bad.append("read_dhan_credential changed os.environ: %r (CRED-INTO-ENVIRON)" % changed)
 
         # CRED-IN-LOG: the token value must never appear in an exception's own text when the file is
         # malformed in a way that would plausibly interpolate the raw line.
@@ -1035,13 +1040,21 @@ def g_files_first():
                     bad.append("grid point %s: db_sent (seq %s) did not come after csv_written (seq %s) (DB-BEFORE-FILE)" % (
                         gp, db_seq.get(gp), csv_seq.get(gp)))
 
-        # NO-FSYNC: os.fsync must actually be called during the CSV write. Patched globally for this
-        # one grid point's worth of work -- a real fd is still fsync'd for real, just also counted.
+        # NO-FSYNC: os.fsync must actually be called on futoi_rows.csv's OWN fd during the CSV
+        # write -- not merely called somewhere (the heartbeat/counters writer, _atomic_write_json,
+        # also fsyncs every grid point, so a count-only check would never notice the CSV writer's
+        # own fsync being removed). The fd is still open when fsync fires, so /proc/self/fd/<n>
+        # resolves it back to a path.
         fsync_calls = []
+        fsync_paths = []
         real_fsync = os.fsync
 
         def counting_fsync(fd):
             fsync_calls.append(fd)
+            try:
+                fsync_paths.append(os.readlink("/proc/self/fd/%d" % fd))
+            except OSError:
+                fsync_paths.append(None)
             return real_fsync(fd)
 
         with patched_attr(os, "fsync", counting_fsync):
@@ -1050,6 +1063,8 @@ def g_files_first():
                             out=out, clock="sim", max_grid_points=1, db_write=True)
         if not fsync_calls:
             bad.append("os.fsync was never called during a CSV write (NO-FSYNC)")
+        elif not any(p and p.endswith("futoi_rows.csv") for p in fsync_paths):
+            bad.append("os.fsync was called (%r) but never on futoi_rows.csv's own fd (NO-FSYNC)" % fsync_paths)
 
         csv_path = os.path.join(out, "2026-11-28", "futoi_rows.csv")
         if not os.path.isfile(csv_path):
@@ -1480,6 +1495,20 @@ def g_errors_db():
         return False, "ImportError: services.futoi.runner does not exist (%s)" % exc
     fixtures = load_fixtures()
     ok_body = json.dumps(json.loads(fixtures["X1"]["raw_text"]))
+
+    # 42501 is STOP tier, not skip tier: a SINGLE occurrence must latch and stop the writer, not
+    # merely classify to a string -- SKIP-TIER-WIDENED (42501 moved into SKIP_TIER with the SAME
+    # category name) would otherwise be invisible to a check that only reads the returned string.
+    sink_42501 = FakeWriteSink()
+    sink_42501.send = lambda *a, **kw: (_ for _ in ()).throw(SqlError("42501"))
+    dhan_42501 = FakeDhanTransport([{"http_status": 200, "body": ok_body}])
+    with tmp_out_dir() as out_42501:
+        runner.run_day("2026-11-28", dhan=dhan_42501, sink_factory=lambda: sink_42501, out=out_42501,
+                        clock="sim", max_grid_points=1, db_write=True)
+        if not os.path.isfile(os.path.join(out_42501, "FUTOI_WRITE_LATCH.json")):
+            bad.append("a single 42501 (rls_refused, a STOP-tier fault) did not latch+stop on the "
+                       "FIRST occurrence -- it is being treated as skip-tier (SKIP-TIER-WIDENED)")
+
     dhan = FakeDhanTransport([{"http_status": 200, "body": ok_body}] * 5)
     sink = FakeWriteSink()
     sink.send = lambda *a, **kw: (_ for _ in ()).throw(SqlError("57014"))  # every write times out
@@ -1642,11 +1671,23 @@ def g_latch():
             if rc_alive == 0:
                 bad.append("write-clear succeeded against a live heartbeat (CLEAR-WHILE-ALIVE)")
 
-        # CHECK-DURING-SESSION: --check refused against the same live heartbeat (same 180s bound).
+        # CHECK-DURING-SESSION: --check refused against a live heartbeat (same 180s bound), in a
+        # FRESH out-dir with NO latch -- `out` by this point already carries the latch restored
+        # above for the clear tests, so a bare "!= 0" here cannot tell "refused for liveness" (rc 2)
+        # apart from "refused because of an unrelated pre-existing latch" (rc 3): removing the
+        # liveness check alone would still leave rc=3 from the SECOND clause, reading as a pass.
         if hasattr(cli, "check"):
-            rc_check = cli.check(out, db_write=True)
-            if rc_check == 0:
-                bad.append("--check succeeded against a live heartbeat (CHECK-DURING-SESSION)")
+            with tmp_out_dir() as out_check:
+                hb_check_dir = os.path.join(out_check, "2026-11-28")
+                os.makedirs(hb_check_dir, exist_ok=True)
+                _write_text(os.path.join(hb_check_dir, "heartbeat.json"), json.dumps({
+                    "state": "cycling", "pid": os.getpid(),
+                    "updated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                }))
+                rc_check = cli.check(out_check, db_write=True)
+            if rc_check != 2:
+                bad.append("--check against a live heartbeat with NO latch present returned rc=%r, "
+                           "want exactly 2 (CHECK-DURING-SESSION)" % rc_check)
 
         # a STALE heartbeat (dead pid, old updated_utc) must behave the other way on both:
         # CLEAR-STALE-600 (bound left at tape's 600s) is caught by using 181s < real bound 180s.
@@ -1895,6 +1936,34 @@ def g_heartbeat():
         if dhan_x25b.calls:
             bad.append("the restarted process (fresh in-memory state, same day) made %d Dhan call(s) despite the on-disk latch from the earlier process (STOP-CLAUSE-MEMORY-ONLY)" % len(dhan_x25b.calls))
 
+    # STOP-CLAUSE-MEMORY-ONLY, the DIRECT witness: run_day's own top-of-function latch check
+    # intercepts the X25 case above before _finalize_verdict is ever reached, so that case alone
+    # cannot tell "clause 3 reads the file" apart from "an earlier gate already stopped it" -- call
+    # _finalize_verdict itself, cold (no prior process, no in-memory state of any kind), against a
+    # counters file whose grid is fully attempted and an ON-DISK latch, and require it to fail.
+    # G=1, C=0, contracts_resolved={} (empty) so clauses 1/2/5/6/7 are all satisfied TRIVIALLY
+    # (rows_expected_final=0 matches the empty sink; the symbol/distinct_ltp loops iterate zero
+    # times), isolating clause 3 as the ONLY clause that can fail here -- otherwise clause 1 alone
+    # (an empty sink against a 1508-row expectation) would fail the day regardless of latch_present
+    # and mask the very thing this mutant is supposed to expose.
+    sink_x25c = FakeWriteSink()
+    with tmp_out_dir() as out_x25c:
+        day_dir_x25c = os.path.join(out_x25c, "2026-11-28")
+        os.makedirs(day_dir_x25c, exist_ok=True)
+        counters_x25c = {"day": "2026-11-28", "G": 1, "C": 0, "verdict_written": False,
+                          "instances": [{"instance_id": str(uuid.uuid4()),
+                                          "attempted": "%095x" % runner._bits_to_int([0]),
+                                          "no_response": "0" * 95, "b": 0, "l": 0}]}
+        counters_path_x25c = os.path.join(day_dir_x25c, "counters.json")
+        with open(counters_path_x25c, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(counters_x25c))
+        runner.dbwrite.write_latch(out_x25c, reason="57014", category="db_stop", at="11:00", day="2026-11-28")
+        code_x25c = runner._finalize_verdict(out_x25c, day_dir_x25c, counters_path_x25c, counters_x25c,
+                                              {}, sink_x25c)
+        if code_x25c == 0:
+            bad.append("_finalize_verdict (called cold, no prior process, no in-memory state at "
+                       "all) PASSED despite an on-disk latch (STOP-CLAUSE-MEMORY-ONLY)")
+
     # ROWS-WRITTEN-FROM-COUNTER: pre-seed the table with a row an internal tally would NOT know
     # about (simulating a prior process's write), then run one grid point. If rows_written for the
     # verdict comes from the TABLE (SELECT count(*)), it sees the pre-seeded row plus the new one; a
@@ -1928,6 +1997,13 @@ def g_heartbeat():
     # then run one grid point whose OWN sent value is a repeat. A tally-based distinct_ltp (counting
     # only what THIS session sent) would see very few distinct values and could wrongly read as
     # frozen; a table-sourced one sees the historical spread too.
+    #
+    # OPEN (operator time-box, 2026-11-30): this block is reverted to its 988969e form. It does not
+    # reach _finalize_verdict (one grid point never exhausts the 377-point day), so no mutation
+    # inside _finalize_verdict's distinct_ltp computation can be observed here -- see
+    # g4_survivors.md row 12. Deferred to the first post-live gate; the writer's clause 6 reading
+    # the table is independently proven by live-distinct-ltp (the real sink's SQL query), so this
+    # is a coverage gap in G1's planted-counters guard, not an unverified behaviour.
     sink_dl = FakeWriteSink()
     for i, px in enumerate(("100", "101", "102", "103", "104", "105")):
         sink_dl.table.rows[("NIFTY", "2026-12-29", "2026-11-28T0%d:00:00+00:00" % (3 + i))] = {
@@ -1986,6 +2062,17 @@ def g_heartbeat():
             bad.append("the genuinely unverdicted day (2026-12-14) was not reported (PRIOR-DAY-VERDICT-SKIPPED)")
         if "2026-12-13" in reported_days:
             bad.append("an already-carried day (2026-12-13, verdict_carried=true) was reported AGAIN (CARRY-REPEATS)")
+        # CARRY-REPEATS, the real witness: 2026-12-13 is excluded above because the FIXTURE itself
+        # already set verdict_carried=true -- that alone cannot tell "the marker is written after a
+        # report" apart from "the marker is never written at all," since both produce the same
+        # first-scan result. Scan AGAIN with the same (out, today_iso): 2026-12-14 was reported on
+        # the first scan, so a correct marking means it must NOT be reported a second time.
+        reported_again = runner.scan_carry_forward(out, "2026-12-15", lookback_days=30, max_reported=10)
+        reported_again_days = {r["day"] for r in reported_again}
+        if "2026-12-14" in reported_again_days:
+            bad.append("2026-12-14 (reported on the FIRST scan) was reported AGAIN on a second scan "
+                       "with the same (out, today_iso) -- its carried marker was not written, or not "
+                       "written before the read-back (CARRY-REPEATS)")
 
     if bad:
         return False, "; ".join(bad[:8])
@@ -2138,6 +2225,16 @@ def g_restart():
         if real_rows != expected_from_file:
             bad.append("the table holds %d row(s) but rows_expected_final from the persisted counters says %d -- the killed instance's grid point was not flushed before the kill (COUNTERS-NOT-PERSISTED)" % (real_rows, expected_from_file))
 
+        # MODEL-FROM-FILES: the model at the SECOND start() must equal what the fake table holds,
+        # exactly -- moved INSIDE this tmp_out_dir() block (it was called after the directory had
+        # already been deleted on exit; model_matches_table's own fail-open for a missing directory
+        # -- "nothing left to contradict table" -- made that call vacuous for every run, mutated or
+        # not).
+        if not hasattr(runner, "model_matches_table"):
+            bad.append("services.futoi.runner.model_matches_table does not exist")
+        elif not runner.model_matches_table(out, "2026-11-28", sink.table):
+            bad.append("the rebuilt model after restart does not equal the fake table's rows (MODEL-FROM-FILES)")
+
     # SKIPS-RESET and VERDICT-PER-PROCESS, on PLANTED two-instance counters (not a live kill+restart,
     # so the exact contribution of EACH instance is known independently): instance 1 contributes
     # S_dhan=3 (3 of its own attempted bits are no_response), instance 2 contributes S_dhan=2 over a
@@ -2160,13 +2257,6 @@ def g_restart():
     hand_2inst = rows_expected_final(G=377, C=4, S_dhan=5, M=0, B=0, L=1)
     if rows_exp_2inst != hand_2inst:
         bad.append("rows_expected_final on a 2-instance counters object = %r, want %r computed over BOTH instances, not just the last one (VERDICT-PER-PROCESS)" % (rows_exp_2inst, hand_2inst))
-
-    # the model at the SECOND start() must equal what the fake table holds, exactly -- i.e. the
-    # restarted process's row count matches sink.table, not a re-derivation from files.
-    if not hasattr(runner, "model_matches_table"):
-        bad.append("services.futoi.runner.model_matches_table does not exist")
-    elif not runner.model_matches_table(out, "2026-11-28", sink.table):
-        bad.append("the rebuilt model after restart does not equal the fake table's rows (MODEL-FROM-FILES)")
 
     # X23: the three surviving invariants, each individually violated.
     x23 = fixtures["X23"]["cases"]

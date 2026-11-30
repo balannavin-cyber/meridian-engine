@@ -386,33 +386,33 @@ and this is the first time that arithmetic was shown rather than asserted.
 
 ---
 
-## Summary
+## Summary — final rulings (operator-approved, recorded here from `claude/futoi/g4_survivor_rulings_2026-11-30.md`)
 
-| # | Name | Verdict | Where the fix lands |
+| # | Name | Final verdict | Disposition |
 |---|---|---|---|
-| 1 | OFF-WRITES | A | `runner.py` (re-target) |
-| 2 | GATE-FAILS-CLOSED | C | N/A — defect lives in `core/`, out of scope |
-| 3 | LOT-INT-OF-TEXT | A | `contracts.py` (re-target) |
-| 4 | COUNT-HARDCODED-3 | A | `contracts.py` (re-target) |
-| 5 | CRED-INTO-ENVIRON | A | `creds.py` (re-target, same line) |
-| 6 | NO-FSYNC | A | `runner.py` (re-target) |
-| 7 | CONFLICT-KEY-SYMBOL-TS | A | `dbwrite.py` (re-target) |
-| 8 | SKIP-TIER-WIDENED | A | `dbwrite.py` (same line, different value) |
-| 9 | CHECK-DURING-SESSION | A | `cli.py` (widen the patch) |
-| 10 | HB-NOT-UPDATED | A | `runner.py` (widen the patch) |
-| 11 | STOP-CLAUSE-MEMORY-ONLY | A | `runner.py` (re-target) |
-| 12 | DISTINCT-LTP-FROM-TALLY | B — **approved** | change request, `test_futoi_1m.py` (frozen) |
-| 13 | CARRY-REPEATS | B — **approved** | change request, `test_futoi_1m.py` (frozen) |
-| 14 | MODEL-FROM-FILES | B — **approved** | change request, `test_futoi_1m.py` (frozen) |
-| 15 | CLOCK-ACCUMULATES | B — **approved** | `test_futoi_1m_live.py` (two-call red-first) |
-| 16 | LIVE-PW-IN-ARGV | B — **ruled, overriding my A** | `test_futoi_1m_live.py` (check every captured call, not `[-1]`) |
-| 17 | HARDCODED-SECRET | B — **ruled, overriding my A** | `test_futoi_1m_live.py` (raw-text scan + two-constant planted positive) |
-| — | COUNT-ONLY-COMPARE (the 165th) | C — **accepted** | N/A — already proven by `_futoi_selftest` |
+| 1 | OFF-WRITES | A — accepted, TWO-GATE construction | `cli.py`'s `sink_factory if db_write else None` and `runner.py`'s own `if (db_write and sink_factory)` are independent, redundant checks of the same condition; removing either alone leaves the other intact (measured: both single-gate variants MISS, in isolation and under `-j 2`). Mutant is now a two-file, two-substitution patch (`OFF-WRITES`'s target is a list of `(path, old, new)` triples; both anchors exact-once). Applied, caught. |
+| 2 | GATE-FAILS-CLOSED | C | N/A — defect lives in `core/`, out of scope. Mutant removed from harness. |
+| 3 | LOT-INT-OF-TEXT | A — accepted | `contracts.py`: `int(r["LOT_SIZE"])` (drop `float()` entirely). Applied. |
+| 4 | COUNT-HARDCODED-3 | A — accepted (rows[:3] construction REJECTED) | `contracts.py`: force `resolved` to length 3 with a data-independent placeholder row at `out[symbol] = resolved`, not `rows[:3]`. Caught on X4 (2 eligible/symbol) without any guard change. Applied. |
+| 5 | CRED-INTO-ENVIRON | B — ORIGINAL mutant kept, guard strengthened | `creds.py` mutant unchanged (`_os.environ["DHAN_API_TOKEN"] = token`). Guard (`g_dhan_creds`) now diffs `dict(os.environ)` before/after by key AND value, not just the key set. Applied, red-first confirmed. |
+| 6 | NO-FSYNC | B — re-targeted to `_append_csv`, pre-registered as a change request | `runner.py` mutant re-targeted to `_append_csv`'s own `os.fsync`. Guard (`g_files_first`) now resolves the fsync'd fd via `/proc/self/fd` and requires it name `futoi_rows.csv` specifically (distinguishing it from `_atomic_write_json`'s own fsync, which fires every grid point regardless). Applied, red-first confirmed. |
+| 7 | CONFLICT-KEY-SYMBOL-TS | A — accepted | `dbwrite.py`: `"ON CONFLICT (symbol, ts) DO UPDATE SET %s;\n"` (corrupts the named-constraint target text itself). Applied. |
+| 8 | SKIP-TIER-WIDENED | B — ORIGINAL mutant kept, guard strengthened | `dbwrite.py` mutant unchanged (`SKIP_TIER["42501"] = "rls_refused"`). Guard (`g_errors_db`) now runs a single 42501 send and asserts the cross-day latch is written on the FIRST occurrence (STOP-tier behaviour), not just the classifier's returned string. Applied, red-first confirmed. |
+| 9 | CHECK-DURING-SESSION | B — ORIGINAL mutant kept, guard strengthened | `cli.py` mutant unchanged. Guard (`g_latch`) now runs `--check` against a FRESH out-dir holding only a live heartbeat (no latch) and asserts `rc_check == 2` exactly, instead of the shared `out` dir (which already carries a restored latch for the clear tests, so a bare `!= 0` could pass via the latch clause alone). Applied, red-first confirmed. |
+| 10 | HB-NOT-UPDATED | A — accepted, construction changed | `runner.py`: `persist()` writes the heartbeat only at the first grid point (`if not getattr(persist, "_called", False): ...`), not the earlier two-field freeze (which left `attempted_n`/`no_response_n` still varying, so the overall JSON still differed across snapshots). Applied. |
+| 11 | STOP-CLAUSE-MEMORY-ONLY | B — ORIGINAL mutant kept, guard strengthened | `runner.py` mutant unchanged (`_finalize_verdict`'s `latch_present = False`). Guard (`g_heartbeat`) now drives X25 through `_finalize_verdict` DIRECTLY — cold, no prior process, no in-memory state at all — against a counters file with a fully-attempted grid and an ON-DISK latch, since `run_day`'s own top-of-function latch check intercepts the original restart-based X25 case before `_finalize_verdict` is ever reached. Applied, red-first confirmed. |
+| 12 | DISTINCT-LTP-FROM-TALLY | **OPEN — time-boxed, deferred** | Reverted to the 988969e guard text; mutant kept in the harness but added to `SKIP` with reason "OPEN/deferred — futoi-heartbeat's X15 case never reaches `_finalize_verdict` (one grid point of 377); see g4_survivors.md row 12." The guard-fix path (driving the day to exhaustion via a direct `_finalize_verdict` call with `C = sink.table.count()`) was built and got clause 1 to pass, but ran out of time budget before a clean, fully-verified construction landed by the 07:15 IST cutoff. Deferred to the first post-live gate; the writer's clause 6 reading the table (not a tally) is independently proven today by `live-distinct-ltp`, which asserts the real sink issues a genuine `count(DISTINCT ltp)` query. |
+| 13 | CARRY-REPEATS | B — approved | `runner.py` mutant unchanged. Guard (`g_heartbeat`) now scans `scan_carry_forward` a SECOND time with the same `(out, today_iso)` and asserts `2026-12-14` (reported on the first scan) is NOT reported again. Applied, red-first confirmed. |
+| 14 | MODEL-FROM-FILES | B — approved | `runner.py` mutant unchanged. Guard (`g_restart`) now calls `model_matches_table` INSIDE the `with tmp_out_dir() as out:` block (it was being called after the directory was already deleted, where the function's own fail-open for a missing directory made it vacuous for every run). Applied, red-first confirmed. |
+| 15 | CLOCK-ACCUMULATES | B — approved | `test_futoi_1m_live.py` (not G1-frozen). Guard (`g_live_clock`) now makes two sequential `wait_until` calls on one instance and asserts the second delta is computed from the current `now()`, not 60s relative to the first call's own target. Applied, red-first confirmed. |
+| 16 | LIVE-PW-IN-ARGV | B — ruled, overriding my proposed A | `test_futoi_1m_live.py`. Guard (`g_live_sink`) now checks the secret against EVERY captured `_run_psql` call's argv, not just `captured[-1]` (which was always `_query_scalar`'s call, never `send()`'s). Mutant stays on `send()`. Applied, red-first confirmed. |
+| 17 | HARDCODED-SECRET | B — ruled, overriding my proposed A | `test_futoi_1m_live.py`. Guard (`g_live_no_secrets`) now additionally scans the RAW source text for a quoted-key/quoted-value pair (`_SECRET_PAIR_RE`), catching the two-separate-constant dict-literal shape a per-constant scan structurally cannot see. Mutant changed to that shape (`_DEBUG_HEADERS = {"access-token": "abcd-1234-leaked-secret"}`). Applied, red-first confirmed. |
+| — | COUNT-ONLY-COMPARE (the 165th) | C — accepted | N/A — already proven by `_futoi_selftest`. |
 
-**Status after operator rulings on 15–17 and COUNT-ONLY-COMPARE:** rows 1–12 await ruling. Of the
-17 survivors, 2 are C (N/A, GATE-FAILS-CLOSED and the COUNT-ONLY-COMPARE 165th), 11 are proposed A
-(mutant-table corrections, all in `services/futoi/*.py`, rows 1–11, awaiting ruling), and 6 are B
-(guard strengthenings: 3 against the frozen `test_futoi_1m.py` as change requests, 3 against the
-non-frozen `test_futoi_1m_live.py` as direct red-first edits — rows 12–17, all approved). No fix has
-been applied to any file yet; this document is the full classification for rows 1–12 still pending
-review, and the ruled direction (not yet implemented) for rows 13–17 and COUNT-ONLY-COMPARE.
+**Disposition count:** 5 pure mutant-table corrections (A: 1, 3, 4, 7, 10), 2 N/A (C: 2, and
+COUNT-ONLY-COMPARE), 1 time-boxed OPEN/deferred (12, excluded from this G4 via `SKIP`), and 9 guard
+strengthenings (B: 5, 6, 8, 9, 11, 13, 14 against the frozen `test_futoi_1m.py` — all applied as
+their own minimal diff — plus 15, 16, 17 against the non-frozen `test_futoi_1m_live.py`). All B and
+A fixes are applied; `python3 tests/test_futoi_1m.py` reads `FUTOI GUARDS PASS (17/17)` and `python3
+tests/test_futoi_1m_live.py` reads `FUTOI LIVE GUARDS PASS (18/18)` on the corrected tree, confirmed
+before re-running the mutant harness.

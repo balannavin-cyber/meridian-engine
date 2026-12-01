@@ -103,6 +103,7 @@ reference **v86** · CLAUDE.md **v1.81** (rule 23 annotated by ruling S108-J) ·
 | Futures OI | MR-FOI / **FOI3** in session | `MR_FOI2_close_inputs.md` (FOI2, 2026-11-19) |
 | Board pin | MR-PIN / **PIN4** in session | `docs/research/pin_proof/MR_PIN3_close_inputs.md` (PIN3, 2026-11-25) |
 | Parity (reference) | none — build closed 2026-10-09 (ADR-025) | `docs/research/parity_eval/` |
+| Expiry day | MR-EXP / **EXP1** in session (opened 2026-12-01) | none yet; mandate `claude/expiry/expiry_lane_mandate_2026-12-01.md` |
 
 **Project knowledge:** every lane follows `docs/operational/MERDIAN_PK_Protocol_v1.md` — P5 at open, P4 at close, PK delta in its close inputs; the engine runs P6 and records `knowledge_size` here at every close. **At the S108 close: 1,582,883 / 2,000,000 (79.1 %) before the close inputs file, no path twice; about 82 % expected after the Tier A and B refresh**; detail in `docs/research/s108/S108_close_inputs.md`.
 

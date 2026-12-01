@@ -54,6 +54,7 @@ The S106 close found PK at 1,895,965 of 2,000,000 (94.8 %) and could not safely 
 | Futures OI | `claude/futoi/` | `meridian-engine` : `docs/research/futoi/` | `main` |
 | Board pin | `claude/pin/` | `meridian-engine` : `docs/research/pin_proof/` | `main` |
 | Parity (reference) | `claude/parity_eval/` | `meridian-engine` : `docs/research/parity_eval/` | `main` |
+| Expiry day | `claude/expiry/` | `meridian-engine` : `docs/research/expiry/` | `main` |
 
 **Mirror rule:** the git path is the mirror directory plus the same relative path and the **same file name** as in PK. A PK subfolder such as `claude/retail/runbooks/` becomes the same subdirectory in git. No renames and no edits between the two copies: they are byte-equal.
 

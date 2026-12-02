@@ -1,0 +1,53 @@
+PASS clean NIFTY b1 expiry days 5
+PASS clean NIFTY b1 band A verdict COMPUTABLE; R1 0.0003827480221958665; A1 1.0; P3 PASS 1.0686
+PASS clean NIFTY b1 band B verdict COMPUTABLE; R1 0.00031101611627024767; A1 1.0; P3 PASS 0.9699
+PASS clean NIFTY b1 band C verdict COMPUTABLE; R1 0.0007182499836720478; A1 1.0; P3 PASS 1.0157
+PASS clean NIFTY b1 band A run count (32 a day) 160
+PASS clean NIFTY b3 expiry days 4
+PASS clean NIFTY b3 band A verdict COMPUTABLE; R1 0.0003575550961995409; A1 1.0; P3 PASS 1.1056
+PASS clean NIFTY b3 band B verdict COMPUTABLE; R1 0.00048700442837491126; A1 1.0; P3 PASS 1.0229
+PASS clean NIFTY b3 band C verdict COMPUTABLE; R1 0.0006643126732678883; A1 1.0; P3 PASS 1.0965
+PASS clean NIFTY b3 band A run count (32 a day) 128
+PASS clean NIFTY Q1-F expiry days 4
+PASS clean NIFTY Q1-F band A verdict COMPUTABLE; P3 PASS
+PASS clean NIFTY Q1-F band B verdict COMPUTABLE; P3 PASS
+PASS clean NIFTY Q1-F band C verdict COMPUTABLE; P3 PASS
+PASS clean NIFTY Q1-F band A run count (A = 09:21..11:57, 53 a day) 212
+PASS clean NIFTY gate (a) does not block NO VERDICT (floor)
+PASS clean NIFTY gate (a) P2 pairs found 148
+PASS clean NIFTY Q2 stands H-utc stands: H-utc/H-utc-seg
+PASS clean NIFTY Q2 NC1 [0.0, 0.0, 0.0]
+PASS clean NIFTY Q2 vega clock {'met': True, 'share_within_30min': 0.9575508103936198, 'units': 7774}
+PASS clean NIFTY Q2 controls near +330 [330.34, 330.37, 330.24, 330.33, 330.33, 330.31]
+     Q2 NIFTY overall: stands: H-utc/H-utc-seg
+PASS clean SENSEX b1 expiry days 5
+PASS clean SENSEX b1 band A verdict COMPUTABLE; R1 8.475763791534037e-05; A1 1.0; P3 PASS 1.0629
+PASS clean SENSEX b1 band B verdict COMPUTABLE; R1 0.00013226619682300876; A1 1.0; P3 PASS 1.0647
+PASS clean SENSEX b1 band C verdict COMPUTABLE; R1 0.00012704591975012415; A1 1.0; P3 PASS 1.0015
+PASS clean SENSEX b1 band A run count (32 a day) 160
+PASS clean SENSEX b3 expiry days 4
+PASS clean SENSEX b3 band A verdict COMPUTABLE; R1 7.623662110736821e-05; A1 1.0; P3 PASS 0.988
+PASS clean SENSEX b3 band B verdict COMPUTABLE; R1 6.889196239330772e-05; A1 1.0; P3 PASS 0.9964
+PASS clean SENSEX b3 band C verdict COMPUTABLE; R1 0.00019428411419750518; A1 1.0; P3 PASS 1.0176
+PASS clean SENSEX b3 band A run count (32 a day) 128
+PASS clean SENSEX Q1-F expiry days 4
+PASS clean SENSEX Q1-F band A verdict COMPUTABLE; P3 PASS
+PASS clean SENSEX Q1-F band B verdict COMPUTABLE; P3 PASS
+PASS clean SENSEX Q1-F band C verdict COMPUTABLE; P3 PASS
+PASS clean SENSEX Q1-F band A run count (A = 09:21..11:57, 53 a day) 212
+PASS clean SENSEX gate (a) does not block NO VERDICT (floor)
+PASS clean SENSEX gate (a) P2 pairs found 222
+PASS clean SENSEX Q2 stands H-utc stands: H-utc/H-utc-seg
+PASS clean SENSEX Q2 NC1 [0.0, 0.0, 0.0]
+PASS clean SENSEX Q2 vega clock {'met': True, 'share_within_30min': 0.9807646826960977, 'units': 12685}
+PASS clean SENSEX Q2 controls near +330 [330.3, 330.29, 330.36, 330.32, 330.31, 330.31]
+     Q2 SENSEX overall: depends on the forward convention, no verdict (F: stands: H-utc/H-utc-seg; S: not separated: calls and puts differ (calls H-utc/H-utc-seg, puts H-2110))
+PASS stale NIFTY b3 not COMPUTABLE in C and D {'A': 'NO VERDICT', 'B': 'NO VERDICT (NC1: P1 cannot see inconsistent prices in this band)', 'C': 'NO VERDICT (NC1: P1 cannot see inconsistent prices in this band)', 'D': 'NO VERDICT (floor)'} R1 {'A': 0.05776165475018637, 'B': 0.0593642761191951, 'C': 0.12798595522526007, 'D': 0.17630812697675616}
+PASS stale NIFTY b1 unaffected (band B) COMPUTABLE
+PASS stale SENSEX b3 not COMPUTABLE in C and D {'A': 'NO VERDICT', 'B': 'NO VERDICT (NC1: P1 cannot see inconsistent prices in this band)', 'C': 'NO VERDICT (NC1: P1 cannot see inconsistent prices in this band)', 'D': 'NO VERDICT (floor)'} R1 {'A': 0.06270876935175493, 'B': 0.08672495479605617, 'C': 0.12495997220299362, 'D': 0.11328453631062863}
+PASS stale SENSEX b1 unaffected (band B) COMPUTABLE
+PASS trading NIFTY Q2 not a fixed clock not a fixed clock
+PASS trading SENSEX Q2 not a fixed clock not a fixed clock
+
+FAILED: 0 []
+exit 0

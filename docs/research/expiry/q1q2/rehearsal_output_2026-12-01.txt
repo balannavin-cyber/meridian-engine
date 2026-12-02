@@ -1,0 +1,158 @@
+
+== T1 P1 clean, expiry days (tick rounding only)
+   R1       A:0.0 (n=192)  B:0.0 (n=144)  C:0.0 (n=72)  D:0.0 (n=19)
+   n        A:13.0 (n=192)  B:9.0 (n=144)  C:6.0 (n=72)  D:3.0 (n=30)
+   A1       A:183/183  B:129/129  C:61/61  D:28/28
+   near     A:9/192  B:15/144  C:11/72  D:2/30
+
+== T1 P1 clean, control dte 1
+   R1       A:0.0 (n=192)  B:0.0 (n=144)  C:0.0 (n=72)  D:0.0 (n=30)
+   n        A:19.0 (n=192)  B:17.0 (n=144)  C:16.0 (n=72)  D:15.0 (n=30)
+   A1       A:178/178  B:122/122  C:50/50  D:19/19
+
+== T1b same, first draft's unit rule (|K/F-1| <= 2 %): why the unit rule changed
+   R1       A:0.0 (n=192)  B:0.0 (n=144)  C:0.0 (n=72)  D:0.0 (n=30)
+   n        A:19.0 (n=192)  B:17.0 (n=144)  C:10.0 (n=72)  D:5.0 (n=30)
+
+== T1c P1 with +/-1 tick noise on every leg, expiry days
+   R1       A:0.001 (n=192)  B:0.001 (n=144)  C:0.001 (n=72)  D:0.001 (n=19)
+   A1       A:183/183  B:129/129  C:61/61  D:28/28
+
+== T1d first draft's unit rule with +/-1 tick noise, expiry days
+   R1       A:0.002 (n=192)  B:0.005 (n=144)  C:0.009 (n=72)  D:0.007 (n=30)
+   n        A:19.0 (n=192)  B:17.0 (n=144)  C:10.0 (n=72)  D:5.0 (n=30)
+
+== T2 ATM call moved +5 ticks: max unit e per run, and the run median
+   bump_e   A:0.004 (n=192)  B:0.006 (n=144)  C:0.008 (n=72)  D:0.013 (n=30)
+   R1       A:0.0 (n=192)  B:0.0 (n=144)  C:0.0 (n=72)  D:0.0 (n=19)
+
+== T3 NC1 stale put series (15 min), expiry days
+   R1       A:0.046 (n=192)  B:0.079 (n=140)  C:0.067 (n=52)  D:0.132 (n=12)
+   A1       A:167/169  B:115/119  C:55/63  D:22/29
+
+== T3 NC1 stale put series (30 min), expiry days
+   R1       A:0.048 (n=192)  B:0.098 (n=129)  C:0.083 (n=49)  D:0.083 (n=14)
+   A1       A:169/173  B:105/116  C:59/63  D:21/27
+
+== T3 NC1 stale put series (45 min), expiry days
+   R1       A:0.052 (n=192)  B:0.089 (n=121)  C:0.115 (n=48)  D:0.103 (n=11)
+   A1       A:169/172  B:106/120  C:55/63  D:25/30
+
+== T3 NC1 stale put series (60 min), expiry days
+   R1       A:0.041 (n=192)  B:0.096 (n=106)  C:0.108 (n=49)  D:0.121 (n=12)
+   A1       A:172/173  B:107/123  C:53/63  D:24/30
+
+== T3 NC1 stale put series (30 min), control dte 1
+   R1       A:0.052 (n=192)  B:0.055 (n=144)  C:0.081 (n=72)  D:0.076 (n=30)
+   A1       A:166/173  B:113/120  C:51/52  D:13/16
+
+== T4 NC2 OI concentrated at 24,000: own pin == OI-only pin
+   oi_eq    A:96/96  B:72/72  C:34/36  D:7/15
+
+== T4 NC2 ordinary OI: own pin == OI-only pin
+   oi_eq    A:173/192  B:82/144  C:28/72  D:2/30
+
+== T5 P2 two independent quotes (+/-0.5 tick), expiry days
+   R2       A:0.0 (n=192)  B:0.0 (n=144)  C:0.001 (n=72)  D:0.001 (n=30)
+   A2       A:183/183  B:129/129  C:61/61  D:28/28
+
+== T5 P2 source B lagging 10 min, expiry days (must fail late)
+   R2       A:0.114 (n=192)  B:0.179 (n=144)  C:0.244 (n=72)  D:0.324 (n=30)
+   A2       A:169/176  B:115/117  C:50/52  D:21/26
+
+== T6 P3 repricing, clean, expiry days
+   skill    A:0.981 (n=153)  B:0.982 (n=118)  C:0.982 (n=59)  D:0.983 (n=20)
+   convexity realised/predicted A:1.053 (n=1784)  B:1.029 (n=832)  C:1.005 (n=254)  D:0.989 (n=44)
+
+== T6 P3 repricing, clean, control dte 1
+   skill    A:0.981 (n=153)  B:0.981 (n=126)  C:0.981 (n=56)  D:0.981 (n=16)
+   convexity realised/predicted A:0.983 (n=2730)  B:1.059 (n=1256)  C:1.11 (n=558)  D:1.069 (n=120)
+
+== T6 P3 with w doubled (gamma halved), expiry days: must fail
+   skill    A:0.728 (n=123)  B:0.747 (n=94)  C:0.762 (n=47)  D:0.725 (n=15)
+   convexity realised/predicted A:2.855 (n=306)  B:2.256 (n=100)  C:1.793 (n=86)  D:2.152 (n=12)
+
+== T6 P3 with w halved (gamma doubled), expiry days: must fail
+   skill    A:0.753 (n=175)  B:0.759 (n=128)  C:0.753 (n=62)  D:0.709 (n=24)
+   convexity realised/predicted A:0.283 (n=1504)  B:0.287 (n=826)  C:0.125 (n=280)  D:0.145 (n=52)
+
+== T6 P3 with w x 1.25, expiry days (a 20-25 % gamma error)
+   skill    A:0.905 (n=145)  B:0.905 (n=110)  C:0.904 (n=56)  D:0.895 (n=19)
+   convexity realised/predicted A:1.587 (n=1314)  B:1.477 (n=514)  C:1.281 (n=212)  D:1.271 (n=44)
+
+== T6 P3 clean but +/-2 tick noise, expiry days
+   skill    A:0.979 (n=154)  B:0.979 (n=118)  C:0.979 (n=59)  D:0.98 (n=20)
+   convexity realised/predicted A:1.061 (n=1784)  B:1.055 (n=812)  C:0.993 (n=256)  D:0.987 (n=44)
+
+== T6 P3 clean but +/-2 tick noise, control dte 1
+   skill    A:0.978 (n=154)  B:0.978 (n=126)  C:0.978 (n=56)  D:0.979 (n=16)
+   convexity realised/predicted A:0.958 (n=2728)  B:1.054 (n=1253)  C:1.143 (n=556)  D:1.014 (n=120)
+
+== T7 sigma to the stop: recovered / planted, and (nearest-strike straddle / 0.798) / planted
+   F*w_atm   A:1.0  B:1.001  C:1.002  D:1.005
+   straddle  A:1.002  B:1.005  C:1.019  D:1.057
+
+== T8 Q2 implied vendor expiry, minutes after the stop (median of day medians; band medians; day IQR)
+   planted 0                      median -0.005  day range -0.0..0.0  bands {'A': -0.007, 'B': 0.002, 'C': -0.004}  IQR 0.5
+   planted +330                   median 329.986  day range 329.9..330.0  bands {'A': 329.963, 'B': 330.034, 'C': 330.009}  IQR 1.438
+   planted +340                   median 340.002  day range 340.0..340.0  bands {'A': 340.014, 'B': 339.973, 'C': 340.012}  IQR 1.449
+   planted +510                   median 510.035  day range 510.0..510.1  bands {'A': 510.026, 'B': 509.97, 'C': 510.202}  IQR 1.881
+   planted trading-minute clock   median 933.857  day range 927.1..935.2  bands {'A': 1329.196, 'B': 687.61, 'C': 295.427}  IQR 772.808
+   NC1 own IV on the stop clock   median 0.0  day range 0.0..0.0  bands {'A': 0.0, 'B': 0.0, 'C': 0.0}  IQR 0.0
+   5 days, planted +330: median 330.025, 95 % interval 330.0..330.1
+   5 days, planted +340: median 339.995, 95 % interval 340.0..340.0
+
+== T8b Q2 decision rule (hypotheses: H-stop 0, H-utc +330, H-2110 +340, H-midnight +510)
+   calls and puts both +330           median 330.0  interval 329.9..330.0  -> stands: H-utc
+   calls and puts both +340           median 340.0  interval 340.0..340.1  -> stands: H-2110
+   both +333                          median 333.0  interval 333.0..333.0  -> stands: H-utc
+   both +334                          median 334.0  interval 334.0..334.0  -> not separated: H-utc, H-2110 (the median is not twice as close to one)
+   both +335 (midway)                 median 335.0  interval 335.0..335.1  -> not separated: H-2110, H-utc (the median is not twice as close to one)
+   both +330, day-to-day sd 6 min     median 337.0  interval 324.7..343.8  -> not separated: H-2110, H-utc
+   calls +330, puts +338              median 334.3  interval 334.2..335.2  -> not separated: H-utc, H-2110 (the median is not twice as close to one)
+   calls +326, puts +336              median 331.6  interval 330.8..331.7  -> not separated: calls and puts differ (calls H-utc, puts H-2110)
+   both +400 (matches nothing)        median 400.0  interval 399.9..400.0  -> fixed clock, matching no hypothesis
+   period R2 (H-2110 and H-utc share a time), planted on it: -> stands: H-2110/H-utc
+
+== T8c Q2 rule, 300 trials each: true clock +330 (H-utc); day medians drawn with a day-to-day sd; no calls/puts guard
+    5 days, sd  2.0 min: stands H-utc 299/300, stands a wrong one 0/300, not separated or no match 1/300
+    5 days, sd  4.0 min: stands H-utc 266/300, stands a wrong one 0/300, not separated or no match 34/300
+    5 days, sd  6.0 min: stands H-utc 222/300, stands a wrong one 1/300, not separated or no match 77/300
+    5 days, sd 10.0 min: stands H-utc 98/300, stands a wrong one 6/300, not separated or no match 196/300
+    8 days, sd  2.0 min: stands H-utc 300/300, stands a wrong one 0/300, not separated or no match 0/300
+    8 days, sd  4.0 min: stands H-utc 294/300, stands a wrong one 0/300, not separated or no match 6/300
+    8 days, sd  6.0 min: stands H-utc 268/300, stands a wrong one 1/300, not separated or no match 31/300
+    8 days, sd 10.0 min: stands H-utc 197/300, stands a wrong one 2/300, not separated or no match 101/300
+   11 days, sd  2.0 min: stands H-utc 300/300, stands a wrong one 0/300, not separated or no match 0/300
+   11 days, sd  4.0 min: stands H-utc 295/300, stands a wrong one 0/300, not separated or no match 5/300
+   11 days, sd  6.0 min: stands H-utc 282/300, stands a wrong one 0/300, not separated or no match 18/300
+   11 days, sd 10.0 min: stands H-utc 203/300, stands a wrong one 7/300, not separated or no match 90/300
+
+== T9 P3 two-step against the first statistic; 12 expiry days per clock; +/-0.5 tick noise
+   columns: first statistic (T6's, pooled median) | two-step pooled median, 95 % interval, legs, verdict | the same per band | measured decay / assumed, by band | repricing error with and without convexity | step counts
+   even       gamma right             first 1.04 | two-step 1.03 [1.00, 1.06] n=5243 legs, 12 days PASS | A: 1.04 [1.00, 1.10] n=3097 PASS; B: 1.03 [0.99, 1.07] n=1520 PASS; C: 1.01 [0.98, 1.04] n=546 PASS; D: 0.99 [0.97, 1.02] n=80 PASS | decay A:0.955 B:0.973 C:0.954 D:0.974 | median abs error, rupees: with convexity 0.269, without 0.785 | steps scored 268, band fallback 13, not scored 0
+   even       gamma halved            first 2.555 | two-step 1.90 [1.56, 2.22] n=6156 legs, 12 days FAIL | A: 2.05 [1.61, 2.58] n=3786 FAIL; B: 1.85 [1.31, 2.40] n=1714 FAIL; C: 1.66 [1.19, 2.10] n=576 NO VERDICT; D: 1.51 [1.03, 1.89] n=80 NO VERDICT | decay A:0.298 B:0.324 C:0.324 D:0.344 | median abs error, rupees: with convexity 4.129, without 4.162 | steps scored 268, band fallback 13, not scored 0
+   even       gamma doubled           first 0.261 | two-step 0.60 [0.55, 0.64] n=2662 legs, 12 days FAIL | A: 0.57 [0.46, 0.63] n=1562 FAIL; B: 0.61 [0.58, 0.66] n=768 FAIL; C: 0.66 [0.51, 0.76] n=286 FAIL; D: 0.69 [0.64, 0.90] n=46 NO VERDICT | decay A:2.559 B:2.708 C:2.853 D:2.929 | median abs error, rupees: with convexity 3.559, without 3.513 | steps scored 268, band fallback 13, not scored 0
+   even       w x 1.25                first 1.418 | two-step 1.25 [1.15, 1.34] n=6004 legs, 12 days PASS | A: 1.28 [1.18, 1.45] n=3640 NO VERDICT; B: 1.23 [1.09, 1.39] n=1708 PASS; C: 1.17 [1.07, 1.33] n=576 PASS; D: 1.12 [0.99, 1.21] n=80 PASS | decay A:0.641 B:0.659 C:0.658 D:0.679 | median abs error, rupees: with convexity 1.436, without 1.438 | steps scored 268, band fallback 13, not scored 0
+   even       w x 0.8                 first 0.725 | two-step 0.89 [0.86, 0.91] n=4234 legs, 12 days PASS | A: 0.89 [0.85, 0.93] n=2484 PASS; B: 0.88 [0.85, 0.91] n=1218 PASS; C: 0.88 [0.81, 0.95] n=456 PASS; D: 0.88 [0.84, 0.96] n=76 PASS | decay A:1.4 B:1.416 C:1.415 D:1.447 | median abs error, rupees: with convexity 1.001, without 1.109 | steps scored 268, band fallback 13, not scored 0
+   late_heavy gamma right             first 1.144 | two-step 1.02 [0.98, 1.06] n=5879 legs, 12 days PASS | A: 1.05 [0.99, 1.11] n=3135 PASS; B: 1.04 [0.99, 1.08] n=1714 PASS; C: 0.94 [0.82, 1.09] n=872 PASS; D: 1.00 [0.98, 1.03] n=158 PASS | decay A:0.801 B:0.688 C:0.636 D:0.978 | median abs error, rupees: with convexity 0.285, without 0.754 | steps scored 264, band fallback 22, not scored 0
+   late_heavy gamma halved            first 2.243 | two-step 1.98 [1.61, 2.35] n=7026 legs, 12 days FAIL | A: 2.27 [1.59, 3.01] n=3894 FAIL; B: 2.18 [1.41, 2.60] n=2018 FAIL; C: 1.62 [1.26, 2.09] n=952 FAIL; D: 1.61 [1.17, 1.83] n=162 NO VERDICT | decay A:0.246 B:0.218 C:0.235 D:0.342 | median abs error, rupees: with convexity 4.289, without 4.333 | steps scored 264, band fallback 22, not scored 0
+   late_heavy gamma doubled           first 0.376 | two-step 0.62 [0.58, 0.65] n=2982 legs, 12 days FAIL | A: 0.59 [0.47, 0.67] n=1602 FAIL; B: 0.59 [0.53, 0.71] n=858 FAIL; C: 0.67 [0.64, 0.76] n=440 FAIL; D: 0.66 [0.59, 0.92] n=82 NO VERDICT | decay A:2.131 B:1.877 C:1.913 D:2.963 | median abs error, rupees: with convexity 3.765, without 3.702 | steps scored 264, band fallback 22, not scored 0
+   late_heavy w x 1.25                first 1.51 | two-step 1.28 [1.18, 1.37] n=6768 legs, 12 days NO VERDICT | A: 1.39 [1.22, 1.53] n=3684 NO VERDICT; B: 1.34 [1.17, 1.52] n=1972 NO VERDICT; C: 1.19 [0.95, 1.34] n=950 PASS; D: 1.17 [1.03, 1.19] n=162 PASS | decay A:0.533 B:0.453 C:0.448 D:0.665 | median abs error, rupees: with convexity 1.472, without 1.496 | steps scored 264, band fallback 22, not scored 0
+   late_heavy w x 0.8                 first 0.838 | two-step 0.88 [0.84, 0.92] n=4748 legs, 12 days PASS | A: 0.88 [0.83, 0.94] n=2536 PASS; B: 0.89 [0.85, 0.93] n=1384 PASS; C: 0.87 [0.71, 0.96] n=694 PASS; D: 0.86 [0.83, 0.96] n=134 PASS | decay A:1.155 B:1.004 C:0.925 D:1.435 | median abs error, rupees: with convexity 1.071, without 1.115 | steps scored 264, band fallback 22, not scored 0
+   late_light gamma right             first 0.978 | two-step 1.04 [1.01, 1.07] n=5024 legs, 12 days PASS | A: 1.07 [1.02, 1.12] n=3178 PASS; B: 1.02 [0.98, 1.06] n=1490 PASS; C: 0.97 [0.92, 1.01] n=316 PASS; D: 1.01 [0.98, 1.05] n=40 PASS | decay A:1.074 B:1.22 C:0.994 D:0.981 | median abs error, rupees: with convexity 0.269, without 0.755 | steps scored 272, band fallback 9, not scored 0
+   late_light gamma halved            first 2.563 | two-step 1.97 [1.68, 2.40] n=5878 legs, 12 days FAIL | A: 2.23 [1.70, 2.90] n=3844 FAIL; B: 1.79 [1.35, 2.26] n=1664 FAIL; C: 1.90 [1.36, 2.08] n=330 FAIL; D: 1.70 [1.45, 1.85] n=40 FAIL | decay A:0.347 B:0.397 C:0.37 D:0.37 | median abs error, rupees: with convexity 3.993, without 4.018 | steps scored 272, band fallback 9, not scored 0
+   late_light gamma doubled           first 0.18 | two-step 0.58 [0.52, 0.63] n=2568 legs, 12 days FAIL | A: 0.52 [0.44, 0.61] n=1624 FAIL; B: 0.60 [0.55, 0.65] n=742 FAIL; C: 0.62 [0.50, 0.73] n=166 FAIL; D: 0.76 [0.74, 0.94] n=36 NO VERDICT | decay A:2.732 B:3.295 C:3.448 D:2.364 | median abs error, rupees: with convexity 3.387, without 3.382 | steps scored 272, band fallback 9, not scored 0
+   late_light w x 1.25                first 1.372 | two-step 1.26 [1.19, 1.30] n=5735 legs, 12 days NO VERDICT | A: 1.31 [1.25, 1.45] n=3707 NO VERDICT; B: 1.17 [1.05, 1.29] n=1658 PASS; C: 1.21 [1.11, 1.28] n=330 PASS; D: 1.19 [1.09, 1.26] n=40 PASS | decay A:0.712 B:0.803 C:0.686 D:0.695 | median abs error, rupees: with convexity 1.398, without 1.397 | steps scored 272, band fallback 9, not scored 0
+   late_light w x 0.8                 first 0.626 | two-step 0.89 [0.86, 0.91] n=4070 legs, 12 days PASS | A: 0.90 [0.85, 0.94] n=2562 PASS; B: 0.89 [0.84, 0.93] n=1198 PASS; C: 0.79 [0.73, 0.91] n=270 NO VERDICT; D: 0.92 [0.86, 0.92] n=40 PASS | decay A:1.567 B:1.787 C:1.415 D:1.442 | median abs error, rupees: with convexity 0.959, without 1.077 | steps scored 272, band fallback 9, not scored 0
+   u_shape    gamma right             first 1.077 | two-step 0.95 [0.92, 0.98] n=5205 legs, 12 days PASS | A: 0.91 [0.85, 0.97] n=3100 PASS; B: 1.04 [0.99, 1.09] n=1315 PASS; C: 0.89 [0.81, 0.96] n=624 PASS; D: 1.00 [0.96, 1.04] n=166 PASS | decay A:0.781 B:0.646 C:0.48 D:0.969 | median abs error, rupees: with convexity 0.264, without 0.68 | steps scored 262, band fallback 24, not scored 0
+   u_shape    gamma halved            first 2.178 | two-step 1.91 [1.71, 2.12] n=6072 legs, 12 days FAIL | A: 1.99 [1.46, 2.50] n=3740 FAIL; B: 2.03 [1.66, 2.51] n=1486 FAIL; C: 1.80 [1.07, 2.47] n=678 NO VERDICT; D: 1.40 [1.16, 1.95] n=168 NO VERDICT | decay A:0.25 B:0.214 C:0.151 D:0.342 | median abs error, rupees: with convexity 4.03, without 4.072 | steps scored 262, band fallback 24, not scored 0
+   u_shape    gamma doubled           first 0.326 | two-step 0.56 [0.53, 0.61] n=2640 legs, 12 days FAIL | A: 0.53 [0.43, 0.61] n=1560 FAIL; B: 0.66 [0.45, 0.76] n=662 FAIL; C: 0.52 [0.44, 0.59] n=330 FAIL; D: 0.79 [0.72, 0.86] n=88 NO VERDICT | decay A:2.056 B:1.825 C:1.451 D:2.974 | median abs error, rupees: with convexity 3.467, without 3.467 | steps scored 262, band fallback 24, not scored 0
+   u_shape    w x 1.25                first 1.412 | two-step 1.19 [1.12, 1.26] n=5931 legs, 12 days PASS | A: 1.15 [1.04, 1.31] n=3615 PASS; B: 1.36 [1.18, 1.52] n=1472 NO VERDICT; C: 1.12 [0.98, 1.32] n=676 PASS; D: 1.09 [0.99, 1.25] n=168 PASS | decay A:0.513 B:0.431 C:0.303 D:0.671 | median abs error, rupees: with convexity 1.382, without 1.434 | steps scored 262, band fallback 24, not scored 0
+   u_shape    w x 0.8                 first 0.772 | two-step 0.80 [0.77, 0.81] n=4212 legs, 12 days NO VERDICT | A: 0.75 [0.69, 0.81] n=2496 NO VERDICT; B: 0.90 [0.84, 0.94] n=1064 PASS; C: 0.76 [0.66, 0.83] n=506 NO VERDICT; D: 0.89 [0.84, 0.93] n=146 PASS | decay A:1.132 B:0.972 C:0.698 D:1.443 | median abs error, rupees: with convexity 0.989, without 1.044 | steps scored 262, band fallback 24, not scored 0
+   even       gamma right, +/-2 ticks first 1.045 | two-step 1.04 [1.00, 1.07] n=5299 legs, 12 days PASS | A: 1.06 [1.00, 1.12] n=3137 PASS; B: 1.03 [0.99, 1.08] n=1552 PASS; C: 1.02 [0.98, 1.06] n=532 PASS; D: 0.99 [0.97, 1.03] n=78 PASS | decay A:0.937 B:0.967 C:0.979 D:0.977 | median abs error, rupees: with convexity 0.277, without 0.796 | steps scored 271, band fallback 13, not scored 0
+   control dte 1, gamma right         first 1.012 | two-step 1.00 [0.96, 1.04] n=9261 legs, 12 days PASS | A: 0.99 [0.92, 1.06] n=5013 PASS; B: 0.99 [0.90, 1.09] n=2652 PASS; C: 1.06 [0.96, 1.14] n=1300 PASS; D: 1.04 [0.85, 1.22] n=296 PASS | decay A:0.977 B:0.94 C:0.977 D:0.95 | median abs error, rupees: with convexity 0.284, without 0.473 | steps scored 266, band fallback 7, not scored 0
+   control dte 1, gamma halved        first 1.95 | two-step 2.03 [1.41, 2.73] n=12170 legs, 12 days FAIL | A: 1.88 [1.06, 3.15] n=6668 NO VERDICT; B: 1.90 [0.78, 3.01] n=3472 NO VERDICT; C: 2.41 [1.61, 3.21] n=1656 FAIL; D: 2.03 [-0.27, 3.87] n=374 NO VERDICT | decay A:0.283 B:0.264 C:0.301 D:0.277 | median abs error, rupees: with convexity 4.15, without 4.183 | steps scored 266, band fallback 7, not scored 0
+   control dte 1, gamma doubled       first 0.223 | two-step 0.56 [0.46, 0.61] n=4752 legs, 12 days FAIL | A: 0.51 [0.44, 0.57] n=2584 FAIL; B: 0.59 [0.40, 0.68] n=1364 FAIL; C: 0.68 [0.28, 0.78] n=654 FAIL; D: 0.71 [0.66, 0.85] n=150 NO VERDICT | decay A:2.323 B:2.457 C:2.502 D:2.276 | median abs error, rupees: with convexity 3.658, without 3.645 | steps scored 266, band fallback 7, not scored 0
+   4 days only, even, gamma right     first 1.035 | two-step 1.00 [0.96, 1.04] n=1786 legs, 4 days PASS | A: 1.01 [0.96, 1.08] n=1168 PASS; B: 1.00 [0.93, 1.07] n=418 PASS; C: 0.98 [0.98, 1.00] n=182 PASS; D: 0.96 [0.90, 0.96] n=18 NO VERDICT (floor) | decay A:0.895 B:1.011 C:0.958 D:0.957 | median abs error, rupees: with convexity 0.276, without 0.804 | steps scored 88, band fallback 3, not scored 0
+   3 days only (under the floor)      first 1.03 | two-step 1.00 [0.96, 1.06] n=1314 legs, 3 days NO VERDICT (floor) | A: 1.01 [0.96, 1.10] n=826 NO VERDICT (floor); B: 1.02 [0.95, 1.08] n=348 NO VERDICT (floor); C: 0.98 [0.98, 1.00] n=128 NO VERDICT (floor); D: 0.96 [0.90, 0.96] n=12 NO VERDICT (floor) | decay A:0.895 B:1.011 C:0.91 D:0.965 | median abs error, rupees: with convexity 0.285, without 0.918 | steps scored 64, band fallback 2, not scored 0

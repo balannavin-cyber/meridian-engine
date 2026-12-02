@@ -163,8 +163,8 @@ def pairs_for(solved, stop, dte, day, lohi):
             continue
         u2 = min(nxt)
         o = es.p3(solved[t], rq.align(solved[u2], solved[t]["K"]), (stop - t) + 375.0 * dte, u2 - t)
-        if o is not None and o["full"]:
-            out.append({"day": day, "band": b, "o": o})
+        if o is not None and o["full"]:  # keep only what the two-step statistic reads, as arrays (memory)
+            out.append({"day": day, "band": b, "o": {"dF": o["dF"], **{q: np.asarray(o[q], dtype=float) for q in ("y", "x", "d")}}})
     return out
 
 

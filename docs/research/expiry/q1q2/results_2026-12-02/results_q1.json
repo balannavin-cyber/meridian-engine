@@ -1,0 +1,6614 @@
+{
+ "NIFTY": {
+  "a": {
+   "P2_pairs": 67,
+   "bands": {
+    "A": {
+     "NC1": {
+      "median_R1_matched": 0.005757222642644076,
+      "median_R1_stale": 0.06913867872291747,
+      "n": 29,
+      "rise": 0.0633814560802734
+     },
+     "NC1_ok": null,
+     "NC2": {
+      "n": 32,
+      "own_pin_equals_oi_pin": 0.09375
+     },
+     "P1_controls": {
+      "agree_n": 21,
+      "agree_rate": 1.0,
+      "days_counted": 1,
+      "days_fail": 0,
+      "days_hold": 1,
+      "median_R": 0.0031151730292739792,
+      "near_ties": 11,
+      "per_day": {
+       "2026-03-23": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0031
+       }
+      },
+      "runs": 32,
+      "runs_with_value": 32
+     },
+     "P1_expiry": {
+      "agree_n": 25,
+      "agree_rate": 1.0,
+      "days_counted": 1,
+      "days_fail": 0,
+      "days_hold": 1,
+      "median_R": 0.006054969361863086,
+      "near_ties": 7,
+      "per_day": {
+       "2026-03-24": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0061
+       }
+      },
+      "runs": 32,
+      "runs_with_value": 32
+     },
+     "P1_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": true,
+      "vs_controls": true
+     },
+     "P2_controls": {
+      "agree_n": 16,
+      "agree_rate": 1.0,
+      "days_counted": 1,
+      "days_fail": 0,
+      "days_hold": 1,
+      "median_R": 0.008827835601770858,
+      "near_ties": 10,
+      "per_day": {
+       "2026-03-23": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0088
+       }
+      },
+      "runs": 26,
+      "runs_with_value": 26
+     },
+     "P2_expiry": {
+      "agree_n": 7,
+      "agree_rate": 1.0,
+      "days_counted": 1,
+      "days_fail": 0,
+      "days_hold": 1,
+      "median_R": 0.008805451799400291,
+      "near_ties": 1,
+      "per_day": {
+       "2026-03-24": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0088
+       }
+      },
+      "runs": 8,
+      "runs_with_value": 8
+     },
+     "P2_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": true,
+      "vs_controls": true
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        4.8,
+        4.8
+       ],
+       "days": 1,
+       "decay_k_median": 0.5108272893357273,
+       "err_with_convexity": 2.342939602915608,
+       "err_without": 2.475975288254916,
+       "first_stat_median": 6.0747167719487,
+       "legs": 679,
+       "median": 4.8,
+       "verdict": "NO VERDICT (floor)"
+      },
+      "expiry": {
+       "ci": [
+        1.109,
+        1.109
+       ],
+       "days": 1,
+       "decay_k_median": 1.7901134641337895,
+       "err_with_convexity": 1.1190697550374844,
+       "err_without": 1.4641454191716288,
+       "first_stat_median": 0.738420884049044,
+       "legs": 495,
+       "median": 1.109,
+       "verdict": "NO VERDICT (floor)"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 1,
+      "met": false,
+      "runs": 32
+     },
+     "sigma_to_stop": {
+      "days": 1,
+      "days_ratio_ok": 1,
+      "straddle_over_Fw_median": 1.0011792693922879,
+      "usable": false
+     },
+     "verdict": "NO VERDICT (floor)"
+    },
+    "B": {
+     "NC1": {
+      "median_R1_matched": 0.0071796076016796915,
+      "median_R1_stale": 0.08740384508351812,
+      "n": 24,
+      "rise": 0.08022423748183842
+     },
+     "NC1_ok": true,
+     "NC2": {
+      "n": 24,
+      "own_pin_equals_oi_pin": 0.9166666666666666
+     },
+     "P1_controls": {
+      "agree_n": 24,
+      "agree_rate": 1.0,
+      "days_counted": 1,
+      "days_fail": 0,
+      "days_hold": 1,
+      "median_R": 0.0037827986018178278,
+      "near_ties": 0,
+      "per_day": {
+       "2026-03-23": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0038
+       }
+      },
+      "runs": 24,
+      "runs_with_value": 24
+     },
+     "P1_expiry": {
+      "agree_n": 24,
+      "agree_rate": 1.0,
+      "days_counted": 1,
+      "days_fail": 0,
+      "days_hold": 1,
+      "median_R": 0.0071796076016796915,
+      "near_ties": 0,
+      "per_day": {
+       "2026-03-24": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0072
+       }
+      },
+      "runs": 24,
+      "runs_with_value": 24
+     },
+     "P1_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": true,
+      "vs_controls": true
+     },
+     "P2_controls": {
+      "agree_n": 23,
+      "agree_rate": 1.0,
+      "days_counted": 1,
+      "days_fail": 0,
+      "days_hold": 1,
+      "median_R": 0.007880899212726066,
+      "near_ties": 1,
+      "per_day": {
+       "2026-03-23": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0079
+       }
+      },
+      "runs": 24,
+      "runs_with_value": 24
+     },
+     "P2_expiry": {
+      "agree_n": 0,
+      "agree_rate": null,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": null,
+      "near_ties": 0,
+      "per_day": {},
+      "runs": 0,
+      "runs_with_value": 0
+     },
+     "P2_lines": {
+      "has_value": false
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        1.8004,
+        1.8004
+       ],
+       "days": 1,
+       "decay_k_median": 0.2364432013231725,
+       "err_with_convexity": 2.278982575025707,
+       "err_without": 2.2536661252642194,
+       "first_stat_median": 5.275127725810304,
+       "legs": 463,
+       "median": 1.8004,
+       "verdict": "NO VERDICT (floor)"
+      },
+      "expiry": {
+       "ci": [
+        1.2208,
+        1.2208
+       ],
+       "days": 1,
+       "decay_k_median": 1.506132964610852,
+       "err_with_convexity": 2.3325989256005872,
+       "err_without": 2.5947331061957177,
+       "first_stat_median": 1.021972595174665,
+       "legs": 206,
+       "median": 1.2208,
+       "verdict": "NO VERDICT (floor)"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 1,
+      "met": false,
+      "runs": 24
+     },
+     "sigma_to_stop": {
+      "days": 1,
+      "days_ratio_ok": 1,
+      "straddle_over_Fw_median": 1.0020127075114034,
+      "usable": false
+     },
+     "verdict": "NO VERDICT (floor)"
+    },
+    "C": {
+     "NC1": {
+      "median_R1_matched": 0.009185308996330072,
+      "median_R1_stale": 0.08416866030091177,
+      "n": 11,
+      "rise": 0.0749833513045817
+     },
+     "NC1_ok": true,
+     "NC2": {
+      "n": 12,
+      "own_pin_equals_oi_pin": 0.6666666666666666
+     },
+     "P1_controls": {
+      "agree_n": 12,
+      "agree_rate": 1.0,
+      "days_counted": 1,
+      "days_fail": 0,
+      "days_hold": 1,
+      "median_R": 0.003507873137110978,
+      "near_ties": 0,
+      "per_day": {
+       "2026-03-23": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0035
+       }
+      },
+      "runs": 12,
+      "runs_with_value": 12
+     },
+     "P1_expiry": {
+      "agree_n": 12,
+      "agree_rate": 1.0,
+      "days_counted": 1,
+      "days_fail": 0,
+      "days_hold": 1,
+      "median_R": 0.008813539085192813,
+      "near_ties": 0,
+      "per_day": {
+       "2026-03-24": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0088
+       }
+      },
+      "runs": 12,
+      "runs_with_value": 12
+     },
+     "P1_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": true,
+      "vs_controls": true
+     },
+     "P2_controls": {
+      "agree_n": 7,
+      "agree_rate": 1.0,
+      "days_counted": 1,
+      "days_fail": 0,
+      "days_hold": 1,
+      "median_R": 0.008653366296413919,
+      "near_ties": 0,
+      "per_day": {
+       "2026-03-23": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0087
+       }
+      },
+      "runs": 7,
+      "runs_with_value": 7
+     },
+     "P2_expiry": {
+      "agree_n": 0,
+      "agree_rate": null,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": null,
+      "near_ties": 0,
+      "per_day": {},
+      "runs": 0,
+      "runs_with_value": 0
+     },
+     "P2_lines": {
+      "has_value": false
+     },
+     "P3": {
+      "controls": {
+       "ci": null,
+       "days": null,
+       "decay_k_median": null,
+       "err_with_convexity": null,
+       "err_without": null,
+       "first_stat_median": null,
+       "legs": null,
+       "median": null,
+       "verdict": "NO VERDICT (floor)"
+      },
+      "expiry": {
+       "ci": [
+        1.0858,
+        1.0858
+       ],
+       "days": 1,
+       "decay_k_median": 1.0793459595803838,
+       "err_with_convexity": 0.8188592382711121,
+       "err_without": 1.7862483151830784,
+       "first_stat_median": 1.057129407376324,
+       "legs": 52,
+       "median": 1.0858,
+       "verdict": "NO VERDICT (floor)"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 1,
+      "met": false,
+      "runs": 12
+     },
+     "sigma_to_stop": {
+      "days": 1,
+      "days_ratio_ok": 1,
+      "straddle_over_Fw_median": 1.0024777494979613,
+      "usable": false
+     },
+     "verdict": "NO VERDICT (floor)"
+    },
+    "D": {
+     "NC1": {
+      "median_R1_matched": 0.042076716541352574,
+      "median_R1_stale": 0.11477657493739057,
+      "n": 1,
+      "rise": 0.072699858396038
+     },
+     "NC1_ok": true,
+     "NC2": {
+      "n": 5,
+      "own_pin_equals_oi_pin": 0.8
+     },
+     "P1_controls": {
+      "agree_n": 4,
+      "agree_rate": 1.0,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.004088611287097479,
+      "near_ties": 1,
+      "per_day": {},
+      "runs": 5,
+      "runs_with_value": 5
+     },
+     "P1_expiry": {
+      "agree_n": 5,
+      "agree_rate": 1.0,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.042076716541352574,
+      "near_ties": 0,
+      "per_day": {},
+      "runs": 5,
+      "runs_with_value": 1
+     },
+     "P1_lines": {
+      "has_value": false
+     },
+     "P2_controls": {
+      "agree_n": 1,
+      "agree_rate": 1.0,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.03768746319686865,
+      "near_ties": 1,
+      "per_day": {},
+      "runs": 2,
+      "runs_with_value": 2
+     },
+     "P2_expiry": {
+      "agree_n": 0,
+      "agree_rate": null,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": null,
+      "near_ties": 0,
+      "per_day": {},
+      "runs": 0,
+      "runs_with_value": 0
+     },
+     "P2_lines": {
+      "has_value": false
+     },
+     "P3": {
+      "controls": {
+       "ci": null,
+       "days": null,
+       "decay_k_median": null,
+       "err_with_convexity": null,
+       "err_without": null,
+       "first_stat_median": null,
+       "legs": null,
+       "median": null,
+       "verdict": "NO VERDICT (floor)"
+      },
+      "expiry": {
+       "ci": null,
+       "days": null,
+       "decay_k_median": null,
+       "err_with_convexity": null,
+       "err_without": null,
+       "first_stat_median": null,
+       "legs": null,
+       "median": null,
+       "verdict": "NO VERDICT (floor)"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 1,
+      "met": false,
+      "runs": 5
+     },
+     "sigma_to_stop": {
+      "days": 1,
+      "days_ratio_ok": 0,
+      "straddle_over_Fw_median": 1.1293945189720656,
+      "usable": false
+     },
+     "verdict": "NO VERDICT (floor)"
+    },
+    "E": {
+     "NC1": {
+      "median_R1_matched": null,
+      "median_R1_stale": null,
+      "n": 0,
+      "rise": null
+     },
+     "NC1_ok": null,
+     "NC2": {
+      "n": 1,
+      "own_pin_equals_oi_pin": 0.0
+     },
+     "P1_controls": {
+      "agree_n": 1,
+      "agree_rate": 1.0,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.0035503604286541844,
+      "near_ties": 0,
+      "per_day": {},
+      "runs": 1,
+      "runs_with_value": 1
+     },
+     "P1_expiry": {
+      "agree_n": 1,
+      "agree_rate": 1.0,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": null,
+      "near_ties": 0,
+      "per_day": {},
+      "runs": 1,
+      "runs_with_value": 0
+     },
+     "P1_lines": {
+      "has_value": false
+     },
+     "P2_controls": {
+      "agree_n": 0,
+      "agree_rate": null,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": null,
+      "near_ties": 0,
+      "per_day": {},
+      "runs": 0,
+      "runs_with_value": 0
+     },
+     "P2_expiry": {
+      "agree_n": 0,
+      "agree_rate": null,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": null,
+      "near_ties": 0,
+      "per_day": {},
+      "runs": 0,
+      "runs_with_value": 0
+     },
+     "P2_lines": {
+      "has_value": false
+     },
+     "P3": null,
+     "floors": {
+      "expiry_days": 1,
+      "met": false,
+      "runs": 1
+     },
+     "sigma_to_stop": {
+      "days": 1,
+      "days_ratio_ok": 0,
+      "straddle_over_Fw_median": 2.0983320026825316,
+      "usable": false
+     },
+     "verdict": "DESCRIPTIVE (band E)"
+    }
+   },
+   "blocks_history_route": false,
+   "expiry_days": 1,
+   "note": "two expiry sessions: can block, cannot confirm"
+  },
+  "b1": {
+   "bands": {
+    "A": {
+     "NC1": {
+      "median_R1_matched": 0.005469086267522419,
+      "median_R1_stale": 0.041386373284238026,
+      "n": 213,
+      "rise": 0.03591728701671561
+     },
+     "NC1_ok": null,
+     "NC2": {
+      "n": 246,
+      "own_pin_equals_oi_pin": 0.8211382113821138
+     },
+     "P1_controls": {
+      "agree_n": 441,
+      "agree_rate": 0.7891156462585034,
+      "days_counted": 18,
+      "days_fail": 16,
+      "days_hold": 2,
+      "median_R": 0.002190667887544749,
+      "near_ties": 69,
+      "per_day": {
+       "2026-04-02": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0021
+       },
+       "2026-04-06": {
+        "agree": 0.9167,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0018
+       },
+       "2026-04-09": {
+        "agree": 0.6897,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0018
+       },
+       "2026-04-10": {
+        "agree": 0.7037,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0016
+       },
+       "2026-04-17": {
+        "agree": 0.8462,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0017
+       },
+       "2026-04-20": {
+        "agree": 0.875,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       },
+       "2026-04-24": {
+        "agree": 0.7143,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0019
+       },
+       "2026-04-27": {
+        "agree": 0.8387,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.003
+       },
+       "2026-04-30": {
+        "agree": 0.5862,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0023
+       },
+       "2026-05-04": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0021
+       },
+       "2026-05-08": {
+        "agree": 0.875,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       },
+       "2026-05-11": {
+        "agree": 0.6364,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0021
+       },
+       "2026-05-15": {
+        "agree": 0.8636,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0019
+       },
+       "2026-05-18": {
+        "agree": 0.7778,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0026
+       },
+       "2026-05-22": {
+        "agree": 0.7407,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0019
+       },
+       "2026-05-25": {
+        "agree": 0.9333,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0033
+       },
+       "2026-05-29": {
+        "agree": 0.76,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       },
+       "2026-06-01": {
+        "agree": 0.8148,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0029
+       }
+      },
+      "runs": 510,
+      "runs_with_value": 510
+     },
+     "P1_expiry": {
+      "agree_n": 208,
+      "agree_rate": 0.8990384615384616,
+      "days_counted": 9,
+      "days_fail": 4,
+      "days_hold": 5,
+      "median_R": 0.005390047586859845,
+      "near_ties": 38,
+      "per_day": {
+       "2026-04-07": {
+        "agree": 0.9286,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.005
+       },
+       "2026-04-13": {
+        "agree": 0.8077,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0054
+       },
+       "2026-04-21": {
+        "agree": 0.9643,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0059
+       },
+       "2026-04-28": {
+        "agree": 0.8571,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0065
+       },
+       "2026-05-05": {
+        "agree": 0.9231,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0039
+       },
+       "2026-05-12": {
+        "agree": 0.92,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0069
+       },
+       "2026-05-19": {
+        "agree": 0.9565,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0052
+       },
+       "2026-05-26": {
+        "agree": 0.8966,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0061
+       },
+       "2026-06-02": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0039
+       }
+      },
+      "runs": 246,
+      "runs_with_value": 246
+     },
+     "P1_lines": {
+      "absolute": false,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        0.4878,
+        1.3688
+       ],
+       "days": 17,
+       "decay_k_median": 0.7337227185528827,
+       "err_with_convexity": 1.0415533049646808,
+       "err_without": 1.0909656481949357,
+       "first_stat_median": 1.3129783379048945,
+       "legs": 2575,
+       "median": 1.0038,
+       "verdict": "NO VERDICT"
+      },
+      "expiry": {
+       "ci": [
+        0.5653,
+        1.47
+       ],
+       "days": 9,
+       "decay_k_median": 1.0353708646397395,
+       "err_with_convexity": 0.9101110176553342,
+       "err_without": 1.028087802503778,
+       "first_stat_median": 0.9569762780610539,
+       "legs": 1267,
+       "median": 1.0299,
+       "verdict": "NO VERDICT"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 9,
+      "met": true,
+      "runs": 246
+     },
+     "sigma_to_stop": {
+      "days": 9,
+      "days_ratio_ok": 9,
+      "straddle_over_Fw_median": 1.0017092967848245,
+      "usable": false
+     },
+     "verdict": "NO VERDICT"
+    },
+    "B": {
+     "NC1": {
+      "median_R1_matched": 0.005395877822188486,
+      "median_R1_stale": 0.047260888447722235,
+      "n": 146,
+      "rise": 0.04186501062553375
+     },
+     "NC1_ok": true,
+     "NC2": {
+      "n": 187,
+      "own_pin_equals_oi_pin": 0.8663101604278075
+     },
+     "P1_controls": {
+      "agree_n": 249,
+      "agree_rate": 0.8192771084337349,
+      "days_counted": 15,
+      "days_fail": 10,
+      "days_hold": 5,
+      "median_R": 0.002078470666050721,
+      "near_ties": 79,
+      "per_day": {
+       "2026-04-02": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0018
+       },
+       "2026-04-06": {
+        "agree": 0.5882,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0023
+       },
+       "2026-04-09": {
+        "agree": 0.6957,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0019
+       },
+       "2026-04-10": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0014
+       },
+       "2026-04-17": {
+        "agree": 0.8667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0017
+       },
+       "2026-04-20": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       },
+       "2026-04-27": {
+        "agree": 0.9412,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.002
+       },
+       "2026-04-30": {
+        "agree": 0.8182,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0023
+       },
+       "2026-05-08": {
+        "agree": 0.7619,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.002
+       },
+       "2026-05-11": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0019
+       },
+       "2026-05-18": {
+        "agree": 0.8696,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0025
+       },
+       "2026-05-22": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0019
+       },
+       "2026-05-25": {
+        "agree": 0.9,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.003
+       },
+       "2026-05-29": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0022
+       },
+       "2026-06-01": {
+        "agree": 0.8,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0025
+       }
+      },
+      "runs": 328,
+      "runs_with_value": 328
+     },
+     "P1_expiry": {
+      "agree_n": 162,
+      "agree_rate": 0.9382716049382716,
+      "days_counted": 9,
+      "days_fail": 2,
+      "days_hold": 7,
+      "median_R": 0.00546001706865519,
+      "near_ties": 25,
+      "per_day": {
+       "2026-04-07": {
+        "agree": 0.8462,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0031
+       },
+       "2026-04-13": {
+        "agree": 0.9444,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0048
+       },
+       "2026-04-21": {
+        "agree": 0.8947,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0093
+       },
+       "2026-04-28": {
+        "agree": 0.9167,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.005
+       },
+       "2026-05-05": {
+        "agree": 0.95,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0065
+       },
+       "2026-05-12": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.007
+       },
+       "2026-05-19": {
+        "agree": 0.9444,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0036
+       },
+       "2026-05-26": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0075
+       },
+       "2026-06-02": {
+        "agree": 0.9091,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0058
+       }
+      },
+      "runs": 187,
+      "runs_with_value": 186
+     },
+     "P1_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        1.2936,
+        4.0094
+       ],
+       "days": 15,
+       "decay_k_median": 0.563030922221824,
+       "err_with_convexity": 1.3119504866718703,
+       "err_without": 1.3789719410976138,
+       "first_stat_median": 3.0427388701349276,
+       "legs": 1282,
+       "median": 2.5455,
+       "verdict": "FAIL"
+      },
+      "expiry": {
+       "ci": [
+        1.0637,
+        1.3729
+       ],
+       "days": 8,
+       "decay_k_median": 1.0847339888971146,
+       "err_with_convexity": 0.6997808801065772,
+       "err_without": 1.0814040022279316,
+       "first_stat_median": 1.2600056922490137,
+       "legs": 503,
+       "median": 1.2554,
+       "verdict": "NO VERDICT"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 9,
+      "met": true,
+      "runs": 187
+     },
+     "sigma_to_stop": {
+      "days": 9,
+      "days_ratio_ok": 9,
+      "straddle_over_Fw_median": 1.0038510946544519,
+      "usable": false
+     },
+     "verdict": "NO VERDICT"
+    },
+    "C": {
+     "NC1": {
+      "median_R1_matched": 0.009645868486683081,
+      "median_R1_stale": 0.056403191437793224,
+      "n": 50,
+      "rise": 0.04675732295111014
+     },
+     "NC1_ok": true,
+     "NC2": {
+      "n": 102,
+      "own_pin_equals_oi_pin": 0.6568627450980392
+     },
+     "P1_controls": {
+      "agree_n": 164,
+      "agree_rate": 0.8048780487804879,
+      "days_counted": 17,
+      "days_fail": 11,
+      "days_hold": 6,
+      "median_R": 0.0025372940730696955,
+      "near_ties": 17,
+      "per_day": {
+       "2026-04-02": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0031
+       },
+       "2026-04-06": {
+        "agree": 0.5714,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.002
+       },
+       "2026-04-09": {
+        "agree": 0.5833,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.002
+       },
+       "2026-04-10": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0018
+       },
+       "2026-04-17": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0019
+       },
+       "2026-04-20": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0026
+       },
+       "2026-04-24": {
+        "agree": 0.5714,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0026
+       },
+       "2026-04-27": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0029
+       },
+       "2026-04-30": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.003
+       },
+       "2026-05-08": {
+        "agree": 0.9167,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0027
+       },
+       "2026-05-11": {
+        "agree": 0.875,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       },
+       "2026-05-15": {
+        "agree": 0.8889,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0027
+       },
+       "2026-05-18": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0027
+       },
+       "2026-05-22": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0023
+       },
+       "2026-05-25": {
+        "agree": 0.7,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0034
+       },
+       "2026-05-29": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       },
+       "2026-06-01": {
+        "agree": 0.6364,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.004
+       }
+      },
+      "runs": 181,
+      "runs_with_value": 181
+     },
+     "P1_expiry": {
+      "agree_n": 91,
+      "agree_rate": 0.9560439560439561,
+      "days_counted": 9,
+      "days_fail": 1,
+      "days_hold": 8,
+      "median_R": 0.008255632870818938,
+      "near_ties": 11,
+      "per_day": {
+       "2026-04-07": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0068
+       },
+       "2026-04-13": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0072
+       },
+       "2026-04-21": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0054
+       },
+       "2026-04-28": {
+        "agree": 0.9,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0134
+       },
+       "2026-05-05": {
+        "agree": 0.9,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0113
+       },
+       "2026-05-12": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.011
+       },
+       "2026-05-19": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0072
+       },
+       "2026-05-26": {
+        "agree": 0.8889,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0061
+       },
+       "2026-06-02": {
+        "agree": 0.9091,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0058
+       }
+      },
+      "runs": 102,
+      "runs_with_value": 85
+     },
+     "P1_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": true,
+      "vs_controls": true
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        1.6488,
+        5.16
+       ],
+       "days": 15,
+       "decay_k_median": 1.243840996076853,
+       "err_with_convexity": 1.193718651899725,
+       "err_without": 1.4324584576808368,
+       "first_stat_median": 2.399788437126972,
+       "legs": 702,
+       "median": 3.5119,
+       "verdict": "FAIL"
+      },
+      "expiry": {
+       "ci": [
+        0.5152,
+        1.1333
+       ],
+       "days": 8,
+       "decay_k_median": 1.1758789207384843,
+       "err_with_convexity": 0.7135844246807941,
+       "err_without": 1.4398607015726723,
+       "first_stat_median": 0.8299727009800203,
+       "legs": 191,
+       "median": 1.0263,
+       "verdict": "NO VERDICT"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 9,
+      "met": true,
+      "runs": 102
+     },
+     "sigma_to_stop": {
+      "days": 9,
+      "days_ratio_ok": 9,
+      "straddle_over_Fw_median": 1.0233846527064365,
+      "usable": false
+     },
+     "verdict": "COMPUTABLE, consistency only"
+    },
+    "D": {
+     "NC1": {
+      "median_R1_matched": null,
+      "median_R1_stale": 0.34262797920903454,
+      "n": 0,
+      "rise": null
+     },
+     "NC1_ok": false,
+     "NC2": {
+      "n": 44,
+      "own_pin_equals_oi_pin": 0.7727272727272727
+     },
+     "P1_controls": {
+      "agree_n": 58,
+      "agree_rate": 0.7758620689655172,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.002987807203048143,
+      "near_ties": 20,
+      "per_day": {},
+      "runs": 78,
+      "runs_with_value": 78
+     },
+     "P1_expiry": {
+      "agree_n": 43,
+      "agree_rate": 0.8604651162790697,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": null,
+      "near_ties": 1,
+      "per_day": {},
+      "runs": 44,
+      "runs_with_value": 0
+     },
+     "P1_lines": {
+      "has_value": false
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        1.3088,
+        3.8193
+       ],
+       "days": 14,
+       "decay_k_median": 0.5581551792584609,
+       "err_with_convexity": 1.1594531205812775,
+       "err_without": 1.3106632432767253,
+       "first_stat_median": 2.977963557378374,
+       "legs": 439,
+       "median": 2.6152,
+       "verdict": "FAIL"
+      },
+      "expiry": {
+       "ci": [
+        0.5476,
+        1.1176
+       ],
+       "days": 5,
+       "decay_k_median": 1.990326667580625,
+       "err_with_convexity": 0.8830480034024328,
+       "err_without": 2.5650684603361573,
+       "first_stat_median": 0.6164492985670037,
+       "legs": 12,
+       "median": 0.8726,
+       "verdict": "NO VERDICT (floor)"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 9,
+      "met": true,
+      "runs": 44
+     },
+     "sigma_to_stop": {
+      "days": 9,
+      "days_ratio_ok": 4,
+      "straddle_over_Fw_median": 1.5714473196319474,
+      "usable": false
+     },
+     "verdict": "NO VERDICT (NC1: P1 cannot see inconsistent prices in this band)"
+    }
+   },
+   "days": [
+    "2026-04-07",
+    "2026-04-13",
+    "2026-04-21",
+    "2026-04-28",
+    "2026-05-05",
+    "2026-05-12",
+    "2026-05-19",
+    "2026-05-26",
+    "2026-06-02"
+   ],
+   "expiry_days": 9,
+   "note": "stop 15:30"
+  },
+  "b3": {
+   "bands": {
+    "A": {
+     "NC1": {
+      "median_R1_matched": 0.004483419264126107,
+      "median_R1_stale": 0.048134656658464364,
+      "n": 366,
+      "rise": 0.04365123739433826
+     },
+     "NC1_ok": null,
+     "NC2": {
+      "n": 376,
+      "own_pin_equals_oi_pin": 0.7154255319148937
+     },
+     "P1_controls": {
+      "agree_n": 640,
+      "agree_rate": 0.8640625,
+      "days_counted": 24,
+      "days_fail": 15,
+      "days_hold": 9,
+      "median_R": 0.0027039156853854835,
+      "near_ties": 121,
+      "per_day": {
+       "2026-08-28": {
+        "agree": 0.875,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0021
+       },
+       "2026-08-31": {
+        "agree": 0.9286,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0026
+       },
+       "2026-09-04": {
+        "agree": 0.9688,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0019
+       },
+       "2026-09-07": {
+        "agree": 0.913,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0033
+       },
+       "2026-09-10": {
+        "agree": 0.8125,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0017
+       },
+       "2026-09-11": {
+        "agree": 0.8889,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0026
+       },
+       "2026-09-18": {
+        "agree": 0.9333,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0022
+       },
+       "2026-09-21": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0042
+       },
+       "2026-10-01": {
+        "agree": 0.7778,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0026
+       },
+       "2026-10-05": {
+        "agree": 0.8889,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0026
+       },
+       "2026-10-09": {
+        "agree": 0.7308,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0025
+       },
+       "2026-10-12": {
+        "agree": 0.8077,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0025
+       },
+       "2026-10-15": {
+        "agree": 0.95,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0022
+       },
+       "2026-10-16": {
+        "agree": 0.8889,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0038
+       },
+       "2026-10-23": {
+        "agree": 0.7037,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0032
+       },
+       "2026-10-26": {
+        "agree": 0.9,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0033
+       },
+       "2026-10-30": {
+        "agree": 0.8438,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.003
+       },
+       "2026-11-02": {
+        "agree": 0.9615,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0027
+       },
+       "2026-11-05": {
+        "agree": 0.6786,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0034
+       },
+       "2026-11-06": {
+        "agree": 0.7667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0034
+       },
+       "2026-11-13": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0024
+       },
+       "2026-11-16": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0026
+       },
+       "2026-11-19": {
+        "agree": 0.8929,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0023
+       },
+       "2026-11-20": {
+        "agree": 0.7692,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0036
+       }
+      },
+      "runs": 761,
+      "runs_with_value": 761
+     },
+     "P1_expiry": {
+      "agree_n": 313,
+      "agree_rate": 0.8977635782747604,
+      "days_counted": 12,
+      "days_fail": 4,
+      "days_hold": 8,
+      "median_R": 0.004489865760822334,
+      "near_ties": 63,
+      "per_day": {
+       "2026-09-01": {
+        "agree": 0.9545,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0042
+       },
+       "2026-09-08": {
+        "agree": 0.9688,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0049
+       },
+       "2026-09-15": {
+        "agree": 0.8077,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0044
+       },
+       "2026-09-22": {
+        "agree": 0.9091,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0042
+       },
+       "2026-10-06": {
+        "agree": 0.913,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0038
+       },
+       "2026-10-13": {
+        "agree": 0.931,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.004
+       },
+       "2026-10-19": {
+        "agree": 0.8966,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0049
+       },
+       "2026-10-27": {
+        "agree": 0.9091,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0036
+       },
+       "2026-11-03": {
+        "agree": 0.9032,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0067
+       },
+       "2026-11-09": {
+        "agree": 0.8148,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0051
+       },
+       "2026-11-17": {
+        "agree": 0.9286,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0062
+       },
+       "2026-11-23": {
+        "agree": 0.8182,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0036
+       }
+      },
+      "runs": 376,
+      "runs_with_value": 376
+     },
+     "P1_lines": {
+      "absolute": false,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P2_controls": {
+      "agree_n": 662,
+      "agree_rate": 0.9924471299093656,
+      "days_counted": 24,
+      "days_fail": 0,
+      "days_hold": 24,
+      "median_R": 0.0008693322269430723,
+      "near_ties": 99,
+      "per_day": {
+       "2026-08-28": {
+        "agree": 0.9688,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-08-31": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-09-04": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-09-07": {
+        "agree": 0.963,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-09-10": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-09-11": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-09-18": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-09-21": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-01": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-10-05": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-09": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-10-12": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-15": {
+        "agree": 0.9545,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-10-16": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-10-23": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-26": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-30": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-11-02": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-11-05": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0007
+       },
+       "2026-11-06": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-11-13": {
+        "agree": 0.9655,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-11-16": {
+        "agree": 0.9655,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-11-19": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-11-20": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       }
+      },
+      "runs": 761,
+      "runs_with_value": 761
+     },
+     "P2_expiry": {
+      "agree_n": 320,
+      "agree_rate": 0.996875,
+      "days_counted": 12,
+      "days_fail": 0,
+      "days_hold": 12,
+      "median_R": 0.0010828810269576192,
+      "near_ties": 56,
+      "per_day": {
+       "2026-09-01": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0012
+       },
+       "2026-09-08": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0011
+       },
+       "2026-09-15": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0011
+       },
+       "2026-09-22": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-10-06": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0011
+       },
+       "2026-10-13": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0011
+       },
+       "2026-10-19": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-10-27": {
+        "agree": 0.9565,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0011
+       },
+       "2026-11-03": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0011
+       },
+       "2026-11-09": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-11-17": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0011
+       },
+       "2026-11-23": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       }
+      },
+      "runs": 376,
+      "runs_with_value": 376
+     },
+     "P2_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": true,
+      "vs_controls": true
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        0.9637,
+        2.0139
+       ],
+       "days": 24,
+       "decay_k_median": 0.6903160166353721,
+       "err_with_convexity": 0.9567055517605008,
+       "err_without": 1.0482421611379704,
+       "first_stat_median": 1.66660403166473,
+       "legs": 4081,
+       "median": 1.5085,
+       "verdict": "NO VERDICT"
+      },
+      "expiry": {
+       "ci": [
+        0.9808,
+        1.5439
+       ],
+       "days": 12,
+       "decay_k_median": 0.9530358957029595,
+       "err_with_convexity": 0.859877880340896,
+       "err_without": 1.014612267184046,
+       "first_stat_median": 1.3104669609646837,
+       "legs": 1868,
+       "median": 1.2264,
+       "verdict": "NO VERDICT"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 12,
+      "met": true,
+      "runs": 376
+     },
+     "sigma_to_stop": {
+      "days": 12,
+      "days_ratio_ok": 12,
+      "straddle_over_Fw_median": 1.0017591095660323,
+      "usable": false
+     },
+     "verdict": "NO VERDICT"
+    },
+    "B": {
+     "NC1": {
+      "median_R1_matched": 0.004442514145244752,
+      "median_R1_stale": 0.04171000744689708,
+      "n": 277,
+      "rise": 0.03726749330165233
+     },
+     "NC1_ok": true,
+     "NC2": {
+      "n": 288,
+      "own_pin_equals_oi_pin": 0.6631944444444444
+     },
+     "P1_controls": {
+      "agree_n": 503,
+      "agree_rate": 0.8727634194831014,
+      "days_counted": 24,
+      "days_fail": 12,
+      "days_hold": 12,
+      "median_R": 0.002375208756021374,
+      "near_ties": 68,
+      "per_day": {
+       "2026-08-28": {
+        "agree": 0.7083,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0017
+       },
+       "2026-08-31": {
+        "agree": 0.9524,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0019
+       },
+       "2026-09-04": {
+        "agree": 0.7917,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0019
+       },
+       "2026-09-07": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0027
+       },
+       "2026-09-10": {
+        "agree": 0.7083,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0019
+       },
+       "2026-09-11": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0018
+       },
+       "2026-09-18": {
+        "agree": 0.9545,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0021
+       },
+       "2026-09-21": {
+        "agree": 0.9167,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0024
+       },
+       "2026-10-01": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0019
+       },
+       "2026-10-05": {
+        "agree": 0.7826,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0044
+       },
+       "2026-10-09": {
+        "agree": 0.9565,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0029
+       },
+       "2026-10-12": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0028
+       },
+       "2026-10-15": {
+        "agree": 0.8889,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0016
+       },
+       "2026-10-16": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0029
+       },
+       "2026-10-23": {
+        "agree": 0.9167,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0036
+       },
+       "2026-10-26": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0029
+       },
+       "2026-10-30": {
+        "agree": 0.8261,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0025
+       },
+       "2026-11-02": {
+        "agree": 0.9474,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0028
+       },
+       "2026-11-05": {
+        "agree": 0.85,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0029
+       },
+       "2026-11-06": {
+        "agree": 0.8824,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0034
+       },
+       "2026-11-13": {
+        "agree": 0.8182,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0019
+       },
+       "2026-11-16": {
+        "agree": 0.9474,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0019
+       },
+       "2026-11-19": {
+        "agree": 0.9048,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0021
+       },
+       "2026-11-20": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0033
+       }
+      },
+      "runs": 571,
+      "runs_with_value": 571
+     },
+     "P1_expiry": {
+      "agree_n": 242,
+      "agree_rate": 0.9008264462809917,
+      "days_counted": 12,
+      "days_fail": 4,
+      "days_hold": 8,
+      "median_R": 0.004490192581831933,
+      "near_ties": 46,
+      "per_day": {
+       "2026-09-01": {
+        "agree": 0.95,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0035
+       },
+       "2026-09-08": {
+        "agree": 0.95,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0041
+       },
+       "2026-09-15": {
+        "agree": 0.9286,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0035
+       },
+       "2026-09-22": {
+        "agree": 0.9545,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0045
+       },
+       "2026-10-06": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0037
+       },
+       "2026-10-13": {
+        "agree": 0.8824,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0046
+       },
+       "2026-10-19": {
+        "agree": 0.9524,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0064
+       },
+       "2026-10-27": {
+        "agree": 0.9474,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0046
+       },
+       "2026-11-03": {
+        "agree": 0.9444,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0055
+       },
+       "2026-11-09": {
+        "agree": 0.6,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0042
+       },
+       "2026-11-17": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0043
+       },
+       "2026-11-23": {
+        "agree": 0.875,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0049
+       }
+      },
+      "runs": 288,
+      "runs_with_value": 288
+     },
+     "P1_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P2_controls": {
+      "agree_n": 524,
+      "agree_rate": 0.9942748091603053,
+      "days_counted": 24,
+      "days_fail": 0,
+      "days_hold": 24,
+      "median_R": 0.0008594019915221318,
+      "near_ties": 47,
+      "per_day": {
+       "2026-08-28": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0007
+       },
+       "2026-08-31": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-09-04": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-09-07": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-09-10": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-09-11": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-09-18": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-09-21": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-01": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-05": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-10-09": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-10-12": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-15": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-10-16": {
+        "agree": 0.9583,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-23": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-26": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-10-30": {
+        "agree": 0.9583,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-11-02": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-11-05": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-11-06": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-11-13": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-11-16": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-11-19": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0007
+       },
+       "2026-11-20": {
+        "agree": 0.9524,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       }
+      },
+      "runs": 571,
+      "runs_with_value": 571
+     },
+     "P2_expiry": {
+      "agree_n": 246,
+      "agree_rate": 1.0,
+      "days_counted": 12,
+      "days_fail": 0,
+      "days_hold": 12,
+      "median_R": 0.0011655275920312274,
+      "near_ties": 42,
+      "per_day": {
+       "2026-09-01": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0011
+       },
+       "2026-09-08": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0012
+       },
+       "2026-09-15": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0011
+       },
+       "2026-09-22": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0013
+       },
+       "2026-10-06": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0012
+       },
+       "2026-10-13": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0013
+       },
+       "2026-10-19": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0012
+       },
+       "2026-10-27": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0011
+       },
+       "2026-11-03": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0011
+       },
+       "2026-11-09": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0012
+       },
+       "2026-11-17": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0011
+       },
+       "2026-11-23": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0012
+       }
+      },
+      "runs": 288,
+      "runs_with_value": 288
+     },
+     "P2_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": true,
+      "vs_controls": true
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        0.8137,
+        2.2471
+       ],
+       "days": 24,
+       "decay_k_median": 0.7673879451193062,
+       "err_with_convexity": 0.8622675365529247,
+       "err_without": 0.9213293110046312,
+       "first_stat_median": 1.6833026130399127,
+       "legs": 1973,
+       "median": 1.5096,
+       "verdict": "NO VERDICT"
+      },
+      "expiry": {
+       "ci": [
+        0.4583,
+        1.5439
+       ],
+       "days": 11,
+       "decay_k_median": 0.6321679538149689,
+       "err_with_convexity": 0.705228402573377,
+       "err_without": 0.7436690051772825,
+       "first_stat_median": 1.4239635353546274,
+       "legs": 710,
+       "median": 1.0281,
+       "verdict": "NO VERDICT"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 12,
+      "met": true,
+      "runs": 288
+     },
+     "sigma_to_stop": {
+      "days": 12,
+      "days_ratio_ok": 12,
+      "straddle_over_Fw_median": 1.0030489147164343,
+      "usable": false
+     },
+     "verdict": "NO VERDICT"
+    },
+    "C": {
+     "NC1": {
+      "median_R1_matched": 0.0055925327163474665,
+      "median_R1_stale": 0.06356283961988554,
+      "n": 126,
+      "rise": 0.05797030690353808
+     },
+     "NC1_ok": true,
+     "NC2": {
+      "n": 144,
+      "own_pin_equals_oi_pin": 0.7569444444444444
+     },
+     "P1_controls": {
+      "agree_n": 248,
+      "agree_rate": 0.8629032258064516,
+      "days_counted": 24,
+      "days_fail": 12,
+      "days_hold": 12,
+      "median_R": 0.0025623780407916684,
+      "near_ties": 38,
+      "per_day": {
+       "2026-08-28": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0019
+       },
+       "2026-08-31": {
+        "agree": 0.875,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0033
+       },
+       "2026-09-04": {
+        "agree": 0.9167,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0016
+       },
+       "2026-09-07": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0023
+       },
+       "2026-09-10": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0025
+       },
+       "2026-09-11": {
+        "agree": 0.3333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0023
+       },
+       "2026-09-18": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.002
+       },
+       "2026-09-21": {
+        "agree": 0.9167,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0038
+       },
+       "2026-10-01": {
+        "agree": 0.4444,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0034
+       },
+       "2026-10-05": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0024
+       },
+       "2026-10-09": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0019
+       },
+       "2026-10-12": {
+        "agree": 0.9167,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0046
+       },
+       "2026-10-15": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0023
+       },
+       "2026-10-16": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0026
+       },
+       "2026-10-23": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0037
+       },
+       "2026-10-26": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0051
+       },
+       "2026-10-30": {
+        "agree": 0.75,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0024
+       },
+       "2026-11-02": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0034
+       },
+       "2026-11-05": {
+        "agree": 0.75,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0024
+       },
+       "2026-11-06": {
+        "agree": 0.7273,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0027
+       },
+       "2026-11-13": {
+        "agree": 0.0,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       },
+       "2026-11-16": {
+        "agree": 0.75,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0019
+       },
+       "2026-11-19": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0025
+       },
+       "2026-11-20": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0026
+       }
+      },
+      "runs": 286,
+      "runs_with_value": 286
+     },
+     "P1_expiry": {
+      "agree_n": 128,
+      "agree_rate": 0.9140625,
+      "days_counted": 12,
+      "days_fail": 3,
+      "days_hold": 9,
+      "median_R": 0.00545771896587537,
+      "near_ties": 16,
+      "per_day": {
+       "2026-09-01": {
+        "agree": 0.8182,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0056
+       },
+       "2026-09-08": {
+        "agree": 0.9167,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0041
+       },
+       "2026-09-15": {
+        "agree": 0.625,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0036
+       },
+       "2026-09-22": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0038
+       },
+       "2026-10-06": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0069
+       },
+       "2026-10-13": {
+        "agree": 0.9091,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0069
+       },
+       "2026-10-19": {
+        "agree": 0.9091,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0058
+       },
+       "2026-10-27": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0067
+       },
+       "2026-11-03": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.005
+       },
+       "2026-11-09": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0061
+       },
+       "2026-11-17": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0043
+       },
+       "2026-11-23": {
+        "agree": 0.7273,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0084
+       }
+      },
+      "runs": 144,
+      "runs_with_value": 141
+     },
+     "P1_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P2_controls": {
+      "agree_n": 256,
+      "agree_rate": 0.99609375,
+      "days_counted": 24,
+      "days_fail": 0,
+      "days_hold": 24,
+      "median_R": 0.0008675212866884754,
+      "near_ties": 30,
+      "per_day": {
+       "2026-08-28": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-08-31": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-09-04": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-09-07": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-09-10": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0007
+       },
+       "2026-09-11": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0007
+       },
+       "2026-09-18": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-09-21": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-01": {
+        "agree": 0.9091,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-05": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-10-09": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-10-12": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-15": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-10-16": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-23": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-10-26": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-30": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-11-02": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-11-05": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-11-06": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-11-13": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-11-16": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-11-19": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-11-20": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0007
+       }
+      },
+      "runs": 286,
+      "runs_with_value": 286
+     },
+     "P2_expiry": {
+      "agree_n": 132,
+      "agree_rate": 1.0,
+      "days_counted": 12,
+      "days_fail": 0,
+      "days_hold": 12,
+      "median_R": 0.0013885020828828005,
+      "near_ties": 12,
+      "per_day": {
+       "2026-09-01": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0012
+       },
+       "2026-09-08": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0016
+       },
+       "2026-09-15": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0012
+       },
+       "2026-09-22": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0015
+       },
+       "2026-10-06": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0012
+       },
+       "2026-10-13": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0016
+       },
+       "2026-10-19": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0014
+       },
+       "2026-10-27": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0016
+       },
+       "2026-11-03": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0012
+       },
+       "2026-11-09": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0016
+       },
+       "2026-11-17": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0016
+       },
+       "2026-11-23": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0015
+       }
+      },
+      "runs": 144,
+      "runs_with_value": 144
+     },
+     "P2_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": true,
+      "vs_controls": true
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        0.8173,
+        2.855
+       ],
+       "days": 23,
+       "decay_k_median": 0.8421440586543232,
+       "err_with_convexity": 0.9879630087740834,
+       "err_without": 1.0108416308208337,
+       "first_stat_median": 1.8292325895495585,
+       "legs": 1184,
+       "median": 1.6285,
+       "verdict": "NO VERDICT"
+      },
+      "expiry": {
+       "ci": [
+        0.9113,
+        1.3762
+       ],
+       "days": 12,
+       "decay_k_median": 0.4446249182618267,
+       "err_with_convexity": 0.7315133614363354,
+       "err_without": 1.0180999042216414,
+       "first_stat_median": 1.564156541496386,
+       "legs": 440,
+       "median": 1.0814,
+       "verdict": "PASS"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 12,
+      "met": true,
+      "runs": 144
+     },
+     "sigma_to_stop": {
+      "days": 12,
+      "days_ratio_ok": 12,
+      "straddle_over_Fw_median": 1.0066182340333953,
+      "usable": false
+     },
+     "verdict": "NO VERDICT"
+    },
+    "D": {
+     "NC1": {
+      "median_R1_matched": 0.009103740127784754,
+      "median_R1_stale": 0.051889516202879585,
+      "n": 52,
+      "rise": 0.04278577607509483
+     },
+     "NC1_ok": true,
+     "NC2": {
+      "n": 60,
+      "own_pin_equals_oi_pin": 0.7166666666666667
+     },
+     "P1_controls": {
+      "agree_n": 105,
+      "agree_rate": 0.8857142857142857,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.0028007599892443933,
+      "near_ties": 15,
+      "per_day": {},
+      "runs": 120,
+      "runs_with_value": 120
+     },
+     "P1_expiry": {
+      "agree_n": 53,
+      "agree_rate": 0.9056603773584906,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.009008106477713355,
+      "near_ties": 7,
+      "per_day": {},
+      "runs": 60,
+      "runs_with_value": 55
+     },
+     "P1_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P2_controls": {
+      "agree_n": 111,
+      "agree_rate": 1.0,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.0008590816041576959,
+      "near_ties": 9,
+      "per_day": {},
+      "runs": 120,
+      "runs_with_value": 120
+     },
+     "P2_expiry": {
+      "agree_n": 56,
+      "agree_rate": 1.0,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.0018358385625839996,
+      "near_ties": 4,
+      "per_day": {},
+      "runs": 60,
+      "runs_with_value": 60
+     },
+     "P2_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        0.238,
+        5.0708
+       ],
+       "days": 15,
+       "decay_k_median": 1.0267682599549128,
+       "err_with_convexity": 0.9321405193060925,
+       "err_without": 1.022153990874616,
+       "first_stat_median": 1.5191459301046764,
+       "legs": 439,
+       "median": 1.9249,
+       "verdict": "NO VERDICT"
+      },
+      "expiry": {
+       "ci": [
+        -0.0477,
+        0.9264
+       ],
+       "days": 11,
+       "decay_k_median": 0.5998023604855565,
+       "err_with_convexity": 1.7700263520003043,
+       "err_without": 2.1050021189015737,
+       "first_stat_median": 0.9678447658656391,
+       "legs": 156,
+       "median": 0.6853,
+       "verdict": "NO VERDICT"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 12,
+      "met": true,
+      "runs": 60
+     },
+     "sigma_to_stop": {
+      "days": 12,
+      "days_ratio_ok": 12,
+      "straddle_over_Fw_median": 1.023967035991899,
+      "usable": false
+     },
+     "verdict": "NO VERDICT"
+    },
+    "E": {
+     "NC1": {
+      "median_R1_matched": null,
+      "median_R1_stale": 0.24265152255983896,
+      "n": 0,
+      "rise": null
+     },
+     "NC1_ok": null,
+     "NC2": {
+      "n": 24,
+      "own_pin_equals_oi_pin": 0.4166666666666667
+     },
+     "P1_controls": {
+      "agree_n": 46,
+      "agree_rate": 0.8695652173913043,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.003220654828317332,
+      "near_ties": 2,
+      "per_day": {},
+      "runs": 48,
+      "runs_with_value": 48
+     },
+     "P1_expiry": {
+      "agree_n": 23,
+      "agree_rate": 0.6086956521739131,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.029595069890483147,
+      "near_ties": 1,
+      "per_day": {},
+      "runs": 24,
+      "runs_with_value": 2
+     },
+     "P1_lines": {
+      "has_value": false
+     },
+     "P2_controls": {
+      "agree_n": 47,
+      "agree_rate": 1.0,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.000850056361428912,
+      "near_ties": 1,
+      "per_day": {},
+      "runs": 48,
+      "runs_with_value": 48
+     },
+     "P2_expiry": {
+      "agree_n": 9,
+      "agree_rate": 1.0,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.0042877450871638915,
+      "near_ties": 0,
+      "per_day": {},
+      "runs": 9,
+      "runs_with_value": 9
+     },
+     "P2_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P3": null,
+     "floors": {
+      "expiry_days": 12,
+      "met": false,
+      "runs": 24
+     },
+     "sigma_to_stop": {
+      "days": 12,
+      "days_ratio_ok": 7,
+      "straddle_over_Fw_median": 1.1507625432339998,
+      "usable": false
+     },
+     "verdict": "DESCRIPTIVE (band E)"
+    }
+   },
+   "days": [
+    "2026-09-01",
+    "2026-09-08",
+    "2026-09-15",
+    "2026-09-22",
+    "2026-10-06",
+    "2026-10-13",
+    "2026-10-19",
+    "2026-10-27",
+    "2026-11-03",
+    "2026-11-09",
+    "2026-11-17",
+    "2026-11-23"
+   ],
+   "expiry_days": 12,
+   "note": "stop 15:40 (2026-08-03 to 12-04)"
+  }
+ },
+ "SENSEX": {
+  "a": {
+   "P2_pairs": 133,
+   "bands": {
+    "A": {
+     "NC1": {
+      "median_R1_matched": 0.003533757895168309,
+      "median_R1_stale": 0.049602938000412614,
+      "n": 29,
+      "rise": 0.04606918010524431
+     },
+     "NC1_ok": null,
+     "NC2": {
+      "n": 32,
+      "own_pin_equals_oi_pin": 0.375
+     },
+     "P1_controls": {
+      "agree_n": 39,
+      "agree_rate": 1.0,
+      "days_counted": 2,
+      "days_fail": 0,
+      "days_hold": 2,
+      "median_R": 0.0032492950514864455,
+      "near_ties": 25,
+      "per_day": {
+       "2026-03-23": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0026
+       },
+       "2026-03-24": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0044
+       }
+      },
+      "runs": 64,
+      "runs_with_value": 64
+     },
+     "P1_expiry": {
+      "agree_n": 28,
+      "agree_rate": 1.0,
+      "days_counted": 1,
+      "days_fail": 0,
+      "days_hold": 1,
+      "median_R": 0.0036219684763496495,
+      "near_ties": 4,
+      "per_day": {
+       "2026-03-25": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0036
+       }
+      },
+      "runs": 32,
+      "runs_with_value": 32
+     },
+     "P1_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": true,
+      "vs_controls": true
+     },
+     "P2_controls": {
+      "agree_n": 10,
+      "agree_rate": 0.9,
+      "days_counted": 2,
+      "days_fail": 1,
+      "days_hold": 1,
+      "median_R": 0.004682818651040465,
+      "near_ties": 21,
+      "per_day": {
+       "2026-03-23": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0037
+       },
+       "2026-03-24": {
+        "agree": 0.5,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.007
+       }
+      },
+      "runs": 31,
+      "runs_with_value": 31
+     },
+     "P2_expiry": {
+      "agree_n": 25,
+      "agree_rate": 1.0,
+      "days_counted": 1,
+      "days_fail": 0,
+      "days_hold": 1,
+      "median_R": 0.011845554902687818,
+      "near_ties": 6,
+      "per_day": {
+       "2026-03-25": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0118
+       }
+      },
+      "runs": 31,
+      "runs_with_value": 31
+     },
+     "P2_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": true,
+      "vs_controls": true
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        1.7688,
+        9.1047
+       ],
+       "days": 2,
+       "decay_k_median": 2.1907279294262736,
+       "err_with_convexity": 8.456026528734117,
+       "err_without": 9.296716984194244,
+       "first_stat_median": 2.480432470806214,
+       "legs": 1642,
+       "median": 2.9427,
+       "verdict": "NO VERDICT (floor)"
+      },
+      "expiry": {
+       "ci": [
+        1.4971,
+        1.4971
+       ],
+       "days": 1,
+       "decay_k_median": 0.4317347311754424,
+       "err_with_convexity": 4.738059685061123,
+       "err_without": 5.170980763016517,
+       "first_stat_median": 1.76782620904122,
+       "legs": 405,
+       "median": 1.4971,
+       "verdict": "NO VERDICT (floor)"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 1,
+      "met": false,
+      "runs": 32
+     },
+     "sigma_to_stop": {
+      "days": 1,
+      "days_ratio_ok": 1,
+      "straddle_over_Fw_median": 0.9997837682852295,
+      "usable": false
+     },
+     "verdict": "NO VERDICT (floor)"
+    },
+    "B": {
+     "NC1": {
+      "median_R1_matched": 0.004135434240496023,
+      "median_R1_stale": 0.053360466903001925,
+      "n": 24,
+      "rise": 0.0492250326625059
+     },
+     "NC1_ok": true,
+     "NC2": {
+      "n": 24,
+      "own_pin_equals_oi_pin": 0.041666666666666664
+     },
+     "P1_controls": {
+      "agree_n": 44,
+      "agree_rate": 1.0,
+      "days_counted": 2,
+      "days_fail": 0,
+      "days_hold": 2,
+      "median_R": 0.0037630329061662817,
+      "near_ties": 4,
+      "per_day": {
+       "2026-03-23": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0036
+       },
+       "2026-03-24": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0043
+       }
+      },
+      "runs": 48,
+      "runs_with_value": 48
+     },
+     "P1_expiry": {
+      "agree_n": 20,
+      "agree_rate": 1.0,
+      "days_counted": 1,
+      "days_fail": 0,
+      "days_hold": 1,
+      "median_R": 0.004135434240496023,
+      "near_ties": 4,
+      "per_day": {
+       "2026-03-25": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0041
+       }
+      },
+      "runs": 24,
+      "runs_with_value": 24
+     },
+     "P1_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": true,
+      "vs_controls": true
+     },
+     "P2_controls": {
+      "agree_n": 18,
+      "agree_rate": 0.8333333333333334,
+      "days_counted": 1,
+      "days_fail": 1,
+      "days_hold": 0,
+      "median_R": 0.004102493828479006,
+      "near_ties": 4,
+      "per_day": {
+       "2026-03-23": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0041
+       }
+      },
+      "runs": 22,
+      "runs_with_value": 22
+     },
+     "P2_expiry": {
+      "agree_n": 17,
+      "agree_rate": 0.8235294117647058,
+      "days_counted": 1,
+      "days_fail": 1,
+      "days_hold": 0,
+      "median_R": 0.02009252566922514,
+      "near_ties": 7,
+      "per_day": {
+       "2026-03-25": {
+        "agree": 0.8235,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0201
+       }
+      },
+      "runs": 24,
+      "runs_with_value": 24
+     },
+     "P2_lines": {
+      "absolute": false,
+      "fails_80pct_days": true,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        -3.003,
+        1.2952
+       ],
+       "days": 2,
+       "decay_k_median": 0.06284608248327317,
+       "err_with_convexity": 11.660424644766268,
+       "err_without": 11.030957216030286,
+       "first_stat_median": 1.1552253606835319,
+       "legs": 1233,
+       "median": 0.6328,
+       "verdict": "NO VERDICT (floor)"
+      },
+      "expiry": {
+       "ci": [
+        -0.7286,
+        -0.7286
+       ],
+       "days": 1,
+       "decay_k_median": 0.6186626931158147,
+       "err_with_convexity": 3.720502634270923,
+       "err_without": 3.046860870201779,
+       "first_stat_median": -0.1698131705510924,
+       "legs": 247,
+       "median": -0.7286,
+       "verdict": "NO VERDICT (floor)"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 1,
+      "met": false,
+      "runs": 24
+     },
+     "sigma_to_stop": {
+      "days": 1,
+      "days_ratio_ok": 1,
+      "straddle_over_Fw_median": 1.0000693020832285,
+      "usable": false
+     },
+     "verdict": "NO VERDICT (floor)"
+    },
+    "C": {
+     "NC1": {
+      "median_R1_matched": 0.009384805435342345,
+      "median_R1_stale": 0.06042845203900875,
+      "n": 11,
+      "rise": 0.05104364660366641
+     },
+     "NC1_ok": true,
+     "NC2": {
+      "n": 12,
+      "own_pin_equals_oi_pin": 0.16666666666666666
+     },
+     "P1_controls": {
+      "agree_n": 24,
+      "agree_rate": 1.0,
+      "days_counted": 2,
+      "days_fail": 0,
+      "days_hold": 2,
+      "median_R": 0.004321032474479972,
+      "near_ties": 0,
+      "per_day": {
+       "2026-03-23": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0041
+       },
+       "2026-03-24": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0055
+       }
+      },
+      "runs": 24,
+      "runs_with_value": 24
+     },
+     "P1_expiry": {
+      "agree_n": 9,
+      "agree_rate": 1.0,
+      "days_counted": 1,
+      "days_fail": 0,
+      "days_hold": 1,
+      "median_R": 0.008748652987822084,
+      "near_ties": 3,
+      "per_day": {
+       "2026-03-25": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0087
+       }
+      },
+      "runs": 12,
+      "runs_with_value": 12
+     },
+     "P1_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": true,
+      "vs_controls": true
+     },
+     "P2_controls": {
+      "agree_n": 4,
+      "agree_rate": 1.0,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.006903361593768807,
+      "near_ties": 0,
+      "per_day": {},
+      "runs": 4,
+      "runs_with_value": 4
+     },
+     "P2_expiry": {
+      "agree_n": 10,
+      "agree_rate": 1.0,
+      "days_counted": 1,
+      "days_fail": 0,
+      "days_hold": 1,
+      "median_R": 0.029803405320942562,
+      "near_ties": 2,
+      "per_day": {
+       "2026-03-25": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0298
+       }
+      },
+      "runs": 12,
+      "runs_with_value": 12
+     },
+     "P2_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": true,
+      "vs_controls": true
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        0.1384,
+        1.9952
+       ],
+       "days": 2,
+       "decay_k_median": 0.09334548132360947,
+       "err_with_convexity": 7.464590256304357,
+       "err_without": 7.427853647396443,
+       "first_stat_median": 2.218661549460011,
+       "legs": 731,
+       "median": 0.8891,
+       "verdict": "NO VERDICT (floor)"
+      },
+      "expiry": {
+       "ci": null,
+       "days": null,
+       "decay_k_median": null,
+       "err_with_convexity": null,
+       "err_without": null,
+       "first_stat_median": null,
+       "legs": null,
+       "median": null,
+       "verdict": "NO VERDICT (floor)"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 1,
+      "met": false,
+      "runs": 12
+     },
+     "sigma_to_stop": {
+      "days": 1,
+      "days_ratio_ok": 1,
+      "straddle_over_Fw_median": 1.0017568209667944,
+      "usable": false
+     },
+     "verdict": "NO VERDICT (floor)"
+    },
+    "D": {
+     "NC1": {
+      "median_R1_matched": 0.04932808340185735,
+      "median_R1_stale": 0.09969895429059461,
+      "n": 2,
+      "rise": 0.05037087088873726
+     },
+     "NC1_ok": true,
+     "NC2": {
+      "n": 5,
+      "own_pin_equals_oi_pin": 0.4
+     },
+     "P1_controls": {
+      "agree_n": 10,
+      "agree_rate": 1.0,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.00360766416448047,
+      "near_ties": 0,
+      "per_day": {},
+      "runs": 10,
+      "runs_with_value": 10
+     },
+     "P1_expiry": {
+      "agree_n": 4,
+      "agree_rate": 1.0,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.025596326327313724,
+      "near_ties": 1,
+      "per_day": {},
+      "runs": 5,
+      "runs_with_value": 3
+     },
+     "P1_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P2_controls": {
+      "agree_n": 1,
+      "agree_rate": 0.0,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.003685492194284699,
+      "near_ties": 0,
+      "per_day": {},
+      "runs": 1,
+      "runs_with_value": 1
+     },
+     "P2_expiry": {
+      "agree_n": 3,
+      "agree_rate": 1.0,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.09857505919553256,
+      "near_ties": 0,
+      "per_day": {},
+      "runs": 3,
+      "runs_with_value": 3
+     },
+     "P2_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": false
+     },
+     "P3": {
+      "controls": {
+       "ci": null,
+       "days": null,
+       "decay_k_median": null,
+       "err_with_convexity": null,
+       "err_without": null,
+       "first_stat_median": null,
+       "legs": null,
+       "median": null,
+       "verdict": "NO VERDICT (floor)"
+      },
+      "expiry": {
+       "ci": [
+        0.2901,
+        0.2901
+       ],
+       "days": 1,
+       "decay_k_median": 1.1251310417962364,
+       "err_with_convexity": 6.037216607939803,
+       "err_without": 4.115786925876883,
+       "first_stat_median": 0.21201906003358134,
+       "legs": 10,
+       "median": 0.2901,
+       "verdict": "NO VERDICT (floor)"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 1,
+      "met": false,
+      "runs": 5
+     },
+     "sigma_to_stop": {
+      "days": 1,
+      "days_ratio_ok": 1,
+      "straddle_over_Fw_median": 1.0640367436305835,
+      "usable": false
+     },
+     "verdict": "NO VERDICT (floor)"
+    },
+    "E": {
+     "NC1": {
+      "median_R1_matched": null,
+      "median_R1_stale": null,
+      "n": 0,
+      "rise": null
+     },
+     "NC1_ok": null,
+     "NC2": {
+      "n": 1,
+      "own_pin_equals_oi_pin": 1.0
+     },
+     "NC2_note": "own pin = OI-only pin on >= 95 % of runs: pin agreement says nothing about gamma here",
+     "P1_controls": {
+      "agree_n": 2,
+      "agree_rate": 1.0,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.0030466792990572044,
+      "near_ties": 0,
+      "per_day": {},
+      "runs": 2,
+      "runs_with_value": 2
+     },
+     "P1_expiry": {
+      "agree_n": 1,
+      "agree_rate": 0.0,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": null,
+      "near_ties": 0,
+      "per_day": {},
+      "runs": 1,
+      "runs_with_value": 0
+     },
+     "P1_lines": {
+      "has_value": false
+     },
+     "P2_controls": {
+      "agree_n": 0,
+      "agree_rate": null,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": null,
+      "near_ties": 0,
+      "per_day": {},
+      "runs": 0,
+      "runs_with_value": 0
+     },
+     "P2_expiry": {
+      "agree_n": 0,
+      "agree_rate": null,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": null,
+      "near_ties": 0,
+      "per_day": {},
+      "runs": 0,
+      "runs_with_value": 0
+     },
+     "P2_lines": {
+      "has_value": false
+     },
+     "P3": null,
+     "floors": {
+      "expiry_days": 1,
+      "met": false,
+      "runs": 1
+     },
+     "sigma_to_stop": {
+      "days": 1,
+      "days_ratio_ok": 1,
+      "straddle_over_Fw_median": 3.5674736331083334,
+      "usable": null
+     },
+     "verdict": "DESCRIPTIVE (band E)"
+    }
+   },
+   "blocks_history_route": false,
+   "expiry_days": 1,
+   "note": "two expiry sessions: can block, cannot confirm"
+  },
+  "b1": {
+   "bands": {
+    "A": {
+     "NC1": {
+      "median_R1_matched": 0.002984268749010281,
+      "median_R1_stale": 0.04454996662528016,
+      "n": 182,
+      "rise": 0.041565697876269875
+     },
+     "NC1_ok": null,
+     "NC2": {
+      "n": 238,
+      "own_pin_equals_oi_pin": 0.4789915966386555
+     },
+     "P1_controls": {
+      "agree_n": 294,
+      "agree_rate": 0.5476190476190477,
+      "days_counted": 14,
+      "days_fail": 14,
+      "days_hold": 0,
+      "median_R": 0.0027788043751118437,
+      "near_ties": 97,
+      "per_day": {
+       "2026-04-01": {
+        "agree": 0.625,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0044
+       },
+       "2026-04-07": {
+        "agree": 0.4706,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0019
+       },
+       "2026-04-08": {
+        "agree": 0.6316,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0021
+       },
+       "2026-04-21": {
+        "agree": 0.4231,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0035
+       },
+       "2026-04-22": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0019
+       },
+       "2026-04-29": {
+        "agree": 0.6111,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.002
+       },
+       "2026-05-05": {
+        "agree": 0.4138,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0052
+       },
+       "2026-05-06": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0021
+       },
+       "2026-05-12": {
+        "agree": 0.35,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0118
+       },
+       "2026-05-13": {
+        "agree": 0.5789,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.003
+       },
+       "2026-05-19": {
+        "agree": 0.5714,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0048
+       },
+       "2026-05-20": {
+        "agree": 0.4706,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0029
+       },
+       "2026-05-25": {
+        "agree": 0.6154,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0029
+       },
+       "2026-05-26": {
+        "agree": 0.6087,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       }
+      },
+      "runs": 391,
+      "runs_with_value": 390
+     },
+     "P1_expiry": {
+      "agree_n": 206,
+      "agree_rate": 0.7281553398058253,
+      "days_counted": 8,
+      "days_fail": 7,
+      "days_hold": 1,
+      "median_R": 0.003035751472751185,
+      "near_ties": 32,
+      "per_day": {
+       "2026-04-02": {
+        "agree": 0.8421,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0023
+       },
+       "2026-04-09": {
+        "agree": 0.7742,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0032
+       },
+       "2026-04-23": {
+        "agree": 0.9231,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0026
+       },
+       "2026-04-30": {
+        "agree": 0.7692,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0028
+       },
+       "2026-05-07": {
+        "agree": 0.5862,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.003
+       },
+       "2026-05-14": {
+        "agree": 0.68,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0035
+       },
+       "2026-05-21": {
+        "agree": 0.7273,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0039
+       },
+       "2026-05-27": {
+        "agree": 0.5714,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.003
+       }
+      },
+      "runs": 238,
+      "runs_with_value": 238
+     },
+     "P1_lines": {
+      "absolute": false,
+      "fails_80pct_days": true,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        0.475,
+        1.8681
+       ],
+       "days": 15,
+       "decay_k_median": 0.49100405656112134,
+       "err_with_convexity": 3.5255935498547197,
+       "err_without": 3.5198889710265497,
+       "first_stat_median": 1.7476781950399198,
+       "legs": 1977,
+       "median": 1.0786,
+       "verdict": "NO VERDICT"
+      },
+      "expiry": {
+       "ci": [
+        1.1134,
+        1.7737
+       ],
+       "days": 7,
+       "decay_k_median": 1.4965231559333978,
+       "err_with_convexity": 2.9570493772740534,
+       "err_without": 3.7094579241550645,
+       "first_stat_median": 1.1914060544899223,
+       "legs": 962,
+       "median": 1.4996,
+       "verdict": "NO VERDICT"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 8,
+      "met": true,
+      "runs": 238
+     },
+     "sigma_to_stop": {
+      "days": 8,
+      "days_ratio_ok": 8,
+      "straddle_over_Fw_median": 1.0005298294625098,
+      "usable": false
+     },
+     "verdict": "NOT COMPUTABLE"
+    },
+    "B": {
+     "NC1": {
+      "median_R1_matched": 0.004119604830528758,
+      "median_R1_stale": 0.0532216791632354,
+      "n": 144,
+      "rise": 0.04910207433270664
+     },
+     "NC1_ok": true,
+     "NC2": {
+      "n": 179,
+      "own_pin_equals_oi_pin": 0.4134078212290503
+     },
+     "P1_controls": {
+      "agree_n": 205,
+      "agree_rate": 0.6341463414634146,
+      "days_counted": 14,
+      "days_fail": 14,
+      "days_hold": 0,
+      "median_R": 0.0025411620131215048,
+      "near_ties": 76,
+      "per_day": {
+       "2026-04-01": {
+        "agree": 0.6,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.002
+       },
+       "2026-04-07": {
+        "agree": 0.7778,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0021
+       },
+       "2026-04-08": {
+        "agree": 0.8,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0023
+       },
+       "2026-04-21": {
+        "agree": 0.5,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0047
+       },
+       "2026-04-22": {
+        "agree": 0.5625,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0014
+       },
+       "2026-04-28": {
+        "agree": 0.6,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       },
+       "2026-04-29": {
+        "agree": 0.6471,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0017
+       },
+       "2026-05-05": {
+        "agree": 0.6842,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0045
+       },
+       "2026-05-06": {
+        "agree": 0.7647,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0031
+       },
+       "2026-05-12": {
+        "agree": 0.5263,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0133
+       },
+       "2026-05-13": {
+        "agree": 0.5789,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0023
+       },
+       "2026-05-19": {
+        "agree": 0.7857,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0029
+       },
+       "2026-05-25": {
+        "agree": 0.5,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       },
+       "2026-05-26": {
+        "agree": 0.6818,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.003
+       }
+      },
+      "runs": 281,
+      "runs_with_value": 280
+     },
+     "P1_expiry": {
+      "agree_n": 142,
+      "agree_rate": 0.6619718309859155,
+      "days_counted": 8,
+      "days_fail": 8,
+      "days_hold": 0,
+      "median_R": 0.004028025574508651,
+      "near_ties": 37,
+      "per_day": {
+       "2026-04-02": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0038
+       },
+       "2026-04-09": {
+        "agree": 0.6842,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0044
+       },
+       "2026-04-23": {
+        "agree": 0.6316,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0043
+       },
+       "2026-04-30": {
+        "agree": 0.8824,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.003
+       },
+       "2026-05-07": {
+        "agree": 0.7222,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0049
+       },
+       "2026-05-14": {
+        "agree": 0.3684,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0041
+       },
+       "2026-05-21": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0054
+       },
+       "2026-05-27": {
+        "agree": 0.7,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0035
+       }
+      },
+      "runs": 179,
+      "runs_with_value": 176
+     },
+     "P1_lines": {
+      "absolute": false,
+      "fails_80pct_days": true,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        0.9092,
+        2.5963
+       ],
+       "days": 14,
+       "decay_k_median": 0.6399242151759988,
+       "err_with_convexity": 2.9195262369031094,
+       "err_without": 3.190438154628018,
+       "first_stat_median": 2.2430676939909384,
+       "legs": 1049,
+       "median": 1.5393,
+       "verdict": "NO VERDICT"
+      },
+      "expiry": {
+       "ci": [
+        0.9113,
+        1.6089
+       ],
+       "days": 8,
+       "decay_k_median": 0.8637027876094686,
+       "err_with_convexity": 2.4692428338648016,
+       "err_without": 3.7055335132734974,
+       "first_stat_median": 1.324767381256347,
+       "legs": 562,
+       "median": 1.2394,
+       "verdict": "NO VERDICT"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 8,
+      "met": true,
+      "runs": 179
+     },
+     "sigma_to_stop": {
+      "days": 8,
+      "days_ratio_ok": 8,
+      "straddle_over_Fw_median": 0.9999561188794712,
+      "usable": false
+     },
+     "verdict": "NOT COMPUTABLE"
+    },
+    "C": {
+     "NC1": {
+      "median_R1_matched": 0.006416247750376295,
+      "median_R1_stale": 0.06314193749824655,
+      "n": 65,
+      "rise": 0.056725689747870255
+     },
+     "NC1_ok": true,
+     "NC2": {
+      "n": 95,
+      "own_pin_equals_oi_pin": 0.5473684210526316
+     },
+     "P1_controls": {
+      "agree_n": 134,
+      "agree_rate": 0.5746268656716418,
+      "days_counted": 15,
+      "days_fail": 15,
+      "days_hold": 0,
+      "median_R": 0.0025587138226959676,
+      "near_ties": 27,
+      "per_day": {
+       "2026-04-01": {
+        "agree": 0.6,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       },
+       "2026-04-07": {
+        "agree": 0.2,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0024
+       },
+       "2026-04-08": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0025
+       },
+       "2026-04-21": {
+        "agree": 0.5,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0037
+       },
+       "2026-04-22": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0018
+       },
+       "2026-04-28": {
+        "agree": 0.4545,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       },
+       "2026-04-29": {
+        "agree": 0.5556,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       },
+       "2026-05-05": {
+        "agree": 0.5714,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0041
+       },
+       "2026-05-06": {
+        "agree": 0.8,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0032
+       },
+       "2026-05-12": {
+        "agree": 0.5455,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0078
+       },
+       "2026-05-13": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       },
+       "2026-05-19": {
+        "agree": 0.5,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0016
+       },
+       "2026-05-20": {
+        "agree": 0.75,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0026
+       },
+       "2026-05-25": {
+        "agree": 0.6,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0018
+       },
+       "2026-05-26": {
+        "agree": 0.6,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0025
+       }
+      },
+      "runs": 161,
+      "runs_with_value": 161
+     },
+     "P1_expiry": {
+      "agree_n": 73,
+      "agree_rate": 0.7123287671232876,
+      "days_counted": 8,
+      "days_fail": 8,
+      "days_hold": 0,
+      "median_R": 0.005931285380480938,
+      "near_ties": 22,
+      "per_day": {
+       "2026-04-02": {
+        "agree": 0.875,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0039
+       },
+       "2026-04-09": {
+        "agree": 0.5556,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0058
+       },
+       "2026-04-23": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0087
+       },
+       "2026-04-30": {
+        "agree": 0.8182,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0032
+       },
+       "2026-05-07": {
+        "agree": 0.7273,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0067
+       },
+       "2026-05-14": {
+        "agree": 0.7,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0044
+       },
+       "2026-05-21": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0052
+       },
+       "2026-05-27": {
+        "agree": 0.5556,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0068
+       }
+      },
+      "runs": 95,
+      "runs_with_value": 93
+     },
+     "P1_lines": {
+      "absolute": false,
+      "fails_80pct_days": true,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        -0.1005,
+        2.0608
+       ],
+       "days": 14,
+       "decay_k_median": 0.5992701573722893,
+       "err_with_convexity": 3.0724702477386607,
+       "err_without": 2.952925570744141,
+       "first_stat_median": 1.4584276334243556,
+       "legs": 553,
+       "median": 1.081,
+       "verdict": "NO VERDICT"
+      },
+      "expiry": {
+       "ci": [
+        0.9522,
+        1.7256
+       ],
+       "days": 8,
+       "decay_k_median": 1.4397374841989108,
+       "err_with_convexity": 3.0093044712075727,
+       "err_without": 5.836759581569579,
+       "first_stat_median": 0.9548082997840911,
+       "legs": 241,
+       "median": 1.3556,
+       "verdict": "NO VERDICT"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 8,
+      "met": true,
+      "runs": 95
+     },
+     "sigma_to_stop": {
+      "days": 8,
+      "days_ratio_ok": 8,
+      "straddle_over_Fw_median": 1.0055697373165935,
+      "usable": false
+     },
+     "verdict": "NOT COMPUTABLE"
+    },
+    "D": {
+     "NC1": {
+      "median_R1_matched": 0.007160867993019933,
+      "median_R1_stale": 0.24544855006213367,
+      "n": 8,
+      "rise": 0.23828768206911374
+     },
+     "NC1_ok": true,
+     "NC2": {
+      "n": 39,
+      "own_pin_equals_oi_pin": 0.6153846153846154
+     },
+     "P1_controls": {
+      "agree_n": 59,
+      "agree_rate": 0.5084745762711864,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.0029011049832971814,
+      "near_ties": 13,
+      "per_day": {},
+      "runs": 72,
+      "runs_with_value": 72
+     },
+     "P1_expiry": {
+      "agree_n": 37,
+      "agree_rate": 0.8378378378378378,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.007160867993019933,
+      "near_ties": 2,
+      "per_day": {},
+      "runs": 39,
+      "runs_with_value": 10
+     },
+     "P1_lines": {
+      "has_value": false
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        -0.1279,
+        7.2169
+       ],
+       "days": 8,
+       "decay_k_median": -0.11749394413542669,
+       "err_with_convexity": 3.8606400070374787,
+       "err_without": 3.52961759212741,
+       "first_stat_median": 3.219717385432429,
+       "legs": 275,
+       "median": 2.5612,
+       "verdict": "NO VERDICT"
+      },
+      "expiry": {
+       "ci": [
+        0.5886,
+        1.3043
+       ],
+       "days": 5,
+       "decay_k_median": 1.6779324864195695,
+       "err_with_convexity": 2.699295696334522,
+       "err_without": 9.423298565065187,
+       "first_stat_median": 0.9069979219780095,
+       "legs": 30,
+       "median": 1.0447,
+       "verdict": "NO VERDICT"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 8,
+      "met": true,
+      "runs": 39
+     },
+     "sigma_to_stop": {
+      "days": 8,
+      "days_ratio_ok": 5,
+      "straddle_over_Fw_median": 1.2309106295183292,
+      "usable": false
+     },
+     "verdict": "NO VERDICT"
+    }
+   },
+   "days": [
+    "2026-04-02",
+    "2026-04-09",
+    "2026-04-23",
+    "2026-04-30",
+    "2026-05-07",
+    "2026-05-14",
+    "2026-05-21",
+    "2026-05-27"
+   ],
+   "expiry_days": 8,
+   "note": "stop 15:30"
+  },
+  "b3": {
+   "bands": {
+    "A": {
+     "NC1": {
+      "median_R1_matched": 0.003109169659405264,
+      "median_R1_stale": 0.04063584773323794,
+      "n": 365,
+      "rise": 0.03752667807383268
+     },
+     "NC1_ok": null,
+     "NC2": {
+      "n": 379,
+      "own_pin_equals_oi_pin": 0.49604221635883905
+     },
+     "P1_controls": {
+      "agree_n": 553,
+      "agree_rate": 0.6094032549728752,
+      "days_counted": 23,
+      "days_fail": 23,
+      "days_hold": 0,
+      "median_R": 0.0023385166642543075,
+      "near_ties": 140,
+      "per_day": {
+       "2026-09-01": {
+        "agree": 0.6774,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0018
+       },
+       "2026-09-02": {
+        "agree": 0.6538,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.003
+       },
+       "2026-09-08": {
+        "agree": 0.6207,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0019
+       },
+       "2026-09-09": {
+        "agree": 0.7931,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0024
+       },
+       "2026-09-15": {
+        "agree": 0.5217,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0026
+       },
+       "2026-09-16": {
+        "agree": 0.5714,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0023
+       },
+       "2026-09-22": {
+        "agree": 0.619,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0017
+       },
+       "2026-09-23": {
+        "agree": 0.7059,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0019
+       },
+       "2026-10-06": {
+        "agree": 0.5217,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0019
+       },
+       "2026-10-07": {
+        "agree": 0.64,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0024
+       },
+       "2026-10-13": {
+        "agree": 0.68,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0023
+       },
+       "2026-10-14": {
+        "agree": 0.6154,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0021
+       },
+       "2026-10-19": {
+        "agree": 0.44,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0023
+       },
+       "2026-10-27": {
+        "agree": 0.7,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0024
+       },
+       "2026-10-28": {
+        "agree": 0.6786,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0026
+       },
+       "2026-11-03": {
+        "agree": 0.4286,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0026
+       },
+       "2026-11-04": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0025
+       },
+       "2026-11-09": {
+        "agree": 0.4211,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0026
+       },
+       "2026-11-11": {
+        "agree": 0.7143,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0035
+       },
+       "2026-11-17": {
+        "agree": 0.5926,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0017
+       },
+       "2026-11-18": {
+        "agree": 0.5769,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0034
+       },
+       "2026-11-23": {
+        "agree": 0.4,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0024
+       },
+       "2026-11-25": {
+        "agree": 0.6,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0025
+       }
+      },
+      "runs": 693,
+      "runs_with_value": 691
+     },
+     "P1_expiry": {
+      "agree_n": 253,
+      "agree_rate": 0.6798418972332015,
+      "days_counted": 12,
+      "days_fail": 12,
+      "days_hold": 0,
+      "median_R": 0.003141440644187199,
+      "near_ties": 126,
+      "per_day": {
+       "2026-09-03": {
+        "agree": 0.875,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       },
+       "2026-09-10": {
+        "agree": 0.7037,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0024
+       },
+       "2026-09-17": {
+        "agree": 0.5882,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.003
+       },
+       "2026-09-24": {
+        "agree": 0.8077,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.003
+       },
+       "2026-10-08": {
+        "agree": 0.7222,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0034
+       },
+       "2026-10-15": {
+        "agree": 0.6471,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0031
+       },
+       "2026-10-22": {
+        "agree": 0.64,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0033
+       },
+       "2026-10-29": {
+        "agree": 0.75,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0034
+       },
+       "2026-11-05": {
+        "agree": 0.6,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0039
+       },
+       "2026-11-12": {
+        "agree": 0.64,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0034
+       },
+       "2026-11-19": {
+        "agree": 0.5556,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0038
+       },
+       "2026-11-26": {
+        "agree": 0.5833,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0028
+       }
+      },
+      "runs": 379,
+      "runs_with_value": 378
+     },
+     "P1_lines": {
+      "absolute": false,
+      "fails_80pct_days": true,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P2_controls": {
+      "agree_n": 580,
+      "agree_rate": 0.9362068965517242,
+      "days_counted": 23,
+      "days_fail": 5,
+      "days_hold": 18,
+      "median_R": 0.0008118039712845023,
+      "near_ties": 113,
+      "per_day": {
+       "2026-09-01": {
+        "agree": 0.9688,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-09-02": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-09-08": {
+        "agree": 0.9355,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-09-09": {
+        "agree": 0.9677,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-09-15": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-09-16": {
+        "agree": 0.9048,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-09-22": {
+        "agree": 0.9565,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-09-23": {
+        "agree": 0.9048,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-10-06": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0006
+       },
+       "2026-10-07": {
+        "agree": 0.92,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-10-13": {
+        "agree": 0.96,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-10-14": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-19": {
+        "agree": 0.96,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-27": {
+        "agree": 0.9333,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-28": {
+        "agree": 0.9375,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-11-03": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-11-04": {
+        "agree": 0.8966,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0008
+       },
+       "2026-11-09": {
+        "agree": 0.8696,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0007
+       },
+       "2026-11-11": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-11-17": {
+        "agree": 0.8065,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0008
+       },
+       "2026-11-18": {
+        "agree": 0.8095,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0011
+       },
+       "2026-11-23": {
+        "agree": 0.75,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0008
+       },
+       "2026-11-25": {
+        "agree": 0.963,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0007
+       }
+      },
+      "runs": 693,
+      "runs_with_value": 693
+     },
+     "P2_expiry": {
+      "agree_n": 272,
+      "agree_rate": 0.9595588235294118,
+      "days_counted": 12,
+      "days_fail": 2,
+      "days_hold": 10,
+      "median_R": 0.000900357262323631,
+      "near_ties": 107,
+      "per_day": {
+       "2026-09-03": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-09-10": {
+        "agree": 0.963,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-09-17": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-09-24": {
+        "agree": 0.9667,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-10-08": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-15": {
+        "agree": 0.8947,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0008
+       },
+       "2026-10-22": {
+        "agree": 0.9643,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-10-29": {
+        "agree": 0.9091,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-11-05": {
+        "agree": 0.8947,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0009
+       },
+       "2026-11-12": {
+        "agree": 0.9259,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-11-19": {
+        "agree": 0.9565,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-11-26": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       }
+      },
+      "runs": 379,
+      "runs_with_value": 379
+     },
+     "P2_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": true,
+      "vs_controls": true
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        0.5036,
+        1.6542
+       ],
+       "days": 23,
+       "decay_k_median": 0.6546004175606682,
+       "err_with_convexity": 2.751708508432051,
+       "err_without": 2.838928455189277,
+       "first_stat_median": 1.2519143984704704,
+       "legs": 2473,
+       "median": 1.116,
+       "verdict": "NO VERDICT"
+      },
+      "expiry": {
+       "ci": [
+        0.3596,
+        1.3134
+       ],
+       "days": 12,
+       "decay_k_median": 0.4928920062469203,
+       "err_with_convexity": 2.8455371878409514,
+       "err_without": 3.1006819513054458,
+       "first_stat_median": 1.0837955011980935,
+       "legs": 1659,
+       "median": 0.8797,
+       "verdict": "NO VERDICT"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 12,
+      "met": true,
+      "runs": 379
+     },
+     "sigma_to_stop": {
+      "days": 12,
+      "days_ratio_ok": 12,
+      "straddle_over_Fw_median": 1.0002123758401598,
+      "usable": false
+     },
+     "verdict": "NOT COMPUTABLE"
+    },
+    "B": {
+     "NC1": {
+      "median_R1_matched": 0.0032068385641817587,
+      "median_R1_stale": 0.03783683838053034,
+      "n": 273,
+      "rise": 0.03462999981634858
+     },
+     "NC1_ok": true,
+     "NC2": {
+      "n": 286,
+      "own_pin_equals_oi_pin": 0.6188811188811189
+     },
+     "P1_controls": {
+      "agree_n": 420,
+      "agree_rate": 0.5476190476190477,
+      "days_counted": 23,
+      "days_fail": 23,
+      "days_hold": 0,
+      "median_R": 0.0020142251368738947,
+      "near_ties": 99,
+      "per_day": {
+       "2026-09-01": {
+        "agree": 0.5882,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0029
+       },
+       "2026-09-02": {
+        "agree": 0.6429,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0019
+       },
+       "2026-09-08": {
+        "agree": 0.6087,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0016
+       },
+       "2026-09-09": {
+        "agree": 0.625,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.002
+       },
+       "2026-09-15": {
+        "agree": 0.6316,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0015
+       },
+       "2026-09-16": {
+        "agree": 0.2222,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0015
+       },
+       "2026-09-22": {
+        "agree": 0.7059,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0017
+       },
+       "2026-09-23": {
+        "agree": 0.4737,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0021
+       },
+       "2026-10-06": {
+        "agree": 0.5238,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0016
+       },
+       "2026-10-07": {
+        "agree": 0.45,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0023
+       },
+       "2026-10-13": {
+        "agree": 0.4762,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0021
+       },
+       "2026-10-14": {
+        "agree": 0.5,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0021
+       },
+       "2026-10-19": {
+        "agree": 0.4375,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0017
+       },
+       "2026-10-27": {
+        "agree": 0.5556,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       },
+       "2026-10-28": {
+        "agree": 0.6111,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.002
+       },
+       "2026-11-03": {
+        "agree": 0.7143,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0037
+       },
+       "2026-11-04": {
+        "agree": 0.619,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.002
+       },
+       "2026-11-09": {
+        "agree": 0.2143,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.002
+       },
+       "2026-11-11": {
+        "agree": 0.4706,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0021
+       },
+       "2026-11-17": {
+        "agree": 0.2632,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0019
+       },
+       "2026-11-18": {
+        "agree": 0.7368,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0023
+       },
+       "2026-11-23": {
+        "agree": 0.7273,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       },
+       "2026-11-25": {
+        "agree": 0.5909,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0026
+       }
+      },
+      "runs": 519,
+      "runs_with_value": 516
+     },
+     "P1_expiry": {
+      "agree_n": 224,
+      "agree_rate": 0.6875,
+      "days_counted": 12,
+      "days_fail": 11,
+      "days_hold": 1,
+      "median_R": 0.003200806509995747,
+      "near_ties": 62,
+      "per_day": {
+       "2026-09-03": {
+        "agree": 0.9091,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0031
+       },
+       "2026-09-10": {
+        "agree": 0.5652,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.003
+       },
+       "2026-09-17": {
+        "agree": 0.7,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0026
+       },
+       "2026-09-24": {
+        "agree": 0.8,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0031
+       },
+       "2026-10-08": {
+        "agree": 0.5714,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.004
+       },
+       "2026-10-15": {
+        "agree": 0.7368,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0028
+       },
+       "2026-10-22": {
+        "agree": 0.619,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0027
+       },
+       "2026-10-29": {
+        "agree": 0.6875,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0041
+       },
+       "2026-11-05": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0048
+       },
+       "2026-11-12": {
+        "agree": 0.7059,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0029
+       },
+       "2026-11-19": {
+        "agree": 0.7273,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0039
+       },
+       "2026-11-26": {
+        "agree": 0.6471,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0028
+       }
+      },
+      "runs": 286,
+      "runs_with_value": 286
+     },
+     "P1_lines": {
+      "absolute": false,
+      "fails_80pct_days": true,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P2_controls": {
+      "agree_n": 449,
+      "agree_rate": 0.9131403118040089,
+      "days_counted": 23,
+      "days_fail": 9,
+      "days_hold": 14,
+      "median_R": 0.000773538290717841,
+      "near_ties": 70,
+      "per_day": {
+       "2026-09-01": {
+        "agree": 0.9091,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-09-02": {
+        "agree": 0.8235,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0007
+       },
+       "2026-09-08": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0007
+       },
+       "2026-09-09": {
+        "agree": 0.9583,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-09-15": {
+        "agree": 0.8261,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0008
+       },
+       "2026-09-16": {
+        "agree": 0.8,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0007
+       },
+       "2026-09-22": {
+        "agree": 0.9231,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0007
+       },
+       "2026-09-23": {
+        "agree": 0.8947,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0008
+       },
+       "2026-10-06": {
+        "agree": 0.9091,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0006
+       },
+       "2026-10-07": {
+        "agree": 0.8571,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0007
+       },
+       "2026-10-13": {
+        "agree": 0.9048,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-14": {
+        "agree": 0.9565,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-10-19": {
+        "agree": 0.9375,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-10-27": {
+        "agree": 0.9091,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-10-28": {
+        "agree": 0.8696,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0007
+       },
+       "2026-11-03": {
+        "agree": 0.9545,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0014
+       },
+       "2026-11-04": {
+        "agree": 0.9167,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-11-09": {
+        "agree": 0.8947,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0008
+       },
+       "2026-11-11": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-11-17": {
+        "agree": 0.8947,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0007
+       },
+       "2026-11-18": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0007
+       },
+       "2026-11-23": {
+        "agree": 0.625,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0009
+       },
+       "2026-11-25": {
+        "agree": 0.9565,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       }
+      },
+      "runs": 519,
+      "runs_with_value": 519
+     },
+     "P2_expiry": {
+      "agree_n": 234,
+      "agree_rate": 0.9786324786324786,
+      "days_counted": 12,
+      "days_fail": 1,
+      "days_hold": 11,
+      "median_R": 0.0009996521614011706,
+      "near_ties": 52,
+      "per_day": {
+       "2026-09-03": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-09-10": {
+        "agree": 0.9565,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-09-17": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0011
+       },
+       "2026-09-24": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-08": {
+        "agree": 0.8667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0011
+       },
+       "2026-10-15": {
+        "agree": 0.9474,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-22": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0011
+       },
+       "2026-10-29": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-11-05": {
+        "agree": 0.9583,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0015
+       },
+       "2026-11-12": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-11-19": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-11-26": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       }
+      },
+      "runs": 286,
+      "runs_with_value": 286
+     },
+     "P2_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": true,
+      "vs_controls": true
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        0.8359,
+        1.9331
+       ],
+       "days": 22,
+       "decay_k_median": 0.5965663693553881,
+       "err_with_convexity": 2.6318958459053734,
+       "err_without": 2.8109519781099466,
+       "first_stat_median": 1.6560414145722733,
+       "legs": 1537,
+       "median": 1.3728,
+       "verdict": "NO VERDICT"
+      },
+      "expiry": {
+       "ci": [
+        0.7486,
+        1.2394
+       ],
+       "days": 12,
+       "decay_k_median": 0.5416570513921591,
+       "err_with_convexity": 2.4474565023075705,
+       "err_without": 2.7964551540368214,
+       "first_stat_median": 1.3568625998988206,
+       "legs": 827,
+       "median": 0.9985,
+       "verdict": "PASS"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 12,
+      "met": true,
+      "runs": 286
+     },
+     "sigma_to_stop": {
+      "days": 12,
+      "days_ratio_ok": 12,
+      "straddle_over_Fw_median": 1.0004598183820947,
+      "usable": false
+     },
+     "verdict": "NOT COMPUTABLE"
+    },
+    "C": {
+     "NC1": {
+      "median_R1_matched": 0.004338666954973579,
+      "median_R1_stale": 0.04107694759582246,
+      "n": 129,
+      "rise": 0.036738280640848886
+     },
+     "NC1_ok": true,
+     "NC2": {
+      "n": 143,
+      "own_pin_equals_oi_pin": 0.5944055944055944
+     },
+     "P1_controls": {
+      "agree_n": 211,
+      "agree_rate": 0.5924170616113744,
+      "days_counted": 23,
+      "days_fail": 22,
+      "days_hold": 1,
+      "median_R": 0.0021604712754888632,
+      "near_ties": 52,
+      "per_day": {
+       "2026-09-01": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0032
+       },
+       "2026-09-02": {
+        "agree": 0.6364,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0031
+       },
+       "2026-09-08": {
+        "agree": 0.5455,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0012
+       },
+       "2026-09-09": {
+        "agree": 0.5,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0029
+       },
+       "2026-09-15": {
+        "agree": 0.3333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0038
+       },
+       "2026-09-16": {
+        "agree": 0.75,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       },
+       "2026-09-22": {
+        "agree": 0.5,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.002
+       },
+       "2026-09-23": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0022
+       },
+       "2026-10-06": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0013
+       },
+       "2026-10-07": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0015
+       },
+       "2026-10-13": {
+        "agree": 0.3,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0026
+       },
+       "2026-10-14": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0025
+       },
+       "2026-10-19": {
+        "agree": 0.875,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.002
+       },
+       "2026-10-27": {
+        "agree": 0.5,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0032
+       },
+       "2026-10-28": {
+        "agree": 0.8,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.002
+       },
+       "2026-11-03": {
+        "agree": 0.4167,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0025
+       },
+       "2026-11-04": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0025
+       },
+       "2026-11-09": {
+        "agree": 0.7778,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0041
+       },
+       "2026-11-11": {
+        "agree": 0.625,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0018
+       },
+       "2026-11-17": {
+        "agree": 0.3333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0016
+       },
+       "2026-11-18": {
+        "agree": 0.4,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0026
+       },
+       "2026-11-23": {
+        "agree": 0.5,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0028
+       },
+       "2026-11-25": {
+        "agree": 0.5,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0023
+       }
+      },
+      "runs": 263,
+      "runs_with_value": 263
+     },
+     "P1_expiry": {
+      "agree_n": 119,
+      "agree_rate": 0.6638655462184874,
+      "days_counted": 12,
+      "days_fail": 12,
+      "days_hold": 0,
+      "median_R": 0.004584726160036581,
+      "near_ties": 24,
+      "per_day": {
+       "2026-09-03": {
+        "agree": 0.875,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0025
+       },
+       "2026-09-10": {
+        "agree": 0.7,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0025
+       },
+       "2026-09-17": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0038
+       },
+       "2026-09-24": {
+        "agree": 0.7,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0032
+       },
+       "2026-10-08": {
+        "agree": 0.8182,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0054
+       },
+       "2026-10-15": {
+        "agree": 0.3333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0071
+       },
+       "2026-10-22": {
+        "agree": 0.3636,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0037
+       },
+       "2026-10-29": {
+        "agree": 0.6364,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0053
+       },
+       "2026-11-05": {
+        "agree": 0.75,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0049
+       },
+       "2026-11-12": {
+        "agree": 0.5,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0058
+       },
+       "2026-11-19": {
+        "agree": 0.75,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0044
+       },
+       "2026-11-26": {
+        "agree": 0.7778,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0072
+       }
+      },
+      "runs": 143,
+      "runs_with_value": 139
+     },
+     "P1_lines": {
+      "absolute": false,
+      "fails_80pct_days": true,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P2_controls": {
+      "agree_n": 235,
+      "agree_rate": 0.9063829787234042,
+      "days_counted": 23,
+      "days_fail": 9,
+      "days_hold": 14,
+      "median_R": 0.000845289938154925,
+      "near_ties": 28,
+      "per_day": {
+       "2026-09-01": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0007
+       },
+       "2026-09-02": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-09-08": {
+        "agree": 0.9167,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0007
+       },
+       "2026-09-09": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-09-15": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0011
+       },
+       "2026-09-16": {
+        "agree": 0.9091,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0006
+       },
+       "2026-09-22": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-09-23": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0009
+       },
+       "2026-10-06": {
+        "agree": 0.6667,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0008
+       },
+       "2026-10-07": {
+        "agree": 0.9091,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-10-13": {
+        "agree": 0.7273,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0009
+       },
+       "2026-10-14": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-10-19": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-10-27": {
+        "agree": 0.8889,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0008
+       },
+       "2026-10-28": {
+        "agree": 0.8182,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0009
+       },
+       "2026-11-03": {
+        "agree": 0.9167,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-11-04": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-11-09": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0014
+       },
+       "2026-11-11": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0008
+       },
+       "2026-11-17": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0008
+       },
+       "2026-11-18": {
+        "agree": 0.8,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0012
+       },
+       "2026-11-23": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.001
+       },
+       "2026-11-25": {
+        "agree": 0.7273,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.0009
+       }
+      },
+      "runs": 263,
+      "runs_with_value": 263
+     },
+     "P2_expiry": {
+      "agree_n": 121,
+      "agree_rate": 0.9752066115702479,
+      "days_counted": 12,
+      "days_fail": 1,
+      "days_hold": 11,
+      "median_R": 0.001193503123035055,
+      "near_ties": 22,
+      "per_day": {
+       "2026-09-03": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0011
+       },
+       "2026-09-10": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0013
+       },
+       "2026-09-17": {
+        "agree": 0.8333,
+        "fails": true,
+        "holds": false,
+        "median_R": 0.001
+       },
+       "2026-09-24": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.001
+       },
+       "2026-10-08": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0011
+       },
+       "2026-10-15": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0017
+       },
+       "2026-10-22": {
+        "agree": 0.9091,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0015
+       },
+       "2026-10-29": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0015
+       },
+       "2026-11-05": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0009
+       },
+       "2026-11-12": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0013
+       },
+       "2026-11-19": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0014
+       },
+       "2026-11-26": {
+        "agree": 1.0,
+        "fails": false,
+        "holds": true,
+        "median_R": 0.0011
+       }
+      },
+      "runs": 143,
+      "runs_with_value": 143
+     },
+     "P2_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": true,
+      "vs_controls": true
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        0.3799,
+        1.8065
+       ],
+       "days": 23,
+       "decay_k_median": 0.5474917396306802,
+       "err_with_convexity": 2.152401354060919,
+       "err_without": 2.377714022046531,
+       "first_stat_median": 1.5453893055225314,
+       "legs": 865,
+       "median": 0.9632,
+       "verdict": "NO VERDICT"
+      },
+      "expiry": {
+       "ci": [
+        0.7203,
+        1.6782
+       ],
+       "days": 12,
+       "decay_k_median": 0.48215293455226454,
+       "err_with_convexity": 2.2023282575252123,
+       "err_without": 3.558559947791486,
+       "first_stat_median": 1.6686102087652561,
+       "legs": 408,
+       "median": 1.1195,
+       "verdict": "NO VERDICT"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 12,
+      "met": true,
+      "runs": 143
+     },
+     "sigma_to_stop": {
+      "days": 12,
+      "days_ratio_ok": 12,
+      "straddle_over_Fw_median": 1.0019965610253765,
+      "usable": false
+     },
+     "verdict": "NOT COMPUTABLE"
+    },
+    "D": {
+     "NC1": {
+      "median_R1_matched": 0.005933662947163666,
+      "median_R1_stale": 0.05438013018240996,
+      "n": 52,
+      "rise": 0.048446467235246295
+     },
+     "NC1_ok": true,
+     "NC2": {
+      "n": 60,
+      "own_pin_equals_oi_pin": 0.5333333333333333
+     },
+     "P1_controls": {
+      "agree_n": 86,
+      "agree_rate": 0.5813953488372093,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.002910707674408936,
+      "near_ties": 24,
+      "per_day": {},
+      "runs": 110,
+      "runs_with_value": 110
+     },
+     "P1_expiry": {
+      "agree_n": 44,
+      "agree_rate": 0.7954545454545454,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.006120021523172447,
+      "near_ties": 16,
+      "per_day": {},
+      "runs": 60,
+      "runs_with_value": 60
+     },
+     "P1_lines": {
+      "absolute": false,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P2_controls": {
+      "agree_n": 95,
+      "agree_rate": 0.9578947368421052,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.0009202208268971093,
+      "near_ties": 15,
+      "per_day": {},
+      "runs": 110,
+      "runs_with_value": 110
+     },
+     "P2_expiry": {
+      "agree_n": 46,
+      "agree_rate": 1.0,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.0017668516082982337,
+      "near_ties": 14,
+      "per_day": {},
+      "runs": 60,
+      "runs_with_value": 60
+     },
+     "P2_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P3": {
+      "controls": {
+       "ci": [
+        1.2864,
+        5.5587
+       ],
+       "days": 14,
+       "decay_k_median": 0.5935429020703209,
+       "err_with_convexity": 2.113585103446276,
+       "err_without": 2.216449283090982,
+       "first_stat_median": 2.9744402127037484,
+       "legs": 250,
+       "median": 2.8017,
+       "verdict": "FAIL"
+      },
+      "expiry": {
+       "ci": [
+        -1.0405,
+        0.6691
+       ],
+       "days": 10,
+       "decay_k_median": 0.2070022123128327,
+       "err_with_convexity": 5.027517054539144,
+       "err_without": 6.47791784430961,
+       "first_stat_median": 1.0056812692232011,
+       "legs": 190,
+       "median": 0.2732,
+       "verdict": "FAIL"
+      },
+      "verdict": "NO VERDICT (controls do not pass)"
+     },
+     "floors": {
+      "expiry_days": 12,
+      "met": true,
+      "runs": 60
+     },
+     "sigma_to_stop": {
+      "days": 12,
+      "days_ratio_ok": 12,
+      "straddle_over_Fw_median": 1.0030589086165629,
+      "usable": false
+     },
+     "verdict": "NO VERDICT"
+    },
+    "E": {
+     "NC1": {
+      "median_R1_matched": 0.017351782257231115,
+      "median_R1_stale": 0.10070283143629538,
+      "n": 9,
+      "rise": 0.08335104917906427
+     },
+     "NC1_ok": null,
+     "NC2": {
+      "n": 24,
+      "own_pin_equals_oi_pin": 0.5416666666666666
+     },
+     "P1_controls": {
+      "agree_n": 37,
+      "agree_rate": 0.7027027027027027,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.002697610985801146,
+      "near_ties": 8,
+      "per_day": {},
+      "runs": 45,
+      "runs_with_value": 45
+     },
+     "P1_expiry": {
+      "agree_n": 19,
+      "agree_rate": 0.631578947368421,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.0169867084692502,
+      "near_ties": 5,
+      "per_day": {},
+      "runs": 24,
+      "runs_with_value": 10
+     },
+     "P1_lines": {
+      "has_value": false
+     },
+     "P2_controls": {
+      "agree_n": 39,
+      "agree_rate": 0.9743589743589743,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.0009228829906595868,
+      "near_ties": 6,
+      "per_day": {},
+      "runs": 45,
+      "runs_with_value": 45
+     },
+     "P2_expiry": {
+      "agree_n": 9,
+      "agree_rate": 1.0,
+      "days_counted": 0,
+      "days_fail": 0,
+      "days_hold": 0,
+      "median_R": 0.00596975048649824,
+      "near_ties": 3,
+      "per_day": {},
+      "runs": 12,
+      "runs_with_value": 12
+     },
+     "P2_lines": {
+      "absolute": true,
+      "fails_80pct_days": false,
+      "has_value": true,
+      "holds_80pct_days": false,
+      "vs_controls": true
+     },
+     "P3": null,
+     "floors": {
+      "expiry_days": 12,
+      "met": false,
+      "runs": 24
+     },
+     "sigma_to_stop": {
+      "days": 10,
+      "days_ratio_ok": 5,
+      "straddle_over_Fw_median": 1.4583812038446407,
+      "usable": false
+     },
+     "verdict": "DESCRIPTIVE (band E)"
+    }
+   },
+   "days": [
+    "2026-09-03",
+    "2026-09-10",
+    "2026-09-17",
+    "2026-09-24",
+    "2026-10-08",
+    "2026-10-15",
+    "2026-10-22",
+    "2026-10-29",
+    "2026-11-05",
+    "2026-11-12",
+    "2026-11-19",
+    "2026-11-26"
+   ],
+   "expiry_days": 12,
+   "note": "stop 15:40 (2026-08-03 to 12-04)"
+  }
+ },
+ "combining": {
+  "A": {
+   "history_route": false,
+   "live_use": false
+  },
+  "B": {
+   "history_route": false,
+   "live_use": false
+  },
+  "C": {
+   "history_route": false,
+   "live_use": false
+  },
+  "D": {
+   "history_route": false,
+   "live_use": false
+  }
+ }
+}

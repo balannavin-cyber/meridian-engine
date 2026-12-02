@@ -3,7 +3,8 @@
 
   python3 docs/research/expiry/q1q2/test_run_q.py WORKDIR
 
-Cases: CLEAN (consistent prices, vendor clock +330 min after the stop), STALE (own-snapshot puts 30 minutes
+Strikes drop in and out at random from run to run (about 5 %), as untraded strikes do (added 2026-12-02 after the
+first real run stopped on a different strike count between runs). Cases: CLEAN (consistent prices, vendor clock +330 min after the stop), STALE (own-snapshot puts 30 minutes
 stale on expiry days), TRADING (vendor IV on a trading-minute clock, not a fixed time). Prints each check and
 exits 1 if any fails.
 """
@@ -60,6 +61,14 @@ def vega_pt(F, K, w, iv):
     return F * es.npdf(d1) * np.sqrt(T) / 100.0
 
 
+DROP = np.random.default_rng(7)
+
+
+def keep(n):
+    """Strikes present in this run: about 5 % drop out at random, as untraded strikes do in real data."""
+    return DROP.random(n) >= 0.05
+
+
 def write(path, header, rows):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", newline="") as fh:
@@ -76,7 +85,10 @@ def snap_day(sym, d, expiry, dte, stop, seed, rng, mid, mode, stale_put, man, sr
         ivv = vendor_iv(r, 330.0, stop, mode, cal_days)
         vg = vega_pt(r["F"], r["K"], r["w"], ivv)
         ts = stamp(d, r["t"], True, sec=7 + (i % 3) * 11)
+        kp = keep(len(r["K"]))
         for j, k in enumerate(r["K"]):
+            if not kp[j]:
+                continue
             for side, px in (("CE", C[j]), ("PE", P[j])):
                 bid = ask = ""
                 if mid:
@@ -97,7 +109,10 @@ def bars_day(sym, d, expiry, dte, seed, rng, man, root):
     for r in runs:
         lab = stamp(d, r["t"], False, sec=59)
         C, P = synth.quote(r["C"], rng, 0.5), synth.quote(r["P"], rng, 0.5)
+        kp = keep(len(r["K"]))
         for j, k in enumerate(r["K"]):
+            if not kp[j]:
+                continue
             rows.append([lab, expiry, k, "CE", C[j], int(r["oic"][j])]); rows.append([lab, expiry, k, "PE", P[j], int(r["oip"][j])])
         sp.append([lab, round(r["S"], 2)])
     write(os.path.join(root, "bars", "%s_%s.csv" % (sym, d)), ["bar_label", "expiry_date", "strike", "option_type", "close", "oi"], rows)
@@ -112,7 +127,10 @@ def fyers_day(sym, d, expiry, dte, stop, seed, rng, man, root):
     for r in runs:
         st = stamp(d, r["t"] - 3, True)
         C, P = synth.quote(r["C"], rng, 0.5), synth.quote(r["P"], rng, 0.5)
+        kp = keep(len(r["K"]))
         for j, k in enumerate(r["K"]):
+            if not kp[j]:
+                continue
             rows.append([st, expiry, k, "CE", C[j], int(r["oic"][j]), 10]); rows.append([st, expiry, k, "PE", P[j], int(r["oip"][j]), 10])
         sp.append([stamp(d, r["t"] - 1, True), round(r["S"], 2)])
     write(os.path.join(root, "fyers", "%s_%s.csv" % (sym, d)), ["ts_utc", "expiry_date", "strike", "option_type", "close", "oi", "volume"], rows)

@@ -5,7 +5,9 @@
 
 Q1Q2_DIR holds hocs/, ocs/, bars/, spotbars/ and manifest.tsv (extract.py); Q1F_DIR holds fyers/, spotbars/
 and manifest.tsv (extract_f.py). Writes OUT_DIR/results_q1.json, results_q2.json, results_q1f.json and
-summary.md. Opens no database connection. The frozen texts are the authority; section numbers below refer
+summary.md. Opens no database connection.
+Fix of 2026-12-02 18:45 IST (before any result was written; the first run stopped in gate (a) with a shape error):
+P3 lays the next run's prices on this run's strikes (align()), because real runs list different strikes. The frozen texts are the authority; section numbers below refer
 to them (Q1 = expiry_q1_prereg_FROZEN_2026-12-01.md, Q2 = ..._q2_..., Q1F = expiry_q1f_prereg_FROZEN_2026-12-02.md).
 """
 from __future__ import annotations
@@ -231,6 +233,14 @@ def nc1_r1(r, r_lag):
     return None if s is None else es.p1(s, r["oic"], r["oip"])["R1"]
 
 
+def align(s1, K0):
+    """The next run's solve with its prices laid on this run's strikes (NaN where a strike has no price then).
+    p3() compares leg by leg on one strike grid; real runs list different strikes from one run to the next."""
+    idx = {k: i for i, k in enumerate(s1["K"])}
+    pick = lambda a: np.array([a[idx[k]] if k in idx else np.nan for k in K0], dtype=float)
+    return dict(s1, K=np.asarray(K0, dtype=float), C=pick(s1["C"]), P=pick(s1["P"]))
+
+
 def find_run(runs_by_t, t, lo, hi):
     best = None
     for u in runs_by_t:
@@ -269,7 +279,7 @@ def day_rows(runs, day_kind, dte, stop, p3_step, sym, day, arm_pairs, counts, mi
         if nxt and b is not None:
             u2 = min(nxt)
             tau0 = (stop - t) + 375.0 * dte
-            o = es.p3(s, solved[u2][1], tau0, u2 - t)
+            o = es.p3(s, align(solved[u2][1], s["K"]), tau0, u2 - t)
             if o is not None and o["full"]:
                 arm_pairs.append({"day": day, "band": b, "o": o})
     return out

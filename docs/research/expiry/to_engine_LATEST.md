@@ -16,7 +16,7 @@ If the engine has started R9, a second solver, or any expiry-day check since 29 
 
 ## 2. What we found (one look, Wed 2 Dec; pre-registered; nothing altered after)
 
-Record: `claude/expiry/expiry_q1q2q1f_result_record_2026-12-02.md` (git: branch `expiry/q1q2`, `docs/research/expiry/`, head `f89861f`; results under `q1q2/results_2026-12-02/`).
+Record: `claude/expiry/expiry_q1q2q1f_result_record_2026-12-02.md` (git: branch `expiry/q1q2`, `docs/research/expiry/`, at or after `f89861f`; results under `q1q2/results_2026-12-02/`).
 
 - **Call and put gamma at one strike agree to 0.2–0.9 %** (median |ln ratio| 0.002–0.009) near the money, on every source, index and band A to C, expiry and control days alike. A put made 15 minutes stale is detected. The solve needs no expiry clock: the price fixes w = σ√T, and gamma and delta are functions of w.
 - **Formal verdicts are weak, and the reasons are in the checks, not in expiry day.** SENSEX snapshots read NOT COMPUTABLE on one line (call-arm pin against put-arm pin), which fails *more* on the control days (0.55–0.63) than on expiry days (0.66–0.73) and reads 1.00 on vendor bars and Fyers bars. The external repricing check gave no verdict anywhere because its control days never pass on last-traded prices. Recorded as mis-specified; never loosened.

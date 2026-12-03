@@ -1,0 +1,106 @@
+PASS  quote: no bid refused
+PASS  quote: crossed refused
+PASS  quote: 5 % arm
+PASS  quote: 4-tick arm only when over 5 %
+PASS  quote: over both limits refused
+PASS  P2-R AGREES
+PASS  P2-R DISCREPANCY on R2
+PASS  P2-R DISCREPANCY on pin
+PASS  P2-R DISCREPANCY on days
+PASS  P2-R UNAVAILABLE under half the runs, or no day counted
+PASS  P3-R WITHIN
+PASS  P3-R OUTSIDE needs the whole interval outside
+PASS  P3-R OUTSIDE below
+PASS  P3-R NO VERDICT: interval too wide
+PASS  P3-R NO VERDICT: slide error not under the no-gamma error
+PASS  P3-R NO VERDICT: under the floor
+PASS  C1 none / C2 within
+PASS  C1 defect on R1 / C2 not consistent
+PASS  same on controls: C1 none, C2 not consistent
+PASS  worse than controls but inside the absolute line: no defect
+PASS  C1 defect on A1c
+PASS  C1 defect on P3-R / C2 consistent, outside
+PASS  P3-R outside on both, intervals overlap: no defect
+PASS  C2 external unresolved
+PASS  INADEQUATE: under 8 days
+PASS  INADEQUATE: a comparison unavailable (C1 only)
+PASS  INADEQUATE: NC1 not behaving, even where the figures miss
+PASS  NC1 without a value: C1 inadequate; missing evidence is not favourable
+PASS  band A carries no NC1 condition
+PASS  band D: consistency checks only, external unresolved
+PASS  INADEQUATE: run floor
+PASS  INADEQUATE: value on under half the runs
+--- clean NIFTY: 9 expiry days, 18 control days, held 0
+  A | NO EXPIRY-SPECIFIC DEFECT SHOWN | CONSISTENT; PRICE RESPONSE WITHIN 25 % | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.057 | P2 AGREES | slide 0.99 WITHIN 25 %
+  B | NO EXPIRY-SPECIFIC DEFECT SHOWN | CONSISTENT; PRICE RESPONSE WITHIN 25 % | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.069 | P2 AGREES | slide 1.0 WITHIN 25 %
+  C | NO EXPIRY-SPECIFIC DEFECT SHOWN | CONSISTENT; PRICE RESPONSE WITHIN 25 % | R1 0.001/0.0 A1c 1.0/1.0 | NC1 0.076 | P2 AGREES | slide 1.0 WITHIN 25 %
+  D | NO EXPIRY-SPECIFIC DEFECT SHOWN (consistency checks only) | CONSISTENT; EXTERNAL UNRESOLVED | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.075 | P2 AGREES
+--- clean SENSEX: 9 expiry days, 18 control days, held 0
+  A | NO EXPIRY-SPECIFIC DEFECT SHOWN | CONSISTENT; PRICE RESPONSE WITHIN 25 % | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.054 | P2 AGREES | slide 0.99 WITHIN 25 %
+  B | NO EXPIRY-SPECIFIC DEFECT SHOWN | CONSISTENT; PRICE RESPONSE WITHIN 25 % | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.076 | P2 AGREES | slide 0.99 WITHIN 25 %
+  C | NO EXPIRY-SPECIFIC DEFECT SHOWN | CONSISTENT; PRICE RESPONSE WITHIN 25 % | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.107 | P2 AGREES | slide 1.0 WITHIN 25 %
+  D | NO EXPIRY-SPECIFIC DEFECT SHOWN (consistency checks only) | CONSISTENT; EXTERNAL UNRESOLVED | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.13 | P2 AGREES
+PASS  clean A: no defect, consistent
+PASS  clean B: no defect, consistent
+PASS  clean C: no defect, consistent
+PASS  clean: price response within 25 % in a band
+PASS  clean D: consistency checks only
+PASS  clean: P2-R AGREES
+PASS  clean: NC1 behaves in B, C, D
+PASS  clean: 9 expiry days, 18 controls
+PASS  clean: summary writes
+PASS  without the BSE stop time: SENSEX days from 2026-12-07 held, 1 day read, INADEQUATE
+PASS  exclusions: the day and a control leave
+--- puts distorted on expiry days only NIFTY: 9 expiry days, 18 control days, held 0
+  A | EXPIRY-SPECIFIC DEFECT SHOWN | NOT CONSISTENT | R1 0.119/0.0 A1c 0.9529411764705882/1.0 | NC1 0.011 | P2 AGREES | slide 0.92 WITHIN 25 %
+  B | INADEQUATE | INADEQUATE | R1 0.134/0.0 A1c 0.8806818181818182/1.0 | NC1 0.001 | P2 AGREES | slide 1.04 WITHIN 25 %
+  C | INADEQUATE | INADEQUATE | R1 0.14/0.0 A1c 0.7333333333333333/1.0 | NC1 0.023 | P2 AGREES | slide 0.9 WITHIN 25 %
+  D | EXPIRY-SPECIFIC DEFECT SHOWN | NOT CONSISTENT | R1 0.155/0.0 A1c 0.9230769230769231/1.0 | NC1 0.047 | P2 AGREES
+PASS  expiry-only distortion, band A: defect shown, not consistent
+PASS  expiry-only distortion: controls unaffected
+PASS  NC1 not behaving (a value under 0.03) gives INADEQUATE on both, though the figures miss
+--- puts distorted on all days NIFTY: 9 expiry days, 18 control days, held 0
+  A | NO EXPIRY-SPECIFIC DEFECT SHOWN | NOT CONSISTENT | R1 0.12/0.127 A1c 0.9450980392156862/0.9740740740740741 | NC1 0.012 | P2 AGREES | slide 0.99 WITHIN 25 %
+  B | INADEQUATE | INADEQUATE | R1 0.135/0.124 A1c 0.8728323699421965/0.9614325068870524 | NC1 -0.001 | P2 AGREES | slide 0.92 WITHIN 25 %
+  C | NO EXPIRY-SPECIFIC DEFECT SHOWN | NOT CONSISTENT | R1 0.142/0.125 A1c 0.7236842105263158/0.9611111111111111 | NC1 0.033 | P2 AGREES | slide 0.92 WITHIN 25 %
+  D | NO EXPIRY-SPECIFIC DEFECT SHOWN (consistency checks only) | NOT CONSISTENT | R1 0.145/0.123 A1c 0.925/0.927710843373494 | NC1 0.036 | P2 AGREES
+PASS  all-days distortion, band A: no expiry-specific defect, not consistent
+--- volatility response planted on expiry days NIFTY: 9 expiry days, 18 control days, held 0
+  A | EXPIRY-SPECIFIC DEFECT SHOWN | CONSISTENT; PRICE RESPONSE OUTSIDE 25 % | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.046 | P2 AGREES | slide 6.07 OUTSIDE 25 %
+  B | EXPIRY-SPECIFIC DEFECT SHOWN | CONSISTENT; PRICE RESPONSE OUTSIDE 25 % | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.063 | P2 AGREES | slide 4.27 OUTSIDE 25 %
+  C | EXPIRY-SPECIFIC DEFECT SHOWN | CONSISTENT; PRICE RESPONSE OUTSIDE 25 % | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.07 | P2 AGREES | slide 2.11 OUTSIDE 25 %
+  D | NO EXPIRY-SPECIFIC DEFECT SHOWN (consistency checks only) | CONSISTENT; EXTERNAL UNRESOLVED | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.064 | P2 AGREES
+PASS  planted response: consistent, price response outside 25 % in a band
+PASS  planted response: defect shown on P3-R in such a band
+--- 7 expiry days NIFTY: 7 expiry days, 14 control days, held 0
+  A | INADEQUATE | INADEQUATE | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.058 | P2 AGREES | slide 0.99 WITHIN 25 %
+  B | INADEQUATE | INADEQUATE | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.07 | P2 AGREES | slide 1.0 WITHIN 25 %
+  C | INADEQUATE | INADEQUATE | R1 0.001/0.0 A1c 1.0/1.0 | NC1 0.058 | P2 AGREES | slide 1.0 WITHIN 25 %
+  D | INADEQUATE | INADEQUATE | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.101 | P2 AGREES
+PASS  under 8 days: INADEQUATE everywhere
+--- runs every 20 minutes NIFTY: 9 expiry days, 18 control days, held 0
+  A | INADEQUATE | CONSISTENT; EXTERNAL UNRESOLVED | R1 0.0/0.0 A1c 1.0/1.0 | NC1 None | P2 AGREES | slide None NO VERDICT
+  B | INADEQUATE | CONSISTENT; EXTERNAL UNRESOLVED | R1 0.0/0.0 A1c 1.0/1.0 | NC1 None | P2 AGREES | slide None NO VERDICT
+  C | INADEQUATE | INADEQUATE | R1 0.0/0.0 A1c 1.0/1.0 | NC1 None | P2 UNAVAILABLE | slide None NO VERDICT
+  D | INADEQUATE | INADEQUATE | R1 0.002/0.0 A1c 1.0/1.0 | NC1 None | P2 UNAVAILABLE
+PASS  no 15-minute steps, band A: C1 INADEQUATE (P3-R unavailable), C2 external unresolved
+PASS  no 15-minute steps, band B: NC1 has no value, INADEQUATE
+--- last trade stale at the top strike NIFTY: 9 expiry days, 18 control days, held 0
+  A | NO EXPIRY-SPECIFIC DEFECT SHOWN | CONSISTENT; PRICE RESPONSE WITHIN 25 % | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.057 | P2 PRICE-FIELD DISCREPANCY | slide 0.99 WITHIN 25 %
+  B | NO EXPIRY-SPECIFIC DEFECT SHOWN | CONSISTENT; PRICE RESPONSE WITHIN 25 % | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.067 | P2 PRICE-FIELD DISCREPANCY | slide 1.0 WITHIN 25 %
+  C | NO EXPIRY-SPECIFIC DEFECT SHOWN | CONSISTENT; PRICE RESPONSE WITHIN 25 % | R1 0.001/0.0 A1c 1.0/1.0 | NC1 0.08 | P2 PRICE-FIELD DISCREPANCY | slide 1.0 WITHIN 25 %
+  D | NO EXPIRY-SPECIFIC DEFECT SHOWN (consistency checks only) | CONSISTENT; EXTERNAL UNRESOLVED | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.089 | P2 PRICE-FIELD DISCREPANCY
+PASS  P2-R PRICE-FIELD DISCREPANCY in a band
+PASS  ... and neither conclusion moves
+--- last trades outside the quotes NIFTY: 9 expiry days, 18 control days, held 0
+  A | NO EXPIRY-SPECIFIC DEFECT SHOWN | CONSISTENT; PRICE RESPONSE WITHIN 25 % | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.056 | P2 UNAVAILABLE | slide 0.99 WITHIN 25 %
+  B | NO EXPIRY-SPECIFIC DEFECT SHOWN | CONSISTENT; PRICE RESPONSE WITHIN 25 % | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.066 | P2 UNAVAILABLE | slide 1.0 WITHIN 25 %
+  C | NO EXPIRY-SPECIFIC DEFECT SHOWN | CONSISTENT; PRICE RESPONSE WITHIN 25 % | R1 0.001/0.0 A1c 1.0/1.0 | NC1 0.077 | P2 UNAVAILABLE | slide 1.0 WITHIN 25 %
+  D | NO EXPIRY-SPECIFIC DEFECT SHOWN (consistency checks only) | CONSISTENT; EXTERNAL UNRESOLVED | R1 0.0/0.0 A1c 1.0/1.0 | NC1 0.077 | P2 UNAVAILABLE
+PASS  P2-R UNAVAILABLE
+PASS  ... and neither conclusion moves
+PASS  every outcome reached end to end: c1
+PASS  every outcome reached end to end: c2
+PASS  every outcome reached end to end: p2
+
+ALL PASS

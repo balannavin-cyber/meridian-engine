@@ -1,0 +1,19 @@
+PASS  V1 price  max |diff|/F 3.03e-16
+PASS  V2 solve  max rel error 1.26e-11 on 666 legs; nan on 36 of 36 legs at or under intrinsic + 1 tick
+PASS  V3 gamma against a second difference in spot  max rel error 4.89e-05
+      reported: against the second difference of the UNDISCOUNTED price the gamma differs by F/S - 1 (0.021 % at a 5-point basis, 0.250 % at 60 points)
+PASS  V4 delta against a first difference in the forward  max |diff| 4.48e-07
+PASS  V5 identities  delta 0.0e+00, at-the-forward gamma 2.2e-16 (one gamma function serves both legs)
+PASS  V6 a run on exact prices  forward rel error 0.0e+00; gamma max rel error 4.0e-11 on 164 legs
+
+Reported (no line): change in solved gamma for a price one tick higher, spot 24000, strike step 50
+minutes to stop (sigma 12 %%) | at the forward | 1 sd out-of-the-money | 2 sd OTM | 1 sd in-the-money | 2 sd ITM
+    5 | -0.59 % (price 8.36) | -0.01 % (price 1.75) | +12.04 % (price 0.18) | -0.01 % (price 22.69) | +12.06 % (price 42.04)
+   15 | -0.34 % (price 14.48) | -0.00 % (price 3.03) | +7.22 % (price 0.31) | -0.00 % (price 39.28) | +7.24 % (price 72.77)
+   30 | -0.24 % (price 20.47) | -0.00 % (price 4.28) | +5.19 % (price 0.44) | -0.00 % (price 55.53) | +5.21 % (price 102.85)
+   90 | -0.14 % (price 35.46) | -0.00 % (price 7.42) | +3.04 % (price 0.76) | -0.00 % (price 96.11) | +3.06 % (price 177.87)
+  180 | -0.10 % (price 50.15) | -0.00 % (price 10.50) | +2.16 % (price 1.07) | -0.00 % (price 135.82) | +2.18 % (price 251.16)
+  375 | -0.07 % (price 72.38) | -0.00 % (price 15.17) | +1.50 % (price 1.55) | -0.00 % (price 195.81) | +1.52 % (price 361.68)
+ 1125 | -0.04 % (price 125.37) | -0.00 % (price 26.35) | +0.87 % (price 2.70) | -0.00 % (price 338.22) | +0.89 % (price 623.00)
+
+ALL PASS

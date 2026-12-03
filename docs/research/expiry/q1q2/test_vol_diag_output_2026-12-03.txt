@@ -1,0 +1,27 @@
+PASS pair() gives es.p3's y, x and d on runs with different strike sets (legs 1264) 
+PASS clean smile: the change at the forward beyond decay is near zero -0.000144116717117038
+PASS run on clean: exit 0 and VOLDIAG DONE 
+PASS clean NIFTY: 4 expiry days, steps classed (4, 292)
+PASS clean NIFTY band A: no response found (|big - quiet| under 0.005) (0.0003, 0.0001)
+PASS clean NIFTY band A: fixed ratio within 0.85-1.15; the fitted response adds nothing to the slide (1.0381, 0.9912, 0.9893)
+PASS clean NIFTY band B: no response found (|big - quiet| under 0.005) (0.0, 0.0003)
+PASS clean NIFTY band B: fixed ratio within 0.85-1.15; the fitted response adds nothing to the slide (1.0762, 1.001, 0.9998)
+PASS clean NIFTY: spreads read as written (2 ticks), none crossed [2.0, 2.0, 2.0, 2.0]
+PASS clean SENSEX: 4 expiry days, steps classed (4, 292)
+PASS clean SENSEX band A: no response found (|big - quiet| under 0.005) (0.0, 0.0001)
+PASS clean SENSEX band A: fixed ratio within 0.85-1.15; the fitted response adds nothing to the slide (0.8988, 0.9863, 0.987)
+PASS clean SENSEX band B: no response found (|big - quiet| under 0.005) (0.0, 0.0)
+PASS clean SENSEX band B: fixed ratio within 0.85-1.15; the fitted response adds nothing to the slide (1.0797, 1.0066, 1.0054)
+PASS clean SENSEX: spreads read as written (2 ticks), none crossed [2.0, 2.0, 2.0, 2.0]
+PASS run on planted: exit 0 and VOLDIAG DONE 
+PASS planted NIFTY band A: response found in both directions (over 0.02) (0.0352, 0.0414)
+PASS planted NIFTY band A: fixed ratio above 1.1; with the fitted response nearer 1 and a smaller error (1.6166, 0.8866, 23.47, 23.24)
+PASS planted NIFTY band B: response found in both directions (over 0.02) (0.0456, 0.044)
+PASS planted NIFTY band B: fixed ratio above 1.1; with the fitted response nearer 1 and a smaller error (1.4912, 0.8772, 22.62, 17.79)
+PASS planted SENSEX band A: response found in both directions (over 0.02) (0.0397, 0.0431)
+PASS planted SENSEX band A: fixed ratio above 1.1; with the fitted response nearer 1 and a smaller error (1.834, 1.1923, 91.51, 63.11)
+PASS planted SENSEX band B: response found in both directions (over 0.02) (0.0466, 0.0561)
+PASS planted SENSEX band B: fixed ratio above 1.1; with the fitted response nearer 1 and a smaller error (1.5624, 1.0568, 89.28, 27.96)
+PASS run on clean: exit 0 and VOLDIAG DONE 
+PASS a fresh day in the directory is not read (same output) 
+26 checks, 0 failed

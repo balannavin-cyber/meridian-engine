@@ -1,0 +1,2545 @@
+{
+ "counts": {
+  "spot_carried": 17,
+  "stale_dropped": 990660,
+  "thinned": 270
+ },
+ "gates": {
+  "G1_price_floor": 1.0,
+  "G2_tick_sensitivity": 0.05
+ },
+ "inputs": {
+  "NIFTY": {
+   "hocs": {
+    "control": {
+     "A": {
+      "G1": {
+       "exposure_removed_max": 0.0042,
+       "exposure_removed_median": 0.0,
+       "legs": 47610,
+       "legs_removed": 106,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 514
+      },
+      "G2": {
+       "exposure_removed_max": 0.0003,
+       "exposure_removed_median": 0.0,
+       "legs": 47610,
+       "legs_removed": 376,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 514
+      },
+      "both_legs_share": 0.9458,
+      "legs_by_arm": {
+       "pct": 48192,
+       "refused": 537,
+       "tick": 110
+      },
+      "legs_usable_share": 0.989,
+      "legs_with_oi": 48839,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true,
+       "E4": true
+      },
+      "margin_median": 0.8159,
+      "near_ties": 64,
+      "noise": {
+       "draws": 3600,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 450
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.0542,
+      "pin_share": 1.0,
+      "runs": 514,
+      "solved": 514,
+      "strikes": 24468,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 448,
+       "runs_with_both_pins": 514,
+       "same_share": 1.0
+      },
+      "with_pin": 514
+     },
+     "B": {
+      "G1": {
+       "exposure_removed_max": 0.0031,
+       "exposure_removed_median": 0.0,
+       "legs": 30760,
+       "legs_removed": 137,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 330
+      },
+      "G2": {
+       "exposure_removed_max": 0.0002,
+       "exposure_removed_median": 0.0,
+       "legs": 30760,
+       "legs_removed": 266,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 330
+      },
+      "both_legs_share": 0.9606,
+      "legs_by_arm": {
+       "pct": 31081,
+       "refused": 102,
+       "tick": 140
+      },
+      "legs_usable_share": 0.9967,
+      "legs_with_oi": 31323,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true,
+       "E4": true
+      },
+      "margin_median": 0.8351,
+      "near_ties": 72,
+      "noise": {
+       "draws": 2064,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 258
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.0394,
+      "pin_share": 1.0,
+      "runs": 330,
+      "solved": 330,
+      "strikes": 15689,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 258,
+       "runs_with_both_pins": 330,
+       "same_share": 1.0
+      },
+      "with_pin": 330
+     },
+     "C": {
+      "G1": {
+       "exposure_removed_max": 0.0033,
+       "exposure_removed_median": 0.0,
+       "legs": 16955,
+       "legs_removed": 117,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 182
+      },
+      "G2": {
+       "exposure_removed_max": 0.0002,
+       "exposure_removed_median": 0.0,
+       "legs": 16955,
+       "legs_removed": 121,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 182
+      },
+      "both_legs_share": 0.9576,
+      "legs_by_arm": {
+       "pct": 17126,
+       "refused": 40,
+       "tick": 119
+      },
+      "legs_usable_share": 0.9977,
+      "legs_with_oi": 17285,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true,
+       "E4": true
+      },
+      "margin_median": 0.8295,
+      "near_ties": 13,
+      "noise": {
+       "draws": 1352,
+       "near_tie_runs_pin_unchanged_share": 0.9712,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 169
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.0424,
+      "pin_share": 1.0,
+      "runs": 182,
+      "solved": 182,
+      "strikes": 8661,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 166,
+       "runs_with_both_pins": 182,
+       "same_share": 1.0
+      },
+      "with_pin": 182
+     },
+     "D": {
+      "G1": {
+       "exposure_removed_max": 0.0034,
+       "exposure_removed_median": 0.0,
+       "legs": 7245,
+       "legs_removed": 101,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 78
+      },
+      "G2": {
+       "exposure_removed_max": 0.0006,
+       "exposure_removed_median": 0.0,
+       "legs": 7245,
+       "legs_removed": 75,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 78
+      },
+      "both_legs_share": 0.9513,
+      "legs_by_arm": {
+       "pct": 7256,
+       "refused": 52,
+       "tick": 102
+      },
+      "legs_usable_share": 0.993,
+      "legs_with_oi": 7410,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true,
+       "E4": true
+      },
+      "margin_median": 0.8731,
+      "near_ties": 18,
+      "noise": {
+       "draws": 480,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 60
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.0487,
+      "pin_share": 1.0,
+      "runs": 78,
+      "solved": 78,
+      "strikes": 3713,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 57,
+       "runs_with_both_pins": 78,
+       "same_share": 1.0
+      },
+      "with_pin": 78
+     },
+     "E": {
+      "G1": {
+       "exposure_removed_max": null,
+       "exposure_removed_median": null,
+       "legs": 0,
+       "legs_removed": 0,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": null,
+       "pin_removed": 0,
+       "runs": 0
+      },
+      "G2": {
+       "exposure_removed_max": null,
+       "exposure_removed_median": null,
+       "legs": 0,
+       "legs_removed": 0,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": null,
+       "pin_removed": 0,
+       "runs": 0
+      },
+      "both_legs_share": null,
+      "legs_by_arm": {},
+      "legs_usable_share": null,
+      "legs_with_oi": 0,
+      "lines": {
+       "E1": null,
+       "E2": null,
+       "E3_G1": null,
+       "E3_G2": null,
+       "E4": null
+      },
+      "margin_median": null,
+      "near_ties": 0,
+      "noise": {
+       "draws": 0,
+       "near_tie_runs_pin_unchanged_share": null,
+       "pin_unchanged_share": null,
+       "runs_not_near_tie": 0
+      },
+      "oi_share_solved_median": null,
+      "one_leg_share": null,
+      "pin_share": null,
+      "runs": 0,
+      "solved": 0,
+      "strikes": 0,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 0,
+       "runs_with_both_pins": 0,
+       "same_share": null
+      },
+      "with_pin": 0
+     }
+    },
+    "control_days": 18,
+    "expiry": {
+     "A": {
+      "G1": {
+       "exposure_removed_max": 0.0278,
+       "exposure_removed_median": 0.0159,
+       "legs": 21962,
+       "legs_removed": 6128,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 246
+      },
+      "G2": {
+       "exposure_removed_max": 0.0125,
+       "exposure_removed_median": 0.0035,
+       "legs": 21962,
+       "legs_removed": 4274,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 246
+      },
+      "both_legs_share": 0.88,
+      "legs_by_arm": {
+       "pct": 16942,
+       "refused": 281,
+       "tick": 6128
+      },
+      "legs_usable_share": 0.988,
+      "legs_with_oi": 23351,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true
+      },
+      "margin_median": 0.7421,
+      "near_ties": 27,
+      "noise": {
+       "draws": 1752,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 219
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.12,
+      "pin_share": 1.0,
+      "runs": 246,
+      "solved": 246,
+      "strikes": 11682,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 219,
+       "runs_with_both_pins": 246,
+       "same_share": 1.0
+      },
+      "with_pin": 246
+     },
+     "B": {
+      "G1": {
+       "exposure_removed_max": 0.0509,
+       "exposure_removed_median": 0.0259,
+       "legs": 16656,
+       "legs_removed": 6283,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 188
+      },
+      "G2": {
+       "exposure_removed_max": 0.0261,
+       "exposure_removed_median": 0.0093,
+       "legs": 16656,
+       "legs_removed": 6014,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 188
+      },
+      "both_legs_share": 0.8631,
+      "legs_by_arm": {
+       "pct": 11483,
+       "refused": 98,
+       "tick": 6283
+      },
+      "legs_usable_share": 0.9945,
+      "legs_with_oi": 17864,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true
+      },
+      "margin_median": 0.7806,
+      "near_ties": 19,
+      "noise": {
+       "draws": 1352,
+       "near_tie_runs_pin_unchanged_share": 0.9803,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 169
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.1369,
+      "pin_share": 1.0,
+      "runs": 188,
+      "solved": 188,
+      "strikes": 8940,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 168,
+       "runs_with_both_pins": 188,
+       "same_share": 1.0
+      },
+      "with_pin": 188
+     },
+     "C": {
+      "G1": {
+       "exposure_removed_max": 0.1338,
+       "exposure_removed_median": 0.0507,
+       "legs": 8537,
+       "legs_removed": 4204,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 102
+      },
+      "G2": {
+       "exposure_removed_max": 0.0748,
+       "exposure_removed_median": 0.0203,
+       "legs": 8537,
+       "legs_removed": 4732,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 102
+      },
+      "both_legs_share": 0.7614,
+      "legs_by_arm": {
+       "pct": 5368,
+       "refused": 105,
+       "tick": 4204
+      },
+      "legs_usable_share": 0.9891,
+      "legs_with_oi": 9677,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true
+      },
+      "margin_median": 0.6865,
+      "near_ties": 7,
+      "noise": {
+       "draws": 760,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 95
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.2378,
+      "pin_share": 1.0,
+      "runs": 102,
+      "solved": 102,
+      "strikes": 4849,
+      "vendor": {
+       "gap_strikes_median_when_different": 1.0,
+       "not_near_tie": 94,
+       "runs_with_both_pins": 102,
+       "same_share": 0.9894
+      },
+      "with_pin": 102
+     },
+     "D": {
+      "G1": {
+       "exposure_removed_max": 0.9417,
+       "exposure_removed_median": 0.6397,
+       "legs": 3046,
+       "legs_removed": 1692,
+       "pin_changed": 3,
+       "pin_changed_or_removed_share": 0.0682,
+       "pin_removed": 0,
+       "runs": 44
+      },
+      "G2": {
+       "exposure_removed_max": 1.0,
+       "exposure_removed_median": 0.1825,
+       "legs": 3046,
+       "legs_removed": 2278,
+       "pin_changed": 13,
+       "pin_changed_or_removed_share": 0.2955,
+       "pin_removed": 0,
+       "runs": 44
+      },
+      "both_legs_share": 0.5163,
+      "legs_by_arm": {
+       "pct": 2081,
+       "refused": 405,
+       "tick": 1692
+      },
+      "legs_usable_share": 0.9031,
+      "legs_with_oi": 4178,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": false,
+       "E3_G2": false
+      },
+      "margin_median": 0.3277,
+      "near_ties": 2,
+      "noise": {
+       "draws": 336,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 0.9911,
+       "runs_not_near_tie": 42
+      },
+      "oi_share_solved_median": 0.99,
+      "one_leg_share": 0.4235,
+      "pin_share": 1.0,
+      "runs": 44,
+      "solved": 44,
+      "strikes": 2092,
+      "vendor": {
+       "gap_strikes_median_when_different": 1.0,
+       "not_near_tie": 40,
+       "runs_with_both_pins": 44,
+       "same_share": 0.9
+      },
+      "with_pin": 44
+     },
+     "E": {
+      "G1": {
+       "exposure_removed_max": null,
+       "exposure_removed_median": null,
+       "legs": 0,
+       "legs_removed": 0,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": null,
+       "pin_removed": 0,
+       "runs": 0
+      },
+      "G2": {
+       "exposure_removed_max": null,
+       "exposure_removed_median": null,
+       "legs": 0,
+       "legs_removed": 0,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": null,
+       "pin_removed": 0,
+       "runs": 0
+      },
+      "both_legs_share": null,
+      "legs_by_arm": {},
+      "legs_usable_share": null,
+      "legs_with_oi": 0,
+      "lines": {
+       "E1": null,
+       "E2": null,
+       "E3_G1": null,
+       "E3_G2": null
+      },
+      "margin_median": null,
+      "near_ties": 0,
+      "noise": {
+       "draws": 0,
+       "near_tie_runs_pin_unchanged_share": null,
+       "pin_unchanged_share": null,
+       "runs_not_near_tie": 0
+      },
+      "oi_share_solved_median": null,
+      "one_leg_share": null,
+      "pin_share": null,
+      "runs": 0,
+      "solved": 0,
+      "strikes": 0,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 0,
+       "runs_with_both_pins": 0,
+       "same_share": null
+      },
+      "with_pin": 0
+     }
+    },
+    "expiry_days": 9
+   },
+   "ocs": {
+    "control": {
+     "A": {
+      "G1": {
+       "exposure_removed_max": 0.005,
+       "exposure_removed_median": 0.0,
+       "legs": 68085,
+       "legs_removed": 973,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 767
+      },
+      "G2": {
+       "exposure_removed_max": 0.0008,
+       "exposure_removed_median": 0.0,
+       "legs": 68085,
+       "legs_removed": 989,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 767
+      },
+      "both_legs_share": 0.8829,
+      "legs_by_arm": {
+       "pct": 69317,
+       "refused": 1042,
+       "tick": 974
+      },
+      "legs_usable_share": 0.9854,
+      "legs_with_oi": 71333,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true,
+       "E4": true
+      },
+      "margin_median": 0.7817,
+      "near_ties": 96,
+      "noise": {
+       "draws": 5368,
+       "near_tie_runs_pin_unchanged_share": 0.9974,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 671
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.1171,
+      "pin_share": 1.0,
+      "runs": 767,
+      "solved": 767,
+      "strikes": 36241,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 665,
+       "runs_with_both_pins": 767,
+       "same_share": 1.0
+      },
+      "with_pin": 767
+     },
+     "B": {
+      "G1": {
+       "exposure_removed_max": 0.0049,
+       "exposure_removed_median": 0.0,
+       "legs": 51654,
+       "legs_removed": 765,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 576
+      },
+      "G2": {
+       "exposure_removed_max": 0.0006,
+       "exposure_removed_median": 0.0,
+       "legs": 51654,
+       "legs_removed": 795,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 576
+      },
+      "both_legs_share": 0.8998,
+      "legs_by_arm": {
+       "pct": 52477,
+       "refused": 308,
+       "tick": 769
+      },
+      "legs_usable_share": 0.9942,
+      "legs_with_oi": 53554,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true,
+       "E4": true
+      },
+      "margin_median": 0.7728,
+      "near_ties": 46,
+      "noise": {
+       "draws": 4240,
+       "near_tie_runs_pin_unchanged_share": 0.9918,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 530
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.1002,
+      "pin_share": 1.0,
+      "runs": 576,
+      "solved": 576,
+      "strikes": 27218,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 527,
+       "runs_with_both_pins": 576,
+       "same_share": 1.0
+      },
+      "with_pin": 576
+     },
+     "C": {
+      "G1": {
+       "exposure_removed_max": 0.0075,
+       "exposure_removed_median": 0.0001,
+       "legs": 25794,
+       "legs_removed": 696,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 288
+      },
+      "G2": {
+       "exposure_removed_max": 0.001,
+       "exposure_removed_median": 0.0,
+       "legs": 25794,
+       "legs_removed": 415,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 288
+      },
+      "both_legs_share": 0.8971,
+      "legs_by_arm": {
+       "pct": 25901,
+       "refused": 190,
+       "tick": 697
+      },
+      "legs_usable_share": 0.9929,
+      "legs_with_oi": 26788,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true,
+       "E4": true
+      },
+      "margin_median": 0.7828,
+      "near_ties": 30,
+      "noise": {
+       "draws": 2064,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 258
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.1029,
+      "pin_share": 1.0,
+      "runs": 288,
+      "solved": 288,
+      "strikes": 13617,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 258,
+       "runs_with_both_pins": 288,
+       "same_share": 1.0
+      },
+      "with_pin": 288
+     },
+     "D": {
+      "G1": {
+       "exposure_removed_max": 0.0061,
+       "exposure_removed_median": 0.0006,
+       "legs": 10667,
+       "legs_removed": 394,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 120
+      },
+      "G2": {
+       "exposure_removed_max": 0.0014,
+       "exposure_removed_median": 0.0,
+       "legs": 10667,
+       "legs_removed": 209,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 120
+      },
+      "both_legs_share": 0.8817,
+      "legs_by_arm": {
+       "pct": 10680,
+       "refused": 97,
+       "tick": 395
+      },
+      "legs_usable_share": 0.9913,
+      "legs_with_oi": 11172,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true,
+       "E4": true
+      },
+      "margin_median": 0.7755,
+      "near_ties": 8,
+      "noise": {
+       "draws": 896,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 112
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.1183,
+      "pin_share": 1.0,
+      "runs": 120,
+      "solved": 120,
+      "strikes": 5674,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 112,
+       "runs_with_both_pins": 120,
+       "same_share": 1.0
+      },
+      "with_pin": 120
+     },
+     "E": {
+      "G1": {
+       "exposure_removed_max": 0.0069,
+       "exposure_removed_median": 0.0008,
+       "legs": 4271,
+       "legs_removed": 192,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 48
+      },
+      "G2": {
+       "exposure_removed_max": 0.0019,
+       "exposure_removed_median": 0.0,
+       "legs": 4271,
+       "legs_removed": 104,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 48
+      },
+      "both_legs_share": 0.8821,
+      "legs_by_arm": {
+       "pct": 4244,
+       "refused": 39,
+       "tick": 193
+      },
+      "legs_usable_share": 0.9913,
+      "legs_with_oi": 4476,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true,
+       "E4": true
+      },
+      "margin_median": 0.7926,
+      "near_ties": 1,
+      "noise": {
+       "draws": 376,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 47
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.1179,
+      "pin_share": 1.0,
+      "runs": 48,
+      "solved": 48,
+      "strikes": 2273,
+      "vendor": {
+       "gap_strikes_median_when_different": 2.0,
+       "not_near_tie": 46,
+       "runs_with_both_pins": 48,
+       "same_share": 0.9783
+      },
+      "with_pin": 48
+     }
+    },
+    "control_days": 24,
+    "expiry": {
+     "A": {
+      "G1": {
+       "exposure_removed_max": 0.0276,
+       "exposure_removed_median": 0.0126,
+       "legs": 33383,
+       "legs_removed": 8117,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 376
+      },
+      "G2": {
+       "exposure_removed_max": 0.0123,
+       "exposure_removed_median": 0.0026,
+       "legs": 33383,
+       "legs_removed": 5487,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 376
+      },
+      "both_legs_share": 0.8679,
+      "legs_by_arm": {
+       "pct": 26710,
+       "refused": 451,
+       "tick": 8121
+      },
+      "legs_usable_share": 0.9872,
+      "legs_with_oi": 35282,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true
+      },
+      "margin_median": 0.7925,
+      "near_ties": 55,
+      "noise": {
+       "draws": 2568,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 321
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.1321,
+      "pin_share": 1.0,
+      "runs": 376,
+      "solved": 376,
+      "strikes": 17874,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 319,
+       "runs_with_both_pins": 376,
+       "same_share": 1.0
+      },
+      "with_pin": 376
+     },
+     "B": {
+      "G1": {
+       "exposure_removed_max": 0.0325,
+       "exposure_removed_median": 0.017,
+       "legs": 25415,
+       "legs_removed": 8043,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 288
+      },
+      "G2": {
+       "exposure_removed_max": 0.0159,
+       "exposure_removed_median": 0.0057,
+       "legs": 25415,
+       "legs_removed": 7076,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 288
+      },
+      "both_legs_share": 0.8615,
+      "legs_by_arm": {
+       "pct": 18681,
+       "refused": 183,
+       "tick": 8052
+      },
+      "legs_usable_share": 0.9932,
+      "legs_with_oi": 26916,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true
+      },
+      "margin_median": 0.7991,
+      "near_ties": 41,
+      "noise": {
+       "draws": 1976,
+       "near_tie_runs_pin_unchanged_share": 0.997,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 247
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.1385,
+      "pin_share": 1.0,
+      "runs": 288,
+      "solved": 288,
+      "strikes": 13653,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 245,
+       "runs_with_both_pins": 288,
+       "same_share": 1.0
+      },
+      "with_pin": 288
+     },
+     "C": {
+      "G1": {
+       "exposure_removed_max": 0.0697,
+       "exposure_removed_median": 0.0251,
+       "legs": 12367,
+       "legs_removed": 5065,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 144
+      },
+      "G2": {
+       "exposure_removed_max": 0.0269,
+       "exposure_removed_median": 0.0116,
+       "legs": 12367,
+       "legs_removed": 5252,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 144
+      },
+      "both_legs_share": 0.813,
+      "legs_by_arm": {
+       "pct": 8224,
+       "refused": 110,
+       "tick": 5067
+      },
+      "legs_usable_share": 0.9918,
+      "legs_with_oi": 13401,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true
+      },
+      "margin_median": 0.7492,
+      "near_ties": 12,
+      "noise": {
+       "draws": 1056,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 132
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.1869,
+      "pin_share": 1.0,
+      "runs": 144,
+      "solved": 144,
+      "strikes": 6822,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 130,
+       "runs_with_both_pins": 144,
+       "same_share": 1.0
+      },
+      "with_pin": 144
+     },
+     "D": {
+      "G1": {
+       "exposure_removed_max": 0.1041,
+       "exposure_removed_median": 0.0451,
+       "legs": 4660,
+       "legs_removed": 2266,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 60
+      },
+      "G2": {
+       "exposure_removed_max": 0.0413,
+       "exposure_removed_median": 0.0201,
+       "legs": 4660,
+       "legs_removed": 2462,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 60
+      },
+      "both_legs_share": 0.6545,
+      "legs_by_arm": {
+       "pct": 3126,
+       "refused": 196,
+       "tick": 2268
+      },
+      "legs_usable_share": 0.9649,
+      "legs_with_oi": 5590,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true
+      },
+      "margin_median": 0.6938,
+      "near_ties": 4,
+      "noise": {
+       "draws": 448,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 56
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.329,
+      "pin_share": 1.0,
+      "runs": 60,
+      "solved": 60,
+      "strikes": 2845,
+      "vendor": {
+       "gap_strikes_median_when_different": 1.0,
+       "not_near_tie": 55,
+       "runs_with_both_pins": 60,
+       "same_share": 0.8727
+      },
+      "with_pin": 60
+     },
+     "E": {
+      "G1": {
+       "exposure_removed_max": 0.9776,
+       "exposure_removed_median": 0.3283,
+       "legs": 1342,
+       "legs_removed": 687,
+       "pin_changed": 2,
+       "pin_changed_or_removed_share": 0.087,
+       "pin_removed": 0,
+       "runs": 23
+      },
+      "G2": {
+       "exposure_removed_max": 1.0,
+       "exposure_removed_median": 0.1184,
+       "legs": 1342,
+       "legs_removed": 950,
+       "pin_changed": 11,
+       "pin_changed_or_removed_share": 0.4783,
+       "pin_removed": 0,
+       "runs": 23
+      },
+      "both_legs_share": 0.3876,
+      "legs_by_arm": {
+       "pct": 1071,
+       "refused": 466,
+       "tick": 706
+      },
+      "legs_usable_share": 0.7922,
+      "legs_with_oi": 2243,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": false,
+       "E3_G2": false
+      },
+      "margin_median": 0.2759,
+      "near_ties": 0,
+      "noise": {
+       "draws": 184,
+       "near_tie_runs_pin_unchanged_share": null,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 23
+      },
+      "oi_share_solved_median": 0.9192,
+      "one_leg_share": 0.4525,
+      "pin_share": 0.9583,
+      "runs": 24,
+      "solved": 23,
+      "strikes": 1094,
+      "vendor": {
+       "gap_strikes_median_when_different": 1.0,
+       "not_near_tie": 23,
+       "runs_with_both_pins": 23,
+       "same_share": 0.5217
+      },
+      "with_pin": 23
+     }
+    },
+    "expiry_days": 12
+   }
+  },
+  "SENSEX": {
+   "hocs": {
+    "control": {
+     "A": {
+      "G1": {
+       "exposure_removed_max": 0.0,
+       "exposure_removed_median": 0.0,
+       "legs": 51426,
+       "legs_removed": 0,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 414
+      },
+      "G2": {
+       "exposure_removed_max": 0.0001,
+       "exposure_removed_median": 0.0,
+       "legs": 51426,
+       "legs_removed": 76,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 414
+      },
+      "both_legs_share": 0.6315,
+      "legs_by_arm": {
+       "pct": 51849,
+       "refused": 5351,
+       "tick": 83
+      },
+      "legs_usable_share": 0.9066,
+      "legs_with_oi": 57283,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true,
+       "E4": true
+      },
+      "margin_median": 0.7707,
+      "near_ties": 56,
+      "noise": {
+       "draws": 2864,
+       "near_tie_runs_pin_unchanged_share": 0.9933,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 358
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.362,
+      "pin_share": 1.0,
+      "runs": 414,
+      "solved": 414,
+      "strikes": 31645,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 354,
+       "runs_with_both_pins": 414,
+       "same_share": 1.0
+      },
+      "with_pin": 414
+     },
+     "B": {
+      "G1": {
+       "exposure_removed_max": 0.0,
+       "exposure_removed_median": 0.0,
+       "legs": 37836,
+       "legs_removed": 0,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 298
+      },
+      "G2": {
+       "exposure_removed_max": 0.0,
+       "exposure_removed_median": 0.0,
+       "legs": 37836,
+       "legs_removed": 65,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 298
+      },
+      "both_legs_share": 0.6656,
+      "legs_by_arm": {
+       "pct": 38219,
+       "refused": 3146,
+       "tick": 111
+      },
+      "legs_usable_share": 0.9241,
+      "legs_with_oi": 41476,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true,
+       "E4": true
+      },
+      "margin_median": 0.771,
+      "near_ties": 55,
+      "noise": {
+       "draws": 1944,
+       "near_tie_runs_pin_unchanged_share": 0.9977,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 243
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.3294,
+      "pin_share": 1.0,
+      "runs": 298,
+      "solved": 298,
+      "strikes": 22785,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 239,
+       "runs_with_both_pins": 298,
+       "same_share": 1.0
+      },
+      "with_pin": 298
+     },
+     "C": {
+      "G1": {
+       "exposure_removed_max": 0.0001,
+       "exposure_removed_median": 0.0,
+       "legs": 21692,
+       "legs_removed": 6,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 170
+      },
+      "G2": {
+       "exposure_removed_max": 0.0,
+       "exposure_removed_median": 0.0,
+       "legs": 21692,
+       "legs_removed": 51,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 170
+      },
+      "both_legs_share": 0.6758,
+      "legs_by_arm": {
+       "pct": 21955,
+       "refused": 1634,
+       "tick": 111
+      },
+      "legs_usable_share": 0.9311,
+      "legs_with_oi": 23700,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true,
+       "E4": true
+      },
+      "margin_median": 0.7666,
+      "near_ties": 15,
+      "noise": {
+       "draws": 1240,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 155
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.3193,
+      "pin_share": 1.0,
+      "runs": 170,
+      "solved": 170,
+      "strikes": 12983,
+      "vendor": {
+       "gap_strikes_median_when_different": 5.0,
+       "not_near_tie": 155,
+       "runs_with_both_pins": 170,
+       "same_share": 0.9935
+      },
+      "with_pin": 170
+     },
+     "D": {
+      "G1": {
+       "exposure_removed_max": 0.0003,
+       "exposure_removed_median": 0.0,
+       "legs": 9451,
+       "legs_removed": 18,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 74
+      },
+      "G2": {
+       "exposure_removed_max": 0.0001,
+       "exposure_removed_median": 0.0,
+       "legs": 9451,
+       "legs_removed": 22,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 74
+      },
+      "both_legs_share": 0.6767,
+      "legs_by_arm": {
+       "pct": 9550,
+       "refused": 673,
+       "tick": 65
+      },
+      "legs_usable_share": 0.9346,
+      "legs_with_oi": 10288,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true,
+       "E4": true
+      },
+      "margin_median": 0.7757,
+      "near_ties": 5,
+      "noise": {
+       "draws": 552,
+       "near_tie_runs_pin_unchanged_share": 0.95,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 69
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.3192,
+      "pin_share": 1.0,
+      "runs": 74,
+      "solved": 74,
+      "strikes": 5651,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 69,
+       "runs_with_both_pins": 74,
+       "same_share": 1.0
+      },
+      "with_pin": 74
+     },
+     "E": {
+      "G1": {
+       "exposure_removed_max": null,
+       "exposure_removed_median": null,
+       "legs": 0,
+       "legs_removed": 0,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": null,
+       "pin_removed": 0,
+       "runs": 0
+      },
+      "G2": {
+       "exposure_removed_max": null,
+       "exposure_removed_median": null,
+       "legs": 0,
+       "legs_removed": 0,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": null,
+       "pin_removed": 0,
+       "runs": 0
+      },
+      "both_legs_share": null,
+      "legs_by_arm": {},
+      "legs_usable_share": null,
+      "legs_with_oi": 0,
+      "lines": {
+       "E1": null,
+       "E2": null,
+       "E3_G1": null,
+       "E3_G2": null,
+       "E4": null
+      },
+      "margin_median": null,
+      "near_ties": 0,
+      "noise": {
+       "draws": 0,
+       "near_tie_runs_pin_unchanged_share": null,
+       "pin_unchanged_share": null,
+       "runs_not_near_tie": 0
+      },
+      "oi_share_solved_median": null,
+      "one_leg_share": null,
+      "pin_share": null,
+      "runs": 0,
+      "solved": 0,
+      "strikes": 0,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 0,
+       "runs_with_both_pins": 0,
+       "same_share": null
+      },
+      "with_pin": 0
+     }
+    },
+    "control_days": 15,
+    "expiry": {
+     "A": {
+      "G1": {
+       "exposure_removed_max": 0.0024,
+       "exposure_removed_median": 0.0,
+       "legs": 29510,
+       "legs_removed": 948,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 240
+      },
+      "G2": {
+       "exposure_removed_max": 0.0003,
+       "exposure_removed_median": 0.0,
+       "legs": 29510,
+       "legs_removed": 315,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 240
+      },
+      "both_legs_share": 0.6168,
+      "legs_by_arm": {
+       "pct": 29878,
+       "refused": 2860,
+       "tick": 1114
+      },
+      "legs_usable_share": 0.9155,
+      "legs_with_oi": 33852,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true
+      },
+      "margin_median": 0.762,
+      "near_ties": 16,
+      "noise": {
+       "draws": 1792,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 224
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.3832,
+      "pin_share": 1.0,
+      "runs": 240,
+      "solved": 240,
+      "strikes": 18256,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 221,
+       "runs_with_both_pins": 240,
+       "same_share": 1.0
+      },
+      "with_pin": 240
+     },
+     "B": {
+      "G1": {
+       "exposure_removed_max": 0.0096,
+       "exposure_removed_median": 0.0003,
+       "legs": 22287,
+       "legs_removed": 2666,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 180
+      },
+      "G2": {
+       "exposure_removed_max": 0.0035,
+       "exposure_removed_median": 0.0,
+       "legs": 22287,
+       "legs_removed": 1581,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 180
+      },
+      "both_legs_share": 0.6272,
+      "legs_by_arm": {
+       "pct": 20856,
+       "refused": 2063,
+       "tick": 2796
+      },
+      "legs_usable_share": 0.9198,
+      "legs_with_oi": 25715,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true
+      },
+      "margin_median": 0.8035,
+      "near_ties": 23,
+      "noise": {
+       "draws": 1256,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 157
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.3728,
+      "pin_share": 1.0,
+      "runs": 180,
+      "solved": 180,
+      "strikes": 13697,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 152,
+       "runs_with_both_pins": 180,
+       "same_share": 1.0
+      },
+      "with_pin": 180
+     },
+     "C": {
+      "G1": {
+       "exposure_removed_max": 0.025,
+       "exposure_removed_median": 0.0057,
+       "legs": 11446,
+       "legs_removed": 3577,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 95
+      },
+      "G2": {
+       "exposure_removed_max": 0.0109,
+       "exposure_removed_median": 0.0011,
+       "legs": 11446,
+       "legs_removed": 2742,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 95
+      },
+      "both_legs_share": 0.5859,
+      "legs_by_arm": {
+       "pct": 8937,
+       "refused": 1088,
+       "tick": 3663
+      },
+      "legs_usable_share": 0.9205,
+      "legs_with_oi": 13688,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true
+      },
+      "margin_median": 0.7563,
+      "near_ties": 12,
+      "noise": {
+       "draws": 664,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 83
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.4117,
+      "pin_share": 1.0,
+      "runs": 95,
+      "solved": 95,
+      "strikes": 7228,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 83,
+       "runs_with_both_pins": 95,
+       "same_share": 1.0
+      },
+      "with_pin": 95
+     },
+     "D": {
+      "G1": {
+       "exposure_removed_max": 0.7752,
+       "exposure_removed_median": 0.0764,
+       "legs": 3863,
+       "legs_removed": 2206,
+       "pin_changed": 1,
+       "pin_changed_or_removed_share": 0.0256,
+       "pin_removed": 0,
+       "runs": 39
+      },
+      "G2": {
+       "exposure_removed_max": 0.9998,
+       "exposure_removed_median": 0.0337,
+       "legs": 3863,
+       "legs_removed": 2414,
+       "pin_changed": 3,
+       "pin_changed_or_removed_share": 0.0769,
+       "pin_removed": 0,
+       "runs": 39
+      },
+      "both_legs_share": 0.4319,
+      "legs_by_arm": {
+       "pct": 2448,
+       "refused": 960,
+       "tick": 2207
+      },
+      "legs_usable_share": 0.829,
+      "legs_with_oi": 5615,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": false
+      },
+      "margin_median": 0.469,
+      "near_ties": 3,
+      "noise": {
+       "draws": 288,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 36
+      },
+      "oi_share_solved_median": 0.9793,
+      "one_leg_share": 0.4377,
+      "pin_share": 1.0,
+      "runs": 39,
+      "solved": 39,
+      "strikes": 2968,
+      "vendor": {
+       "gap_strikes_median_when_different": 1.0,
+       "not_near_tie": 34,
+       "runs_with_both_pins": 39,
+       "same_share": 0.6471
+      },
+      "with_pin": 39
+     },
+     "E": {
+      "G1": {
+       "exposure_removed_max": null,
+       "exposure_removed_median": null,
+       "legs": 0,
+       "legs_removed": 0,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": null,
+       "pin_removed": 0,
+       "runs": 0
+      },
+      "G2": {
+       "exposure_removed_max": null,
+       "exposure_removed_median": null,
+       "legs": 0,
+       "legs_removed": 0,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": null,
+       "pin_removed": 0,
+       "runs": 0
+      },
+      "both_legs_share": null,
+      "legs_by_arm": {},
+      "legs_usable_share": null,
+      "legs_with_oi": 0,
+      "lines": {
+       "E1": null,
+       "E2": null,
+       "E3_G1": null,
+       "E3_G2": null
+      },
+      "margin_median": null,
+      "near_ties": 0,
+      "noise": {
+       "draws": 0,
+       "near_tie_runs_pin_unchanged_share": null,
+       "pin_unchanged_share": null,
+       "runs_not_near_tie": 0
+      },
+      "oi_share_solved_median": null,
+      "one_leg_share": null,
+      "pin_share": null,
+      "runs": 0,
+      "solved": 0,
+      "strikes": 0,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 0,
+       "runs_with_both_pins": 0,
+       "same_share": null
+      },
+      "with_pin": 0
+     }
+    },
+    "expiry_days": 8
+   },
+   "ocs": {
+    "control": {
+     "A": {
+      "G1": {
+       "exposure_removed_max": 0.0,
+       "exposure_removed_median": 0.0,
+       "legs": 89770,
+       "legs_removed": 0,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 727
+      },
+      "G2": {
+       "exposure_removed_max": 0.0001,
+       "exposure_removed_median": 0.0,
+       "legs": 89770,
+       "legs_removed": 169,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 727
+      },
+      "both_legs_share": 0.6135,
+      "legs_by_arm": {
+       "pct": 90959,
+       "refused": 8593,
+       "tick": 174
+      },
+      "legs_usable_share": 0.9138,
+      "legs_with_oi": 99726,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true,
+       "E4": true
+      },
+      "margin_median": 0.7895,
+      "near_ties": 94,
+      "noise": {
+       "draws": 5064,
+       "near_tie_runs_pin_unchanged_share": 0.9987,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 633
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.3859,
+      "pin_share": 1.0,
+      "runs": 727,
+      "solved": 727,
+      "strikes": 55762,
+      "vendor": {
+       "gap_strikes_median_when_different": 5.0,
+       "not_near_tie": 624,
+       "runs_with_both_pins": 727,
+       "same_share": 0.9984
+      },
+      "with_pin": 727
+     },
+     "B": {
+      "G1": {
+       "exposure_removed_max": 0.0002,
+       "exposure_removed_median": 0.0,
+       "legs": 69355,
+       "legs_removed": 2,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 552
+      },
+      "G2": {
+       "exposure_removed_max": 0.0001,
+       "exposure_removed_median": 0.0,
+       "legs": 69355,
+       "legs_removed": 162,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 552
+      },
+      "both_legs_share": 0.6425,
+      "legs_by_arm": {
+       "pct": 70648,
+       "refused": 5229,
+       "tick": 257
+      },
+      "legs_usable_share": 0.9313,
+      "legs_with_oi": 76134,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true,
+       "E4": true
+      },
+      "margin_median": 0.7902,
+      "near_ties": 64,
+      "noise": {
+       "draws": 3904,
+       "near_tie_runs_pin_unchanged_share": 0.9902,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 488
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.3567,
+      "pin_share": 1.0,
+      "runs": 552,
+      "solved": 552,
+      "strikes": 42294,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 486,
+       "runs_with_both_pins": 552,
+       "same_share": 1.0
+      },
+      "with_pin": 552
+     },
+     "C": {
+      "G1": {
+       "exposure_removed_max": 0.0,
+       "exposure_removed_median": 0.0,
+       "legs": 34625,
+       "legs_removed": 0,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 276
+      },
+      "G2": {
+       "exposure_removed_max": 0.0001,
+       "exposure_removed_median": 0.0,
+       "legs": 34625,
+       "legs_removed": 108,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 276
+      },
+      "both_legs_share": 0.6428,
+      "legs_by_arm": {
+       "pct": 35347,
+       "refused": 2606,
+       "tick": 139
+      },
+      "legs_usable_share": 0.9316,
+      "legs_with_oi": 38092,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true,
+       "E4": true
+      },
+      "margin_median": 0.7679,
+      "near_ties": 23,
+      "noise": {
+       "draws": 2024,
+       "near_tie_runs_pin_unchanged_share": 0.9891,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 253
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.3545,
+      "pin_share": 1.0,
+      "runs": 276,
+      "solved": 276,
+      "strikes": 21130,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 251,
+       "runs_with_both_pins": 276,
+       "same_share": 1.0
+      },
+      "with_pin": 276
+     },
+     "D": {
+      "G1": {
+       "exposure_removed_max": 0.0,
+       "exposure_removed_median": 0.0,
+       "legs": 14488,
+       "legs_removed": 0,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 115
+      },
+      "G2": {
+       "exposure_removed_max": 0.0,
+       "exposure_removed_median": 0.0,
+       "legs": 14488,
+       "legs_removed": 48,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 115
+      },
+      "both_legs_share": 0.6473,
+      "legs_by_arm": {
+       "pct": 14759,
+       "refused": 1067,
+       "tick": 85
+      },
+      "legs_usable_share": 0.9329,
+      "legs_with_oi": 15911,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true,
+       "E4": true
+      },
+      "margin_median": 0.7864,
+      "near_ties": 11,
+      "noise": {
+       "draws": 832,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 104
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.3522,
+      "pin_share": 1.0,
+      "runs": 115,
+      "solved": 115,
+      "strikes": 8804,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 104,
+       "runs_with_both_pins": 115,
+       "same_share": 1.0
+      },
+      "with_pin": 115
+     },
+     "E": {
+      "G1": {
+       "exposure_removed_max": 0.0001,
+       "exposure_removed_median": 0.0,
+       "legs": 5818,
+       "legs_removed": 6,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 46
+      },
+      "G2": {
+       "exposure_removed_max": 0.0,
+       "exposure_removed_median": 0.0,
+       "legs": 5818,
+       "legs_removed": 19,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 46
+      },
+      "both_legs_share": 0.6544,
+      "legs_by_arm": {
+       "pct": 5910,
+       "refused": 404,
+       "tick": 46
+      },
+      "legs_usable_share": 0.9365,
+      "legs_with_oi": 6360,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true,
+       "E4": true
+      },
+      "margin_median": 0.7891,
+      "near_ties": 5,
+      "noise": {
+       "draws": 328,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 41
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.3453,
+      "pin_share": 1.0,
+      "runs": 46,
+      "solved": 46,
+      "strikes": 3519,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 41,
+       "runs_with_both_pins": 46,
+       "same_share": 1.0
+      },
+      "with_pin": 46
+     }
+    },
+    "control_days": 23,
+    "expiry": {
+     "A": {
+      "G1": {
+       "exposure_removed_max": 0.0036,
+       "exposure_removed_median": 0.0003,
+       "legs": 48157,
+       "legs_removed": 2648,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 384
+      },
+      "G2": {
+       "exposure_removed_max": 0.0006,
+       "exposure_removed_median": 0.0,
+       "legs": 48157,
+       "legs_removed": 597,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 384
+      },
+      "both_legs_share": 0.639,
+      "legs_by_arm": {
+       "pct": 47128,
+       "refused": 3629,
+       "tick": 2911
+      },
+      "legs_usable_share": 0.9324,
+      "legs_with_oi": 53668,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true
+      },
+      "margin_median": 0.8711,
+      "near_ties": 99,
+      "noise": {
+       "draws": 2280,
+       "near_tie_runs_pin_unchanged_share": 0.9937,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 285
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.361,
+      "pin_share": 1.0,
+      "runs": 384,
+      "solved": 384,
+      "strikes": 29443,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 282,
+       "runs_with_both_pins": 384,
+       "same_share": 1.0
+      },
+      "with_pin": 384
+     },
+     "B": {
+      "G1": {
+       "exposure_removed_max": 0.0085,
+       "exposure_removed_median": 0.0005,
+       "legs": 36295,
+       "legs_removed": 3744,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 288
+      },
+      "G2": {
+       "exposure_removed_max": 0.0019,
+       "exposure_removed_median": 0.0,
+       "legs": 36295,
+       "legs_removed": 1402,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 288
+      },
+      "both_legs_share": 0.6463,
+      "legs_by_arm": {
+       "pct": 33904,
+       "refused": 2203,
+       "tick": 4139
+      },
+      "legs_usable_share": 0.9453,
+      "legs_with_oi": 40246,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true
+      },
+      "margin_median": 0.8599,
+      "near_ties": 51,
+      "noise": {
+       "draws": 1896,
+       "near_tie_runs_pin_unchanged_share": 0.9681,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 237
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.353,
+      "pin_share": 1.0,
+      "runs": 288,
+      "solved": 288,
+      "strikes": 22086,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 235,
+       "runs_with_both_pins": 288,
+       "same_share": 1.0
+      },
+      "with_pin": 288
+     },
+     "C": {
+      "G1": {
+       "exposure_removed_max": 0.0195,
+       "exposure_removed_median": 0.0029,
+       "legs": 17741,
+       "legs_removed": 4202,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 144
+      },
+      "G2": {
+       "exposure_removed_max": 0.0068,
+       "exposure_removed_median": 0.0009,
+       "legs": 17741,
+       "legs_removed": 3046,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 144
+      },
+      "both_legs_share": 0.6083,
+      "legs_by_arm": {
+       "pct": 14616,
+       "refused": 983,
+       "tick": 4464
+      },
+      "legs_usable_share": 0.951,
+      "legs_with_oi": 20063,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true
+      },
+      "margin_median": 0.8615,
+      "near_ties": 22,
+      "noise": {
+       "draws": 976,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 122
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.3909,
+      "pin_share": 1.0,
+      "runs": 144,
+      "solved": 144,
+      "strikes": 11043,
+      "vendor": {
+       "gap_strikes_median_when_different": null,
+       "not_near_tie": 119,
+       "runs_with_both_pins": 144,
+       "same_share": 1.0
+      },
+      "with_pin": 144
+     },
+     "D": {
+      "G1": {
+       "exposure_removed_max": 0.0356,
+       "exposure_removed_median": 0.0065,
+       "legs": 6985,
+       "legs_removed": 2800,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 60
+      },
+      "G2": {
+       "exposure_removed_max": 0.0197,
+       "exposure_removed_median": 0.003,
+       "legs": 6985,
+       "legs_removed": 2507,
+       "pin_changed": 0,
+       "pin_changed_or_removed_share": 0.0,
+       "pin_removed": 0,
+       "runs": 60
+      },
+      "both_legs_share": 0.5288,
+      "legs_by_arm": {
+       "pct": 5002,
+       "refused": 509,
+       "tick": 2837
+      },
+      "legs_usable_share": 0.939,
+      "legs_with_oi": 8348,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": true,
+       "E3_G2": true
+      },
+      "margin_median": 0.8557,
+      "near_ties": 12,
+      "noise": {
+       "draws": 384,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 1.0,
+       "runs_not_near_tie": 48
+      },
+      "oi_share_solved_median": 1.0,
+      "one_leg_share": 0.4593,
+      "pin_share": 1.0,
+      "runs": 60,
+      "solved": 60,
+      "strikes": 4607,
+      "vendor": {
+       "gap_strikes_median_when_different": 1.5,
+       "not_near_tie": 46,
+       "runs_with_both_pins": 60,
+       "same_share": 0.9565
+      },
+      "with_pin": 60
+     },
+     "E": {
+      "G1": {
+       "exposure_removed_max": 0.9987,
+       "exposure_removed_median": 0.0845,
+       "legs": 2179,
+       "legs_removed": 1319,
+       "pin_changed": 4,
+       "pin_changed_or_removed_share": 0.1667,
+       "pin_removed": 0,
+       "runs": 24
+      },
+      "G2": {
+       "exposure_removed_max": 0.9999,
+       "exposure_removed_median": 0.083,
+       "legs": 2179,
+       "legs_removed": 1391,
+       "pin_changed": 9,
+       "pin_changed_or_removed_share": 0.375,
+       "pin_removed": 0,
+       "runs": 24
+      },
+      "both_legs_share": 0.3415,
+      "legs_by_arm": {
+       "pct": 1427,
+       "refused": 594,
+       "tick": 1327
+      },
+      "legs_usable_share": 0.8226,
+      "legs_with_oi": 3348,
+      "lines": {
+       "E1": true,
+       "E2": true,
+       "E3_G1": false,
+       "E3_G2": false
+      },
+      "margin_median": 0.6952,
+      "near_ties": 2,
+      "noise": {
+       "draws": 176,
+       "near_tie_runs_pin_unchanged_share": 1.0,
+       "pin_unchanged_share": 0.9773,
+       "runs_not_near_tie": 22
+      },
+      "oi_share_solved_median": 0.9675,
+      "one_leg_share": 0.5,
+      "pin_share": 1.0,
+      "runs": 24,
+      "solved": 24,
+      "strikes": 1842,
+      "vendor": {
+       "gap_strikes_median_when_different": 1.0,
+       "not_near_tie": 22,
+       "runs_with_both_pins": 24,
+       "same_share": 0.5909
+      },
+      "with_pin": 24
+     }
+    },
+    "expiry_days": 12
+   }
+  }
+ },
+ "lines": {
+  "E1": 0.95,
+  "E2": 0.9,
+  "E3": 0.05,
+  "E4": 0.9,
+  "E5_R2": 0.1,
+  "E5_pin": 0.9
+ },
+ "ndraw": 8,
+ "sources": {
+  "NIFTY": {
+   "bars_vs_snapshot_mid": {
+    "bands": {
+     "A": {
+      "E5": true,
+      "R2_median": 0.0101,
+      "R2_n": 35,
+      "paired_runs": 35,
+      "pin_n_not_near_tie": 24,
+      "pin_same_share": 1.0
+     },
+     "B": {
+      "E5": true,
+      "R2_median": 0.009,
+      "R2_n": 24,
+      "paired_runs": 24,
+      "pin_n_not_near_tie": 24,
+      "pin_same_share": 1.0
+     },
+     "C": {
+      "E5": true,
+      "R2_median": 0.0113,
+      "R2_n": 7,
+      "paired_runs": 7,
+      "pin_n_not_near_tie": 7,
+      "pin_same_share": 1.0
+     },
+     "D": {
+      "E5": true,
+      "R2_median": 0.0093,
+      "R2_n": 3,
+      "paired_runs": 3,
+      "pin_n_not_near_tie": 2,
+      "pin_same_share": 1.0
+     },
+     "E": {
+      "E5": null,
+      "R2_median": null,
+      "R2_n": 0,
+      "paired_runs": 0,
+      "pin_n_not_near_tie": 0,
+      "pin_same_share": null
+     }
+    },
+    "days": [
+     "2026-03-24",
+     "2026-03-23"
+    ]
+   },
+   "fyers_vs_snapshot_mid": {
+    "bands": {
+     "A": {
+      "E5": true,
+      "R2_median": 0.0205,
+      "R2_n": 125,
+      "paired_runs": 125,
+      "pin_n_not_near_tie": 111,
+      "pin_same_share": 1.0
+     },
+     "B": {
+      "E5": true,
+      "R2_median": 0.0169,
+      "R2_n": 95,
+      "paired_runs": 95,
+      "pin_n_not_near_tie": 84,
+      "pin_same_share": 0.9881
+     },
+     "C": {
+      "E5": true,
+      "R2_median": 0.0164,
+      "R2_n": 48,
+      "paired_runs": 48,
+      "pin_n_not_near_tie": 46,
+      "pin_same_share": 0.9783
+     },
+     "D": {
+      "E5": true,
+      "R2_median": 0.0301,
+      "R2_n": 16,
+      "paired_runs": 20,
+      "pin_n_not_near_tie": 16,
+      "pin_same_share": 0.9375
+     },
+     "E": {
+      "E5": true,
+      "R2_median": 0.019,
+      "R2_n": 2,
+      "paired_runs": 2,
+      "pin_n_not_near_tie": 2,
+      "pin_same_share": 1.0
+     }
+    },
+    "days": [
+     "2026-06-01",
+     "2026-06-02",
+     "2026-08-26",
+     "2026-08-28"
+    ]
+   }
+  },
+  "SENSEX": {
+   "bars_vs_snapshot_mid": {
+    "bands": {
+     "A": {
+      "E5": true,
+      "R2_median": 0.0081,
+      "R2_n": 67,
+      "paired_runs": 67,
+      "pin_n_not_near_tie": 36,
+      "pin_same_share": 1.0
+     },
+     "B": {
+      "E5": true,
+      "R2_median": 0.0083,
+      "R2_n": 47,
+      "paired_runs": 47,
+      "pin_n_not_near_tie": 37,
+      "pin_same_share": 1.0
+     },
+     "C": {
+      "E5": true,
+      "R2_median": 0.0165,
+      "R2_n": 19,
+      "paired_runs": 19,
+      "pin_n_not_near_tie": 17,
+      "pin_same_share": 1.0
+     },
+     "D": {
+      "E5": true,
+      "R2_median": 0.0809,
+      "R2_n": 5,
+      "paired_runs": 7,
+      "pin_n_not_near_tie": 7,
+      "pin_same_share": 1.0
+     },
+     "E": {
+      "E5": null,
+      "R2_median": null,
+      "R2_n": 0,
+      "paired_runs": 0,
+      "pin_n_not_near_tie": 0,
+      "pin_same_share": null
+     }
+    },
+    "days": [
+     "2026-03-25",
+     "2026-03-23",
+     "2026-03-24"
+    ]
+   },
+   "fyers_vs_snapshot_mid": {
+    "bands": {
+     "A": {
+      "E5": true,
+      "R2_median": 0.0118,
+      "R2_n": 126,
+      "paired_runs": 126,
+      "pin_n_not_near_tie": 117,
+      "pin_same_share": 1.0
+     },
+     "B": {
+      "E5": true,
+      "R2_median": 0.0107,
+      "R2_n": 96,
+      "paired_runs": 96,
+      "pin_n_not_near_tie": 91,
+      "pin_same_share": 1.0
+     },
+     "C": {
+      "E5": true,
+      "R2_median": 0.0116,
+      "R2_n": 48,
+      "paired_runs": 48,
+      "pin_n_not_near_tie": 41,
+      "pin_same_share": 1.0
+     },
+     "D": {
+      "E5": true,
+      "R2_median": 0.0201,
+      "R2_n": 20,
+      "paired_runs": 20,
+      "pin_n_not_near_tie": 19,
+      "pin_same_share": 1.0
+     },
+     "E": {
+      "E5": true,
+      "R2_median": 0.0267,
+      "R2_n": 2,
+      "paired_runs": 2,
+      "pin_n_not_near_tie": 2,
+      "pin_same_share": 1.0
+     }
+    },
+    "days": [
+     "2026-06-01",
+     "2026-06-02",
+     "2026-08-26",
+     "2026-08-28"
+    ]
+   }
+  }
+ }
+}

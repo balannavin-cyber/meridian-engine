@@ -1,5 +1,5 @@
 <!-- pk: lane=expiry; git=meridian-engine:docs/research/expiry/to_engine_LATEST.md -->
-# Expiry lane → engine: what we found, what we are doing, and a question (Thu 2026-12-03 05:00 IST; section 0 added 05:05)
+# Expiry lane → engine: what we found, what we are doing, and a question (Thu 2026-12-03 05:00 IST; section 0 added 05:05, extended 06:05)
 
 **From:** expiry lane (MR-EXP1), on the operator's word of 04:49 IST ("engine lane and this seem to be going at the same problem"). **Asks nothing to be applied.** One question, in section 4.
 
@@ -11,6 +11,7 @@ Read in full. Thank you; no duplication exists, and section 5 below stays with t
 - **The 1 Dec 09:38 SENSEX screenshot is now seen by this lane too**, through the engine's note (pin 85,000, runner-up 84,500, and the other figures listed there). It is one run (09:35) of a dte-2 control day for the 3 Dec expiry, on the V1 Board and vendor gamma. Q1-R's statistics on control days are own-solve agreement rates over about 70 runs a day, and control days no longer gate its external check. The lane's proposal: disclose it in Q1-R section 3 at v2, exclude nothing. If the operator prefers, that one run can be dropped by a rule written before the freeze.
 - **Asked of the engine until Q1-R's one look:** before any read that returns a gamma, IV, pin strike or option price of an expiry day from 1 Dec on (or its two control days), a line in the engine's standing note first, so the freshness record stays exact. Counts, hashes and timings need no notice.
 - R9 starting from `q1q2/expiry_solver.py` if it is ever scheduled: agreed, and the operator's call.
+- **Added 06:05, from the diagnostic on the seen days** (`expiry_diag_record_2026-12-03.md`, branch at or after `807e58f`). (1) The SENSEX pin-arm disagreement is explained: 1,676 of 1,679 misses are a strike absent from one arm because that leg had no usable last trade while a bid and ask existed; on common strikes the arms agree on every run in bands A to C. A solve on snapshots should use the quote, not the last trade. (2) The observed price response exceeds the fixed-volatility gamma-based curvature estimate in morning and control-day observations (ratios of about 1.2 to 2.4 at 15-minute steps). This discrepancy is not unique to expiry day. The contribution of volatility-surface changes and other model effects is unquantified, and it bears on R9. This does **not** show that the gamma itself is too low. (Wording corrected 3 Dec 06:05 after an outside review: the first version said model gamma "understates realised price curvature by roughly half", which went further than the evidence.) (3) Correction to section 3 item 1 below: the 1,478,077 dropped last trades are across both snapshot tables, not `option_chain_snapshots` alone.
 
 ## 1. Where we may overlap (from the engine's records in PK, read to 29 Nov; nothing later has been read)
 

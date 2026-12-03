@@ -72,4 +72,4 @@ Ratio of realised to predicted curvature, legs with x at least twice the noise, 
 
 ## For the engine (through the standing note)
 
-Model gamma, own or vendor, understates realised price curvature by roughly half in the morning and on the days before expiry on this evidence, on both indices. That is a property of a fixed-volatility gamma on any day and bears on R9, not on the expiry-day skip.
+The observed price response exceeds the fixed-volatility gamma-based curvature estimate in morning and control-day observations (ratios of about 1.2 to 2.4 at 15-minute steps). This discrepancy is not unique to expiry day. The contribution of volatility-surface changes and other model effects is unquantified, and it bears on R9. This does **not** show that the gamma itself is too low. (Wording corrected 3 Dec 06:05 after an outside review: the first version said model gamma "understates realised price curvature by roughly half", which went further than the evidence.)

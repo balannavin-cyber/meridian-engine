@@ -1,0 +1,2013 @@
+{
+ "b1 NIFTY": {
+  "control": {
+   "A": {
+    "A1": [
+     0.7891,
+     441
+    ],
+    "A1_days_hold": [
+     2,
+     18
+    ],
+    "A1c": [
+     1.0,
+     464
+    ],
+    "A1c_days_hold": [
+     18,
+     18
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     464
+    ],
+    "A1u_days_hold": [
+     18,
+     18
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 54,
+     "put:no_price_quote_present": 54
+    },
+    "days": 18,
+    "miss_class": {
+     "absent": 93
+    },
+    "miss_dist_pct_median": 0.419,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 48,
+     "put_arm": 45
+    },
+    "misses": 93,
+    "near_tie_runs": 69,
+    "rule_pin_legs": {
+     "both": 395,
+     "call_only": 60,
+     "put_only": 55
+    },
+    "runs": 510,
+    "strikes_median": {
+     "n_call": 32.0,
+     "n_common": 17.0,
+     "n_put": 32.0
+    }
+   },
+   "B": {
+    "A1": [
+     0.8193,
+     249
+    ],
+    "A1_days_hold": [
+     4,
+     14
+    ],
+    "A1c": [
+     1.0,
+     280
+    ],
+    "A1c_days_hold": [
+     15,
+     15
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     280
+    ],
+    "A1u_days_hold": [
+     15,
+     15
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 21,
+     "put:no_price_quote_present": 29
+    },
+    "days": 17,
+    "miss_class": {
+     "absent": 45
+    },
+    "miss_dist_pct_median": 0.42,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 25,
+     "put_arm": 20
+    },
+    "misses": 45,
+    "near_tie_runs": 79,
+    "rule_pin_legs": {
+     "both": 259,
+     "call_only": 41,
+     "put_only": 28
+    },
+    "runs": 328,
+    "strikes_median": {
+     "n_call": 32.0,
+     "n_common": 17.0,
+     "n_put": 32.0
+    }
+   },
+   "C": {
+    "A1": [
+     0.8049,
+     164
+    ],
+    "A1_days_hold": [
+     6,
+     17
+    ],
+    "A1c": [
+     1.0,
+     172
+    ],
+    "A1c_days_hold": [
+     17,
+     17
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     172
+    ],
+    "A1u_days_hold": [
+     17,
+     17
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 14,
+     "put:no_price_quote_present": 24
+    },
+    "days": 17,
+    "miss_class": {
+     "absent": 32
+    },
+    "miss_dist_pct_median": 0.421,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 21,
+     "put_arm": 11
+    },
+    "misses": 32,
+    "near_tie_runs": 17,
+    "rule_pin_legs": {
+     "both": 141,
+     "call_only": 23,
+     "put_only": 17
+    },
+    "runs": 181,
+    "strikes_median": {
+     "n_call": 32,
+     "n_common": 17,
+     "n_put": 31
+    }
+   },
+   "D": {
+    "A1": [
+     0.7759,
+     58
+    ],
+    "A1_days_hold": [
+     0,
+     0
+    ],
+    "A1c": [
+     1.0,
+     59
+    ],
+    "A1c_days_hold": [
+     0,
+     0
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     59
+    ],
+    "A1u_days_hold": [
+     0,
+     0
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 4,
+     "put:no_price_quote_present": 11
+    },
+    "days": 17,
+    "miss_class": {
+     "absent": 13
+    },
+    "miss_dist_pct_median": 0.423,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 11,
+     "put_arm": 2
+    },
+    "misses": 13,
+    "near_tie_runs": 20,
+    "rule_pin_legs": {
+     "both": 62,
+     "call_only": 13,
+     "put_only": 3
+    },
+    "runs": 78,
+    "strikes_median": {
+     "n_call": 33.0,
+     "n_common": 18.0,
+     "n_put": 33.0
+    }
+   }
+  },
+  "expiry": {
+   "A": {
+    "A1": [
+     0.899,
+     208
+    ],
+    "A1_days_hold": [
+     5,
+     9
+    ],
+    "A1c": [
+     1.0,
+     218
+    ],
+    "A1c_days_hold": [
+     9,
+     9
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     218
+    ],
+    "A1u_days_hold": [
+     9,
+     9
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 15,
+     "put:no_price_quote_present": 7
+    },
+    "days": 9,
+    "miss_class": {
+     "absent": 21
+    },
+    "miss_dist_pct_median": 0.215,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 6,
+     "put_arm": 15
+    },
+    "misses": 21,
+    "near_tie_runs": 38,
+    "rule_pin_legs": {
+     "both": 211,
+     "call_only": 12,
+     "put_only": 23
+    },
+    "runs": 246,
+    "strikes_median": {
+     "n_call": 32.0,
+     "n_common": 17.0,
+     "n_put": 32.0
+    }
+   },
+   "B": {
+    "A1": [
+     0.9383,
+     162
+    ],
+    "A1_days_hold": [
+     7,
+     9
+    ],
+    "A1c": [
+     1.0,
+     166
+    ],
+    "A1c_days_hold": [
+     9,
+     9
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     166
+    ],
+    "A1u_days_hold": [
+     9,
+     9
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 7,
+     "put:no_price_quote_present": 4
+    },
+    "days": 9,
+    "miss_class": {
+     "absent": 10
+    },
+    "miss_dist_pct_median": 0.21,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 3,
+     "put_arm": 7
+    },
+    "misses": 10,
+    "near_tie_runs": 25,
+    "rule_pin_legs": {
+     "both": 172,
+     "call_only": 4,
+     "put_only": 11
+    },
+    "runs": 187,
+    "strikes_median": {
+     "n_call": 31,
+     "n_common": 16,
+     "n_put": 32
+    }
+   },
+   "C": {
+    "A1": [
+     0.956,
+     91
+    ],
+    "A1_days_hold": [
+     8,
+     9
+    ],
+    "A1c": [
+     1.0,
+     94
+    ],
+    "A1c_days_hold": [
+     9,
+     9
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     94
+    ],
+    "A1u_days_hold": [
+     9,
+     9
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 3,
+     "put:no_price_quote_present": 1
+    },
+    "days": 9,
+    "miss_class": {
+     "absent": 4
+    },
+    "miss_dist_pct_median": 0.209,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 1,
+     "put_arm": 3
+    },
+    "misses": 4,
+    "near_tie_runs": 11,
+    "rule_pin_legs": {
+     "both": 96,
+     "call_only": 3,
+     "put_only": 3
+    },
+    "runs": 102,
+    "strikes_median": {
+     "n_call": 29.0,
+     "n_common": 14.0,
+     "n_put": 30.0
+    }
+   },
+   "D": {
+    "A1": [
+     0.8605,
+     43
+    ],
+    "A1_days_hold": [
+     0,
+     0
+    ],
+    "A1c": [
+     0.9535,
+     43
+    ],
+    "A1c_days_hold": [
+     0,
+     0
+    ],
+    "A1c_miss_both_units": 1,
+    "A1c_miss_not_units": 1,
+    "A1u": [
+     0.9375,
+     16
+    ],
+    "A1u_days_hold": [
+     0,
+     0
+    ],
+    "absent_why": {
+     "call:at_intrinsic": 2,
+     "put:at_intrinsic": 2
+    },
+    "days": 9,
+    "miss_class": {
+     "absent": 4,
+     "both_not_units": 1,
+     "both_units": 1
+    },
+    "miss_dist_pct_median": 0.209,
+    "miss_e_median_both_present": 0.1047,
+    "miss_rule_pin_is": {
+     "call_arm": 2,
+     "put_arm": 4
+    },
+    "misses": 6,
+    "near_tie_runs": 1,
+    "rule_pin_legs": {
+     "both": 41,
+     "call_only": 1,
+     "put_only": 2
+    },
+    "runs": 44,
+    "strikes_median": {
+     "n_call": 17.0,
+     "n_common": 7.0,
+     "n_put": 19.5
+    }
+   }
+  }
+ },
+ "b1 SENSEX": {
+  "control": {
+   "A": {
+    "A1": [
+     0.5476,
+     294
+    ],
+    "A1_days_hold": [
+     0,
+     14
+    ],
+    "A1c": [
+     1.0,
+     342
+    ],
+    "A1c_days_hold": [
+     14,
+     14
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     342
+    ],
+    "A1u_days_hold": [
+     14,
+     14
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 84,
+     "put:no_price_quote_present": 90
+    },
+    "days": 15,
+    "miss_class": {
+     "absent": 133
+    },
+    "miss_dist_pct_median": 0.647,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 72,
+     "put_arm": 61
+    },
+    "misses": 133,
+    "near_tie_runs": 97,
+    "rule_pin_legs": {
+     "both": 197,
+     "call_only": 95,
+     "put_only": 99
+    },
+    "runs": 391,
+    "strikes_median": {
+     "n_call": 46,
+     "n_common": 23,
+     "n_put": 44
+    }
+   },
+   "B": {
+    "A1": [
+     0.6341,
+     205
+    ],
+    "A1_days_hold": [
+     0,
+     13
+    ],
+    "A1c": [
+     1.0,
+     245
+    ],
+    "A1c_days_hold": [
+     14,
+     14
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     245
+    ],
+    "A1u_days_hold": [
+     14,
+     14
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 51,
+     "put:no_price_quote_present": 49
+    },
+    "days": 14,
+    "miss_class": {
+     "absent": 75
+    },
+    "miss_dist_pct_median": 0.643,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 32,
+     "put_arm": 43
+    },
+    "misses": 75,
+    "near_tie_runs": 76,
+    "rule_pin_legs": {
+     "both": 163,
+     "call_only": 54,
+     "put_only": 64
+    },
+    "runs": 281,
+    "strikes_median": {
+     "n_call": 46,
+     "n_common": 23,
+     "n_put": 44
+    }
+   },
+   "C": {
+    "A1": [
+     0.5746,
+     134
+    ],
+    "A1_days_hold": [
+     0,
+     14
+    ],
+    "A1c": [
+     1.0,
+     148
+    ],
+    "A1c_days_hold": [
+     15,
+     15
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     148
+    ],
+    "A1u_days_hold": [
+     15,
+     15
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 44,
+     "put:no_price_quote_present": 40
+    },
+    "days": 15,
+    "miss_class": {
+     "absent": 57
+    },
+    "miss_dist_pct_median": 0.65,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 20,
+     "put_arm": 37
+    },
+    "misses": 57,
+    "near_tie_runs": 27,
+    "rule_pin_legs": {
+     "both": 83,
+     "call_only": 38,
+     "put_only": 40
+    },
+    "runs": 161,
+    "strikes_median": {
+     "n_call": 45,
+     "n_common": 22,
+     "n_put": 45
+    }
+   },
+   "D": {
+    "A1": [
+     0.5085,
+     59
+    ],
+    "A1_days_hold": [
+     0,
+     0
+    ],
+    "A1c": [
+     1.0,
+     60
+    ],
+    "A1c_days_hold": [
+     0,
+     0
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     60
+    ],
+    "A1u_days_hold": [
+     0,
+     0
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 21,
+     "put:no_price_quote_present": 24
+    },
+    "days": 15,
+    "miss_class": {
+     "absent": 29
+    },
+    "miss_dist_pct_median": 0.664,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 16,
+     "put_arm": 13
+    },
+    "misses": 29,
+    "near_tie_runs": 13,
+    "rule_pin_legs": {
+     "both": 33,
+     "call_only": 21,
+     "put_only": 18
+    },
+    "runs": 72,
+    "strikes_median": {
+     "n_call": 48.0,
+     "n_common": 25.0,
+     "n_put": 47.0
+    }
+   }
+  },
+  "expiry": {
+   "A": {
+    "A1": [
+     0.7282,
+     206
+    ],
+    "A1_days_hold": [
+     1,
+     8
+    ],
+    "A1c": [
+     1.0,
+     218
+    ],
+    "A1c_days_hold": [
+     8,
+     8
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     218
+    ],
+    "A1u_days_hold": [
+     8,
+     8
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 34,
+     "put:no_price_quote_present": 41
+    },
+    "days": 8,
+    "miss_class": {
+     "absent": 56
+    },
+    "miss_dist_pct_median": 0.134,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 29,
+     "put_arm": 27
+    },
+    "misses": 56,
+    "near_tie_runs": 32,
+    "rule_pin_legs": {
+     "both": 161,
+     "call_only": 38,
+     "put_only": 39
+    },
+    "runs": 238,
+    "strikes_median": {
+     "n_call": 51.5,
+     "n_common": 28.0,
+     "n_put": 48.0
+    }
+   },
+   "B": {
+    "A1": [
+     0.662,
+     142
+    ],
+    "A1_days_hold": [
+     0,
+     8
+    ],
+    "A1c": [
+     1.0,
+     163
+    ],
+    "A1c_days_hold": [
+     8,
+     8
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     163
+    ],
+    "A1u_days_hold": [
+     8,
+     8
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 34,
+     "put:no_price_quote_present": 31
+    },
+    "days": 8,
+    "miss_class": {
+     "absent": 48
+    },
+    "miss_dist_pct_median": 0.133,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 24,
+     "put_arm": 24
+    },
+    "misses": 48,
+    "near_tie_runs": 37,
+    "rule_pin_legs": {
+     "both": 107,
+     "call_only": 37,
+     "put_only": 35
+    },
+    "runs": 179,
+    "strikes_median": {
+     "n_call": 53,
+     "n_common": 26,
+     "n_put": 47
+    }
+   },
+   "C": {
+    "A1": [
+     0.7123,
+     73
+    ],
+    "A1_days_hold": [
+     0,
+     8
+    ],
+    "A1c": [
+     1.0,
+     81
+    ],
+    "A1c_days_hold": [
+     8,
+     8
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     81
+    ],
+    "A1u_days_hold": [
+     8,
+     8
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 12,
+     "put:no_price_quote_present": 12
+    },
+    "days": 8,
+    "miss_class": {
+     "absent": 21
+    },
+    "miss_dist_pct_median": 0.132,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 11,
+     "put_arm": 10
+    },
+    "misses": 21,
+    "near_tie_runs": 22,
+    "rule_pin_legs": {
+     "both": 60,
+     "call_only": 18,
+     "put_only": 17
+    },
+    "runs": 95,
+    "strikes_median": {
+     "n_call": 51,
+     "n_common": 23,
+     "n_put": 47
+    }
+   },
+   "D": {
+    "A1": [
+     0.8378,
+     37
+    ],
+    "A1_days_hold": [
+     0,
+     0
+    ],
+    "A1c": [
+     1.0,
+     38
+    ],
+    "A1c_days_hold": [
+     0,
+     0
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     29
+    ],
+    "A1u_days_hold": [
+     0,
+     0
+    ],
+    "absent_why": {
+     "call:at_intrinsic": 1,
+     "call:no_price_quote_present": 3,
+     "put:no_price_quote_present": 2
+    },
+    "days": 8,
+    "miss_class": {
+     "absent": 6
+    },
+    "miss_dist_pct_median": 0.135,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 2,
+     "put_arm": 4
+    },
+    "misses": 6,
+    "near_tie_runs": 2,
+    "rule_pin_legs": {
+     "both": 32,
+     "call_only": 3,
+     "put_only": 4
+    },
+    "runs": 39,
+    "strikes_median": {
+     "n_call": 39,
+     "n_common": 14,
+     "n_put": 35
+    }
+   }
+  }
+ },
+ "b3 NIFTY": {
+  "control": {
+   "A": {
+    "A1": [
+     0.8641,
+     640
+    ],
+    "A1_days_hold": [
+     9,
+     24
+    ],
+    "A1c": [
+     1.0,
+     672
+    ],
+    "A1c_days_hold": [
+     24,
+     24
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     672
+    ],
+    "A1u_days_hold": [
+     24,
+     24
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 51,
+     "put:no_price_quote_present": 49
+    },
+    "days": 24,
+    "miss_class": {
+     "absent": 87
+    },
+    "miss_dist_pct_median": 0.427,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 42,
+     "put_arm": 45
+    },
+    "misses": 87,
+    "near_tie_runs": 121,
+    "rule_pin_legs": {
+     "both": 632,
+     "call_only": 62,
+     "put_only": 67
+    },
+    "runs": 761,
+    "strikes_median": {
+     "n_call": 32,
+     "n_common": 16,
+     "n_put": 31
+    }
+   },
+   "B": {
+    "A1": [
+     0.8728,
+     503
+    ],
+    "A1_days_hold": [
+     12,
+     24
+    ],
+    "A1c": [
+     1.0,
+     515
+    ],
+    "A1c_days_hold": [
+     24,
+     24
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     515
+    ],
+    "A1u_days_hold": [
+     24,
+     24
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 31,
+     "put:no_price_quote_present": 40
+    },
+    "days": 24,
+    "miss_class": {
+     "absent": 64
+    },
+    "miss_dist_pct_median": 0.427,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 37,
+     "put_arm": 27
+    },
+    "misses": 64,
+    "near_tie_runs": 68,
+    "rule_pin_legs": {
+     "both": 476,
+     "call_only": 54,
+     "put_only": 41
+    },
+    "runs": 571,
+    "strikes_median": {
+     "n_call": 31,
+     "n_common": 16,
+     "n_put": 32
+    }
+   },
+   "C": {
+    "A1": [
+     0.8629,
+     248
+    ],
+    "A1_days_hold": [
+     12,
+     22
+    ],
+    "A1c": [
+     1.0,
+     254
+    ],
+    "A1c_days_hold": [
+     23,
+     23
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     254
+    ],
+    "A1u_days_hold": [
+     23,
+     23
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 20,
+     "put:no_price_quote_present": 22
+    },
+    "days": 24,
+    "miss_class": {
+     "absent": 34
+    },
+    "miss_dist_pct_median": 0.434,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 20,
+     "put_arm": 14
+    },
+    "misses": 34,
+    "near_tie_runs": 38,
+    "rule_pin_legs": {
+     "both": 241,
+     "call_only": 24,
+     "put_only": 21
+    },
+    "runs": 286,
+    "strikes_median": {
+     "n_call": 32.0,
+     "n_common": 17.0,
+     "n_put": 32.0
+    }
+   },
+   "D": {
+    "A1": [
+     0.8857,
+     105
+    ],
+    "A1_days_hold": [
+     0,
+     0
+    ],
+    "A1c": [
+     1.0,
+     108
+    ],
+    "A1c_days_hold": [
+     0,
+     0
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     108
+    ],
+    "A1u_days_hold": [
+     0,
+     0
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 6,
+     "put:no_price_quote_present": 8
+    },
+    "days": 24,
+    "miss_class": {
+     "absent": 12
+    },
+    "miss_dist_pct_median": 0.444,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 8,
+     "put_arm": 4
+    },
+    "misses": 12,
+    "near_tie_runs": 15,
+    "rule_pin_legs": {
+     "both": 100,
+     "call_only": 11,
+     "put_only": 9
+    },
+    "runs": 120,
+    "strikes_median": {
+     "n_call": 32.0,
+     "n_common": 18.0,
+     "n_put": 32.0
+    }
+   },
+   "E": {
+    "A1": [
+     0.8696,
+     46
+    ],
+    "A1_days_hold": [
+     0,
+     0
+    ],
+    "A1c": [
+     1.0,
+     45
+    ],
+    "A1c_days_hold": [
+     0,
+     0
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     45
+    ],
+    "A1u_days_hold": [
+     0,
+     0
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 3,
+     "put:no_price_quote_present": 4
+    },
+    "days": 24,
+    "miss_class": {
+     "absent": 6
+    },
+    "miss_dist_pct_median": 0.612,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 4,
+     "put_arm": 2
+    },
+    "misses": 6,
+    "near_tie_runs": 2,
+    "rule_pin_legs": {
+     "both": 41,
+     "call_only": 5,
+     "put_only": 2
+    },
+    "runs": 48,
+    "strikes_median": {
+     "n_call": 33.0,
+     "n_common": 19.5,
+     "n_put": 33.0
+    }
+   }
+  },
+  "expiry": {
+   "A": {
+    "A1": [
+     0.8978,
+     313
+    ],
+    "A1_days_hold": [
+     8,
+     12
+    ],
+    "A1c": [
+     1.0,
+     323
+    ],
+    "A1c_days_hold": [
+     12,
+     12
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     323
+    ],
+    "A1u_days_hold": [
+     12,
+     12
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 18,
+     "put:no_price_quote_present": 19
+    },
+    "days": 12,
+    "miss_class": {
+     "absent": 32
+    },
+    "miss_dist_pct_median": 0.401,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 15,
+     "put_arm": 17
+    },
+    "misses": 32,
+    "near_tie_runs": 63,
+    "rule_pin_legs": {
+     "both": 329,
+     "call_only": 21,
+     "put_only": 26
+    },
+    "runs": 376,
+    "strikes_median": {
+     "n_call": 32.0,
+     "n_common": 17.0,
+     "n_put": 32.0
+    }
+   },
+   "B": {
+    "A1": [
+     0.9008,
+     242
+    ],
+    "A1_days_hold": [
+     8,
+     12
+    ],
+    "A1c": [
+     1.0,
+     248
+    ],
+    "A1c_days_hold": [
+     12,
+     12
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     248
+    ],
+    "A1u_days_hold": [
+     12,
+     12
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 18,
+     "put:no_price_quote_present": 10
+    },
+    "days": 12,
+    "miss_class": {
+     "absent": 24
+    },
+    "miss_dist_pct_median": 0.307,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 6,
+     "put_arm": 18
+    },
+    "misses": 24,
+    "near_tie_runs": 46,
+    "rule_pin_legs": {
+     "both": 258,
+     "call_only": 7,
+     "put_only": 23
+    },
+    "runs": 288,
+    "strikes_median": {
+     "n_call": 31.0,
+     "n_common": 16.0,
+     "n_put": 32.0
+    }
+   },
+   "C": {
+    "A1": [
+     0.9141,
+     128
+    ],
+    "A1_days_hold": [
+     8,
+     11
+    ],
+    "A1c": [
+     1.0,
+     128
+    ],
+    "A1c_days_hold": [
+     11,
+     11
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     128
+    ],
+    "A1u_days_hold": [
+     11,
+     11
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 5,
+     "put:no_price_quote_present": 6
+    },
+    "days": 12,
+    "miss_class": {
+     "absent": 11
+    },
+    "miss_dist_pct_median": 0.215,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 6,
+     "put_arm": 5
+    },
+    "misses": 11,
+    "near_tie_runs": 16,
+    "rule_pin_legs": {
+     "both": 130,
+     "call_only": 8,
+     "put_only": 6
+    },
+    "runs": 144,
+    "strikes_median": {
+     "n_call": 31.0,
+     "n_common": 15.0,
+     "n_put": 31.0
+    }
+   },
+   "D": {
+    "A1": [
+     0.9057,
+     53
+    ],
+    "A1_days_hold": [
+     0,
+     0
+    ],
+    "A1c": [
+     1.0,
+     53
+    ],
+    "A1c_days_hold": [
+     0,
+     0
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     53
+    ],
+    "A1u_days_hold": [
+     0,
+     0
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 4,
+     "put:no_price_quote_present": 2
+    },
+    "days": 12,
+    "miss_class": {
+     "absent": 5
+    },
+    "miss_dist_pct_median": 0.212,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 1,
+     "put_arm": 4
+    },
+    "misses": 5,
+    "near_tie_runs": 7,
+    "rule_pin_legs": {
+     "both": 53,
+     "call_only": 2,
+     "put_only": 5
+    },
+    "runs": 60,
+    "strikes_median": {
+     "n_call": 27.0,
+     "n_common": 12.0,
+     "n_put": 28.0
+    }
+   },
+   "E": {
+    "A1": [
+     0.6087,
+     23
+    ],
+    "A1_days_hold": [
+     0,
+     0
+    ],
+    "A1c": [
+     0.9524,
+     21
+    ],
+    "A1c_days_hold": [
+     0,
+     0
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 1,
+    "A1u": [
+     1.0,
+     12
+    ],
+    "A1u_days_hold": [
+     0,
+     0
+    ],
+    "absent_why": {
+     "call:at_intrinsic": 7,
+     "call:no_price_quote_present": 1,
+     "put:at_intrinsic": 8
+    },
+    "days": 12,
+    "miss_class": {
+     "absent": 9
+    },
+    "miss_dist_pct_median": 0.788,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 5,
+     "put_arm": 4
+    },
+    "misses": 9,
+    "near_tie_runs": 1,
+    "rule_pin_legs": {
+     "both": 14,
+     "call_only": 5,
+     "put_only": 5
+    },
+    "runs": 24,
+    "strikes_median": {
+     "n_call": 14.5,
+     "n_common": 6.5,
+     "n_put": 16.0
+    }
+   }
+  }
+ },
+ "b3 SENSEX": {
+  "control": {
+   "A": {
+    "A1": [
+     0.6094,
+     553
+    ],
+    "A1_days_hold": [
+     0,
+     23
+    ],
+    "A1c": [
+     1.0,
+     611
+    ],
+    "A1c_days_hold": [
+     23,
+     23
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     611
+    ],
+    "A1u_days_hold": [
+     23,
+     23
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 154,
+     "put:no_price_quote_present": 144
+    },
+    "days": 23,
+    "miss_class": {
+     "absent": 216
+    },
+    "miss_dist_pct_median": 0.399,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 103,
+     "put_arm": 113
+    },
+    "misses": 216,
+    "near_tie_runs": 140,
+    "rule_pin_legs": {
+     "both": 394,
+     "call_only": 137,
+     "put_only": 162
+    },
+    "runs": 693,
+    "strikes_median": {
+     "n_call": 42,
+     "n_common": 13,
+     "n_put": 41
+    }
+   },
+   "B": {
+    "A1": [
+     0.5476,
+     420
+    ],
+    "A1_days_hold": [
+     0,
+     23
+    ],
+    "A1c": [
+     1.0,
+     455
+    ],
+    "A1c_days_hold": [
+     23,
+     23
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     455
+    ],
+    "A1u_days_hold": [
+     23,
+     23
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 127,
+     "put:no_price_quote_present": 127
+    },
+    "days": 23,
+    "miss_class": {
+     "absent": 190
+    },
+    "miss_dist_pct_median": 0.593,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 97,
+     "put_arm": 93
+    },
+    "misses": 190,
+    "near_tie_runs": 99,
+    "rule_pin_legs": {
+     "both": 263,
+     "call_only": 135,
+     "put_only": 121
+    },
+    "runs": 519,
+    "strikes_median": {
+     "n_call": 42,
+     "n_common": 12,
+     "n_put": 41
+    }
+   },
+   "C": {
+    "A1": [
+     0.5924,
+     211
+    ],
+    "A1_days_hold": [
+     1,
+     23
+    ],
+    "A1c": [
+     1.0,
+     240
+    ],
+    "A1c_days_hold": [
+     23,
+     23
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     240
+    ],
+    "A1u_days_hold": [
+     23,
+     23
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 62,
+     "put:no_price_quote_present": 59
+    },
+    "days": 23,
+    "miss_class": {
+     "absent": 86
+    },
+    "miss_dist_pct_median": 0.563,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 42,
+     "put_arm": 44
+    },
+    "misses": 86,
+    "near_tie_runs": 52,
+    "rule_pin_legs": {
+     "both": 142,
+     "call_only": 55,
+     "put_only": 66
+    },
+    "runs": 263,
+    "strikes_median": {
+     "n_call": 42,
+     "n_common": 13,
+     "n_put": 41
+    }
+   },
+   "D": {
+    "A1": [
+     0.5814,
+     86
+    ],
+    "A1_days_hold": [
+     0,
+     0
+    ],
+    "A1c": [
+     1.0,
+     97
+    ],
+    "A1c_days_hold": [
+     0,
+     0
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     97
+    ],
+    "A1u_days_hold": [
+     0,
+     0
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 28,
+     "put:no_price_quote_present": 24
+    },
+    "days": 23,
+    "miss_class": {
+     "absent": 36
+    },
+    "miss_dist_pct_median": 0.41,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 14,
+     "put_arm": 22
+    },
+    "misses": 36,
+    "near_tie_runs": 24,
+    "rule_pin_legs": {
+     "both": 56,
+     "call_only": 22,
+     "put_only": 32
+    },
+    "runs": 110,
+    "strikes_median": {
+     "n_call": 43.0,
+     "n_common": 15.0,
+     "n_put": 42.0
+    }
+   },
+   "E": {
+    "A1": [
+     0.7027,
+     37
+    ],
+    "A1_days_hold": [
+     0,
+     0
+    ],
+    "A1c": [
+     1.0,
+     42
+    ],
+    "A1c_days_hold": [
+     0,
+     0
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     42
+    ],
+    "A1u_days_hold": [
+     0,
+     0
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 7,
+     "put:no_price_quote_present": 8
+    },
+    "days": 23,
+    "miss_class": {
+     "absent": 11
+    },
+    "miss_dist_pct_median": 0.671,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 5,
+     "put_arm": 6
+    },
+    "misses": 11,
+    "near_tie_runs": 8,
+    "rule_pin_legs": {
+     "both": 28,
+     "call_only": 6,
+     "put_only": 11
+    },
+    "runs": 45,
+    "strikes_median": {
+     "n_call": 46,
+     "n_common": 19,
+     "n_put": 46
+    }
+   }
+  },
+  "expiry": {
+   "A": {
+    "A1": [
+     0.6798,
+     253
+    ],
+    "A1_days_hold": [
+     0,
+     12
+    ],
+    "A1c": [
+     1.0,
+     314
+    ],
+    "A1c_days_hold": [
+     12,
+     12
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     314
+    ],
+    "A1u_days_hold": [
+     12,
+     12
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 50,
+     "put:no_price_quote_present": 60
+    },
+    "days": 12,
+    "miss_class": {
+     "absent": 81
+    },
+    "miss_dist_pct_median": 0.244,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 43,
+     "put_arm": 38
+    },
+    "misses": 81,
+    "near_tie_runs": 126,
+    "rule_pin_legs": {
+     "both": 228,
+     "call_only": 83,
+     "put_only": 68
+    },
+    "runs": 379,
+    "strikes_median": {
+     "n_call": 45,
+     "n_common": 16,
+     "n_put": 45
+    }
+   },
+   "B": {
+    "A1": [
+     0.6875,
+     224
+    ],
+    "A1_days_hold": [
+     1,
+     12
+    ],
+    "A1c": [
+     1.0,
+     244
+    ],
+    "A1c_days_hold": [
+     12,
+     12
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     244
+    ],
+    "A1u_days_hold": [
+     12,
+     12
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 39,
+     "put:no_price_quote_present": 44
+    },
+    "days": 12,
+    "miss_class": {
+     "absent": 70
+    },
+    "miss_dist_pct_median": 0.135,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 39,
+     "put_arm": 31
+    },
+    "misses": 70,
+    "near_tie_runs": 62,
+    "rule_pin_legs": {
+     "both": 189,
+     "call_only": 56,
+     "put_only": 41
+    },
+    "runs": 286,
+    "strikes_median": {
+     "n_call": 46.0,
+     "n_common": 16.0,
+     "n_put": 46.0
+    }
+   },
+   "C": {
+    "A1": [
+     0.6639,
+     119
+    ],
+    "A1_days_hold": [
+     0,
+     12
+    ],
+    "A1c": [
+     1.0,
+     130
+    ],
+    "A1c_days_hold": [
+     12,
+     12
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     130
+    ],
+    "A1u_days_hold": [
+     12,
+     12
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 26,
+     "put:no_price_quote_present": 23
+    },
+    "days": 12,
+    "miss_class": {
+     "absent": 40
+    },
+    "miss_dist_pct_median": 0.135,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 19,
+     "put_arm": 21
+    },
+    "misses": 40,
+    "near_tie_runs": 24,
+    "rule_pin_legs": {
+     "both": 93,
+     "call_only": 24,
+     "put_only": 26
+    },
+    "runs": 143,
+    "strikes_median": {
+     "n_call": 46,
+     "n_common": 16,
+     "n_put": 46
+    }
+   },
+   "D": {
+    "A1": [
+     0.7955,
+     44
+    ],
+    "A1_days_hold": [
+     0,
+     0
+    ],
+    "A1c": [
+     1.0,
+     52
+    ],
+    "A1c_days_hold": [
+     0,
+     0
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 0,
+    "A1u": [
+     1.0,
+     52
+    ],
+    "A1u_days_hold": [
+     0,
+     0
+    ],
+    "absent_why": {
+     "call:no_price_quote_present": 5,
+     "put:no_price_quote_present": 5
+    },
+    "days": 12,
+    "miss_class": {
+     "absent": 9
+    },
+    "miss_dist_pct_median": 0.134,
+    "miss_e_median_both_present": null,
+    "miss_rule_pin_is": {
+     "call_arm": 5,
+     "put_arm": 4
+    },
+    "misses": 9,
+    "near_tie_runs": 16,
+    "rule_pin_legs": {
+     "both": 44,
+     "call_only": 8,
+     "put_only": 8
+    },
+    "runs": 60,
+    "strikes_median": {
+     "n_call": 44.0,
+     "n_common": 14.0,
+     "n_put": 45.0
+    }
+   },
+   "E": {
+    "A1": [
+     0.6316,
+     19
+    ],
+    "A1_days_hold": [
+     0,
+     0
+    ],
+    "A1c": [
+     0.9091,
+     22
+    ],
+    "A1c_days_hold": [
+     0,
+     0
+    ],
+    "A1c_miss_both_units": 0,
+    "A1c_miss_not_units": 2,
+    "A1u": [
+     1.0,
+     10
+    ],
+    "A1u_days_hold": [
+     0,
+     0
+    ],
+    "absent_why": {
+     "call:at_intrinsic": 3,
+     "call:no_price_quote_present": 2,
+     "put:at_intrinsic": 3,
+     "put:no_price_quote_present": 1
+    },
+    "days": 12,
+    "miss_class": {
+     "absent": 6,
+     "both_not_units": 1
+    },
+    "miss_dist_pct_median": 0.135,
+    "miss_e_median_both_present": 0.1052,
+    "miss_rule_pin_is": {
+     "call_arm": 2,
+     "put_arm": 5
+    },
+    "misses": 7,
+    "near_tie_runs": 5,
+    "rule_pin_legs": {
+     "both": 16,
+     "call_only": 4,
+     "put_only": 4
+    },
+    "runs": 24,
+    "strikes_median": {
+     "n_call": 33.0,
+     "n_common": 11.0,
+     "n_put": 40.5
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,32 @@
+PASS clean run: A1 true, no class {'A1': True, 'near': False, 'n_call': 26, 'n_put': 26, 'n_common': 26, 'A1c': True, 'A1u': True, 'own_legs': 'both'}
+PASS clean run: rule pin at the planted OI peak, on both legs 
+PASS call price removed at the pin: miss classed absent, call:no_price {'A1': False, 'near': False, 'n_call': 25, 'n_put': 26, 'n_common': 25, 'A1c': True, 'A1u': True, 'own_legs': 'put_only', 'cls': 'absent', 'why': ['call:no_price'], 'dist_pct': 0.20833333333333334, 'own_is': 'put_arm'}
+PASS ... and the common-universe statistic agrees (A1c true), rule pin put_only {'A1': False, 'near': False, 'n_call': 25, 'n_put': 26, 'n_common': 25, 'A1c': True, 'A1u': True, 'own_legs': 'put_only', 'cls': 'absent', 'why': ['call:no_price'], 'dist_pct': 0.20833333333333334, 'own_is': 'put_arm'}
+PASS ITM call printed at intrinsic at the pin: no w for the call, a w for the put (np.float64(nan), np.float64(0.006000291625966394))
+PASS ... classed absent with call:at_intrinsic; A1c true {'A1': False, 'near': False, 'n_call': 25, 'n_put': 26, 'n_common': 25, 'A1c': True, 'A1u': True, 'own_legs': 'put_only', 'cls': 'absent', 'why': ['call:at_intrinsic'], 'dist_pct': 0.20833333333333334, 'own_is': 'put_arm'}
+PASS put price distorted at the pin: a miss with both legs present {'A1': False, 'near': False, 'n_call': 26, 'n_put': 26, 'n_common': 26, 'A1c': False, 'A1c_miss_units': True, 'A1u': False, 'own_legs': 'both', 'cls': 'both_units', 'e': [0.6922824506859687, 7.061018436616246e-14], 'dist_pct': 0.20833333333333334, 'own_is': 'call_arm'}
+PASS ... the common-universe statistic misses too (a real disagreement), with e reported {'A1': False, 'near': False, 'n_call': 26, 'n_put': 26, 'n_common': 26, 'A1c': False, 'A1c_miss_units': True, 'A1u': False, 'own_legs': 'both', 'cls': 'both_units', 'e': [0.6922824506859687, 7.061018436616246e-14], 'dist_pct': 0.20833333333333334, 'own_is': 'call_arm'}
+PASS a day after 2026-11-30 is refused 
+PASS 2026-11-30 is accepted 
+PASS two_step reproduces es.p3_two_step (legs 2602) 
+PASS clean synthetic: band B ratio near 1, noise under 2 ticks {'quiet_legs': 1121, 'big_steps': 45, 'residual_ticks_p5_25_50_75_95': [-2.41, -0.98, -0.26, 0.83, 2.88], 'noise_sd_ticks': 1.24, 'scored_legs': 810, 'x_ticks_p25_50_75_90': [11.11, 19.21, 30.54, 48.63], 'all': {'legs': 810, 'days': 6, 'median': 1.013, 'lo': 0.987, 'hi': 1.06, 'verdict': 'PASS', 'err_with_over_without': 0.307}, 'eligible_x_ge_2sd': {'legs': 810, 'days': 6, 'median': 1.013, 'lo': 0.987, 'hi': 1.06, 'verdict': 'PASS', 'err_with_over_without': 0.307}}
+PASS end to end: exit 0 and DIAG DONE 
+PASS b1 NIFTY: expiry days 5, band A runs 32 a day (5, 160)
+PASS b1 NIFTY: misses add up to the classes {}
+PASS b1 NIFTY: A1c has a value and is >= A1 on clean data ([1.0, 148], [1.0, 148])
+PASS b1 SENSEX: expiry days 5, band A runs 32 a day (5, 160)
+PASS b1 SENSEX: misses add up to the classes {}
+PASS b1 SENSEX: A1c has a value and is >= A1 on clean data ([1.0, 150], [1.0, 150])
+PASS b3 NIFTY: expiry days 4, band A runs 32 a day (4, 128)
+PASS b3 NIFTY: misses add up to the classes {}
+PASS b3 NIFTY: A1c has a value and is >= A1 on clean data ([1.0, 107], [1.0, 107])
+PASS b3 SENSEX: expiry days 4, band A runs 32 a day (4, 128)
+PASS b3 SENSEX: misses add up to the classes {}
+PASS b3 SENSEX: A1c has a value and is >= A1 on clean data ([1.0, 109], [1.0, 109])
+PASS part 2: three arms an index (b1 ltp, b3 ltp, b3 mid) ['b1 ltp NIFTY', 'b1 ltp SENSEX', 'b3 ltp NIFTY', 'b3 ltp SENSEX', 'b3 mid NIFTY', 'b3 mid SENSEX']
+PASS part 2: steps 5, 10 and 15 present ['10', '15', '5']
+PASS part 2: predicted convexity grows with the step (median x, band B) ([8.22, 14.34, 24.99, 36.48], [25.99, 44.06, 77.55, 129.56])
+PASS a fresh day in the directory is not read (same part 1 output) 
+PASS without --p3noise no part 2 file is written 
+30 checks, 0 failed
+exit 0

@@ -1,11 +1,13 @@
 <!-- pk: lane=expiry; git=meridian-engine:docs/research/expiry/expiry_q1r_prereg_DRAFT_2026-12-03.md -->
-# Pre-registration DRAFT (v2): Q1-R, own-solved gamma and the gross pin on expiry day, on days not yet read
+# Pre-registration DRAFT (v3): Q1-R, own-solved gamma and the gross pin on expiry day, on days not yet read
 
-**Lane:** expiry (MR-EXP1). **v2 written:** Thu 2026-12-03 07:10 IST, after the operator's rulings R1-21 to R1-24 and the two diagnostics on the seen days. **State: DRAFT, offered for the freeze. No day from 2026-12-01 on has been read.** After the freeze nothing changes; an amendment is a new dated section at the end, at most two, of these kinds only: a column-name fix, a type conversion, a split of a statement.
+**Lane:** expiry (MR-EXP1). **v3 written:** Thu 2026-12-03 07:25 IST, after the operator's rulings R1-21 to R1-24, the two diagnostics on the seen days, and an outside review of v2 (06:56). **State: DRAFT, offered for the freeze. No day from 2026-12-01 on has been read.** After the freeze nothing changes; an amendment is a new dated section at the end, at most two, of these kinds only: a column-name fix, a type conversion, a split of a statement.
 
 **Relation to Q1.** Q1, Q1-F and Q2 stay exactly as recorded. Q1-R is a new study with its own days. Every day read before today (all to 2026-11-30) is development data: it shaped this design and confirms nothing.
 
-**Changed from v1.** Mid is the primary price, behind a quote filter (R1-23, R1-24). Two conclusions are reported apart: expiry-specific and absolute (R1-23). The external check is the one already run on real seen data, at 15 minutes, with three predictions; the skew-slide prediction carries the pass band (R1-24). v1's untried parts of the external check (alternate-step decay, the bias-based eligibility, the dose statistic) are **dropped**: they were never run on real data, and the stop rule allows no further exploratory run. The window is to 2027-01-29 (R1-21).
+**Changed from v2 (two corrections to the decision rules; no check, parameter or sample changed).** (1) P2-R no longer decides either conclusion: a disagreement between last trades and mids is a **price-field discrepancy**, reported in full, and cannot mark the mid-based calculation "not consistent". The seen days showed the last-trade field is the defective one (F2); letting it judge the primary price would repeat the first study's mistake. P2-R's availability and day rules are written out. (2) A favourable expiry-specific outcome needs every deciding comparison to be **available** on both expiry and control days; a comparison with no value is labelled unavailable and the outcome is INADEQUATE. Section 8 adds what the script's test must show.
+
+**Changed from v1 (in v2).** Mid is the primary price, behind a quote filter (R1-23, R1-24). Two conclusions are reported apart: expiry-specific and absolute (R1-23). The external check is the one already run on real seen data, at 15 minutes, with three predictions; the skew-slide prediction carries the pass band (R1-24). v1's untried parts of the external check (alternate-step decay, the bias-based eligibility, the dose statistic) are **dropped**: they were never run on real data, and the stop rule allows no further exploratory run. The window is to 2027-01-29 (R1-21).
 
 ## 1. Questions
 
@@ -70,9 +72,20 @@ Per index and per time band, each band on its own:
 - **Reported, no line:** the share of runs whose rule v1.2 pin rests on both legs, on the call only, on the put only (**paired-strike coverage**); A1 as Q1 defined it; A1u (common strikes that are units); **pin stability**: the share of runs whose pin on the primary price equals the pin on the second price, and the share whose pin strike is unchanged from the run before.
 - **Code of record for the classes:** `q1q2/a1_diag.py` `classify()` (sha256 `937beb7b483d9acce2736203de024aa01ebed8b9fa410cd81bc0cd8b0cb8abf4`).
 
-### P2-R, price-field agreement
+### P2-R, price-field agreement (a reported diagnostic; decides neither conclusion)
 
-Second price against primary, per run: R2 = median |ln(g_A / g_B)| over unit legs solved under both; A2 = the two pins agree. Lines as P1-R (0.10; 90 %). One feed, so a test of the price field, not of an independent source.
+Second price against primary. One feed, so a test of the price field, not of an independent source.
+
+| Item | Rule |
+|---|---|
+| Per run | R2 = median \|ln(g_A / g_B)\| over unit legs solved under both prices; no R2 with fewer than 3 such legs. A2 = the pin under each price is the same strike; no A2 when either pin is missing or either is a near-tie |
+| Available in a band | at least half the band's runs have an R2. Otherwise **UNAVAILABLE** |
+| Lines | median R2 over runs ≤ 0.10; A2 on ≥ 90 % of the runs that have one |
+| Per day | the day's median R2 and its A2 rate; a day counts with 6 or more runs having an R2 (band D: 4). The day **agrees** when its median R2 ≤ 0.10 and its A2 rate ≥ 90 % |
+| Result | **AGREES:** both lines met and ≥ 80 % of counted days agree. **PRICE-FIELD DISCREPANCY:** available and not AGREES. **UNAVAILABLE** |
+| Reported | for expiry and control days: the result, median R2, the A2 rate, runs with a value over runs, days agreeing over days counted, and whether expiry is worse than controls by the margins of section 6 |
+
+A PRICE-FIELD DISCREPANCY says the last-trade field and the quote disagree. It is information for anything that still reads last trades. It is not a finding against the mid-based gamma.
 
 ### NC1 and NC2 (negative controls, as Q1)
 
@@ -120,26 +133,34 @@ Several of these rest on under 30 steps and their signs are not stable (band C o
 
 Floors: 8 expiry days in the index; in the band, 30 runs (band D: 16).
 
-**"Worse than controls"** on a check means: R1 or R2, the expiry median exceeds the controls' by more than 0.05; A1c or A2, the expiry rate is below the controls' by more than 5 points; P3-R, the expiry result is OUTSIDE 25 %, its median is further from 1 than the controls' (in log terms), and the two intervals do not overlap.
+**Deciding comparisons.** R1 and A1c in every band; P3-R (prediction 2) in bands A to C. P2-R is not one of them.
+
+**A comparison is available** when both sides have the evidence:
+- R1, A1c: on expiry days and on control days alike, at least 8 days in the index, the band's run floor, and a value on at least half the band's runs; and, in bands B to D, NC1 behaves.
+- P3-R: the floor of 30 scored legs on 4 or more days is met on expiry days and on control days.
+
+Otherwise the comparison is **unavailable**, and is reported as such with the counts it had.
+
+**"Worse than controls"**, on an available comparison: R1 (and R2, for P2-R's report), the expiry median exceeds the controls' by more than 0.05; A1c (and A2), the expiry rate is below the controls' by more than 5 points; P3-R, the expiry result is OUTSIDE 25 %, its median is further from 1 than the controls' (in log terms), and the two intervals do not overlap.
 
 ### Conclusion 1: expiry-specific
 
 | Outcome | Rule |
 |---|---|
-| **NO EXPIRY-SPECIFIC DEFECT SHOWN** | Floors met; NC1 behaves (bands B to D); on no check is expiry worse than controls |
-| **EXPIRY-SPECIFIC DEFECT SHOWN** | Floors met; NC1 behaves; on at least one check expiry is worse than controls **and** that check misses its own absolute line (for P1-R and P2-R, on ≥ 80 % of expiry days) |
-| **INADEQUATE** | A floor is not met, NC1 does not behave, or the controls have no value to compare |
+| **EXPIRY-SPECIFIC DEFECT SHOWN** | On at least one **available** deciding comparison, expiry is worse than controls **and** that check misses its own absolute line on expiry days (R1, A1c: on ≥ 80 % of counted expiry days; P3-R: OUTSIDE 25 %). Decided first: a shown defect stands even if another comparison is unavailable |
+| **NO EXPIRY-SPECIFIC DEFECT SHOWN** | **Every** deciding comparison of the band is available, and on none is expiry worse than controls. In band D this rests on R1 and A1c alone and is labelled "consistency checks only" |
+| **INADEQUATE** | Any deciding comparison of the band is unavailable and no defect is shown. The record lists which comparisons were available and what they read. Missing evidence is never a favourable outcome |
 
-A check that misses its line on expiry days and equally on control days is not an expiry-specific defect. It appears under conclusion 2.
+A check that misses its line on expiry days and equally on control days is not an expiry-specific defect. It appears under conclusion 2. P2-R's result is shown beside both conclusions and enters neither.
 
 ### Conclusion 2: absolute
 
 | Outcome | Rule |
 |---|---|
-| **CONSISTENT; PRICE RESPONSE WITHIN 25 %** | P1-R and P2-R pass their lines and hold on ≥ 80 % of days; P3-R is WITHIN 25 % |
+| **CONSISTENT; PRICE RESPONSE WITHIN 25 %** | P1-R has a value on at least half the band's runs for R1 and for A1c, passes both lines and holds on ≥ 80 % of counted days; P3-R is WITHIN 25 % |
 | **CONSISTENT; PRICE RESPONSE OUTSIDE 25 %** | As above, but P3-R is OUTSIDE 25 %. The record says whether the control days are the same |
-| **CONSISTENT; EXTERNAL UNRESOLVED** | P1-R and P2-R as above; P3-R gives no verdict or is not assessed (band D) |
-| **NOT CONSISTENT** | P1-R or P2-R misses its absolute line on ≥ 80 % of days, with NC1 behaving |
+| **CONSISTENT; EXTERNAL UNRESOLVED** | P1-R as above; P3-R gives no verdict or is not assessed (band D) |
+| **NOT CONSISTENT** | P1-R misses its absolute line on ≥ 80 % of counted days, with NC1 behaving |
 | **INADEQUATE** | Anything else |
 
 **What conclusion 2 is for.** It is evidence, with its limits, for the item-by-item rulings of E3, where the standard depends on the figure: the pin needs gammas right relative to one another across strikes; exposure sizes and anything built on sigma need them right in absolute terms. "Within 25 %" is the finest statement this instrument supports. Nothing here approves a production change or a history solve.
@@ -154,7 +175,7 @@ After the window closes on 2027-01-29: one extraction, one run of a script hashe
 
 | Item | Whose |
 |---|---|
-| The run script for exactly these rules, tested on synthetic files in the extract's format (including a planted pin disagreement, a planted volatility response and a day under the floor), hashed and committed | The lane |
+| The run script for exactly these rules, hashed and committed, with a test on synthetic files in the extract's format that reaches **every outcome of both conclusions**: favourable and unfavourable paths (a planted gamma disagreement on expiry days only; the same on all days; a planted volatility response), each kind of INADEQUATE (a day count under the floor; an unavailable comparison; NC1 not behaving), and P2-R as AGREES, as PRICE-FIELD DISCREPANCY and as UNAVAILABLE without changing either conclusion. This verifies the frozen text; it is not a market-data experiment | The lane |
 | D10 | The operator |
 | The contamination read | The operator |
 

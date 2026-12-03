@@ -49,7 +49,7 @@
 | 16, 17, 18 | Trade gate on dte ≤ 0; the expiry squeeze score; the DTE bucket label | none (a gate, a score built for dte 0, a label) | — | none: not quantities this lane tests. The gate is a trading rule, outside the mandate | — | no change proposed |
 | 19 | Tape scoring's expiry-day pin (order-flow lane's code): computes on vendor gamma | relative | E-b bears on it (one-leg strikes) | none from this lane; the order-flow lane's object | — | **Inform, not rule:** the finding on last trades and one-leg strikes goes to that lane |
 | 20 | `.claude/rules/sql-views.md:20`: "0-DTE flat-vol net gex is unreconstructible" | — | E-f; its closing sentence on vendor greeks is wrong (inventory F3) | Q1-R conclusion 1 | the rule stands; the engine cites it for no new skip (STREAMS X14) | **Narrow the rule to what S62 tested** (net gex, flat volatility, one day), state that per-strike gamma, gross exposure and delta were never tested by it, and correct the vendor-greeks sentence. Wording for H1 |
-| 21 | `v_gex_strike_walls`: the corridor on a full-day sigma on expiry day | clock (sigma to the stop) | E-d, E-e; ruled D11: a label now | **A gap the lane must name: the frozen Q1-R does not test the own sigma to the stop** (section 4). Evidence is E-e, on seen days only | label (D11), through the engine | **Recompute on the own sigma to the stop**, SENSEX first (R1-15), if the operator accepts E-e or orders the small check of section 4 |
+| 21 | `v_gex_strike_walls`: the corridor on a full-day sigma on expiry day | clock (sigma to the stop) | E-d, E-e; ruled D11: a label now | **A gap the lane must name: the frozen Q1-R does not test the own sigma to the stop** (section 4). Evidence is E-e, on seen days only | label (D11), through the engine | **Recompute on the own sigma to the stop**, SENSEX first (R1-15), on E-e as descriptive evidence (section 4); the label stays until that ruling |
 | 22 | `v_gex_strike_rank`: `dist_sigma` on the same full-day sigma | clock | E-d; ruled D6: copy as it is with a status column | as 21 | status column (D6) | follows 21 |
 | 23, 24 | `hist_gamma_metrics`: net gex exists on expiry days by an own solve; its DDL describes expiry rows as copied from live | — | inventory F2, F3, F4 | the open catalog reads of the inventory (section 4 there), the operator's | — | **Correct the description** (the rows are an own solve); no recomputation proposed by this lane |
 | 25 | `v_gex_net_gamma_river`: computes from live rows | none special | — | none | — | no change |
@@ -61,9 +61,7 @@
 
 Q1 tested the own sigma to the stop (F × w at the forward). Q1-R's first draft carried that leg; **versions 2 and 3, and so the frozen text, do not**, and the lane did not say so when it dropped. Q1-R therefore says nothing about items 15, 21 and 22. What exists is E-e, on seen days.
 
-Two routes, the operator's choice:
-- **Accept E-e** as the evidence for the corridor's sigma, stated as descriptive on seen days.
-- **A small separate pre-registration** for that one quantity, on the same fresh days and the same extraction, with Q1's own rule unchanged (call and put w within 0.05 at the two strikes bracketing the forward on ≥ 80 % of days; the straddle comparison reported). It is a new frozen text, not an amendment of Q1-R, and it needs no exploratory work.
+**How it is handled (no new study).** The operator's priority, restated 3 Dec 07:13, is to close the lane and not to add to the research apparatus (R1-25). So no further pre-registration is proposed. Items 15, 21 and 22 go to their E3 rulings on E-e, stated as what it is: descriptive, on seen days, not confirmed on fresh ones. The lane withdrew its 07:00 suggestion of a separate small check.
 
 ## 5. What happens to this register
 

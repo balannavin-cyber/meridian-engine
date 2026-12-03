@@ -1,0 +1,19 @@
+PASS  clean run: solved, a pin, noise leaves it, both gates leave it  
+PASS  clean run: strikes counted, both-leg share and OI share within 0..1  
+PASS  quote noise moves the pin when two strikes are level and quotes are wide  
+PASS  ... and the margin reads close to 1  
+PASS  a cheap far call with a gamma exists in the late run (set-up)  
+PASS  price floor G1 changes the pin when the pin rests on a leg under 1 rupee  
+PASS  sensitivity gate G2 changes it too  
+PASS  vendor gammas equal to the own solve give the same pin  
+PASS  a vendor gamma 50 times too large moves the vendor pin, and the gap is 4 strikes  
+PASS  sources: the same prices give a zero gamma gap and the same pin  
+PASS  sources: puts 30 minutes stale give a gamma gap  
+PASS  aggregate: counts and the lines compute  
+PASS  line E3 can read MISSES  
+PASS  end to end: exit 0 and ENGVAL DONE  
+PASS  end to end: quoted source has pins on every run of band A  
+PASS  end to end: a source with no quotes gives no pin and reads MISSES, not a crash  
+PASS  a day after 2026-11-30 is refused  
+
+ALL PASS

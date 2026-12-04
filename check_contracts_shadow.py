@@ -223,7 +223,7 @@ def count_exact(sb, table: str, filters: Dict[str, str]) -> int:
 
 def read_product(sb, c: Dict[str, Any], as_of: datetime):
     t = c["time_col"]
-    bound = as_of.isoformat() if t == "ts" else as_of.astimezone(IST).date().isoformat()
+    bound = as_of.isoformat() if (t == "ts" or not is_daily(c)) else as_of.astimezone(IST).date().isoformat()  # S109-TIMECOL
     head = sb.select(c["relation_name"], columns=t, filters={**scope_filters(c), t: f"lte.{bound}"},
                      order=t, ascending=False, limit=1)
     if not head:

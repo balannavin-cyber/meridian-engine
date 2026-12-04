@@ -441,7 +441,7 @@ def fetch_last_valid_vix_snapshot(sb: SupabaseClient, symbol: str) -> Optional[D
     rows = retry_call(
         lambda: sb.select(
             table="volatility_snapshots",
-            filters={"symbol": f"eq.{symbol}", "india_vix": "not.is.null"},
+            filters={"symbol": f"eq.{symbol}", "india_vix": "lte.1000"},
             order="ts.desc",
             limit=1,
         ),
@@ -563,8 +563,8 @@ def main() -> int:
 
     try:
         vix_payload = retry_call(
-            lambda: fetch_india_vix(),
-            attempts=3,
+            lambda: fetch_india_vix(max_attempts=2, sleep_seconds=1.0),  # S109-VIX-FALLBACK
+            attempts=1,
             delay_seconds=5.0,
             backoff_multiplier=1.5,
             label="fetch_india_vix",

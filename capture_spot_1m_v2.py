@@ -96,7 +96,23 @@ IST = ZoneInfo("Asia/Kolkata")
 # When now=15:30:02 we request 15:29 -> guard accepts. When now=15:31:02
 # we request 15:30 -> guard rejects.
 MARKET_OPEN_GUARD  = dtime(9, 15)   # inclusive
-MARKET_CLOSE_GUARD = dtime(15, 15)  # # S70-CAS-WINDOW-GUARD exclusive; 15:14 last
+def _s109_close_guard_for(d):
+    # S109-CLOSE-GUARD (exclusive bound; the last kept bar is one minute earlier).
+    #   to 2026-07-31             15:30  (no closing auction; 15:29 last)
+    #   2026-08-03 .. 2026-12-04  15:15  (S70-CAS-WINDOW-GUARD: index frozen 15:15-15:28; 15:14 last)
+    #   from 2026-12-07           15:30  (SEBI 2026-10-15: trading to 15:30, auction 15:30-15:40; 15:29 last)
+    import datetime as _dt_s109
+    if _dt_s109.date(2026, 8, 3) <= d <= _dt_s109.date(2026, 12, 6):
+        return dtime(15, 15)
+    return dtime(15, 30)
+
+
+def _s109_today_ist():
+    import datetime as _dt_s109
+    return _dt_s109.datetime.now(IST).date()
+
+
+MARKET_CLOSE_GUARD = _s109_close_guard_for(_s109_today_ist())  # S109-CLOSE-GUARD exclusive; date-keyed
 # CAS (SEBI, live 2026-08-03): NIFTY/SENSEX freeze at 15:15 while their
 # Category-I constituents are in the closing auction. Dhan returns an
 # EMPTY array for single-minute windows in 15:15-15:28, so every call in

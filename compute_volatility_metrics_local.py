@@ -561,10 +561,9 @@ def main() -> int:
     vix_payload: Dict[str, Any]
     stale_vix = False
 
-    from fetch_india_vix_dhan import fetch_india_vix_dhan  # S109-VIX-DHAN (NSE refused 2026-12-04)
     try:
         vix_payload = retry_call(
-            lambda: fetch_india_vix_dhan(),  # S109-VIX-DHAN
+            lambda: fetch_india_vix(max_attempts=2, sleep_seconds=1.0),  # S109-VIX-FALLBACK
             attempts=1,
             delay_seconds=5.0,
             backoff_multiplier=1.5,

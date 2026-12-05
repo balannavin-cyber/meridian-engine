@@ -175,7 +175,7 @@ def fetch_pin_maxpain(run_id: str, symbol: str, expiry_date: str) -> Optional[di
 
 
 def fetch_walls(run_id: str, symbol: str, expiry_date: str) -> Optional[dict[str, Any]]:
-    return _one("v_gex_strike_walls", "call_wall,put_wall",
+    return _one("v_gex_strike_walls", "call_wall,put_wall,window_kind,move_status,move_to_stop_points",  # S109-H1B-PROV
                 [("run_id", run_id), ("symbol", symbol), ("expiry_date", expiry_date)])
 
 
@@ -397,6 +397,9 @@ def build_row(leg: dict[str, Any], calendar_healthy: bool) -> dict[str, Any]:
         "conviction_reason": conviction_reason,
         "call_wall_strike": walls.get("call_wall"),
         "put_wall_strike": walls.get("put_wall"),
+        "wall_window_kind": walls.get("window_kind"),  # S109-H1B-PROV
+        "wall_move_status": walls.get("move_status"),
+        "wall_move_to_stop_points": walls.get("move_to_stop_points"),
         "is_fresh": is_fresh,
         "snapshot_age_min": age_min,
         "writer": WRITER,

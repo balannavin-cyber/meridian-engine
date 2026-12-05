@@ -5092,9 +5092,9 @@
       "truncated_each_run": false
     }
   },
-  "version": "v86",
-  "last_updated_session": "Session 108",
-  "last_updated_date": "2026-11-29",
+  "version": "v87",
+  "last_updated_session": "Session 109",
+  "last_updated_date": "2026-12-05",
   "change_log": [
     {
       "session": "S91 / AM-2",
@@ -6315,5 +6315,42 @@
       "TD-S107-NEW-6 read not returned; TD-S107-NEW-2 data_contracts rows for the V2 tables."
     ],
     "process": "The engine chat cannot push and the operator runs git (S108-E). The close was built in a read-only clone and handed over as a git bundle of branch engine/s108-close. Every production SQL statement of the session was run once by the operator after a scratch rehearsal; none was amended."
+  },
+  "_s109_addendum": {
+    "session": "S109",
+    "date": "2026-11-30 -> 2026-12-05 (engine lane; close called by the operator Sat 5 Dec 10:26 IST; Doc Protocol v5.1, PK Protocol v1.1)",
+    "scope": "Gamma V2 switched on beside V1 and its gate closed except one box measurement. The expiry lane was registered and its hand-off H1 taken up: the expiry status (H1-A) is live; the expiry-day wall window on the priced move to the stop (H1-B) is built, applied and switched off. India VIX moved to Dhan after an outage. The crontab and the spot guard were changed for the market timings in force from 2026-12-07. Twelve data_contracts rows added. Intake I-005: no lane close.",
+    "how_this_close_was_built": "From the commits on main, the session's project-knowledge notes and working files, the summary of the compacted chat, and a re-read of about 45 of 276 turns. Not from a full re-read. See docs/research/s109/S109_close_inputs.md section 1.",
+    "origin_main_at_open": "44ac6f6 (PR #9, the S108 close, merged 2026-11-30 04:34 IST).",
+    "merges_in_session": {
+      "0d6b64b": "PR #10, expiry lane registered (da049bd)",
+      "3722841": "PR #11, spot close guard by date (de9ca68)",
+      "30b6b71": "PR #12, volatility hotfix (f6ab41a)",
+      "6e6d266": "PR #13, India VIX from Dhan (34809e8)",
+      "dbe0396": "PR #14, revert of #13",
+      "f32463b": "PR #15, restore of #13",
+      "a5ad99d": "PR #16, contract runner on any time column (7c58cbc)",
+      "c5ec3c7": "PR #17, history writer wall provenance (14f0d1c)"
+    },
+    "close_branch": "engine/s109-close, cut from origin/main c5ec3c7. New files under docs/research/s109/, sql/ (11 files), docs/lovable_prompts/s109/, docs/registers/intake/I005.md, scripts/patch_s109_docclose.py with scripts/s109_docclose_payload/, and the register edits that script makes. No code. The operator merges; the merge sha is recorded in the next session's CURRENT.",
+    "box": "/home/ssm-user/meridian-engine at c5ec3c7 (5 Dec about 10:12 IST). Crontab 72 lines from 4 Dec 17:11 IST; rollback ~/crontab_backup_20261204T013932Z.txt. ~/meridian-connect at 8062101.",
+    "gamma_v2": "MERDIAN_GAMMA_V2=1 from 2026-12-01 06:11 IST. Live rows v2-1.2 from the 08:30 cycle of 1 Dec. Checks 3 and 4 closed 2026-12-05. History 2026-05-25 -> 2026-11-26 (19,224 runs, v2-1.2-gss); 27 Nov and 30 Nov expected missing, not read (TD-S109-NEW-8). Box measurement D9 owed Mon 2026-12-07.",
+    "supabase": {
+      "expiry_contract_stop": "NEW 2026-12-04, 6 rows, RLS on; merdian_ro and service_role read.",
+      "expiry_run_status": "NEW 2026-12-04. NULL | LATE_EXPIRY | POST_STOP | STOP_UNKNOWN. Parameter expiry.status.enabled.",
+      "pin_views": "expiry_status appended 2026-12-04: v_gex_pin_gross 2ab5fc51ac8751995fc5ed5a036bc890, v_gex_pin_maxpain 5db1506ebe62b24e4be4c933e207b962, v_gex_strike_pin_zone 4706496f9cf1528358f89c5b7240afbf, v_pin_board bdfc95ace754f4070a5a737f2fe10f7a.",
+      "expiry_window_eval_family": "NEW 2026-12-05: expiry_quote_usable, expiry_walls_for, expiry_window_eval (at PATCH2), v_expiry_move_to_stop. EXECUTE / SELECT for postgres, service_role, merdian_ro, marketview_ro only.",
+      "v_gex_strike_walls": "25 columns, md5 19c976fc0eeb5a29dca0a3e002cd0c97 (2026-12-05). Before: 4,664 characters, md5 8135c42b4fe3613a676ec7e05af7ee9d.",
+      "v_gex_strike_rank": "21 columns, md5 529d8b8a1c50cd0e220e5bd87fb5c707 (2026-12-05).",
+      "gex_cycle_history": "43 columns from 2026-12-05 (+ wall_window_kind, wall_move_status, wall_move_to_stop_points); 6,753 rows untouched.",
+      "data_contracts": "+12 rows: 8 tape_live_* (2026-12-04), 4 V2 (2026-12-05).",
+      "switch": "No wall.move_to_stop.enabled.* parameter row exists. The H1-B window is off."
+    },
+    "marketview": "8062101 live 2026-12-05 09:59 IST, bundle index-Ddc_JnGt.js. Before it 206e6e4 on base dc92eca (index-C3ZoLvHe.js, 5 Dec about 04:16 IST). Backups /var/www/marketview.bak-pre-h1a-20261204 and .bak-pre-h1b-20261205.",
+    "enh": "ENH-151 (expiry status, LIVE), ENH-152 (expiry-day wall window, BUILT / LIVE / OFF) minted; ENH-150 updated. Next free ENH-153.",
+    "adr": "None new. Owed: ADR-034 (ENH-151, ENH-152) with the acceptance package; an amendment to ADR-022 (settled-close writer under the new timings). Next free ADR-034.",
+    "tech_debt": "TD-S109-NEW-1...14 filed; none closed.",
+    "next": "Mon 7 Dec: box measurement; first write of the wall provenance columns (SENSEX rows only are read); V2 day count; tape cycle_health read; spot bars 15:15-15:29; vendor bars after 16:20. Tue 8 Dec: first real expiry status (NIFTY); H1-B execution health only. Before Thu 10 Dec: acceptance package; the SENSEX switch is the operator's alone.",
+    "pk": "knowledge_size 1,845,625 / 2,000,000 (92.3 %) on 2026-12-05 10:33 IST, above the 90 % hard stop. Prune list in the close inputs."
   }
 }

@@ -1,0 +1,1 @@
+| **Expiry day** | MR-EXP / **EXP1** in session | opened 2026-12-01 (`0d6b64b`); Q1-R frozen 2026-12-03; hand-off **H1 FINAL** to the engine 2026-12-04 (X14); ready to close on the operator's word | `claude/expiry/` | `meridian-engine` `docs/research/expiry/` on `main`; work on branch `expiry/q1q2`, merged once at the lane's close | `TD-EXP<n>-NEW-k` | — |

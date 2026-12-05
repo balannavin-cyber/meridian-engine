@@ -168,7 +168,9 @@ Sortable table of all 122 IDs. For full detail see Part 4.
 | ENH-147 | Post-parity Candidate B — multi-timeframe leverage context (S89 track Q3) | context | **PROPOSED (minted S103 close, 2026-11-01; owed since the S89 close)** — gate "post-parity"; research only in parallel with Q1, display-only until a holdout passes; ADR-018 scrape governance; H1–H3 pre-registered; overlap check ENH-115 / ENH-116 owed. Same record limit as ENH-146. |
 | ENH-148 | Marketview data-path latency — HTTP/2, then the Supabase project in Mumbai (`ap-south-1`) | infrastructure | **PROPOSED (minted S104 close, 2026-11-04);** step 1 (HTTP/2) ready, step 2 (region migration) needs a ruling and a plan |
 | ENH-149 | Gross pin — `v_gex_strike_rank_gross` (revision 3) and the Board Pin on it through `v_gex_pin_gross`; the earlier pin shown as "Net peak" | 1 | **LIVE** — view applied 2026-11-23, wrapper applied and Board Pin switched 2026-11-25 (Marketview `d7642c2`); id allocated in intake I-002, body written at the S107 close |
-| ENH-150 | Gamma V2 beside V1 (ADR-033) — `merdian_compute/gamma_v2.py`, `gex_strike_v2`, `gex_run_v2`, `p3b2` checker | compute | **BUILT and BACKFILLED** (tables applied 2026-11-25; 19,224 runs to 2026-11-26; minted S107 close); **ADR ACCEPTED 2026-11-29; live writer hook DEPLOYED with its flag OFF 2026-11-28 (stage one), stage two approved for 2026-11-30**; `p3b2` job, `v_gex2_*` views and Board tiles NOT APPROVED |
+| ENH-150 | Gamma V2 beside V1 (ADR-033) — `merdian_compute/gamma_v2.py`, `gex_strike_v2`, `gex_run_v2`, `p3b2` checker | compute | **LIVE beside V1 from 2026-12-01** (stage two: flag on 1 Dec 06:11 IST; live rows carry `v2-1.2`); backfilled 2026-05-25 → 2026-11-26 (19,224 runs); **gate checks 3 and 4 closed 2026-12-05**; four `data_contracts` rows; 27 Nov and 30 Nov expected missing (TD-S109-NEW-8); `p3b2` job, `v_gex2_*` views and Board tiles NOT APPROVED |
+| ENH-151 | Expiry status (hand-off H1-A) — `expiry_contract_stop`, `expiry_run_status`, `expiry_status` on the four pin views, Board hides diagnostic pins | compute + Board | **LIVE 2026-12-04** (Board 2026-12-05, Marketview `206e6e4`); first real expiry day Tue 2026-12-08 (NIFTY) |
+| ENH-152 | Expiry-day wall window on the priced move to the stop (hand-off H1-B) — `expiry_window_eval`, `v_expiry_move_to_stop`, `v_gex_strike_walls` / `v_gex_strike_rank` extended, `gex_cycle_history` provenance | compute + Board | **BUILT, LIVE and SWITCHED OFF** (2026-12-05; no `wall.move_to_stop.enabled.*` row exists); replayed on 28 expiry days; two post-replay amendments; SENSEX switch targeted Thu 2026-12-10 on the operator's approval of a final acceptance package |
 | ENH-SDM | Structural Divergence Monitor (ADR-018 D4) | context | **PROPOSED** |
 
 ## Part 2 -- Active Work (not yet delivered or under monitoring)
@@ -4889,6 +4891,71 @@ operator's decision.
 
 **Status.** **BUILT, BACKFILLED, hook deployed with its flag off; views and Board tiles NOT APPROVED.**
 
+**ENH-150, update at the S109 close (2026-12-05).** The blocks above are left as written.
+
+| Part | State on 2026-12-05 | Record |
+|---|---|---|
+| Stage one check | Mon 30 Nov: 87 gamma runs per symbol, 174 status lines, all `DISABLED`, 0 failed; 0 `v2-1.2` rows | operator's reads, 1 Dec about 06:00 IST |
+| Stage two | **Flag on, Tue 1 Dec 06:11 IST** (`MERDIAN_GAMMA_V2=1` in the engine `.env`, read back through `dotenv_values`). First V2 rows at the 08:30 cycle | S108-D; S109-B |
+| Live days | V2 runs equal V1 runs: 87 / 87 (1 Dec), 87 / 87 (2 Dec), 84 / 84 (3 Dec; three pre-open cycles lost to the token outage, TD-S109-NEW-1); every status `OK` | operator's reads |
+| Check 3 (no view changed) | 84 views fingerprinted against the 27 Nov file: 80 unchanged; 4 changed, and they are the four pin views changed for ENH-151 (scratch showed their earlier bodies equal the 27 Nov entries). No view outside `v_gex2_*` depends on a V2 table (0 rows) | run list D3, D4 |
+| Check 4 (checkers) | V1 checker flat across the switch (3 Dec: 672 rows = 84 × 8); `p3b2_sweep` over 2 Dec: 174 runs, V0 to V4 `OK`, no `FAIL` | D5–D7 |
+| Gamma step time with the hook on (2 Dec, NIFTY / SENSEX) | p50 6.6 / 6.9 s; p99 7.5 / 7.8 s; max 8.0 / 7.8 s. Reference 27 Nov: 5.9 / 6.0; 7.8 / 8.0; 8.9 / 11.1 | D8 |
+| Box measurement in a live session (D9) | **Owed**, Mon 2026-12-07, 10:00–15:00 IST; the second ruling under S108-J waits on it | — |
+| `data_contracts` | Four rows applied 5 Dec: `gex_run_v2:NIFTY/SENSEX`, `gex_strike_v2:NIFTY/SENSEX` (tier 3) | `sql/2026-12-05_s109_gamma_v2_contracts.sql` |
+| History | 2026-05-25 → 2026-11-26 backfilled; **27 Nov and 30 Nov expected missing** | TD-S109-NEW-8 |
+| `p3b2` job; `v_gex2_*` views; Board tiles | **Not approved.** Step 12 design waits on the operator's word | — |
+
+**Status.** **LIVE beside V1 from 2026-12-01; gate closed except the box measurement; views and Board tiles NOT APPROVED.**
+
+### ENH-151 — Expiry status on the pin reads (hand-off H1-A; LIVE 2026-12-04, Board 2026-12-05; minted S109 close)
+
+**Origin.** The expiry lane's hand-off H1 (FINAL v3, `docs/research/expiry/`), stage H1-A; ruling S109-F. From
+2026-12-07 the expiring contract stops at 15:30 while the runner computes to 15:40, so a pin could be shown for a
+contract that has stopped. Minted here (checked free against highest ENH-150).
+
+| Part | State | Record |
+|---|---|---|
+| `public.expiry_contract_stop` | **APPLIED 2026-12-04.** Six rows: NSE and BSE in three regimes (to 2026-07-31 stop 15:30; 2026-08-03 → 2026-12-04 stop 15:40; from 2026-12-07 stop 15:30, non-expiring close 15:45). A flag per row says whether the exchange's notice was read (true only for NSE from 7 Dec; BSE taken as 15:30 by ruling). RLS on; `merdian_ro`, `service_role` read | `sql/2026-12-04_s109_expiry_contract_stop.sql`, `_ROLLBACK.sql` |
+| `public.expiry_run_status(symbol, expiry_date, ts)` | **APPLIED 2026-12-04.** NULL, `LATE_EXPIRY` (stop − 30 min ≤ run < stop), `POST_STOP` (run ≥ stop), `STOP_UNKNOWN`. Post-apply: 20 cases, 0 wrong; no EXECUTE for `anon` or `authenticated`. Parameter `expiry.status.enabled` | `sql/2026-12-04_s109_expiry_run_status.sql` |
+| Four pin views carry `expiry_status` as their last column | **APPLIED 2026-12-04**: `v_gex_pin_gross` (16 columns), `v_gex_pin_maxpain` (31), `v_gex_strike_pin_zone` (12), `v_pin_board` (26; `security_invoker = false` restated). Rule-25 hashes in System Map §S109 | `sql/2026-12-04_s109_h1a_expiry_status_views.sql` |
+| Board | **LIVE 2026-12-05** (Marketview `206e6e4` on base `dc92eca`, bundle `index-C3ZoLvHe.js`; backup `/var/www/marketview.bak-pre-h1a-20261204`): the diagnostic pins are hidden on `LATE_EXPIRY` and `POST_STOP`; the expiry-day corridor carries its label. Checked on Home and Board, both indices | chat, 5 Dec about 04:16 IST |
+| Proof on real data | **Not yet.** First expiry day under the 15:30 stop: NIFTY, Tue 2026-12-08, from 15:00 IST | — |
+
+**Rollback.** The parameter `expiry.status.enabled`; the Board backup above.
+
+### ENH-152 — Expiry-day wall window on the priced move to the stop (hand-off H1-B; BUILT, LIVE, SWITCHED OFF 2026-12-05; minted S109 close)
+
+**Origin.** Hand-off H1, stage H1-B; the consultant's three rulings as adopted (S109-I, S109-L); the build spec
+frozen by the operator at 06:32 IST on 5 Dec (S109-J), with two dated amendments. Minted here (checked free against
+ENH-151). No ADR yet (TD-S109-NEW-14).
+
+**The rule.** On a contract's last day the corridor walls are the largest open-interest strikes inside
+`band × move`, where `move` = (call mid + put mid at the strike nearest the parity forward) / 0.798, from the
+stored chain quotes; `band` = `wall.band.<symbol>`, default 1.5 (provisional, not calibrated). It fails closed:
+when the figure or the window cannot be trusted the walls are NULL, `window_kind` is `UNAVAILABLE` and
+`move_status` names the reason. The corridor state gains no new value; `sigma` is never overwritten.
+
+| Part | State | Record |
+|---|---|---|
+| `expiry_quote_usable`, `expiry_walls_for`, `expiry_window_eval(uuid)`, `v_expiry_move_to_stop` | **APPLIED 2026-12-05** (function at PATCH2: guard, late suppression, `EVAL_ERROR`). EXECUTE / SELECT: `postgres`, `service_role`, `merdian_ro`, `marketview_ro` only | `sql/2026-12-05_s109_h1b_expiry_window_eval.sql`, `_PATCH1.sql`, `_PATCH2.sql` |
+| `v_gex_strike_walls` (+ `window_kind`, `move_to_stop_points`, `move_status`; 25 columns), `v_gex_strike_rank` (+ `dist_move_to_stop`; 21 columns) | **APPLIED 2026-12-05.** The new path needs the parameter = 1 **and** the contract's last day **and** a status | `sql/2026-12-05_s109_h1b_walls_rank_views.sql` |
+| Switch | `wall.move_to_stop.enabled.<SYMBOL>`. **No row exists.** The new window is used nowhere | — |
+| Replay (28 expiry days, 2026-08-24 → 11-30; nothing from 1 Dec) | Figure against an independent calculation: 2,315 runs, 0 mismatches. Switch off: 0 differences on 4,247 runs. 27 post-stop runs, 0 violations. 0 `EVAL_ERROR`. Walls differ from the full-day window on 11.5 % (NIFTY) and 32.6 % (SENSEX) of `OK` runs. The figure broke down at the 15:30 and 15:35 slots (AR §D.64.6) | `docs/research/s109/engine_h1b_replay_record_2026-12-05.md`; `h1b_replay/` |
+| Amendments (after the replay, by S109-L) | `MOVE_ABOVE_FULL_DAY`; `LATE_EXPIRY` returns no window. Amended replay: guard mismatches 0, late violations 0, walls without `OK` 0; 57 late runs per index | frozen spec, "Amendments" |
+| Board | **LIVE 2026-12-05** (Marketview `8062101`, bundle `index-Ddc_JnGt.js`; backup `/var/www/marketview.bak-pre-h1b-20261205`): labels the new window and each unavailable reason. With no switch it shows what it showed before | chat, 5 Dec 09:59–10:01 IST |
+| History | `gex_cycle_history` + `wall_window_kind`, `wall_move_status`, `wall_move_to_stop_points` (40 → 43 columns; 6,753 rows untouched). Writer patched (`14f0d1c`, PR #17 `c5ec3c7`); its read path proved on the box; **its write path not yet** (first cycle Mon 7 Dec) | `sql/2026-12-05_s109_h1b_gex_cycle_history_wall_provenance.sql`; `scripts/patch_s109_h1b_history_writer.py` |
+
+**Open before the switch (the consultant's gates).** The writer's write path; the rollback demonstration on
+production; null-wall handling on Board and Home in the live build; the own-solve comparison and the quote-source
+cross-check, as diagnostics; one acceptance record; the operator's explicit approval. **Limits the replay could
+not remove:** every replay day is from the 15:40-stop regime; on production the guard never tripped (the late rule
+takes those runs first), so its positive case rests on a scratch fixture; NIFTY on 2026-08-25 has no stored chain
+rows.
+
+**Q1-R.** Nothing from 2026-12-01 was read for acceptance. On Tue 8 Dec (NIFTY, switch off) the engine checks that
+the evaluation executes and reads no figure. Access record: `docs/research/s109/engine_q1r_access_record_2026-12-05.md`.
+
 *Part 13 (Sessions 98–103; written at the S103 close, 2026-11-01) — **Two new ENH ids minted: ENH-146** (post-parity Candidate A, the 1-minute re-pricing pass) **and ENH-147** (post-parity Candidate B, MTF leverage context), both PROPOSED with gate "post-parity", checked free against highest ENH-145; owed since the S89 close (`claude/parity_dovetail_and_post_parity_plan_S89.md` §2: "At the S89 doc-close: mint ENH IDs for Candidates A and B"). The S89 detail document `claude/post_parity_candidates_S89.md` was deleted from project knowledge in the S104 prune on a mistaken identity with `docs/research/post_parity_candidates.md` (PPC-1 only); the blocks are written from the surviving summary (§D.57.16). No other id: S98–S103 shipped fixes and views under existing ids (`v_close_print` is R20 / TD-S97-NEW-13 maintenance; the `_1pct` wrappers are ADR-032 D1). Rulings `docs/research/s92_parity/rulings_s103.md`.*
 
 *Part 14 (Session 104; written at the S104 close, 2026-11-04) — **One new ENH id minted: ENH-148** (Marketview data-path latency: HTTP/2, then the Supabase project in Mumbai), PROPOSED, checked free against highest ENH-147; filed by TD-S104-NEW-1 after the anon-exposure plug (`docs/decisions/CASE-2026-11-03-marketview-anon-key-exposure.md`).*
@@ -4896,3 +4963,5 @@ operator's decision.
 *Part 15 (Session 107; written at the S107 close, 2026-11-26) — **Two ENH bodies written: ENH-149** (gross pin and the Board Pin on it; LIVE; the id was allocated in intake I-002 on 2026-11-23) **and ENH-150** (gamma V2 beside V1, ADR-033; BUILT and BACKFILLED, live writer not approved; minted here, checked free against highest ENH-149). **ENH-125 and ENH-122 are not edited:** each describes a net quantity and says so; the Board shows that quantity as "Net peak" from 2026-11-25 (cross-reference in ENH-149; intake I-002 row 17). ENH-131 (the repriced flip) is labelled "experimental" on the Board; its leg filter is TD-PIN3-NEW-2. Rulings `docs/research/s107/rulings_s107.md`.*
 
 *Part 16 (Session 108; written at the S108 close, 2026-11-29) — **No new ENH id minted** (next free ENH-151). **ENH-150 updated** by a dated table after its block and in its index row: ADR-033 ACCEPTED with scope; the V2 writer hook deployed with its flag off; the guard question closed on a pre-registered study. ENH-149 is not edited. The futures-OI lane's live writer (`futures_oi_1m`, applied 2026-11-29) gets its ENH id at the intake of that lane's close. Rulings `docs/research/s108/rulings_s108.md`.*
+
+*Part 17 (Session 109; written at the S109 close, 2026-12-05) — **Two new ENH ids minted: ENH-151** (expiry status on the pin reads, hand-off H1-A; LIVE) **and ENH-152** (expiry-day wall window on the priced move to the stop, hand-off H1-B; BUILT, LIVE and SWITCHED OFF), each checked free against the highest id before it (next free ENH-153). **ENH-150 updated** by a dated table after its S108 update and in its index row: live beside V1 from 2026-12-01; gate checks 3 and 4 closed. The futures-OI lane's live writer still gets its ENH id at the intake of that lane's close. Rulings `docs/research/s109/rulings_s109.md`.*

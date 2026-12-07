@@ -26,7 +26,7 @@ You are the engine lane (the hub). Read, in order: `CLAUDE.md`, `docs/session_no
 
 1. Record the merge sha of `engine/s109-close` in CURRENT. Check the box tree against `origin/main`.
 2. **Project knowledge was at 92.3 % at the close, above the hard stop.** Nothing is added until the operator has
-   deleted the list in the close inputs §5 and the lanes have pruned.
+   deleted the list in the close inputs §4 and the lanes have pruned.
 3. Mon 7 Dec, in the order of CURRENT's list: the box measurement (10:00–15:00 IST); the writer's write path
    (**SENSEX rows only**; NIFTY 7 Dec is a Q1-R control day); the V2 day count (27 Nov and 30 Nov expected
    missing); the new-timing reads (spot bars after 15:35, vendor bars after 16:20, the 08:50 reconciliation log);

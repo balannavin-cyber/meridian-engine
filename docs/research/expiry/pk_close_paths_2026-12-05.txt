@@ -1,0 +1,54 @@
+# pk close paths, lane=expiry (MR-EXP1), written 2026-12-07
+# one line per PK file that leaves PK at the lane close: PK path, then its git path (meridian-engine, branch expiry/q1q2, until merged to main)
+# KEEP in PK (not listed): TRACKER.md, rulings_mr_exp1.md, rulings_mr_exp1_addendum_2026-12-04.md, expiry_H1_handoff_FINAL_2026-12-04.md, expiry_q1r_prereg_FROZEN_2026-12-03.md, q1q2/run_qr.py, expiry_lane_mandate_2026-12-01.md, expiry_inventory_record_2026-12-01.md
+# the two reference docs (mandate, inventory) stay in PK and are also in git
+claude/expiry/MR_EXP1_session_prompt.md docs/research/expiry/MR_EXP1_session_prompt.md
+claude/expiry/cc_prompt_expiry_q1q2_extract.md docs/research/expiry/cc_prompt_expiry_q1q2_extract.md
+claude/expiry/expiry_q1_prereg_DRAFT_2026-12-01.md docs/research/expiry/expiry_q1_prereg_DRAFT_2026-12-01.md
+claude/expiry/expiry_q2_prereg_DRAFT_2026-12-01.md docs/research/expiry/expiry_q2_prereg_DRAFT_2026-12-01.md
+claude/expiry/expiry_q1f_prereg_DRAFT_2026-12-02.md docs/research/expiry/expiry_q1f_prereg_DRAFT_2026-12-02.md
+claude/expiry/expiry_m1_sigma_clock_prereg_DRAFT_2026-12-01.md docs/research/expiry/expiry_m1_sigma_clock_prereg_DRAFT_2026-12-01.md
+claude/expiry/expiry_m2_corridor_prereg_DRAFT_2026-12-01.md docs/research/expiry/expiry_m2_corridor_prereg_DRAFT_2026-12-01.md
+claude/expiry/expiry_q1_prereg_FROZEN_2026-12-01.md docs/research/expiry/expiry_q1_prereg_FROZEN_2026-12-01.md
+claude/expiry/expiry_q2_prereg_FROZEN_2026-12-01.md docs/research/expiry/expiry_q2_prereg_FROZEN_2026-12-01.md
+claude/expiry/expiry_q1f_prereg_FROZEN_2026-12-02.md docs/research/expiry/expiry_q1f_prereg_FROZEN_2026-12-02.md
+claude/expiry/expiry_m1_result_record_2026-12-01.md docs/research/expiry/expiry_m1_result_record_2026-12-01.md
+claude/expiry/expiry_m2_result_record_2026-12-01.md docs/research/expiry/expiry_m2_result_record_2026-12-01.md
+claude/expiry/expiry_extraction_record_2026-12-02.md docs/research/expiry/expiry_extraction_record_2026-12-02.md
+claude/expiry/m1/m1a.sql docs/research/expiry/m1/m1a.sql
+claude/expiry/m1/m1b.sql docs/research/expiry/m1/m1b.sql
+claude/expiry/m1/cov2.sql docs/research/expiry/m1/cov2.sql
+claude/expiry/m1/fixture.py docs/research/expiry/m1/fixture.py
+claude/expiry/m1/m1_read.py docs/research/expiry/m1/m1_read.py
+claude/expiry/m2/m2a.sql docs/research/expiry/m2/m2a.sql
+claude/expiry/m2/m2b.sql docs/research/expiry/m2/m2b.sql
+claude/expiry/m2/m2_fixture.sql docs/research/expiry/m2/m2_fixture.sql
+claude/expiry/m2/m2_read.py docs/research/expiry/m2/m2_read.py
+claude/expiry/cc_prompt_expiry_a1_diag.md docs/research/expiry/cc_prompt_expiry_a1_diag.md
+claude/expiry/cc_prompt_expiry_vol_diag.md docs/research/expiry/cc_prompt_expiry_vol_diag.md
+claude/expiry/cc_prompt_expiry_eng_val.md docs/research/expiry/cc_prompt_expiry_eng_val.md
+claude/expiry/expiry_q1r_prereg_DRAFT_2026-12-03.md docs/research/expiry/expiry_q1r_prereg_DRAFT_2026-12-03.md
+claude/expiry/expiry_q2r_prereg_DRAFT_2026-12-03.md docs/research/expiry/expiry_q2r_prereg_DRAFT_2026-12-03.md
+claude/expiry/expiry_H1_handoff_DRAFT_2026-12-03.md docs/research/expiry/expiry_H1_handoff_DRAFT_2026-12-03.md
+claude/expiry/expiry_e3_register_DRAFT_2026-12-03.md docs/research/expiry/expiry_e3_register_DRAFT_2026-12-03.md
+claude/expiry/to_engine_LATEST.md docs/research/expiry/to_engine_LATEST.md
+claude/expiry/expiry_diag_record_2026-12-03.md docs/research/expiry/expiry_diag_record_2026-12-03.md
+claude/expiry/expiry_voldiag_record_2026-12-03.md docs/research/expiry/expiry_voldiag_record_2026-12-03.md
+claude/expiry/expiry_q1q2q1f_result_record_2026-12-02.md docs/research/expiry/expiry_q1q2q1f_result_record_2026-12-02.md
+claude/expiry/to_engine_H1_reply_2026-12-03.md docs/research/expiry/to_engine_H1_reply_2026-12-03.md
+claude/expiry/expiry_e3_release_package_2026-12-03.md docs/research/expiry/expiry_e3_release_package_2026-12-03.md
+claude/expiry/q1q2/a1_diag.py docs/research/expiry/q1q2/a1_diag.py
+claude/expiry/q1q2/test_a1_diag.py docs/research/expiry/q1q2/test_a1_diag.py
+claude/expiry/q1q2/test_a1_diag_output_2026-12-03.txt docs/research/expiry/q1q2/test_a1_diag_output_2026-12-03.txt
+claude/expiry/q1q2/vol_diag.py docs/research/expiry/q1q2/vol_diag.py
+claude/expiry/q1q2/test_vol_diag.py docs/research/expiry/q1q2/test_vol_diag.py
+claude/expiry/q1q2/test_vol_diag_output_2026-12-03.txt docs/research/expiry/q1q2/test_vol_diag_output_2026-12-03.txt
+claude/expiry/q1q2/run_q.py docs/research/expiry/q1q2/run_q.py
+claude/expiry/q1q2/test_run_q.py docs/research/expiry/q1q2/test_run_q.py
+claude/expiry/q1q2/extract_f.py docs/research/expiry/q1q2/extract_f.py
+claude/expiry/q1q2/extract.py docs/research/expiry/q1q2/extract.py
+claude/expiry/q1q2/rehearse.py docs/research/expiry/q1q2/rehearse.py
+claude/expiry/q1q2/synth.py docs/research/expiry/q1q2/synth.py
+claude/expiry/q1q2/expiry_solver.py docs/research/expiry/q1q2/expiry_solver.py
+claude/expiry/q1q2/test_run_qr.py docs/research/expiry/q1q2/test_run_qr.py
+claude/expiry/q1q2/test_run_qr_output_2026-12-03.txt docs/research/expiry/q1q2/test_run_qr_output_2026-12-03.txt

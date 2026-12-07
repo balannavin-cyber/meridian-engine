@@ -120,14 +120,18 @@ def _check_literal(s: str) -> None:
 # ------------------------------------------------------------------ database
 def psql_json(sql: str) -> list[dict[str, Any]]:
     """Run one SELECT through bin/roq.sh (merdian_ro, read-only) and return its rows as JSON objects.
-    json_agg gives the same number and timestamp text the writer receives from PostgREST."""
-    script = "\\a\n\\t on\n" + f"SELECT coalesce(json_agg(t), '[]'::json) FROM (\n{sql}\n) t;\n"
+    Numbers come back as JSON numbers, as from PostgREST; timestamps are compared as instants."""
+    # jsonb_agg prints the whole result on ONE line (json_agg breaks lines between rows)
+    script = "\\a\n\\t on\n" + f"SELECT coalesce(jsonb_agg(t), '[]'::jsonb) FROM (\n{sql}\n) t;\n"
     p = subprocess.run([os.path.join(ENGINE, "bin", "roq.sh")], input=script, capture_output=True,
                        text=True, cwd=ENGINE, timeout=300)
     out = p.stdout.strip()
     if p.returncode != 0 or not out:
         raise RuntimeError(f"roq.sh rc={p.returncode}: {(p.stderr or '')[-400:]}")
-    return json.loads(out.splitlines()[-1])
+    lines = [l for l in out.splitlines() if l.strip()]
+    if len(lines) != 1:
+        raise RuntimeError(f"roq.sh returned {len(lines)} non-empty lines, expected 1")
+    return json.loads(lines[0])
 
 
 def live_view_defs() -> dict[str, str]:

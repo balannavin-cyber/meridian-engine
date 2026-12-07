@@ -244,6 +244,8 @@ def _day_bounds(day: date) -> tuple[str, str]:
 
 
 def stage_history(args) -> int:
+    global AGE_TOL
+    AGE_TOL = args.age_tolerance
     sys.path.insert(0, ENGINE)
     os.chdir(ENGINE)
     import write_gex_cycle_history_local as w  # the production writer, unchanged
@@ -328,7 +330,8 @@ def stage_history(args) -> int:
             n_bad_rows += 1
             for c in bad:
                 cols_bad[c] = cols_bad.get(c, 0) + 1
-    print(f"proof: rows_compared={n_rows} of {len(hist)} rows_with_difference={n_bad_rows}")
+    print(f"proof: rows_compared={n_rows} of {len(hist)} rows_with_difference={n_bad_rows} "
+          f"(snapshot_age_min tolerance {AGE_TOL}; every other column exact)")
     for c, n in sorted(cols_bad.items()):
         print(f"  differs: {c} on {n} row(s)")
     if n_bad_rows or n_rows == 0:
@@ -380,6 +383,9 @@ def main() -> int:
     g.add_argument("--prove", dest="mode", action="store_const", const="prove")
     g.add_argument("--apply", dest="mode", action="store_const", const="apply")
     h.add_argument("--proof-stride", type=int, default=1, help="compare every Nth existing row (default 1: all)")
+    h.add_argument("--age-tolerance", type=float, default=AGE_TOL,
+                   help="allowed snapshot_age_min difference in the proof (default 0.11; S110 ruling: 0.21, "
+                        "because the writer reads its views up to ~12 s before it writes the row)")
     args = ap.parse_args()
     return stage_history(args)
 

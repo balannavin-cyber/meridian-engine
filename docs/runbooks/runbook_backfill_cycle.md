@@ -44,6 +44,11 @@ whoami; hostname; TZ=Asia/Kolkata date
 2. `--prove` writes nothing: rebuilds **every existing row** of that day and symbol and compares each column
    with the stored row. Prints counts and column names only (safe on a Q1-R reserved day). Must end `PROVEN`.
    `snapshot_age_min` may differ by one rounding step (0.1); nothing else may differ.
+   **S110 ruling (2026-12-07 20:55 IST): use `--age-tolerance 0.21`.** Evidence: the first SENSEX proof
+   (82 rows) matched every column exactly except `snapshot_age_min` on 2 rows (10:10:06, 11:05:05), stored
+   0.8 against 1.0 at write time: the writer reads its views ~10-12 s before it writes the row, so `created_at`
+   is not the read moment. `snapshot_age_min` of a backfilled row is an estimate (run ts + the day's median
+   write delay) and is recorded as such.
 3. `--apply` proves again, then writes only the missing rows, marked `writer_version = '<live>+backfill_cycle'`.
    It refuses if any target row appeared meanwhile. Prints `written=N` and `DONE`.
 4. The next 16:25 IST reconciler pass finalises `pin_state` and `held_for_cycles` for that day, the

@@ -18,7 +18,7 @@ switched off. Rulings **S109-A…M** (`docs/research/s109/rulings_s109.md`); int
 **State at close.** Engine `origin/main` is **`c5ec3c7`** (PR #17, 2026-12-05). Merges in the session: the S108
 close **`44ac6f6`** (PR #9), `0d6b64b` (#10), `3722841` (#11), `30b6b71` (#12), `6e6d266` (#13), `dbe0396` (#14, a
 revert), `f32463b` (#15, its restore), `a5ad99d` (#16), `c5ec3c7` (#17). This close is on branch
-**`engine/s109-close`** cut from `c5ec3c7`, for the operator to merge. **No code is in the close.** The box's deploy
+**`engine/s109-close`** cut from `c5ec3c7`, merged as PR #18 (`3291737`) on 2026-12-05. **No code is in the close.** The box's deploy
 tree is at `c5ec3c7`. Marketview live = **`8062101`** (bundle `index-Ddc_JnGt.js`, 2026-12-05 09:59 IST).
 
 **What is live that was not before.**
@@ -64,8 +64,9 @@ reference **v87** · CLAUDE.md **v1.82** (no rule changed; one proposed).
 
 ## NEXT SESSION PICKS UP
 
-1. **The merge of `engine/s109-close`**; its sha goes here. Then the project-knowledge refresh and prune: **PK was
-   at 92.3 % at the close, above the 90 % hard stop** (list in `docs/research/s109/S109_close_inputs.md` §5).
+1. **`engine/s109-close` is merged: PR #18, `3291737`.** The prune is done: PK was 92.3 % at the close and is
+   **1,644,793 / 2,000,000 (82.2 %) on 2026-12-07 10:04 IST** (engine's own read; prune list in `docs/research/s109/S109_close_inputs.md` §4).
+   The Tier A/B refresh from merged main follows the follow-up merge.
 2. **Mon 7 Dec, 10:00–15:00 IST: the box measurement** (`free -m; uptime; ps -eo pid,comm,rss,pcpu --sort=-rss |
    head -8`), for the second ruling under S108-J.
 3. **Mon 7 Dec, after the first cycles: the history writer's write path.** A count of the day's **SENSEX**
@@ -120,7 +121,7 @@ reference **v87** · CLAUDE.md **v1.82** (no rule changed; one proposed).
 | Parity (reference) | none — build closed 2026-10-09 (ADR-025) | `docs/research/parity_eval/` |
 | Expiry day | MR-EXP / **EXP1** in session (opened 2026-12-01; hand-off H1 FINAL 2026-12-04) | none yet; `claude/expiry/expiry_H1_handoff_FINAL_2026-12-04.md` |
 
-**Project knowledge:** every lane follows `docs/operational/MERDIAN_PK_Protocol_v1.md` — P5 at open, P4 at close, PK delta in its close inputs; the engine runs P6 and records `knowledge_size` here at every close. **At the S109 close: 1,845,625 / 2,000,000 (92.3 %) on 2026-12-05 10:33 IST; above the 90 % hard stop. No lane adds a file until owners prune**; the engine's list of what can go is in `docs/research/s109/S109_close_inputs.md` §5.
+**Project knowledge:** every lane follows `docs/operational/MERDIAN_PK_Protocol_v1.md` — P5 at open, P4 at close, PK delta in its close inputs; the engine runs P6 and records `knowledge_size` here at every close. **At the S109 close: 1,845,625 / 2,000,000 (92.3 %) on 2026-12-05 10:33 IST; above the 90 % hard stop. No lane adds a file until owners prune**; the engine's list of what can go is in `docs/research/s109/S109_close_inputs.md` §4. **After the prune (2026-12-07 10:04 IST): 1,644,793 / 2,000,000 (82.2 %)**, above the 80 % target, below the 85 % prune line.
 
 ## Previous session S108
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 import os
 import sys
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, time as dtime, timezone
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -187,6 +187,84 @@ def to_int(value: Any) -> int | None:
         return int(float(value))
     except Exception:
         return None
+
+
+# S110_SPOT_GUARD (operator approval S110, 2026-12-07 16:40 IST; TD-S110-NEW-1).
+# On 2026-12-07 Dhan's option-chain reply carried an underlying price of 0 for SENSEX on five of
+# eight calls 15:05-15:30 IST. to_float(0) is 0.0, not None, so the old "last_price, else spot_price"
+# took the zero and wrote spot = 0.0 on every leg. Gamma and volatility then failed for SENSEX, and
+# v_gex_repriced_flip (which divides by the latest chain spot) raised for BOTH symbols, so NIFTY's
+# history row was lost as well. A zero is not a price: NULL is a gap, never a zero (CLAUDE.md).
+# Order: chain last_price > 0, else chain spot_price > 0, else the newest 1-minute index bar in
+# hist_spot_bars_1m within SPOT_BAR_MAX_AGE_S (or, from 15:30 IST, the same day's 15:29 bar, the last
+# traded index minute since 2026-12-07). Otherwise no rows are written and the run exits DATA_ERROR.
+# Every run prints which source answered (S70: a source selection logs its source).
+SPOT_INSTRUMENT_ID = {
+    "NIFTY": "9992f600-51b3-4009-b487-f878692a0bc5",   # same ids as capture_spot_1m_v2.py
+    "SENSEX": "73a1390a-30c9-46d6-9d3f-5f03c3f5ad71",
+}
+# Derivation, written before any run: capture_spot_1m_v2 runs every minute and writes the bar that
+# began one minute earlier, a few seconds after the minute. A chain read at hh:mm:05 therefore sees
+# a bar about 65 s old, and about 125 s old if one capture was missed. 180 s allows one missed
+# capture and refuses two.
+SPOT_BAR_MAX_AGE_S = 180
+SPOT_CASH_CLOSE_IST = dtime(15, 30)
+SPOT_LAST_BAR_IST = dtime(15, 29)
+IST = ZoneInfo("Asia/Kolkata")
+
+
+def positive_or_none(value: float | None) -> float | None:
+    return value if (value is not None and value > 0) else None
+
+
+def fetch_last_spot_bar(symbol: str) -> tuple[datetime, float] | None:
+    """Newest hist_spot_bars_1m row for the symbol: (bar_ts as aware UTC, close). None if no row."""
+    inst = SPOT_INSTRUMENT_ID.get(symbol.upper())
+    if not inst or not SUPABASE_URL or not SUPABASE_KEY:
+        return None
+    r = requests.get(
+        f"{SUPABASE_URL}/rest/v1/hist_spot_bars_1m",
+        headers={"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"},
+        params={"instrument_id": f"eq.{inst}", "select": "bar_ts,close",
+                "order": "bar_ts.desc", "limit": "1"},
+        timeout=10,
+    )
+    r.raise_for_status()
+    rows = r.json()
+    if not rows:
+        return None
+    ts = datetime.fromisoformat(str(rows[0]["bar_ts"]).replace("Z", "+00:00"))
+    if ts.tzinfo is None:
+        ts = ts.replace(tzinfo=timezone.utc)
+    return ts, rows[0].get("close")
+
+
+def resolve_spot(data: dict[str, Any], fetch_bar, now_utc: datetime) -> tuple[float | None, str, str]:
+    """(spot, source, detail). spot is None when no source gave a positive, fresh price."""
+    lp = to_float(data.get("last_price"))
+    sp = to_float(data.get("spot_price"))
+    if positive_or_none(lp) is not None:
+        return lp, "chain.last_price", ""
+    if positive_or_none(sp) is not None:
+        return sp, "chain.spot_price", f"last_price={lp}"
+    head = f"last_price={lp} spot_price={sp}"
+    try:
+        bar = fetch_bar()
+    except Exception as e:
+        return None, "none", f"{head} bar_read_error={type(e).__name__}: {str(e)[:120]}"
+    if not bar:
+        return None, "none", f"{head} bar=none"
+    bar_ts, close = bar
+    c = positive_or_none(to_float(close))
+    age_s = (now_utc - bar_ts).total_seconds()
+    now_ist, bar_ist = now_utc.astimezone(IST), bar_ts.astimezone(IST)
+    fresh = 0 <= age_s <= SPOT_BAR_MAX_AGE_S
+    closing_bar = (now_ist.time() >= SPOT_CASH_CLOSE_IST and bar_ist.date() == now_ist.date()
+                   and bar_ist.time().replace(second=0, microsecond=0) == SPOT_LAST_BAR_IST)
+    detail = f"{head} bar_ts={bar_ts.isoformat()} bar_age_s={age_s:.0f} bar_close={close}"
+    if c is not None and (fresh or closing_bar):
+        return c, "hist_spot_bars_1m", detail
+    return None, "none", detail
 
 
 def normalize_mode(mode: str) -> str:
@@ -501,9 +579,16 @@ def ingest_symbol(symbol: str, mode: str, log: ExecutionLog) -> int:
             error_message=f"Option chain response missing data dict: {str(chain_resp)[:500]}",
         )
 
-    spot = to_float(data.get("last_price"))
+    # S110_SPOT_GUARD: never a zero or a stale spot; say which source answered.
+    spot, spot_source, spot_detail = resolve_spot(
+        data, lambda: fetch_last_spot_bar(symbol), datetime.now(timezone.utc))
+    print(f"Spot source: {spot_source} spot={spot} {spot_detail}".rstrip())
     if spot is None:
-        spot = to_float(data.get("spot_price"))
+        return log.exit_with_reason(
+            "DATA_ERROR",
+            exit_code=1,
+            error_message=f"S110_SPOT_GUARD: no positive spot for {symbol}; nothing written ({spot_detail})",
+        )
 
     snapshot_ts = utc_now_iso()
     run_id = str(uuid.uuid4())

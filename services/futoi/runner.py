@@ -19,7 +19,10 @@ from datetime import date as _date, datetime, timedelta, timezone
 from services.futoi import contracts, dbwrite, quote_source
 from services.futoi import rows as rows_mod
 
-G_GRID_POINTS = 377
+# G2f: no literal grid-point count -- the union grid (rows_mod.compute_grid) is the one source of
+# truth for its own length (SEBI circular 2026-10-15 para 4.2.4: 09:15..15:45 inclusive, plus
+# 15:55). The reference day is arbitrary; compute_grid's length does not depend on which day.
+G_GRID_POINTS = len(rows_mod.compute_grid("2026-01-01"))
 MAX_DHAN_SKIPPED_GRID_POINTS = 30
 MAX_CONSECUTIVE_SKIPS_DB = 3
 MAX_CONSECUTIVE_DHAN_TRANSIENT_WARN = 5
@@ -38,6 +41,12 @@ _SYMBOLS = ("NIFTY", "SENSEX")
 
 # ------------------------------------------------------------------------------------------- bitmaps / formula
 
+def _hex_width(g):
+    """Hex digits needed to hold a G-bit bitmap -- derived from G, never a literal (G2f item 4:
+    G is now 392, not 377, so the old hardcoded "%095x" is wrong by construction)."""
+    return (g + 3) // 4
+
+
 def _bits_to_int(indices):
     n = 0
     for i in indices:
@@ -52,26 +61,50 @@ def _popcount_masked(hexstr_or_int, g):
 
 
 def union_counters(counters):
-    """{A, M, S_dhan, B, L} -- the cross-process union (plan section 10.1)."""
+    """{A, M, S_dhan, B, L, no_response_bits} -- the cross-process union (plan section 10.1). A and
+    no_response_bits are bitmaps (not just counts): rows_expected_final (G2f item 3) needs to know
+    WHICH grid points were skipped or missed, not just how many, because different grid points can
+    carry a different n_sched (an index's own expiry day)."""
     g = counters.get("G", G_GRID_POINTS)
     a = 0
-    s_dhan = 0
+    r = 0
     b_total = 0
     l_total = 0
     for inst in counters.get("instances", []):
         a |= int(inst.get("attempted", "0"), 16)
-        s_dhan += _popcount_masked(inst.get("no_response", "0"), g)
+        r |= int(inst.get("no_response", "0"), 16)
         b_total += inst.get("b", 0)
         l_total += inst.get("l", 0)
+    mask = (1 << g) - 1
+    s_dhan = bin(r & mask).count("1")
     m = g - _popcount_masked(a, g)
-    return {"A": a, "M": m, "S_dhan": s_dhan, "B": b_total, "L": l_total}
+    return {"A": a, "M": m, "S_dhan": s_dhan, "B": b_total, "L": l_total, "no_response_bits": r & mask}
+
+
+def _n_sched_fallback(counters):
+    """Old counters file (pre-G2f: G=377, no persisted n_sched) -- n_sched is uniform, C at every
+    grid point (G2f item 3's own backward-compatibility rule), so the new per-point formula below
+    reduces to EXACTLY the old (g - S_dhan - M) * C - B - L for every such file."""
+    g = counters.get("G", G_GRID_POINTS)
+    c = counters.get("C", 0)
+    return [c] * g
 
 
 def rows_expected_final(counters):
-    g = counters.get("G", G_GRID_POINTS)
-    c = counters.get("C", 0)
+    """G2f item 3: the sum over grid points of n_sched(gp), minus n_sched over points that are
+    EITHER no-response (S_dhan) or never attempted (M), minus B, minus L. n_sched is READ from
+    counters["n_sched"] (persisted once, when contracts are resolved -- NSCHED-RECOMPUTED), never
+    recomputed from a later scripmaster read; an old counters file with no n_sched key falls back
+    to the uniform-C list, reproducing the pre-G2f formula exactly."""
+    n_sched = counters.get("n_sched")
+    if n_sched is None:
+        n_sched = _n_sched_fallback(counters)
     u = union_counters(counters)
-    return (g - u["S_dhan"] - u["M"]) * c - u["B"] - u["L"]
+    missed_bits = (~u["A"]) & ((1 << len(n_sched)) - 1)
+    excluded_bits = u["no_response_bits"] | missed_bits
+    total = sum(n_sched)
+    excluded = sum(n_sched[i] for i in range(len(n_sched)) if (excluded_bits >> i) & 1)
+    return total - excluded - u["B"] - u["L"]
 
 
 def check_invariants(counters):
@@ -180,7 +213,7 @@ def _peak_rss_kb():
 
 def _write_heartbeat(day_dir, day_iso, state, grid_point, contracts_resolved, attempted_n,
                       no_response_n, reason=None, rows_written=0, write_state="none",
-                      rows_read_error=None, exit_code=None):
+                      rows_read_error=None, exit_code=None, rows_expected_so_far=None):
     path = os.path.join(day_dir, "heartbeat.json")
     payload = {
         "state": state, "reason": reason, "pid": os.getpid(), "day": day_iso,
@@ -188,7 +221,7 @@ def _write_heartbeat(day_dir, day_iso, state, grid_point, contracts_resolved, at
         "contracts_resolved": contracts_resolved, "attempted_n": attempted_n,
         "no_response_n": no_response_n, "rows_written": rows_written,
         "rows_read_error": rows_read_error, "exit_code": exit_code,
-        "peak_rss_kb": _peak_rss_kb(),
+        "peak_rss_kb": _peak_rss_kb(), "rows_expected_so_far": rows_expected_so_far,
         "write": {"state": write_state},
     }
     _atomic_write_json(path, payload)
@@ -197,11 +230,12 @@ def _write_heartbeat(day_dir, day_iso, state, grid_point, contracts_resolved, at
 def _persist_instance(counters_path, counters, instance_id, attempted, no_response, b_count,
                        l_count, verdict_written=False):
     g = counters.get("G", G_GRID_POINTS)
+    w = _hex_width(g)
     instances = [i for i in counters.get("instances", []) if i.get("instance_id") != instance_id]
     instances.append({
         "instance_id": instance_id,
-        "attempted": "%095x" % _bits_to_int(attempted),
-        "no_response": "%095x" % _bits_to_int(no_response),
+        "attempted": "%0*x" % (w, _bits_to_int(attempted)),
+        "no_response": "%0*x" % (w, _bits_to_int(no_response)),
         "b": b_count, "l": l_count,
     })
     counters["instances"] = instances
@@ -293,6 +327,20 @@ def _resolved_flat(resolved):
             flat.append((sym, r["expiry_date"], r["expiry_rank"], r["security_id"], r["lot_size"],
                          r["segment"]))
     return flat
+
+
+def _scheduled_flat(flat, day_iso, grid_point):
+    """The subset of `flat` actually captured at this grid point (G2f item 2, SEBI circular
+    2026-10-15 para 4.2.4): a contract whose OWN expiry_date is this IST trading day (day_iso --
+    never "tomorrow") stops at 15:30 plus its 15:40 post-close point; every other contract runs
+    the full union session."""
+    return [c for c in flat if rows_mod.is_scheduled(grid_point, c[1] == day_iso)]
+
+
+def _n_sched_list(flat, day_iso, grid_points):
+    """Per-grid-point scheduled-contract counts, in grid order -- computed ONCE, when contracts
+    are resolved, and persisted (run_day), never recomputed later (NSCHED-RECOMPUTED)."""
+    return [len(_scheduled_flat(flat, day_iso, gp)) for gp in grid_points]
 
 
 def _body_for(flat):
@@ -410,10 +458,19 @@ def run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim", max_grid_po
     total_contracts = sum(contracts_resolved.values())
     counters["C"] = total_contracts
 
-    # Real clock, orphan path (plan section 10.1): a start after 15:40:30 IST has no grid point
-    # left to attempt regardless of what the persisted counters say -- treat it exactly like the
-    # already-everything-attempted case below, never as a session that attempts nothing and never
-    # finalises.
+    # G2f item 3: n_sched is computed from the JUST-resolved contract list and persisted ONCE --
+    # if an EARLIER instance already wrote it this day, that is the value every later instance
+    # (including this one, on a restart) uses, never a fresh computation from whatever
+    # scripmaster.fetch() returns THIS time (NSCHED-RECOMPUTED; F10's scripmaster can lack a
+    # newly-listed far month for up to ~15 days, so two reads on the same day are not guaranteed
+    # to agree).
+    if "n_sched" not in counters:
+        counters["n_sched"] = _n_sched_list(_resolved_flat(resolved), day_iso, gp_list)
+
+    # Real clock, orphan path (plan section 10.1): a start after the LAST grid point's own :30
+    # target has no grid point left to attempt regardless of what the persisted counters say --
+    # treat it exactly like the already-everything-attempted case below, never as a session that
+    # attempts nothing and never finalises.
     past_last_grid = clock == "real" and clock_impl is not None and clock_impl.past_last_grid(day_iso)
     exhausted_already = max_attempted_before >= G - 1 or past_last_grid
 
@@ -474,6 +531,10 @@ def _run_grid(day_iso, dhan, out, day_dir, counters_path, counters, resolved, co
     reached from run_day's own try/except, so a ledger invocation that raises inside _close_ledger
     can never be mistaken for a NEW unexpected exception (it swallows its own)."""
     flat = _resolved_flat(resolved)
+    # G2f item 3: n_sched is READ from counters (persisted in run_day when contracts were
+    # resolved), never recomputed here from `flat`/`resolved` directly -- an old counters file
+    # (pre-G2f) falls back to the uniform-C list.
+    n_sched = counters.get("n_sched") or _n_sched_fallback(counters)
     start_idx = gp_list.index(resume_from) if resume_from else 0
     instance_id = str(uuid.uuid4())
     attempted, no_response = set(), set()
@@ -500,8 +561,14 @@ def _run_grid(day_iso, dhan, out, day_dir, counters_path, counters, resolved, co
                 hb_rows_error = getattr(exc, "category", type(exc).__name__)
         else:
             hb_rows_written = rows_written_session
+        # G2f item 5: rows_expected_so_far -- the sum of n_sched over attempted points that got a
+        # real response (attempted AND NOT no_response), minus blocks missing so far. Every other
+        # heartbeat field is unchanged.
+        responded = attempted - no_response
+        rows_expected_so_far = sum(n_sched[i] for i in responded) - b_count
         _write_heartbeat(day_dir, day_iso, "cycling", gp_now, contracts_resolved, len(attempted),
-                          len(no_response), hb_reason, hb_rows_written, rows_read_error=hb_rows_error)
+                          len(no_response), hb_reason, hb_rows_written, rows_read_error=hb_rows_error,
+                          rows_expected_so_far=rows_expected_so_far)
         _persist_instance(counters_path, counters, instance_id, attempted, no_response, b_count, 0)
 
     if kill_after:
@@ -515,7 +582,8 @@ def _run_grid(day_iso, dhan, out, day_dir, counters_path, counters, resolved, co
             data = parsed.get("data") or {}
             for idx in range(start_idx, idx_kill):
                 gp = gp_list[idx]
-                rows_for_point, missing = _rows_from_block_data(data, flat, day_iso, gp, _now_utc_iso())
+                rows_for_point, missing = _rows_from_block_data(
+                    data, _scheduled_flat(flat, day_iso, gp), day_iso, gp, _now_utc_iso())
                 b_count += missing
                 if rows_for_point:
                     _append_csv(day_dir, rows_for_point)
@@ -556,7 +624,8 @@ def _run_grid(day_iso, dhan, out, day_dir, counters_path, counters, resolved, co
             clock_impl.wait_until(day_iso, gp)
 
         client_id, token = cred_reader()
-        body = _body_for(flat)
+        scheduled = _scheduled_flat(flat, day_iso, gp)
+        body = _body_for(scheduled)
         http_status = body_text = None
         try:
             resp = dhan.call(body, grid_point=gp, second=rows_mod.GRID_SECOND)
@@ -574,7 +643,7 @@ def _run_grid(day_iso, dhan, out, day_dir, counters_path, counters, resolved, co
             consecutive_auth = 0
             parsed = json.loads(body_text) if body_text else {}
             data = parsed.get("data") or {}
-            rows_for_point, missing = _rows_from_block_data(data, flat, day_iso, gp, _now_utc_iso())
+            rows_for_point, missing = _rows_from_block_data(data, scheduled, day_iso, gp, _now_utc_iso())
             b_count += missing
             if rows_for_point:
                 _append_csv(day_dir, rows_for_point)

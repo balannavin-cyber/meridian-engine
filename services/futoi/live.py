@@ -59,10 +59,13 @@ class RealClock:
         return (self._now() - self.target_for(day_iso, grid_point)).total_seconds()
 
     def past_last_grid(self, day_iso):
-        """True once now() is already past 15:40:30 IST for `day_iso` -- the orphan path (plan
-        section 10.1): the caller refuses to START a fresh session and goes straight to the
+        """True once now() is already past the LAST grid point's :30 target for `day_iso` (G2f:
+        rows_mod.POST_CLOSE_POINT, 15:55 -- derived from the grid itself, never a literal, so this
+        tracks SESSION_END/POST_CLOSE_POINT without restating the same values) -- the orphan path (plan section
+        10.1): the caller refuses to START a fresh session and goes straight to the
         grid-exhausted / verdict branch instead."""
-        return self._now() > self.target_for(day_iso, "15:40")
+        last_gp, _ts = rows_mod.compute_grid(day_iso)[-1]
+        return self._now() > self.target_for(day_iso, last_gp)
 
 
 # ------------------------------------------------------------------------------------------- Dhan

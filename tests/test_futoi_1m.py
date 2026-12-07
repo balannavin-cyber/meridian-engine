@@ -67,11 +67,11 @@ def load_fixtures():
 
 
 # ------------------------------------------------------------------------------------------- bitmaps
-# G = 377 grid points (plan section 10.1). A bitmap is stored in fixtures/counters.json as a hex
-# string of ceil(377/4) = 95 hex chars; here we work with plain Python ints for arithmetic and sets
+# G = 392 grid points (plan section 10.1). A bitmap is stored in fixtures/counters.json as a hex
+# string of ceil(392/4) = 98 hex chars; here we work with plain Python ints for arithmetic and sets
 # of indices for the fakes, converting at the edges.
 
-G_GRID_POINTS = 377
+G_GRID_POINTS = 392
 
 
 def bits_to_int(indices):
@@ -159,7 +159,7 @@ class FakeDhanTransport:
     """The Dhan side of the fakes. Canned responses in call order; records every call it receives so
     a guard can assert exactly one call per grid point (plan section 6.1). `grid_point` and `second`
     are recorded as kwargs if the caller supplies them, so a session-level guard can assert the exact
-    377-point set and that every call lands at second :30 (plan section 6.1 / 12 futoi-session)."""
+    392-point set and that every call lands at second :30 (plan section 6.1 / 12 futoi-session)."""
 
     def __init__(self, responses):
         self._responses = list(responses)
@@ -494,11 +494,17 @@ def g_off():
 
 
 def g_session():
-    """futoi-session (plan sections 6.1, 12, 13 -- 8 mutants: START-ONE-EARLY, END-ONE-LATE,
-    MISS-1540, SECOND-00, TWICE-PER-MIN, GRID-FROM-CALL-TIME, GRID-IN-UTC, RUNS-PAST-1540).
+    """futoi-session (plan sections 6.1, 12, 13, revised G2f -- 8 mutants: START-ONE-EARLY,
+    END-ONE-LATE, MISS-POSTCLOSE, SECOND-00, TWICE-PER-MIN, GRID-FROM-CALL-TIME, GRID-IN-UTC,
+    RUNS-PAST-POSTCLOSE).
+
+    G2f (SEBI circular 2026-10-15 para 4.2.4, in force 2026-12-07): the UNION grid is now every
+    minute 09:15..15:45 inclusive, plus one post-close point at 15:55 -- 392 entries, not 377. The
+    per-contract expiry-day schedule (15:30 + 15:40) is a SEPARATE guard (futoi-contracts /
+    live-connect-skip's siblings in test_futoi_1m_live.py); this guard is the UNION grid only.
 
     ASSUMED API (services/futoi/rows.py, services/futoi/runner.py, not yet written):
-        rows.compute_grid(day_iso) -> list[(grid_point:"HH:MM", ts_utc_iso:str)]   # 377 entries
+        rows.compute_grid(day_iso) -> list[(grid_point:"HH:MM", ts_utc_iso:str)]   # 392 entries
         rows.GRID_SECOND == 30
         runner.run_day(day_iso, dhan, sink_factory=None, out=None, clock="sim") -> int"""
     try:
@@ -514,7 +520,7 @@ def g_session():
     fixtures = load_fixtures()
     grid = rowsmod.compute_grid("2026-11-28")
 
-    # the exact 377-point set (START-ONE-EARLY, END-ONE-LATE, MISS-1540)
+    # the exact 392-point set (START-ONE-EARLY, END-ONE-LATE, MISS-POSTCLOSE)
     if len(grid) != G_GRID_POINTS:
         bad.append("compute_grid returned %d points, want %d" % (len(grid), G_GRID_POINTS))
     gps = [gp for gp, _ts in grid]
@@ -522,12 +528,14 @@ def g_session():
         bad.append("compute_grid repeats a grid point")
     if gps[:1] != ["09:15"]:
         bad.append("first grid point is %r, want 09:15 (START-ONE-EARLY would show 09:14)" % (gps[:1],))
-    if "15:40" not in gps:
-        bad.append("15:40 is missing from the grid (MISS-1540)")
-    if gps[-1] != "15:40" or gps[-2:-1] != ["15:30"]:
-        bad.append("grid does not end ...15:30, 15:40: %r (END-ONE-LATE would append 15:41)" % gps[-3:])
-    if "09:14" in gps or "15:31" in gps or "15:45" in gps:
-        bad.append("an out-of-grid point is present: %r" % [g for g in ("09:14", "15:31", "15:45") if g in gps])
+    if "15:55" not in gps:
+        bad.append("15:55 is missing from the grid (MISS-POSTCLOSE)")
+    if gps[-1] != "15:55" or gps[-2:-1] != ["15:45"]:
+        bad.append("grid does not end ...15:45, 15:55: %r (END-ONE-LATE would append 15:56)" % gps[-3:])
+    if "09:14" in gps or "15:46" in gps or "15:56" in gps:
+        bad.append("an out-of-grid point is present: %r" % [g for g in ("09:14", "15:46", "15:56") if g in gps])
+    if "15:31" not in gps or "15:45" not in gps:
+        bad.append("15:31/15:45 are NOW in-grid under the union session (GRID-END-1530 would exclude them): %r" % gps[-5:])
 
     # GRID-FROM-CALL-TIME: compute_grid must be a pure function of day_iso, never of the wall clock at
     # the moment it is called -- two calls for the same day, separated by a real (if tiny) time gap,
@@ -546,33 +554,33 @@ def g_session():
             bad.append("X12 edge %s: grid membership %s, fixture says %s" % (t, present, in_grid))
 
     # GRID-IN-UTC: 09:15 IST is 03:45:00+00:00, not 09:15:00+00:00 (which GRID-IN-UTC would produce
-    # by forgetting the -5:30 conversion).
+    # by forgetting the -5:30 conversion). 15:55 IST is 10:25:00+00:00 (hand: 15:55 - 05:30 = 10:25).
     by_gp = dict(grid)
     if by_gp.get("09:15") != "2026-11-28T03:45:00+00:00":
         bad.append("09:15 IST maps to %r, want 2026-11-28T03:45:00+00:00 (GRID-IN-UTC)" % by_gp.get("09:15"))
-    if by_gp.get("15:40") != "2026-11-28T10:10:00+00:00":
-        bad.append("15:40 IST maps to %r, want 2026-11-28T10:10:00+00:00" % by_gp.get("15:40"))
+    if by_gp.get("15:55") != "2026-11-28T10:25:00+00:00":
+        bad.append("15:55 IST maps to %r, want 2026-11-28T10:25:00+00:00" % by_gp.get("15:55"))
 
     # Behavioural: a full simulated day (sim clock jumps instantly -- no real sleeping) must make
-    # exactly one call per grid point, every call at second :30, and stop at 15:40
-    # (SECOND-00, TWICE-PER-MIN, GRID-FROM-CALL-TIME, RUNS-PAST-1540).
+    # exactly one call per grid point, every call at second :30, and stop at 15:55
+    # (SECOND-00, TWICE-PER-MIN, GRID-FROM-CALL-TIME, RUNS-PAST-POSTCLOSE).
     dhan = FakeDhanTransport([{"http_status": 200, "body": None}] * G_GRID_POINTS)
     with tmp_out_dir() as out:
         rc = runner.run_day("2026-11-28", dhan=dhan, out=out, clock="sim")
     called_gps = dhan.grid_points_called()
     if len(called_gps) != G_GRID_POINTS:
-        bad.append("a simulated day made %d calls, want %d (RUNS-PAST-1540 or a missed point)" % (len(called_gps), G_GRID_POINTS))
+        bad.append("a simulated day made %d calls, want %d (RUNS-PAST-POSTCLOSE or a missed point)" % (len(called_gps), G_GRID_POINTS))
     if len(set(called_gps)) != len(called_gps):
         bad.append("a grid point was called more than once (TWICE-PER-MIN)")
     bad_seconds = set(dhan.seconds_called()) - {30}
     if bad_seconds:
         bad.append("call(s) at second(s) %r, want only 30 (SECOND-00)" % sorted(bad_seconds))
-    if called_gps and called_gps[-1] != "15:40":
-        bad.append("last grid point called was %r, want 15:40 (RUNS-PAST-1540)" % called_gps[-1])
+    if called_gps and called_gps[-1] != "15:55":
+        bad.append("last grid point called was %r, want 15:55 (RUNS-PAST-POSTCLOSE)" % called_gps[-1])
 
     if bad:
         return False, "; ".join(bad[:6])
-    return True, "377-point grid exact, every call at second :30, one call per point, stops at 15:40"
+    return True, "392-point grid exact, every call at second :30, one call per point, stops at 15:55"
 
 
 def g_gate():
@@ -1778,16 +1786,16 @@ def g_heartbeat():
                                        latch_present=latch_present, sentinel_present=sentinel_present,
                                        contracts_resolved=contracts_resolved or CONTRACTS_OK)
 
-    def mk_counters(G=377, C=4, instances=None):
+    def mk_counters(G=392, C=4, instances=None):
         return {"day": "2026-11-28", "G": G, "C": C, "verdict_written": False,
-                "instances": instances or [{"instance_id": str(uuid.uuid4()), "attempted": "f" * 95,
-                                             "no_response": "0" * 95, "b": 0, "l": 0}]}
+                "instances": instances or [{"instance_id": str(uuid.uuid4()), "attempted": "f" * 98,
+                                             "no_response": "0" * 98, "b": 0, "l": 0}]}
 
     # the formula itself, on planted counters, must equal the hand-computed figure (shared helper
     # above, rows_expected_final) -- this is the SAME arithmetic the selftest already proved sound.
     counters_clean = mk_counters()
     got_rows_final = runner.rows_expected_final(counters_clean)
-    want = rows_expected_final(G=377, C=4, S_dhan=0, M=0, B=0, L=0)
+    want = rows_expected_final(G=392, C=4, S_dhan=0, M=0, B=0, L=0)
     if got_rows_final != want:
         bad.append("runner.rows_expected_final(clean) = %r, want %r (formula mismatch)" % (got_rows_final, want))
 
@@ -1812,26 +1820,26 @@ def g_heartbeat():
     # This single case is the real witness for all four VERDICT-IGNORES-{SDHAN,BLOCKS,L,M}: each term
     # is independently nonzero, so dropping any ONE of them changes the result.
     c_combo = mk_counters(instances=[{"instance_id": str(uuid.uuid4()),
-                                       "attempted": "%095x" % bits_to_int(range(0, 370)),  # 7 unattempted -> M=7
-                                       "no_response": "%095x" % bits_to_int(range(0, 5)),  # 5 of the attempted -> S_dhan=5
+                                       "attempted": "%098x" % bits_to_int(range(0, 385)),  # 392-385=7 unattempted -> M=7
+                                       "no_response": "%098x" % bits_to_int(range(0, 5)),  # 5 of the attempted -> S_dhan=5
                                        "b": 2, "l": 1}])
     got_combo = runner.rows_expected_final(c_combo)
-    want_combo = rows_expected_final(G=377, C=4, S_dhan=5, M=7, B=2, L=1)
+    want_combo = rows_expected_final(G=392, C=4, S_dhan=5, M=7, B=2, L=1)
     if got_combo != want_combo:
         bad.append("runner.rows_expected_final with S_dhan=5,M=7,B=2,L=1 = %r, want %r (VERDICT-IGNORES-SDHAN/VERDICT-IGNORES-BLOCKS/VERDICT-IGNORES-L/VERDICT-IGNORES-M)" % (got_combo, want_combo))
 
     # clause 2 (S_dhan <= 30): plant 31 no_response bits -> fails; 30 -> passes (VERDICT-SDHAN-AT-31).
     def with_no_response(n_bits):
         bits = bits_to_int(range(n_bits))
-        return mk_counters(instances=[{"instance_id": str(uuid.uuid4()), "attempted": "f" * 95,
-                                        "no_response": "%0.95x" % bits, "b": 0, "l": 0}])
+        return mk_counters(instances=[{"instance_id": str(uuid.uuid4()), "attempted": "f" * 98,
+                                        "no_response": "%0.98x" % bits, "b": 0, "l": 0}])
     c31 = with_no_response(31)
-    rows31 = rows_expected_final(G=377, C=4, S_dhan=31, M=0, B=0, L=0)
+    rows31 = rows_expected_final(G=392, C=4, S_dhan=31, M=0, B=0, L=0)
     p31, _r, _c = verdict(c31, rows_written=rows31, distinct_ltp={"NIFTY": 10, "SENSEX": 10})
     if p31:
         bad.append("S_dhan=31 PASSED clause 2, want fail (MAX_DHAN_SKIPPED_GRID_POINTS=30: VERDICT-SDHAN-AT-31)")
     c30 = with_no_response(30)
-    rows30 = rows_expected_final(G=377, C=4, S_dhan=30, M=0, B=0, L=0)
+    rows30 = rows_expected_final(G=392, C=4, S_dhan=30, M=0, B=0, L=0)
     p30, _r, _c = verdict(c30, rows_written=rows30, distinct_ltp={"NIFTY": 10, "SENSEX": 10})
     if not p30:
         bad.append("S_dhan=30 FAILED clause 2, want pass (the boundary is <=30: VERDICT-SDHAN-AT-31)")
@@ -1864,12 +1872,12 @@ def g_heartbeat():
     # clause 7: M != 0 fails with reason missed_grid_points; M == 0 with everything else clean passes.
     # (VERDICT-M-CLAUSE-REMOVED only -- the formula's own use of M is the c_combo case above, which is
     # why this clause test does NOT also carry the VERDICT-IGNORES-M tag.)
-    c_missed = mk_counters(instances=[{"instance_id": str(uuid.uuid4()), "attempted": "0" * 95,
-                                        "no_response": "0" * 95, "b": 0, "l": 0}])  # attempted nothing -> M=377
-    rows_missed = rows_expected_final(G=377, C=4, S_dhan=0, M=377, B=0, L=0)
+    c_missed = mk_counters(instances=[{"instance_id": str(uuid.uuid4()), "attempted": "0" * 98,
+                                        "no_response": "0" * 98, "b": 0, "l": 0}])  # attempted nothing -> M=392
+    rows_missed = rows_expected_final(G=392, C=4, S_dhan=0, M=392, B=0, L=0)
     pm, rm, _c = verdict(c_missed, rows_written=rows_missed, distinct_ltp={"NIFTY": 10, "SENSEX": 10})
     if pm or rm != "missed_grid_points":
-        bad.append("M=377 did not fail clause 7 with reason missed_grid_points (VERDICT-M-CLAUSE-REMOVED)")
+        bad.append("M=392 did not fail clause 7 with reason missed_grid_points (VERDICT-M-CLAUSE-REMOVED)")
 
     # exit code: a failing verdict must be 4, never 0 (EXPECTED-AS-FLOOR/VERDICT-NOT-IN-EXIT, if the
     # writer fell through to ExecutionLog.complete()) and never 1 (VERDICT-EXIT-IS-ONE, if it used a
@@ -1980,7 +1988,7 @@ def g_heartbeat():
     # G=1, C=0, contracts_resolved={} (empty) so clauses 1/2/5/6/7 are all satisfied TRIVIALLY
     # (rows_expected_final=0 matches the empty sink; the symbol/distinct_ltp loops iterate zero
     # times), isolating clause 3 as the ONLY clause that can fail here -- otherwise clause 1 alone
-    # (an empty sink against a 1508-row expectation) would fail the day regardless of latch_present
+    # (an empty sink against a 1568-row expectation) would fail the day regardless of latch_present
     # and mask the very thing this mutant is supposed to expose.
     sink_x25c = FakeWriteSink()
     with tmp_out_dir() as out_x25c:
@@ -1988,8 +1996,8 @@ def g_heartbeat():
         os.makedirs(day_dir_x25c, exist_ok=True)
         counters_x25c = {"day": "2026-11-28", "G": 1, "C": 0, "verdict_written": False,
                           "instances": [{"instance_id": str(uuid.uuid4()),
-                                          "attempted": "%095x" % runner._bits_to_int([0]),
-                                          "no_response": "0" * 95, "b": 0, "l": 0}]}
+                                          "attempted": "%098x" % runner._bits_to_int([0]),
+                                          "no_response": "0" * 98, "b": 0, "l": 0}]}
         counters_path_x25c = os.path.join(day_dir_x25c, "counters.json")
         with open(counters_path_x25c, "w", encoding="utf-8") as fh:
             fh.write(json.dumps(counters_x25c))
@@ -2035,7 +2043,7 @@ def g_heartbeat():
     # frozen; a table-sourced one sees the historical spread too.
     #
     # OPEN (operator time-box, 2026-11-30): this block is reverted to its 988969e form. It does not
-    # reach _finalize_verdict (one grid point never exhausts the 377-point day), so no mutation
+    # reach _finalize_verdict (one grid point never exhausts the 392-point day), so no mutation
     # inside _finalize_verdict's distinct_ltp computation can be observed here -- see
     # g4_survivors.md row 12. Deferred to the first post-live gate; the writer's clause 6 reading
     # the table is independently proven by live-distinct-ltp (the real sink's SQL query), so this
@@ -2276,11 +2284,11 @@ def g_restart():
     # S_dhan=3 (3 of its own attempted bits are no_response), instance 2 contributes S_dhan=2 over a
     # DISJOINT range of bits. The union's S_dhan must be 5 (3+2), never just instance 2's 2 (which is
     # what "restart resets the counter" or "verdict reads only the last process" would both produce).
-    two_inst = {"day": "2026-11-28", "G": 377, "C": 4, "verdict_written": False, "instances": [
-        {"instance_id": str(uuid.uuid4()), "attempted": "%095x" % bits_to_int(range(0, 100)),
-         "no_response": "%095x" % bits_to_int(range(0, 3)), "b": 0, "l": 0},
-        {"instance_id": str(uuid.uuid4()), "attempted": "%095x" % bits_to_int(range(100, 377)),
-         "no_response": "%095x" % bits_to_int(range(100, 102)), "b": 0, "l": 1},
+    two_inst = {"day": "2026-11-28", "G": 392, "C": 4, "verdict_written": False, "instances": [
+        {"instance_id": str(uuid.uuid4()), "attempted": "%098x" % bits_to_int(range(0, 100)),
+         "no_response": "%098x" % bits_to_int(range(0, 3)), "b": 0, "l": 0},
+        {"instance_id": str(uuid.uuid4()), "attempted": "%098x" % bits_to_int(range(100, 392)),
+         "no_response": "%098x" % bits_to_int(range(100, 102)), "b": 0, "l": 1},
     ]}
     union2 = runner.union_counters(two_inst)
     if union2.get("S_dhan") != 5:
@@ -2290,16 +2298,16 @@ def g_restart():
     # failing by name). A genuinely missing function now raises AttributeError, which main()'s
     # per-guard try/except turns into a named FAIL with its traceback -- never a skip.
     rows_exp_2inst = runner.rows_expected_final(two_inst)
-    hand_2inst = rows_expected_final(G=377, C=4, S_dhan=5, M=0, B=0, L=1)
+    hand_2inst = rows_expected_final(G=392, C=4, S_dhan=5, M=0, B=0, L=1)
     if rows_exp_2inst != hand_2inst:
         bad.append("rows_expected_final on a 2-instance counters object = %r, want %r computed over BOTH instances, not just the last one (VERDICT-PER-PROCESS)" % (rows_exp_2inst, hand_2inst))
 
     # X23: the three surviving invariants, each individually violated.
     x23 = fixtures["X23"]["cases"]
     overlap = x23["overlapping_attempted"]["instances"]
-    overlap_counters = {"day": "2026-11-28", "G": 377, "C": 4, "verdict_written": False, "instances": [
-        {"instance_id": str(uuid.uuid4()), "attempted": "%095x" % bits_to_int(i["attempted_bits"]),
-         "no_response": "0" * 95, "b": 0, "l": 0} for i in overlap
+    overlap_counters = {"day": "2026-11-28", "G": 392, "C": 4, "verdict_written": False, "instances": [
+        {"instance_id": str(uuid.uuid4()), "attempted": "%098x" % bits_to_int(i["attempted_bits"]),
+         "no_response": "0" * 98, "b": 0, "l": 0} for i in overlap
     ]}
     if not hasattr(runner, "check_invariants"):
         bad.append("services.futoi.runner.check_invariants does not exist")
@@ -2308,16 +2316,16 @@ def g_restart():
         if ok1:
             bad.append("X23 overlapping_attempted did not fail invariant 1 (COUNTERS-OVERLAP-UNCHECKED)")
         subset_case = x23["no_response_not_subset"]["instances"][0]
-        subset_counters = {"day": "2026-11-28", "G": 377, "C": 4, "verdict_written": False, "instances": [
-            {"instance_id": str(uuid.uuid4()), "attempted": "%095x" % bits_to_int(subset_case["attempted_bits"]),
-             "no_response": "%095x" % bits_to_int(subset_case["no_response_bits"]), "b": 0, "l": 0}
+        subset_counters = {"day": "2026-11-28", "G": 392, "C": 4, "verdict_written": False, "instances": [
+            {"instance_id": str(uuid.uuid4()), "attempted": "%098x" % bits_to_int(subset_case["attempted_bits"]),
+             "no_response": "%098x" % bits_to_int(subset_case["no_response_bits"]), "b": 0, "l": 0}
         ]}
         ok2, _why2 = runner.check_invariants(subset_counters)
         if ok2:
             bad.append("X23 no_response_not_subset did not fail invariant 2")
         l_case = x23["two_instances_l_nonzero"]["instances"]
-        l_counters = {"day": "2026-11-28", "G": 377, "C": 4, "verdict_written": False, "instances": [
-            {"instance_id": str(uuid.uuid4()), "attempted": "0" * 95, "no_response": "0" * 95, "l": i["l"]} for i in l_case
+        l_counters = {"day": "2026-11-28", "G": 392, "C": 4, "verdict_written": False, "instances": [
+            {"instance_id": str(uuid.uuid4()), "attempted": "0" * 98, "no_response": "0" * 98, "l": i["l"]} for i in l_case
         ]}
         ok3, _why3 = runner.check_invariants(l_counters)
         if ok3:
@@ -2330,7 +2338,7 @@ def g_restart():
         d = os.path.join(out, "2026-11-28")
         os.makedirs(d, exist_ok=True)
         _write_text(os.path.join(d, "counters.json"), json.dumps(
-            {"day": "2026-11-28", "G": 377, "C": 4, "verdict_written": True, "instances": []}))
+            {"day": "2026-11-28", "G": 392, "C": 4, "verdict_written": True, "instances": []}))
         dhan_aw = FakeDhanTransport([])
         rc_aw = runner.run_day("2026-11-28", dhan=dhan_aw, out=out, clock="sim")
         if dhan_aw.calls:
@@ -2338,15 +2346,15 @@ def g_restart():
         if rc_aw != 0:
             bad.append("verdict_written=True start returned rc=%r, want 0" % rc_aw)
 
-        # orphan: owner attempts 15:40, dies before writing; the NEXT process (no grid left, no
+        # orphan: owner attempts the last grid point (15:55), dies before writing; the NEXT process (no grid left, no
         # verdict) must write the verdict itself with zero further Dhan calls.
         d2 = os.path.join(out, "2026-11-29")
         os.makedirs(d2, exist_ok=True)
-        full_attempted = "%095x" % ((1 << G_GRID_POINTS) - 1)
+        full_attempted = "%098x" % ((1 << G_GRID_POINTS) - 1)
         _write_text(os.path.join(d2, "counters.json"), json.dumps(
-            {"day": "2026-11-29", "G": 377, "C": 4, "verdict_written": False,
+            {"day": "2026-11-29", "G": 392, "C": 4, "verdict_written": False,
              "instances": [{"instance_id": str(uuid.uuid4()), "attempted": full_attempted,
-                             "no_response": "0" * 95, "b": 0, "l": 0}]}))
+                             "no_response": "0" * 98, "b": 0, "l": 0}]}))
         dhan_orphan = FakeDhanTransport([])
         runner.run_day("2026-11-29", dhan=dhan_orphan, out=out, clock="sim")
         if dhan_orphan.calls:
@@ -2554,12 +2562,15 @@ def _futoi_selftest():
     # 6. rows_expected_final: the plan's own worked clean-day figure (section 10, M2: C=4) must match,
     # and the formula must actually use every term (a wrong formula with the same clean-day inputs
     # would still match by coincidence, so also check a case where S_dhan/M/B/L are each nonzero).
-    clean = rows_expected_final(G=377, C=4, S_dhan=0, M=0, B=0, L=0)
-    cases.append(("rows_expected_final matches the plan's clean-day figure (1508)",
-                  clean == fixtures["X4"]["rows_expected_final_clean_day"] == 1508))
-    perturbed = rows_expected_final(G=377, C=4, S_dhan=3, M=7, B=2, L=1)
-    hand = (377 - 3 - 7) * 4 - 2 - 1
-    cases.append(("rows_expected_final matches a hand-computed perturbed case", perturbed == hand == 1465))
+    # G2f: hand, not assumed -- clean = (392-0-0)*4-0-0 = 1568; perturbed = (392-3-7)*4-2-1 =
+    # 382*4-3 = 1525 (both recomputed by hand against the NEW G=392, per rule 0; the pre-G2f
+    # figures were 1508 and 1465, derived from G=377).
+    clean = rows_expected_final(G=392, C=4, S_dhan=0, M=0, B=0, L=0)
+    cases.append(("rows_expected_final matches the plan's clean-day figure (1568)",
+                  clean == fixtures["X4"]["rows_expected_final_clean_day"] == 1568))
+    perturbed = rows_expected_final(G=392, C=4, S_dhan=3, M=7, B=2, L=1)
+    hand = (392 - 3 - 7) * 4 - 2 - 1
+    cases.append(("rows_expected_final matches a hand-computed perturbed case", perturbed == hand == 1525))
 
     # 7. popcount against a known bitmap.
     cases.append(("popcount(0b1011) == 3", popcount(0b1011) == 3))

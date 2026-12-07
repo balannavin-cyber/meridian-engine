@@ -22,8 +22,8 @@
     "expect_class": "dhan_no_data"
   },
   "X12": {
-    "G": 377,
-    "description": "clock edges",
+    "G": 392,
+    "description": "clock edges (G2f: SEBI circular 2026-10-15 para 4.2.4, in force 2026-12-07 -- union session to 15:45, post-close 15:55; hand-checked against services/futoi/rows.py compute_grid, not assumed)",
     "edges": [
       {
         "in_grid": false,
@@ -40,13 +40,32 @@
         "t": "15:30:30"
       },
       {
-        "in_grid": false,
+        "grid_point": "15:31",
+        "in_grid": true,
         "t": "15:31:30"
       },
       {
         "grid_point": "15:40",
         "in_grid": true,
         "t": "15:40:30"
+      },
+      {
+        "grid_point": "15:45",
+        "in_grid": true,
+        "t": "15:45:30"
+      },
+      {
+        "in_grid": false,
+        "t": "15:46:30"
+      },
+      {
+        "grid_point": "15:55",
+        "in_grid": true,
+        "t": "15:55:30"
+      },
+      {
+        "in_grid": false,
+        "t": "15:56:30"
       }
     ]
   },
@@ -410,7 +429,7 @@
       "SENSEX": 2
     },
     "description": "2 contracts per symbol (today's live state, M2 of the plan)",
-    "rows_expected_final_clean_day": 1508,
+    "rows_expected_final_clean_day": 1568,
     "scripmaster_rows": {
       "NIFTY": [
         {

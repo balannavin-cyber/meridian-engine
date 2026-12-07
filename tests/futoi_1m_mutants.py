@@ -85,6 +85,8 @@ GUARD_MODULE = {
     "live-dsn-decode": "tests.test_futoi_1m_live", "live-connect-skip": "tests.test_futoi_1m_live",
     "live-verdict-in-heartbeat": "tests.test_futoi_1m_live", "live-refusal-ledger": "tests.test_futoi_1m_live",
     "live-heartbeat-rss": "tests.test_futoi_1m_live",
+    # G2f item 8: grid-to-15:45 / per-contract-expiry-schedule guards (test_futoi_1m_live.py)
+    "live-grid-schedule": "tests.test_futoi_1m_live",
 }
 
 # guards needing a monkeypatched module global beyond the always-on FUTOI_PKG_DIR redirect, because
@@ -129,13 +131,14 @@ MUTANTS = [
     ("OFF-DRYRUN-SENDS", "futoi-off", CLI,
      '        db_write = bool(args.db_write and dsn)\n', '        db_write = True\n'),
 
-    # ---------------------------------------------------------------------------- futoi-session (rows.py), 8
+    # ---------------------------------------------------------------------------- futoi-session (rows.py), 9
     ("START-ONE-EARLY", "futoi-session", ROWS,
      '    start = base.replace(hour=9, minute=15)\n', '    start = base.replace(hour=9, minute=14)\n'),
     ("END-ONE-LATE", "futoi-session", ROWS,
-     '    end = base.replace(hour=15, minute=30)\n', '    end = base.replace(hour=15, minute=31)\n'),
-    ("MISS-1540", "futoi-session", ROWS,
-     '    extra = base.replace(hour=15, minute=40)\n'
+     '    extra = _hhmm(base, POST_CLOSE_POINT)\n',
+     '    extra = _hhmm(base, POST_CLOSE_POINT) + timedelta(minutes=1)\n'),
+    ("MISS-POSTCLOSE", "futoi-session", ROWS,
+     '    extra = _hhmm(base, POST_CLOSE_POINT)\n'
      '    points.append((extra.strftime("%H:%M"), _to_utc_iso(extra)))\n'
      '    return tuple(points)\n',
      '    return tuple(points)\n'),
@@ -147,20 +150,22 @@ MUTANTS = [
      '        points.append((cur.strftime("%H:%M"), _to_utc_iso(cur)))\n'
      '        cur += timedelta(minutes=1)\n'),
     ("GRID-FROM-CALL-TIME", "futoi-session", ROWS,
-     '    extra = base.replace(hour=15, minute=40)\n',
-     '    extra = base.replace(hour=15, minute=40, microsecond=(datetime.now().microsecond or 1))\n'),
+     '    extra = _hhmm(base, POST_CLOSE_POINT)\n',
+     '    extra = _hhmm(base, POST_CLOSE_POINT) + timedelta(microseconds=(datetime.now().microsecond or 1))\n'),
     ("GRID-IN-UTC", "futoi-session", ROWS,
      '    utc_dt = (naive_ist_dt - _IST_OFFSET).replace(tzinfo=timezone.utc)\n',
      '    utc_dt = naive_ist_dt.replace(tzinfo=timezone.utc)\n'),
-    ("RUNS-PAST-1540", "futoi-session", ROWS,
-     '    extra = base.replace(hour=15, minute=40)\n'
+    ("RUNS-PAST-POSTCLOSE", "futoi-session", ROWS,
+     '    extra = _hhmm(base, POST_CLOSE_POINT)\n'
      '    points.append((extra.strftime("%H:%M"), _to_utc_iso(extra)))\n'
      '    return tuple(points)\n',
-     '    extra = base.replace(hour=15, minute=40)\n'
+     '    extra = _hhmm(base, POST_CLOSE_POINT)\n'
      '    points.append((extra.strftime("%H:%M"), _to_utc_iso(extra)))\n'
-     '    extra2 = base.replace(hour=15, minute=41)\n'
+     '    extra2 = extra + timedelta(minutes=1)\n'
      '    points.append((extra2.strftime("%H:%M"), _to_utc_iso(extra2)))\n'
      '    return tuple(points)\n'),
+    ("GRID-END-1530", "futoi-session", ROWS,
+     '    end = _hhmm(base, SESSION_END)\n', '    end = _hhmm(base, EXPIRY_SESSION_END)\n'),
 
     # ---------------------------------------------------------------------------- futoi-gate (runner.py), 6
     ("GATE-COPIED", "futoi-gate", RUNNER,
@@ -499,8 +504,8 @@ MUTANTS = [
      '    if body_text and "DH-901" in body_text:\n        return "dhan_auth"\n',
      '    if body_text and "DH-901-DISABLED" in body_text:\n        return "dhan_auth"\n'),
     ("AUTH-NO-REREAD", "futoi-errors-dhan", RUNNER,
-     '        client_id, token = cred_reader()\n        body = _body_for(flat)\n',
-     '        body = _body_for(flat)\n'),
+     '        client_id, token = cred_reader()\n        scheduled = _scheduled_flat(flat, day_iso, gp)\n',
+     '        scheduled = _scheduled_flat(flat, day_iso, gp)\n'),
     ("AUTH-STOPS-ON-FIRST", "futoi-errors-dhan", RUNNER,
      'MAX_CONSECUTIVE_DHAN_AUTH = 2\n', 'MAX_CONSECUTIVE_DHAN_AUTH = 1\n'),
     ("AUTH-LATCHES", "futoi-errors-dhan", RUNNER,
@@ -589,22 +594,24 @@ MUTANTS = [
     ("HB-NOT-WRITTEN", "futoi-heartbeat", RUNNER,
      'def _write_heartbeat(day_dir, day_iso, state, grid_point, contracts_resolved, attempted_n,\n'
      '                      no_response_n, reason=None, rows_written=0, write_state="none",\n'
-     '                      rows_read_error=None, exit_code=None):\n'
+     '                      rows_read_error=None, exit_code=None, rows_expected_so_far=None):\n'
      '    path = os.path.join(day_dir, "heartbeat.json")\n',
      'def _write_heartbeat(day_dir, day_iso, state, grid_point, contracts_resolved, attempted_n,\n'
      '                      no_response_n, reason=None, rows_written=0, write_state="none",\n'
-     '                      rows_read_error=None, exit_code=None):\n'
+     '                      rows_read_error=None, exit_code=None, rows_expected_so_far=None):\n'
      '    return\n    path = os.path.join(day_dir, "heartbeat.json")\n'),
     # persist() writes the heartbeat only at the first grid point (operator ruling, g4_survivors.md
     # #10 -- freezing two fields left attempted_n/no_response_n still varying, so the overall JSON
     # still differed across snapshots; this instead makes EVERY later persist() a true no-op).
     ("HB-NOT-UPDATED", "futoi-heartbeat", RUNNER,
      '        _write_heartbeat(day_dir, day_iso, "cycling", gp_now, contracts_resolved, len(attempted),\n'
-     '                          len(no_response), hb_reason, hb_rows_written, rows_read_error=hb_rows_error)\n',
+     '                          len(no_response), hb_reason, hb_rows_written, rows_read_error=hb_rows_error,\n'
+     '                          rows_expected_so_far=rows_expected_so_far)\n',
      '        if not getattr(persist, "_called", False):\n'
      '            persist._called = True\n'
      '            _write_heartbeat(day_dir, day_iso, "cycling", gp_now, contracts_resolved, len(attempted),\n'
-     '                              len(no_response), hb_reason, hb_rows_written, rows_read_error=hb_rows_error)\n'),
+     '                              len(no_response), hb_reason, hb_rows_written, rows_read_error=hb_rows_error,\n'
+     '                              rows_expected_so_far=rows_expected_so_far)\n'),
     ("VERDICT-NOT-IN-EXIT", "futoi-heartbeat", RUNNER,
      '    if u["M"] != 0:                                                      # clause 7\n'
      '        return False, "missed_grid_points", 4\n',
@@ -634,11 +641,11 @@ MUTANTS = [
      '    if u["S_dhan"] > MAX_DHAN_SKIPPED_GRID_POINTS:                      # clause 2\n',
      '    u = union_counters(counters)\n    if False:                      # clause 2\n'),
     ("VERDICT-IGNORES-BLOCKS", "futoi-heartbeat", RUNNER,
-     '    u = union_counters(counters)\n    return (g - u["S_dhan"] - u["M"]) * c - u["B"] - u["L"]\n',
-     '    u = union_counters(counters)\n    return (g - u["S_dhan"] - u["M"]) * c - u["L"]\n'),
+     '    return total - excluded - u["B"] - u["L"]\n',
+     '    return total - excluded - u["L"]\n'),
     ("VERDICT-IGNORES-L", "futoi-heartbeat", RUNNER,
-     '    u = union_counters(counters)\n    return (g - u["S_dhan"] - u["M"]) * c - u["B"] - u["L"]\n',
-     '    u = union_counters(counters)\n    return (g - u["S_dhan"] - u["M"]) * c - u["B"]\n'),
+     '    return total - excluded - u["B"] - u["L"]\n',
+     '    return total - excluded - u["B"]\n'),
     ("VERDICT-SDHAN-AT-31", "futoi-heartbeat", RUNNER,
      'MAX_DHAN_SKIPPED_GRID_POINTS = 30\n', 'MAX_DHAN_SKIPPED_GRID_POINTS = 31\n'),
     ("VERDICT-ONE-SYMBOL-PASSES", "futoi-heartbeat", RUNNER,
@@ -647,8 +654,8 @@ MUTANTS = [
      '            return False, "symbol_unresolved", 4\n',
      '    pass\n'),
     ("VERDICT-IGNORES-M", "futoi-heartbeat", RUNNER,
-     '    return (g - u["S_dhan"] - u["M"]) * c - u["B"] - u["L"]\n',
-     '    return (g - u["S_dhan"]) * c - u["B"] - u["L"]\n'),
+     '    excluded_bits = u["no_response_bits"] | missed_bits\n',
+     '    excluded_bits = u["no_response_bits"]\n'),
     ("VERDICT-M-CLAUSE-REMOVED", "futoi-heartbeat", RUNNER,
      '    if u["M"] != 0:                                                      # clause 7\n'
      '        return False, "missed_grid_points", 4\n    return True, None, 0\n',
@@ -724,7 +731,9 @@ MUTANTS = [
      'import uuid\nfrom datetime import datetime, timezone\n\nfrom services.futoi import ddl\n',
      'import uuid\nimport subprocess\nfrom datetime import datetime, timezone\n\nfrom services.futoi import ddl\n'),
     ("WRITE-SQL-OUTSIDE-MODULE", "futoi-confined", RUNNER,
-     'G_GRID_POINTS = 377\n', 'G_GRID_POINTS = 377\n_STRAY_SQL = "DELETE FROM public.futures_oi_1m"\n'),
+     'G_GRID_POINTS = len(rows_mod.compute_grid("2026-01-01"))\n',
+     'G_GRID_POINTS = len(rows_mod.compute_grid("2026-01-01"))\n'
+     '_STRAY_SQL = "DELETE FROM public.futures_oi_1m"\n'),
     ("ENV-ALLOWLIST-WIDENED", "futoi-confined", DBWRITE,
      '_ALLOWED_ENV_KEYS = {"PATH", "LANG", "SystemRoot"}\n',
      '_ALLOWED_ENV_KEYS = {"PATH", "LANG", "SystemRoot", "HOME"}\n'),
@@ -756,19 +765,19 @@ MUTANTS = [
     ("SKIPS-RESET", "futoi-restart", RUNNER,
      '    for inst in counters.get("instances", []):\n'
      '        a |= int(inst.get("attempted", "0"), 16)\n'
-     '        s_dhan += _popcount_masked(inst.get("no_response", "0"), g)\n'
+     '        r |= int(inst.get("no_response", "0"), 16)\n'
      '        b_total += inst.get("b", 0)\n'
      '        l_total += inst.get("l", 0)\n',
      '    for inst in counters.get("instances", []):\n'
      '        a |= int(inst.get("attempted", "0"), 16)\n'
-     '        s_dhan = _popcount_masked(inst.get("no_response", "0"), g)\n'
+     '        r = int(inst.get("no_response", "0"), 16)\n'
      '        b_total += inst.get("b", 0)\n'
      '        l_total += inst.get("l", 0)\n'),
     ("VERDICT-PER-PROCESS", "futoi-restart", RUNNER,
-     '    u = union_counters(counters)\n    return (g - u["S_dhan"] - u["M"]) * c - u["B"] - u["L"]\n',
+     '    u = union_counters(counters)\n    missed_bits = (~u["A"]) & ((1 << len(n_sched)) - 1)\n',
      '    insts = counters.get("instances", [])\n'
-     '    u = union_counters({"G": g, "instances": insts[-1:] if insts else []})\n'
-     '    return (g - u["S_dhan"] - u["M"]) * c - u["B"] - u["L"]\n'),
+     '    u = union_counters({"G": counters.get("G", G_GRID_POINTS), "instances": insts[-1:] if insts else []})\n'
+     '    missed_bits = (~u["A"]) & ((1 << len(n_sched)) - 1)\n'),
     ("MISSED-NOT-COUNTED", "futoi-restart", RUNNER,
      '    m = g - _popcount_masked(a, g)\n', '    m = 0\n'),
     ("COUNTERS-NOT-PERSISTED", "futoi-restart", RUNNER,
@@ -791,6 +800,28 @@ MUTANTS = [
      '    if exhausted_already:\n', '    if False and exhausted_already:\n'),
     ("VERDICT-ALREADY-WRITTEN-RERUNS", "futoi-restart", RUNNER,
      '    if counters.get("verdict_written"):\n        return 0\n', '    pass\n'),
+
+    # ---------------------------------------------------------------------------- live-grid-schedule (rows.py/runner.py), 6
+    # G2f item 8: SEBI circular 2026-10-15 para 4.2.4 union-grid + per-contract-expiry schedule.
+    ("G-LITERAL", "live-grid-schedule", RUNNER,
+     'G_GRID_POINTS = len(rows_mod.compute_grid("2026-01-01"))\n', 'G_GRID_POINTS = 392\n'),
+    ("HEX-WIDTH-LITERAL", "live-grid-schedule", RUNNER,
+     '    w = _hex_width(g)\n', '    w = 98\n'),
+    ("EXPIRY-SCHEDULE-IGNORED", "live-grid-schedule", RUNNER,
+     '    return [c for c in flat if rows_mod.is_scheduled(grid_point, c[1] == day_iso)]\n',
+     '    return [c for c in flat if rows_mod.is_scheduled(grid_point, False)]\n'),
+    ("EXPIRY-NO-POSTCLOSE", "live-grid-schedule", ROWS,
+     '        return grid_point <= EXPIRY_SESSION_END or grid_point == EXPIRY_POST_CLOSE_POINT\n',
+     '        return grid_point <= EXPIRY_SESSION_END\n'),
+    ("EXPIRY-WRONG-DAY", "live-grid-schedule", RUNNER,
+     '    return [c for c in flat if rows_mod.is_scheduled(grid_point, c[1] == day_iso)]\n',
+     '    from datetime import datetime as _dt, timedelta as _td\n'
+     '    _next_day = (_dt.strptime(day_iso, "%Y-%m-%d") + _td(days=1)).strftime("%Y-%m-%d")\n'
+     '    return [c for c in flat if rows_mod.is_scheduled(grid_point, c[1] == _next_day)]\n'),
+    ("NSCHED-RECOMPUTED", "live-grid-schedule", RUNNER,
+     '    if "n_sched" not in counters:\n'
+     '        counters["n_sched"] = _n_sched_list(_resolved_flat(resolved), day_iso, gp_list)\n',
+     '    counters["n_sched"] = _n_sched_list(_resolved_flat(resolved), day_iso, gp_list)\n'),
 
     # ---------------------------------------------------------------------------- live-entry (cli.py), 1
     ("NO-MAIN", "live-entry", CLI, 'if __name__ == "__main__":\n', 'if False:\n'),
@@ -996,8 +1027,9 @@ MUTANTS = [
      '\n'),
     ("RSS-NOT-IN-HEARTBEAT", "live-heartbeat-rss", RUNNER,
      '        "rows_read_error": rows_read_error, "exit_code": exit_code,\n'
-     '        "peak_rss_kb": _peak_rss_kb(),\n',
-     '        "rows_read_error": rows_read_error, "exit_code": exit_code,\n'),
+     '        "peak_rss_kb": _peak_rss_kb(), "rows_expected_so_far": rows_expected_so_far,\n',
+     '        "rows_read_error": rows_read_error, "exit_code": exit_code,\n'
+     '        "rows_expected_so_far": rows_expected_so_far,\n'),
 
     # ---------------------------------------------------------------------------- G2e item 4 (tier map, dbwrite.py)
     ("LOCK-STOPS", "futoi-errors-db", DBWRITE,

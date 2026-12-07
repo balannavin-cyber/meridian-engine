@@ -30,7 +30,7 @@ if ROOT not in sys.path:
 
 from tests.test_futoi_1m import (  # noqa: E402 -- path insert must come first
     FakeDhanTransport, FakeWriteSink, patched_attr, tmp_out_dir, _write_text, _write_mode,
-    _parse_py, _source_constants, load_fixtures,
+    _parse_py, _source_constants, load_fixtures, bits_to_int,
 )
 from services.futoi import contracts, rows as rows_mod  # noqa: E402
 from services.futoi.runner import _read_json as _runner_read_json  # noqa: E402
@@ -131,7 +131,7 @@ def g_live_check_dispatch():
 
 def g_live_clock():
     """live-clock: RealClock.target_for is a pure function of day_iso+grid_point matching
-    rows.compute_grid exactly at all 377 points (CLOCK-SECOND-00: targeting :00 instead of :30
+    rows.compute_grid exactly at all 392 points (CLOCK-SECOND-00: targeting :00 instead of :30
     would miss every one), and wait_until's sleep delta is computed from the CURRENT now() to that
     FIXED target, never from a prior sleep (CLOCK-ACCUMULATES: an accumulating implementation would
     compute the next delta relative to where the PREVIOUS wait left off, not from a lag-independent
@@ -155,10 +155,10 @@ def g_live_clock():
         want = expected_target(ts_iso)
         if got != want:
             mismatches.append((gp, got.isoformat(), want.isoformat()))
-    if len(grid) != 377:
-        bad.append("test setup error: compute_grid returned %d points, want 377" % len(grid))
+    if len(grid) != 392:
+        bad.append("test setup error: compute_grid returned %d points, want 392" % len(grid))
     if mismatches:
-        bad.append("%d of 377 targets were not (minute-start + %ds), e.g. %r (CLOCK-SECOND-00)" % (
+        bad.append("%d of 392 targets were not (minute-start + %ds), e.g. %r (CLOCK-SECOND-00)" % (
             len(mismatches), rows_mod.GRID_SECOND, mismatches[:2]))
 
     # Idempotent and order-independent: a stateful/accumulating clock would answer differently on
@@ -201,7 +201,7 @@ def g_live_clock():
 
     if bad:
         return False, "; ".join(bad)
-    return True, "RealClock.target_for matches all 377 compute_grid points; wait_until's delta is lag-independent"
+    return True, "RealClock.target_for matches all 392 compute_grid points; wait_until's delta is lag-independent"
 
 
 # ------------------------------------------------------------------------------------------- live-dhan
@@ -462,7 +462,7 @@ def g_live_restart_catchup():
     # points) are all >20s late and must be skipped; 11:07 is 25s in the FUTURE of its own target
     # and must be the FIRST call. The clock never advances (sleep_fn is a no-op and now_fn is
     # constant), so every point from 11:07 onward is attempted normally (never late relative to a
-    # frozen clock) -- the day completes with exactly 265 calls (377 - 112), and M must be 112.
+    # frozen clock) -- the day completes with exactly 280 calls (392 - 112), and M must be 112.
     fixed_now_1 = base_clock.target_for(day_iso, "11:07") - timedelta(seconds=25)
     calls_1 = []
 
@@ -478,8 +478,8 @@ def g_live_restart_catchup():
 
     if not calls_1 or calls_1[0] != "11:07":
         bad.append("first Dhan call was %r, want '11:07' (RESTART-BURST)" % (calls_1[0] if calls_1 else None))
-    if len(calls_1) != 265:
-        bad.append("%d Dhan call(s) made after the restart burst, want 265 (377-112) (RESTART-BURST)" % len(calls_1))
+    if len(calls_1) != 280:
+        bad.append("%d Dhan call(s) made after the restart burst, want 280 (392-112) (RESTART-BURST)" % len(calls_1))
     union_1 = runner.union_counters(counters_1) if counters_1 else {}
     if union_1.get("M") != 112:
         bad.append("M=%r after the restart-burst case, want 112 (RESTART-BURST/CATCHUP-NEVER)" % union_1.get("M"))
@@ -1078,10 +1078,10 @@ def g_live_ledger_lifecycle():
 
     bad = []
 
-    # 1. A normal, FULL sim day (377 points, varied ltp so clause 6 passes) must close exactly
+    # 1. A normal, FULL sim day (392 points, varied ltp so clause 6 passes) must close exactly
     # once, via complete(), with rc=0; record_write's total must equal every row actually sent.
     ledger1 = _FakeLedger()
-    dhan1 = FakeDhanTransport([{"http_status": 200, "body": _varied_x1_body(i)} for i in range(377)])
+    dhan1 = FakeDhanTransport([{"http_status": 200, "body": _varied_x1_body(i)} for i in range(392)])
     sink1 = FakeWriteSink()
     with tmp_out_dir() as out1:
         rc1 = runner.run_day("2026-11-28", dhan=dhan1, sink_factory=lambda: sink1, out=out1,
@@ -1154,7 +1154,7 @@ def g_live_ledger_lifecycle():
             raise RuntimeError("ledger backend down")
 
     ledger4 = _RaisingCompleteLedger()
-    dhan4 = FakeDhanTransport([{"http_status": 200, "body": _varied_x1_body(i)} for i in range(377)])
+    dhan4 = FakeDhanTransport([{"http_status": 200, "body": _varied_x1_body(i)} for i in range(392)])
     sink4 = FakeWriteSink()
     with tmp_out_dir() as out4:
         rc4 = runner.run_day("2026-11-28", dhan=dhan4, sink_factory=lambda: sink4, out=out4,
@@ -1447,6 +1447,141 @@ def g_live_heartbeat_rss():
     return True, "every heartbeat write carries a positive peak_rss_kb"
 
 
+# ------------------------------------------------------------------------------------------- live-grid-schedule
+
+def g_live_grid_schedule():
+    """live-grid-schedule (G2f item 8): SEBI circular 2026-10-15 para 4.2.4, in force 2026-12-07 --
+    union grid to 15:45 + post-close 15:55 for every contract; an index's OWN expiring contract
+    stops at 15:30 + its own post-close 15:40, on its own expiry day only; n_sched is persisted
+    once (at contract resolution) and read, never recomputed on a later restart; G_GRID_POINTS and
+    the hex bitmap width are derived from the grid, never a literal. Mutants: GRID-END-1530,
+    END-ONE-LATE, MISS-POSTCLOSE, RUNS-PAST-POSTCLOSE (grid shape); G-LITERAL, HEX-WIDTH-LITERAL
+    (source-derived, not hardcoded); EXPIRY-SCHEDULE-IGNORED, EXPIRY-NO-POSTCLOSE, EXPIRY-WRONG-DAY
+    (per-contract schedule); NSCHED-RECOMPUTED (persisted-once)."""
+    import inspect
+    from services.futoi import runner, live
+
+    bad = []
+    day_iso = "2026-11-28"
+
+    # (a) grid shape: 392 points, every minute 15:41..15:45 present, last two are 15:45 then
+    # 15:55 (2026-11-28 15:55 IST == 2026-11-28T10:25:00+00:00 UTC), 15:56 never appears.
+    grid = rows_mod.compute_grid(day_iso)
+    names = [gp for gp, _ts in grid]
+    if len(grid) != 392:
+        bad.append("compute_grid(%r) has %d point(s), want 392 (GRID-END-1530/MISS-POSTCLOSE/"
+                    "RUNS-PAST-POSTCLOSE)" % (day_iso, len(grid)))
+    for m in ("15:41", "15:42", "15:43", "15:44", "15:45"):
+        if m not in names:
+            bad.append("compute_grid is missing %s (GRID-END-1530)" % m)
+    if "15:56" in names:
+        bad.append("compute_grid contains 15:56, want it absent (END-ONE-LATE/RUNS-PAST-POSTCLOSE)")
+    if names[-2:] != ["15:45", "15:55"]:
+        bad.append("compute_grid's last two points are %r, want ['15:45', '15:55'] "
+                    "(MISS-POSTCLOSE/END-ONE-LATE/RUNS-PAST-POSTCLOSE)" % names[-2:])
+    if grid and grid[-1][1] != "2026-11-28T10:25:00+00:00":
+        bad.append("15:55's UTC timestamp is %r, want '2026-11-28T10:25:00+00:00'" % (grid[-1][1] if grid else None))
+    if runner.G_GRID_POINTS != len(grid):
+        bad.append("runner.G_GRID_POINTS=%r != len(compute_grid(...))=%r (G-LITERAL)" % (runner.G_GRID_POINTS, len(grid)))
+    gp_list = names
+
+    # (b) non-expiry day, C=6, none expiring today: rows_expected_final == 6*392 == 2352.
+    flat_b = [("NIFTY", "2026-12-25", 1, "SID-B%d" % i, 50, "NSE_FNO") for i in range(6)]
+    n_sched_b = runner._n_sched_list(flat_b, day_iso, gp_list)
+    full_bits = bits_to_int(range(392))
+    counters_b = {"G": 392, "C": 6, "n_sched": n_sched_b,
+                  "instances": [{"instance_id": "x", "attempted": "%098x" % full_bits,
+                                  "no_response": "%098x" % 0, "b": 0, "l": 0}]}
+    got_b = runner.rows_expected_final(counters_b)
+    if got_b != 2352:
+        bad.append("non-expiry C=6 full day: rows_expected_final=%r, want 2352 "
+                    "(EXPIRY-SCHEDULE-IGNORED/EXPIRY-WRONG-DAY)" % got_b)
+
+    # (c) expiry day, 1 of 6 contracts expiring today: 377 + 5*392 = 2337; the expiring contract's
+    # own rows land ONLY at points <=15:30 or ==15:40.
+    flat_c = [("NIFTY", "2026-12-25", 1, "SID-C%d" % i, 50, "NSE_FNO") for i in range(5)]
+    flat_c.append(("NIFTY", day_iso, 1, "SID-EXP", 65, "NSE_FNO"))
+    n_sched_c = runner._n_sched_list(flat_c, day_iso, gp_list)
+    counters_c = {"G": 392, "C": 6, "n_sched": n_sched_c,
+                  "instances": [{"instance_id": "x", "attempted": "%098x" % full_bits,
+                                  "no_response": "%098x" % 0, "b": 0, "l": 0}]}
+    got_c = runner.rows_expected_final(counters_c)
+    hand_c = 377 + 5 * 392  # = 2337: the 5 non-expiring contracts run the full 392-point grid;
+    # the 1 expiring contract is scheduled at 377 of those same points (<=15:30 plus 15:40).
+    if got_c != hand_c or hand_c != 2337:
+        bad.append("expiry-day 1-of-6: rows_expected_final=%r, want %r==2337 (EXPIRY-SCHEDULE-"
+                    "IGNORED/EXPIRY-NO-POSTCLOSE/EXPIRY-WRONG-DAY)" % (got_c, hand_c))
+    if any(c[3] == "SID-EXP" for c in runner._scheduled_flat(flat_c, day_iso, "15:35")):
+        bad.append("the expiring contract is scheduled at 15:35, after its own 15:30 cutoff "
+                    "(EXPIRY-NO-POSTCLOSE/EXPIRY-SCHEDULE-IGNORED)")
+    if not any(c[3] == "SID-EXP" for c in runner._scheduled_flat(flat_c, day_iso, "15:40")):
+        bad.append("the expiring contract is NOT scheduled at its own 15:40 post-close (EXPIRY-NO-POSTCLOSE)")
+    if not any(c[3] == "SID-EXP" for c in runner._scheduled_flat(flat_c, day_iso, "15:30")):
+        bad.append("the expiring contract is NOT scheduled at 15:30 (EXPIRY-SCHEDULE-IGNORED)")
+
+    # (d) an old counters file (G=377, no n_sched key) verdicts EXACTLY as the pre-G2f formula:
+    # hand (Rule 0) -- attempted = all 377 bits set so M=0; no_response = bits {1,2,3} so
+    # S_dhan=3; B=2, L=1, C=4: (377 - 3 - 0) * 4 - 2 - 1 = 374*4 - 3 = 1496 - 3 = 1493.
+    attempted_old = bits_to_int(range(377))
+    no_resp_old = bits_to_int([1, 2, 3])
+    counters_old = {"G": 377, "C": 4,
+                    "instances": [{"instance_id": "x", "attempted": "%095x" % attempted_old,
+                                    "no_response": "%095x" % no_resp_old, "b": 2, "l": 1}]}
+    got_old = runner.rows_expected_final(counters_old)
+    if got_old != 1493:
+        bad.append("old-format (G=377, no n_sched) counters: rows_expected_final=%r, want 1493 "
+                   "(the G2f rewrite must reduce to the pre-G2f formula on an old file)" % got_old)
+
+    # (e) NSCHED-RECOMPUTED: run_day persists n_sched ONCE, at first contract resolution; a
+    # restart that resolves a DIFFERENT contract set (same day) must NOT overwrite it. Run 1
+    # resolves 1 NIFTY contract expiring TODAY + 1 SENSEX contract not expiring (n_sched mixes
+    # 1s and 2s); a restart (row_source swapped to the 4-contract, none-expiring default) must
+    # still read back the run-1 n_sched, not a fresh uniform-4 list.
+    def row_source_1():
+        return {
+            "NIFTY": [{"EXCH_ID": "NSE", "INSTRUMENT": "FUTIDX", "INSTRUMENT_TYPE": "FUT",
+                       "LOT_SIZE": "65.0", "SECURITY_ID": "90001", "SM_EXPIRY_DATE": day_iso}],
+            "SENSEX": [{"EXCH_ID": "BSE", "INSTRUMENT": "FUTIDX", "INSTRUMENT_TYPE": "FUTIDX",
+                        "LOT_SIZE": "20.0", "SECURITY_ID": "90002", "SM_EXPIRY_DATE": "2026-12-31"}],
+        }
+
+    ok_body = load_fixtures()["X1"]["raw_text"]
+    with tmp_out_dir() as out_e:
+        runner.run_day(day_iso, dhan=FakeDhanTransport([{"http_status": 200, "body": ok_body}] * 2),
+                        out=out_e, clock="sim", max_grid_points=2, row_source=row_source_1)
+        counters_after_1 = _runner_read_json(os.path.join(out_e, day_iso, "counters.json"))
+        n_sched_1 = counters_after_1.get("n_sched") if counters_after_1 else None
+        if not n_sched_1 or len(set(n_sched_1)) < 2:
+            bad.append("test setup error: run 1's n_sched=%r, want a mix of 1s and 2s" % n_sched_1)
+
+        def row_source_2():
+            return contracts.DEFAULT_SCRIPMASTER_ROWS
+
+        runner.run_day(day_iso, dhan=FakeDhanTransport([{"http_status": 200, "body": ok_body}] * 2),
+                        out=out_e, clock="sim", resume_from="09:17", max_grid_points=2,
+                        row_source=row_source_2)
+        counters_after_2 = _runner_read_json(os.path.join(out_e, day_iso, "counters.json"))
+        n_sched_2 = counters_after_2.get("n_sched") if counters_after_2 else None
+        if n_sched_2 != n_sched_1:
+            bad.append("n_sched changed from %r to %r after a restart resolved a DIFFERENT "
+                       "contract set (NSCHED-RECOMPUTED)" % (n_sched_1, n_sched_2))
+
+    # (f) G_GRID_POINTS and the hex bitmap width are both derived from the grid in SOURCE, never
+    # a literal -- a behavioral check cannot distinguish a literal that happens to equal the
+    # derived value from the real derivation, so this is a source-text assertion.
+    src = inspect.getsource(runner)
+    if 'G_GRID_POINTS = len(rows_mod.compute_grid("2026-01-01"))\n' not in src:
+        bad.append("G_GRID_POINTS is not assigned from len(rows_mod.compute_grid(...)) in source (G-LITERAL)")
+    if '    w = _hex_width(g)\n' not in src:
+        bad.append("_persist_instance's hex width is not computed via _hex_width(g) in source (HEX-WIDTH-LITERAL)")
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, ("392-point union grid to 15:45+15:55; expiry-day schedule 377/392-correct; "
+                  "old counters files verdict unchanged; n_sched persisted once across a restart; "
+                  "G_GRID_POINTS and hex width are both source-derived, never literal")
+
+
 # ------------------------------------------------------------------------------------------- main
 
 GUARDS = [
@@ -1473,6 +1608,7 @@ GUARDS = [
     ("live-verdict-in-heartbeat", g_live_verdict_in_heartbeat),
     ("live-refusal-ledger", g_live_refusal_ledger),
     ("live-heartbeat-rss", g_live_heartbeat_rss),
+    ("live-grid-schedule", g_live_grid_schedule),
 ]
 
 

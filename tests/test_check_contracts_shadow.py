@@ -40,3 +40,21 @@ r=m.own_status({**spot,'session_end_ist':None},last,[{}],{},a2,True,None); print
 mid=datetime(2026,10,5,8,30,tzinfo=U)  # 14:00 IST, before the end: clamp inactive
 r=m.own_status(spot,mid-timedelta(minutes=8),[{}],{},mid,True,None); print('spot 14:00 ',r[0]); assert r[0]=='MISSING' and 'judged_at_session_end' not in r[2]
 print('ALL PASS')
+# S110 E1: the scoring window follows the trading date (15:30 to 4 Dec 2026, 15:45 from 7 Dec)
+td=lambda d: True
+c_old=datetime(2026,12,4,10,10,tzinfo=U)   # 15:40 IST, 4 Dec: past the old close
+c_new=datetime(2026,12,8,10,10,tzinfo=U)   # 15:40 IST, 8 Dec: inside the new close
+c_end=datetime(2026,12,8,10,16,tzinfo=U)   # 15:46 IST, 8 Dec: past the new close
+c_edge=datetime(2026,12,8,10,15,tzinfo=U)  # 15:45 IST exactly: inside
+print('close 4 Dec 15:40', m.session_open_at(c_old,td), '| 8 Dec 15:40', m.session_open_at(c_new,td),
+      '| 8 Dec 15:45', m.session_open_at(c_edge,td), '| 8 Dec 15:46', m.session_open_at(c_end,td))
+assert m.session_open_at(c_old,td) is False and m.session_open_at(c_new,td) is True
+assert m.session_open_at(c_edge,td) is True and m.session_open_at(c_end,td) is False
+assert m.session_open_at(c_new,lambda d: False) is False  # a closed day stays closed
+# the index price ends 15:30: judged at its end, a live feed is OK at 15:44, a feed that died at 15:20 is caught
+spot2={**spot,'session_end_ist':'15:30:00'}
+r=m.own_status(spot2,datetime(2026,12,8,9,59,tzinfo=U),[{}],{},datetime(2026,12,8,10,14,tzinfo=U),True,None)
+print('spot 8 Dec 15:44',r[0],r[2]); assert r[0]=='OK' and r[2].get('judged_at_session_end')=='15:30'
+r=m.own_status(spot2,datetime(2026,12,8,9,50,tzinfo=U),[{}],{},datetime(2026,12,8,10,14,tzinfo=U),True,None)
+print('spot died 15:20',r[0]); assert r[0]=='MISSING'
+print('S110 E1 PASS')

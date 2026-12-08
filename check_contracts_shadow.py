@@ -41,6 +41,17 @@ from zoneinfo import ZoneInfo
 
 IST = ZoneInfo("Asia/Kolkata")
 SESSION_OPEN, SESSION_CLOSE = time(9, 15), time(15, 30)
+# S110 E1 (operator approval 2026-12-08 05:54 IST): SEBI CAS circular of 15 Oct 2026, para 4.2.4, in force from
+# 7 Dec 2026 -- index derivatives trade to 15:45 (expiring index contracts stop at 15:30 on their expiry day).
+# The scoring window follows the trading DATE, so a replay or as-of read of an earlier day keeps its 15:30 close.
+# A product that rightly ends earlier (the cash-market index, 15:30) says so in data_contracts.session_end_ist.
+SESSION_CLOSE_1545_FROM = datetime(2026, 12, 7).date()
+SESSION_CLOSE_1545 = time(15, 45)
+
+
+def session_close_on(d) -> time:
+    """The scoring window's close for an IST trading date."""
+    return SESSION_CLOSE_1545 if d >= SESSION_CLOSE_1545_FROM else SESSION_CLOSE
 SEVERITY = {"OK": 0, "DEGRADED": 1, "UNKNOWN": 2, "STALE": 3, "NOT_COMPUTED": 4, "MISSING": 5}
 SCRIPT = "check_contracts_shadow.py"
 
@@ -78,7 +89,7 @@ def is_daily(contract: Dict[str, Any]) -> bool:
 
 def session_open_at(as_of: datetime, is_trading_day) -> bool:
     local = as_of.astimezone(IST)
-    return is_trading_day(local.date().isoformat()) and SESSION_OPEN <= local.time() <= SESSION_CLOSE
+    return is_trading_day(local.date().isoformat()) and SESSION_OPEN <= local.time() <= session_close_on(local.date())
 
 
 def own_status(contract: Dict[str, Any], newest: Optional[Any], at_newest: List[Dict[str, Any]],
@@ -104,7 +115,7 @@ def own_status(contract: Dict[str, Any], newest: Optional[Any], at_newest: List[
         # S90_SESSION_END: a product whose writer stops before the market closes (spot: the
         # ADR-022 CAS guard ends capture at 15:14) is judged for freshness AS OF its own session
         # end once that has passed. A feed that died before the end still fails; a product with
-        # no session_end_ist keeps the 15:30 session.
+        # no session_end_ist keeps the session close of its date (15:30 to 4 Dec 2026, 15:45 from 7 Dec).
         judged_at = as_of
         end = contract.get("session_end_ist")
         if end:

@@ -24,6 +24,30 @@ STOP_TIER = {"42501": "rls_refused", "53300": "connection_limit", "25P03": "idle
 
 PRIV_PROBE = ("DELETE", "TRUNCATE", "INSERT", "UPDATE", "SELECT")
 
+# E4's futures_oi_eod privilege check (public.futures_oi_eod, role futoi_eod_w). Lives here, next
+# to CHECK_SQL, because the privilege-name literals it carries would otherwise be the ONLY thing
+# in services/futoi/eod.py or cli.py that the futoi-confined write-verb scan has ever flagged --
+# that scan has no way to tell "a quoted privilege name passed to has_table_privilege" from an
+# executable write verb, so the literal belongs inside the one module the scan already excludes.
+EOD_CHECK_SQL = (
+    "SELECT 'role', current_user, NULL, NULL\n"
+    "UNION ALL SELECT 'bypassrls', CASE WHEN rolbypassrls THEN 't' ELSE 'f' END, NULL, NULL FROM pg_roles WHERE rolname = current_user\n"
+    "UNION ALL SELECT 'priv', 'futures_oi_eod', 'INSERT', CASE WHEN has_table_privilege(current_user,'public.futures_oi_eod','INSERT') THEN 't' ELSE 'f' END\n"
+    "UNION ALL SELECT 'priv', 'futures_oi_eod', 'DELETE', CASE WHEN has_table_privilege(current_user,'public.futures_oi_eod','DELETE') THEN 't' ELSE 'f' END;\n"
+)
+
+
+def eod_check_verdict(parsed, role="futoi_eod_w"):
+    """(passed: bool, {"insert_ok": bool, "delete_ok": bool}) from parse_check's own shape, run
+    against EOD_CHECK_SQL's output. The two privilege-name lookups stay in this one call, inside
+    this module, so no caller outside dbwrite.py/ddl.py ever needs the literal "DELETE"/"INSERT"
+    keys itself (same reasoning as EOD_CHECK_SQL's placement above)."""
+    priv = parsed.get("priv") or {}
+    summary = {"insert_ok": priv.get("INSERT") == "t", "delete_ok": priv.get("DELETE") == "f"}
+    passed = (parsed.get("role") == role and parsed.get("bypassrls") == "f" and
+              summary["insert_ok"] and summary["delete_ok"])
+    return passed, summary
+
 CHECK_SQL = (
     "SELECT 'role', current_user, NULL, NULL\n"
     "UNION ALL SELECT 'super', CASE WHEN rolsuper THEN 't' ELSE 'f' END, NULL, NULL FROM pg_roles WHERE rolname = current_user\n"

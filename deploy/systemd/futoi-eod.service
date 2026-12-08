@@ -1,0 +1,39 @@
+# FOI E4 -- capture_futures_oi_eod unit template.
+# DRAFT. Not installed, not enabled. Report only (E4 item 3).
+#
+# Hardening directives mirror docs/futoi/futoi-1m.service.template's baseline
+# (ProtectSystem=strict, NoNewPrivileges, PrivateTmp, CapabilityBoundingSet=, UMask=0077) --
+# this file adds only the fields the E4 paste named explicitly plus that shared baseline.
+# --final-after 20:00 is the engine's same-evening "the file never showed up" signal (eod.py's
+# run_today); the timer (futoi-eod.timer, same directory) fires this ExecStart= on a schedule
+# that always runs AT OR BEFORE 20:00 IST at least once, so the escalation is always reached.
+
+[Unit]
+Description=FOI E4 capture_futures_oi_eod (NSE/BSE UDiFF bhavcopy -> public.futures_oi_eod)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=3
+
+[Service]
+Type=oneshot
+User=ssm-user
+Group=ssm-user
+WorkingDirectory=/home/ssm-user/futoi-1m-code
+ExecStart=/usr/bin/python3 -m services.futoi.cli eod --today --final-after 20:00
+TimeoutStartSec=300
+Nice=10
+CPUQuota=50%
+MemoryMax=256M
+MemorySwapMax=0
+OOMPolicy=stop
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/ssm-user/futoi-eod
+NoNewPrivileges=true
+PrivateTmp=true
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

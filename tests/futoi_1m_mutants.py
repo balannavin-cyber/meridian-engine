@@ -58,6 +58,8 @@ ROWS = "services/futoi/rows.py"
 DBWRITE = "services/futoi/dbwrite.py"
 DDL = "services/futoi/ddl.py"
 QUOTE = "services/futoi/quote_source.py"
+EOD = "services/futoi/eod.py"
+EOD_DDL = "services/futoi/eod_ddl.py"
 LIVE = "services/futoi/live.py"
 TEMPLATE = "docs/futoi/futoi-1m.service.template"
 
@@ -87,6 +89,12 @@ GUARD_MODULE = {
     "live-heartbeat-rss": "tests.test_futoi_1m_live",
     # G2f item 8: grid-to-15:45 / per-contract-expiry-schedule guards (test_futoi_1m_live.py)
     "live-grid-schedule": "tests.test_futoi_1m_live",
+    # E4: the end-of-day OI loader (tests/test_futoi_eod.py, not frozen)
+    "eod-parse-values": "tests.test_futoi_eod", "eod-exclusions": "tests.test_futoi_eod",
+    "eod-refusals": "tests.test_futoi_eod", "eod-not-published": "tests.test_futoi_eod",
+    "eod-today-noop": "tests.test_futoi_eod", "eod-final-after": "tests.test_futoi_eod",
+    "eod-pw-in-argv": "tests.test_futoi_eod", "eod-upsert-shape": "tests.test_futoi_eod",
+    "eod-ledger-lifecycle": "tests.test_futoi_eod", "eod-holiday-noop": "tests.test_futoi_eod",
 }
 
 # guards needing a monkeypatched module global beyond the always-on FUTOI_PKG_DIR redirect, because
@@ -823,6 +831,50 @@ MUTANTS = [
      '        counters["n_sched"] = _n_sched_list(_resolved_flat(resolved), day_iso, gp_list)\n',
      '    counters["n_sched"] = _n_sched_list(_resolved_flat(resolved), day_iso, gp_list)\n'),
 
+    # ---------------------------------------------------------------------------- eod (services/futoi/eod.py), 9
+    ("EOD-LOT-CHECK-REMOVED", "eod-refusals", EOD,
+     '    for row in mapped:\n'
+     '        if row["lot_size"] == 0 or row["oi_units"] % row["lot_size"] != 0:\n'
+     '            return {"status": "refused", "reason": "oi_not_multiple_of_lot"}\n\n'
+     '    return {"status": "ok", "rows": mapped}\n',
+     '    return {"status": "ok", "rows": mapped}\n'),
+    ("EOD-SENSEX50-ADMITTED", "eod-exclusions", EOD,
+     '        if row.get("FinInstrmTp") == "IDF" and row.get("TckrSymb") == symbol:\n',
+     '        if row.get("FinInstrmTp") == "IDF" and symbol in (row.get("TckrSymb") or ""):\n'),
+    ("EOD-DATE-CHECK-REMOVED", "eod-refusals", EOD,
+     '        if row.get("TradDt") != date_iso:\n'
+     '            return {"status": "refused", "reason": "trade_date_mismatch"}\n',
+     ''),
+    ("EOD-HEADER-CHECK-REMOVED", "eod-refusals", EOD,
+     '    if set(header) != set(EXPECTED_HEADER):\n'
+     '        return {"status": "refused", "reason": "header_mismatch"}\n',
+     ''),
+    ("EOD-NOTPUB-AS-REFUSAL", "eod-not-published", EOD,
+     '    except zipfile.BadZipFile:\n        return {"status": "not_published"}\n',
+     '    except zipfile.BadZipFile:\n        return {"status": "refused", "reason": "not_a_zip"}\n'),
+    ("EOD-FINAL-NEVER", "eod-final-after", EOD,
+     '    if any(r["status"] == "not_published" for r in results.values()):\n'
+     '        return (0 if now_hhmm < final_after else 2), results\n',
+     '    if any(r["status"] == "not_published" for r in results.values()):\n'
+     '        return 0, results\n'),
+    ("EOD-PW-IN-ARGV", "eod-pw-in-argv", EOD,
+     '    argv = dbwrite.write_argv(parts)\n'
+     '    child_env = dbwrite.w_env(base_env if base_env is not None else os.environ, parts)\n'
+     '    proc = live_mod._run_psql(argv, child_env, script_text)\n',
+     '    argv = dbwrite.write_argv(parts) + ["--dsn=" + dsn]\n'
+     '    child_env = dbwrite.w_env(base_env if base_env is not None else os.environ, parts)\n'
+     '    proc = live_mod._run_psql(argv, child_env, script_text)\n'),
+    ("EOD-DELETE-ADDED", "eod-upsert-shape", EOD,
+     '        "ON CONFLICT (%s) DO UPDATE SET %s;\\nCOMMIT;\\n"\n',
+     '        "ON CONFLICT (%s) DO UPDATE SET %s;\\nDELETE FROM public.futures_oi_eod WHERE 1=0;\\nCOMMIT;\\n"\n'),
+    ("EOD-NOOP-IGNORES-SHA", "eod-today-noop", EOD,
+     '    read_fn = read_loaded_shas_fn or read_loaded_shas\n'
+     '    loaded = read_fn(dsn, today_iso, base_env=base_env)\n'
+     '    if all(loaded.get(sym) for sym, _ex in SYMBOL_EXCHANGES):\n'
+     '        return 0, None\n',
+     '    read_fn = read_loaded_shas_fn or read_loaded_shas\n'
+     '    loaded = read_fn(dsn, today_iso, base_env=base_env)\n'),
+
     # ---------------------------------------------------------------------------- live-entry (cli.py), 1
     ("NO-MAIN", "live-entry", CLI, 'if __name__ == "__main__":\n', 'if False:\n'),
 
@@ -1100,7 +1152,8 @@ def main():
     os.environ["FUTOI_MUTANT_ROOT"] = mutated_root
     futoi_dir = os.path.join(mutated_root, "services", "futoi")
     import services as _services_pkg
-    order = ["ddl", "creds", "contracts", "quote_source", "rows", "dbwrite", "runner", "cli", "live"]
+    order = ["ddl", "eod_ddl", "creds", "contracts", "quote_source", "rows", "dbwrite", "runner",
+             "eod", "cli", "live"]
     init_spec = importlib.util.spec_from_file_location(
         "services.futoi", os.path.join(futoi_dir, "__init__.py"),
         submodule_search_locations=[futoi_dir])

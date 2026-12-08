@@ -15,7 +15,7 @@ import resource
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
-from services.futoi import creds, dbwrite, runner
+from services.futoi import creds, dbwrite, eod as eod_mod, runner
 
 _IST = ZoneInfo("Asia/Kolkata")
 
@@ -52,12 +52,26 @@ def _parse_args(argv):
     wc.add_argument("--test-redate", action="store_true")
 
     sub.add_parser("db-literal-check")
+
+    eod = sub.add_parser("eod")
+    eod.add_argument("--date")
+    eod.add_argument("--today", action="store_true")
+    eod.add_argument("--final-after")
+    eod.add_argument("--from", dest="date_from")
+    eod.add_argument("--to", dest="date_to")
+    eod.add_argument("--pace", type=float, default=3.0)
+    eod.add_argument("--check", action="store_true")
+    eod.add_argument("--dry-run", action="store_true")
+    eod.add_argument("--out")
+
     return ap.parse_args(argv)
 
 
 def main(argv, env, dhan=None, sink_factory=None, row_source=None, cred_reader=None,
          ledger_factory=None, clock_impl=None, real_check_fn=None, startup_check_fn=None,
-         gate_env_fn=None):
+         gate_env_fn=None, eod_fetch_fn=None, eod_dsn=None, eod_base_env=None,
+         eod_ledger_factory=None, eod_gate_env_fn=None, eod_now_hhmm_fn=None,
+         eod_today_iso_fn=None, eod_is_trading_day_fn=None, eod_read_loaded_shas_fn=None):
     """`env` IS the caller's own dict (never copied) -- FUTOI_W_DSN must be visibly popped from
     the CALLER's object, matching core.execution_log's own "pop the secret" convention."""
     env = env if env is not None else {}
@@ -111,6 +125,118 @@ def main(argv, env, dhan=None, sink_factory=None, row_source=None, cred_reader=N
 
     if args.cmd == "db-literal-check":
         return 0
+
+    if args.cmd == "eod":
+        return eod_dispatch(
+            args, env, fetch_fn=eod_fetch_fn, dsn=eod_dsn, base_env=eod_base_env,
+            ledger_factory=eod_ledger_factory, gate_env_fn=eod_gate_env_fn,
+            now_hhmm_fn=eod_now_hhmm_fn, today_iso_fn=eod_today_iso_fn,
+            is_trading_day_fn=eod_is_trading_day_fn, read_loaded_shas_fn=eod_read_loaded_shas_fn,
+        )
+
+    return 2
+
+
+def _default_eod_ledger_factory(expected_writes=None):
+    from core.execution_log import ExecutionLog
+    return ExecutionLog(script_name="capture_futures_oi_eod", product_relation="futures_oi_eod",
+                         expected_writes=expected_writes)
+
+
+def _close_eod_ledger(ledger, rc, results):
+    """Closes the ledger row EXACTLY once, from the one return point each eod_dispatch branch
+    reaches on its way out -- mirrors runner._close_ledger: a ledger failure here must never
+    change the exit code the caller already decided on. `results` is the per-symbol dict
+    run_date/run_today returns, or None for run_today's already-loaded short-circuit and for
+    --check (which never constructs a ledger at all, same as live --check)."""
+    if ledger is None:
+        return
+    try:
+        if results is None:
+            ledger.complete()
+            return
+        refused = [r.get("reason") for r in results.values() if r.get("status") == "refused"]
+        if refused:
+            ledger.exit_with_reason("DATA_ERROR", exit_code=rc, error_message=",".join(refused))
+        elif any(r.get("status") == "not_published" for r in results.values()):
+            if rc == 0:
+                ledger.exit_with_reason("SKIPPED_NO_INPUT", exit_code=0, notes="waiting")
+            else:
+                ledger.exit_with_reason("DEPENDENCY_MISSING", exit_code=rc, error_message="not_published")
+        else:
+            ledger.complete()
+    except Exception:  # noqa: BLE001 -- the ledger must never change what already happened
+        pass
+
+
+def eod_dispatch(args, env, fetch_fn=None, dsn=None, base_env=None, ledger_factory=None,
+                  gate_env_fn=None, now_hhmm_fn=None, today_iso_fn=None, is_trading_day_fn=None,
+                  read_loaded_shas_fn=None):
+    """Owns every eod-subcommand refusal/dispatch decision (plan E4 item 2); eod.py itself knows
+    nothing about argv, the trading-calendar gate or script_execution_log -- exactly the same
+    split cli.py/runner.py already have for `live`."""
+    ledger_factory = ledger_factory or _default_eod_ledger_factory
+
+    if args.check:
+        passed, parsed = eod_mod.check(dsn, base_env=base_env)
+        _passed_again, summary = dbwrite.eod_check_verdict(parsed)
+        print("CHECK %s role=%r bypassrls=%r insert_ok=%r delete_ok=%r" % (
+            "PASS" if passed else "FAIL", parsed.get("role"), parsed.get("bypassrls"),
+            summary["insert_ok"], summary["delete_ok"]))
+        return 0 if passed else 1
+
+    if gate_env_fn is not None and gate_env_fn() is None:
+        return 2
+
+    if args.today:
+        import core.trading_calendar_gate as _gate_mod
+        import core.execution_log as _execlog_mod  # noqa: F401 -- import-order probe target
+
+        today_iso = (today_iso_fn or (lambda: datetime.now(_IST).date().isoformat()))()
+        ledger = ledger_factory(expected_writes=None)
+        try:
+            _gate_mod.assert_trading_day_or_exit(ledger)
+        except SystemExit as exc:
+            return exc.code if exc.code is not None else 0
+
+        now_hhmm = (now_hhmm_fn or (lambda: datetime.now(_IST).strftime("%H:%M")))()
+        rc, results = eod_mod.run_today(
+            today_iso, now_hhmm, final_after=args.final_after or "20:00", out_root=args.out,
+            fetch_fn=fetch_fn, dsn=dsn, base_env=base_env, dry_run=args.dry_run, ledger=ledger,
+            read_loaded_shas_fn=read_loaded_shas_fn,
+        )
+        _close_eod_ledger(ledger, rc, results)
+        return rc
+
+    if args.date_from and args.date_to:
+        is_td_fn = is_trading_day_fn
+        if is_td_fn is None:
+            import core.trading_calendar_gate as _gate_mod
+            is_td_fn = _gate_mod.is_trading_day
+        ledger = ledger_factory(expected_writes=None)
+        rc = eod_mod.run_range(
+            args.date_from, args.date_to, out_root=args.out, pace_s=args.pace, fetch_fn=fetch_fn,
+            dsn=dsn, base_env=base_env, dry_run=args.dry_run, ledger=ledger,
+            is_trading_day_fn=is_td_fn,
+        )
+        try:
+            if ledger is not None:
+                ledger.complete() if rc == 0 else ledger.exit_with_reason("DATA_ERROR", exit_code=rc)
+        except Exception:  # noqa: BLE001
+            pass
+        return rc
+
+    if args.date:
+        ledger = ledger_factory(expected_writes=None)
+        results = eod_mod.run_date(args.date, out_root=args.out, fetch_fn=fetch_fn, dsn=dsn,
+                                    base_env=base_env, dry_run=args.dry_run, ledger=ledger)
+        for symbol, _exchange in eod_mod.SYMBOL_EXCHANGES:
+            r = results[symbol]
+            tag = r["status"] + ((":" + r["reason"]) if r.get("reason") else "")
+            print("EOD %s %s %s" % (args.date, symbol, tag))
+        rc = eod_mod.exit_code_for(results)
+        _close_eod_ledger(ledger, rc, results)
+        return rc
 
     return 2
 
@@ -255,8 +381,20 @@ if __name__ == "__main__":
     def _gate_env_fn():
         return _gate_env_or_exit(creds.resolve_engine_env_path(os.environ))
 
+    _eod_dsn = None
+    if len(sys.argv) > 1 and sys.argv[1] == "eod":
+        # Lazy: only an `eod` invocation ever reads ~/.futoi_eod_w_env, so `live`/`write-clear`
+        # are unaffected by that file's absence on a box that has not run eod yet.
+        try:
+            _eod_dsn = eod_mod.eod_w_dsn(os.environ)
+        except Exception:  # noqa: BLE001 -- a missing/unreadable DSN file surfaces inside
+            # eod_dispatch itself (a real send_upsert/check call with dsn=None fails loudly there),
+            # never here, so --check still prints a reason instead of a bare traceback.
+            _eod_dsn = None
+
     sys.exit(main(
         sys.argv[1:], os.environ, dhan=_dhan, sink_factory=_sink_factory, row_source=_row_source,
         cred_reader=_cred_reader, ledger_factory=_ledger_factory, real_check_fn=_real_check,
-        startup_check_fn=_startup_check_fn, gate_env_fn=_gate_env_fn,
+        startup_check_fn=_startup_check_fn, gate_env_fn=_gate_env_fn, eod_dsn=_eod_dsn,
+        eod_gate_env_fn=_gate_env_fn,
     ))

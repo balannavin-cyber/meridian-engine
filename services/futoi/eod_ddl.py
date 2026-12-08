@@ -4,8 +4,13 @@ module is hand-written to agree with that applied DDL, the same relationship ddl
 sql/2026-11-30_futoi_futures_oi_1m.sql. It holds only the column list/types and the upsert
 conflict-key columns; the ON CONFLICT here is the COLUMN-LIST form (E4 item 1: "ON CONFLICT
 (trade_date, symbol, expiry_date)"), not a named constraint, so this module never needs to know
-the constraint's name. ttl_trdg_vol_raw is typed text here, matching its own name -- it is
-deliberately passed through unvalidated (E4 item 1), never parsed as a number.
+the constraint's name.
+
+ttl_trdg_vol_raw is BIGINT in the applied table (E4 hotfix, 2026-12-08 first real run: the
+generator cast it ::text, which is what psql 42804'd on -- "_raw" names the loader's OWN
+contract, never re-parsing a vendor count through Python, not the column's SQL type). Passed
+through as the vendor's own digit string; never re-validated by this loader beyond what a plain
+::bigint cast enforces at write time.
 """
 from __future__ import annotations
 
@@ -31,7 +36,7 @@ COLUMN_TYPES = {
     "last_price": "numeric",
     "settle_price": "numeric",
     "underlying_price": "numeric",
-    "ttl_trdg_vol_raw": "text",
+    "ttl_trdg_vol_raw": "bigint",
     "source_file": "text",
     "source_sha256": "text",
 }

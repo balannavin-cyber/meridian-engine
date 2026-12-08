@@ -95,6 +95,7 @@ GUARD_MODULE = {
     "eod-today-noop": "tests.test_futoi_eod", "eod-final-after": "tests.test_futoi_eod",
     "eod-pw-in-argv": "tests.test_futoi_eod", "eod-upsert-shape": "tests.test_futoi_eod",
     "eod-ledger-lifecycle": "tests.test_futoi_eod", "eod-holiday-noop": "tests.test_futoi_eod",
+    "eod-explicit-casts": "tests.test_futoi_eod", "eod-write-failure-handled": "tests.test_futoi_eod",
 }
 
 # guards needing a monkeypatched module global beyond the always-on FUTOI_PKG_DIR redirect, because
@@ -868,12 +869,30 @@ MUTANTS = [
      '        "ON CONFLICT (%s) DO UPDATE SET %s;\\nCOMMIT;\\n"\n',
      '        "ON CONFLICT (%s) DO UPDATE SET %s;\\nDELETE FROM public.futures_oi_eod WHERE 1=0;\\nCOMMIT;\\n"\n'),
     ("EOD-NOOP-IGNORES-SHA", "eod-today-noop", EOD,
-     '    read_fn = read_loaded_shas_fn or read_loaded_shas\n'
-     '    loaded = read_fn(dsn, today_iso, base_env=base_env)\n'
      '    if all(loaded.get(sym) for sym, _ex in SYMBOL_EXCHANGES):\n'
      '        return 0, None\n',
-     '    read_fn = read_loaded_shas_fn or read_loaded_shas\n'
-     '    loaded = read_fn(dsn, today_iso, base_env=base_env)\n'),
+     ''),
+
+    # ---------------------------------------------------------------------------- eod hotfix (services/futoi/eod.py), 2
+    ("EOD-CAST-REMOVED", "eod-explicit-casts", EOD,
+     '    out = dbwrite.lit(value, ty, notnull=notnull)\n'
+     '    if out == "NULL":\n'
+     '        return "NULL::%s" % ty\n'
+     '    return out\n',
+     '    return dbwrite.lit(value, ty, notnull=notnull)\n'),
+    ("EOD-WRITEFAIL-TRACEBACK", "eod-write-failure-handled", EOD,
+     '                try:\n'
+     '                    send_upsert(dsn, script, base_env=base_env)\n'
+     '                except EodWriteFailed as exc:\n'
+     '                    result = {"status": "write_failed", "reason": exc.reason}\n'
+     '                else:\n'
+     '                    result["write_rc"] = "sent"\n'
+     '                    if ledger is not None:\n'
+     '                        ledger.record_write("futures_oi_eod", len(result["rows"]))\n',
+     '                send_upsert(dsn, script, base_env=base_env)\n'
+     '                result["write_rc"] = "sent"\n'
+     '                if ledger is not None:\n'
+     '                    ledger.record_write("futures_oi_eod", len(result["rows"]))\n'),
 
     # ---------------------------------------------------------------------------- live-entry (cli.py), 1
     ("NO-MAIN", "live-entry", CLI, 'if __name__ == "__main__":\n', 'if False:\n'),

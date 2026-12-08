@@ -199,6 +199,26 @@ def classify_sqlstate(rc, stderr):
     return "connect"
 
 
+def extract_sqlstate(stderr):
+    """The raw 5-char SQLSTATE code from psql stderr, or None (the "connect"/"connection_limit"
+    cases, which have no SQLSTATE at all -- e.g. rc==124, a DNS/refused-connection failure, or the
+    text-matched connection-limit message)."""
+    stderr = stderr or b""
+    m = _SQLSTATE_RE.search(stderr)
+    return m.group(1).decode("ascii") if m else None
+
+
+def classify_write_failure(rc, stderr):
+    """(category, reason) for a failed write -- reason is "category:SQLSTATE" when stderr carried
+    one (e.g. "other:42804"), else the bare category (e.g. "connect", "statement_timeout", which
+    never have a SQLSTATE to append). The reason a caller records is ALWAYS this, never psql's own
+    stderr text (E4 hotfix: a write failure's message text must never reach a ledger row or a
+    print line, only its classified category/code)."""
+    category = classify_sqlstate(rc, stderr)
+    code = extract_sqlstate(stderr)
+    return category, ("%s:%s" % (category, code) if code else category)
+
+
 def classify_sqlstate_code(code):
     """Map a bare 5-char SQLSTATE to its category -- the in-process counterpart of
     classify_sqlstate(rc, stderr) for callers (runner.py) that already hold a parsed code rather

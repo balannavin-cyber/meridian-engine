@@ -56,12 +56,15 @@ class BadNumber(Exception):
 
 class EodWriteFailed(Exception):
     """Raised by send_upsert on a non-zero psql return code. .category is a
-    dbwrite.classify_sqlstate() category -- the write path is classified exactly like the live
-    writer's, never a raw error string."""
+    dbwrite.classify_sqlstate() category (the write path is classified exactly like the live
+    writer's); .reason is dbwrite.classify_write_failure's "category:SQLSTATE" string (e.g.
+    "other:42804") -- the ONE thing a caller ever records (ledger, print line), never psql's own
+    stderr text (E4 hotfix)."""
 
-    def __init__(self, category):
-        super().__init__(category)
+    def __init__(self, category, reason):
+        super().__init__(reason)
         self.category = category
+        self.reason = reason
 
 
 # ------------------------------------------------------------------------------------------- fetch
@@ -217,15 +220,29 @@ def process_exchange(exchange, symbol, date_iso, fetch_fn=None):
 
 # ------------------------------------------------------------------------------------------- write
 
+def _lit_cast(value, ty, notnull=False):
+    """dbwrite.lit(), with an explicit cast guaranteed on EVERY shape it can return -- including
+    a bare NULL. dbwrite.lit() itself cannot change: tests/test_futoi_1m.py's frozen
+    NULL-AS-EMPTY-STRING guard pins lit(None, ...) to the literal string "NULL" (no cast at all),
+    for the live writer's own futures_oi_1m upsert. E4 hotfix, first real run (2026-12-08): psql
+    42804 (datatype_mismatch) on the generated eod upsert -- every value needs its OWN cast,
+    whatever the statement shape, and a bare NULL is a shape too."""
+    out = dbwrite.lit(value, ty, notnull=notnull)
+    if out == "NULL":
+        return "NULL::%s" % ty
+    return out
+
+
 def render_upsert(rows):
     """One INSERT ... ON CONFLICT (trade_date, symbol, expiry_date) DO UPDATE script for `rows`
     (one exchange's kept rows, 0-3 of them). The column-list ON CONFLICT form (E4 item 1), never a
-    named constraint -- this module does not need to know one. No row-removal statement anywhere."""
+    named constraint -- this module does not need to know one. No row-removal statement anywhere.
+    Every value -- including NULL -- carries an explicit ::type cast (_lit_cast, E4 hotfix)."""
     non_key_cols = [c for c in eod_ddl.COLUMNS if c not in eod_ddl.CONFLICT_KEY_COLUMNS]
     set_clause = ", ".join("%s = EXCLUDED.%s" % (c, c) for c in non_key_cols)
     value_rows = []
     for row in rows:
-        vals = [dbwrite.lit(row.get(c), eod_ddl.COLUMN_TYPES[c], notnull=c in eod_ddl.NOT_NULL)
+        vals = [_lit_cast(row.get(c), eod_ddl.COLUMN_TYPES[c], notnull=c in eod_ddl.NOT_NULL)
                 for c in eod_ddl.COLUMNS]
         value_rows.append("(%s)" % ", ".join(vals))
     return (
@@ -249,7 +266,8 @@ def send_upsert(dsn, script_text, base_env=None):
     child_env = dbwrite.w_env(base_env if base_env is not None else os.environ, parts)
     proc = live_mod._run_psql(argv, child_env, script_text)
     if proc.returncode != 0:
-        raise EodWriteFailed(dbwrite.classify_sqlstate(proc.returncode, proc.stderr))
+        category, reason = dbwrite.classify_write_failure(proc.returncode, proc.stderr)
+        raise EodWriteFailed(category, reason)
 
 
 def check(dsn, base_env=None):
@@ -302,9 +320,12 @@ def _persist_download(out_root, date_iso, source_file, raw):
 def run_date(date_iso, out_root=None, fetch_fn=None, dsn=None, base_env=None, dry_run=False,
              ledger=None):
     """One day, both exchanges. Returns {"NIFTY": result, "SENSEX": result}; each result's
-    "status" is "ok" | "refused" | "not_published", with "write_rc" added on "ok" ("skipped" under
-    dry_run, "sent" once send_upsert returns without raising). No row-removal, ever -- this
-    function issues exactly one upsert script per exchange, nothing else."""
+    "status" is "ok" | "refused" | "not_published" | "write_failed", with "write_rc" added on
+    "ok" ("skipped" under dry_run, "sent" once send_upsert returns without raising). A
+    send_upsert failure (EodWriteFailed) is caught HERE -- never left to escape to a caller --
+    and turned into {"status": "write_failed", "reason": "<category>:<SQLSTATE>"} (E4 hotfix: a
+    write failure is a refusal, not a crash). No row-removal, ever -- this function issues
+    exactly one upsert script per exchange, nothing else."""
     results = {}
     for symbol, exchange in SYMBOL_EXCHANGES:
         result = process_exchange(exchange, symbol, date_iso, fetch_fn=fetch_fn)
@@ -315,10 +336,14 @@ def run_date(date_iso, out_root=None, fetch_fn=None, dsn=None, base_env=None, dr
                 result["write_rc"] = "skipped"
             else:
                 script = render_upsert(result["rows"])
-                send_upsert(dsn, script, base_env=base_env)
-                result["write_rc"] = "sent"
-                if ledger is not None:
-                    ledger.record_write("futures_oi_eod", len(result["rows"]))
+                try:
+                    send_upsert(dsn, script, base_env=base_env)
+                except EodWriteFailed as exc:
+                    result = {"status": "write_failed", "reason": exc.reason}
+                else:
+                    result["write_rc"] = "sent"
+                    if ledger is not None:
+                        ledger.record_write("futures_oi_eod", len(result["rows"]))
         results[symbol] = result
     return results
 
@@ -339,17 +364,18 @@ def read_loaded_shas(dsn, date_iso, base_env=None):
         script = "\\set ON_ERROR_STOP 1\n\\set VERBOSITY sqlstate\nBEGIN READ ONLY;\n%s\nROLLBACK;\n" % sql
         proc = live_mod._run_psql(argv, child_env, script)
         if proc.returncode != 0:
-            raise EodWriteFailed(dbwrite.classify_sqlstate(proc.returncode, proc.stderr))
+            category, reason = dbwrite.classify_write_failure(proc.returncode, proc.stderr)
+            raise EodWriteFailed(category, reason)
         text = proc.stdout.decode("utf-8", "replace").strip()
         out[symbol] = text or None
     return out
 
 
 def exit_code_for(results):
-    """A refusal is always a 2 (something is wrong with the vendor file, needs a human); a
-    not_published result is 0 everywhere EXCEPT run_today's own final-after escalation, which
-    computes its own exit code directly rather than calling this."""
-    if any(r["status"] == "refused" for r in results.values()):
+    """A refusal OR a write failure is always a 2 (something needs a human); a not_published
+    result is 0 everywhere EXCEPT run_today's own final-after escalation, which computes its own
+    exit code directly rather than calling this."""
+    if any(r["status"] in ("refused", "write_failed") for r in results.values()):
         return 2
     return 0
 
@@ -362,15 +388,20 @@ def run_today(today_iso, now_hhmm, final_after="20:00", out_root=None, fetch_fn=
     later timer firing this same evening is a no-op, not a re-check against a freshly re-fetched
     file. Otherwise runs run_date; a refusal is always exit 2; not_published is exit 0 before
     final_after ("waiting") and exit 2 at/after final_after (the engine's same-evening signal that
-    the file never showed up)."""
+    the file never showed up). The idempotency read itself is caught too (EodWriteFailed), never
+    left to escape -- a connection failure on that read is exit 2, both symbols reported
+    write_failed, same as any other write-path failure (E4 hotfix)."""
     read_fn = read_loaded_shas_fn or read_loaded_shas
-    loaded = read_fn(dsn, today_iso, base_env=base_env)
+    try:
+        loaded = read_fn(dsn, today_iso, base_env=base_env)
+    except EodWriteFailed as exc:
+        return 2, {sym: {"status": "write_failed", "reason": exc.reason} for sym, _ex in SYMBOL_EXCHANGES}
     if all(loaded.get(sym) for sym, _ex in SYMBOL_EXCHANGES):
         return 0, None
 
     results = run_date(today_iso, out_root=out_root, fetch_fn=fetch_fn, dsn=dsn,
                         base_env=base_env, dry_run=dry_run, ledger=ledger)
-    if any(r["status"] == "refused" for r in results.values()):
+    if any(r["status"] in ("refused", "write_failed") for r in results.values()):
         return 2, results
     if any(r["status"] == "not_published" for r in results.values()):
         return (0 if now_hhmm < final_after else 2), results

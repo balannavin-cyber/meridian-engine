@@ -1,0 +1,19 @@
+GUARD eod-parse-values         PASS all six rows' mapped fields match the hand-checked values exactly
+GUARD eod-exclusions           PASS option rows and SENSEX50/BANKEX/FOCIT are excluded from the kept symbol rows
+GUARD eod-refusals             PASS header_mismatch, trade_date_mismatch, no_rows_NIFTY, too_many_rows_NIFTY, oi_not_multiple_of_lot, bad_number all fire on exactly the input that names them
+GUARD eod-not-published        PASS 404, an HTML body, and a non-zip body are all not_published, never a refusal
+GUARD eod-today-noop           PASS --today makes zero fetch calls when already loaded; it does fetch otherwise
+GUARD eod-final-after          PASS not_published is 0 before final_after, 2 at/after it
+GUARD eod-pw-in-argv           PASS the DSN password is in the child env only, never argv
+GUARD eod-upsert-shape         PASS the upsert is ON CONFLICT (trade_date, symbol, expiry_date) DO UPDATE SET ..., never a DELETE
+EOD 2026-12-02 NIFTY ok
+EOD 2026-12-02 SENSEX ok
+EOD 2026-12-02 NIFTY not_published
+EOD 2026-12-02 SENSEX ok
+EOD 2026-12-02 NIFTY ok
+EOD 2026-12-02 SENSEX ok
+GUARD eod-ledger-lifecycle     PASS the ledger closes exactly once on every eod exit path exercised
+GUARD eod-holiday-noop         PASS a holiday is exit 0 with zero fetch calls and exactly one ledger close
+GUARD eod-explicit-casts       FAIL NSE/NIFTY: found 47 cast value(s) in the script, want 48 = 3 row(s) x 16 column(s) -- a value is missing its cast (EOD-CAST-REMOVED); test setup error: the blanked FininstrmActlXpryDt row never produced a NULL::date value -- the NULL-cast path was never actually exercised
+GUARD eod-write-failure-handled FAIL cli.eod_dispatch raised EodWriteFailed: other instead of returning an exit code (EOD-WRITEFAIL-TRACEBACK)
+FUTOI EOD GUARDS FAIL (10/12)

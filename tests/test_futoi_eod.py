@@ -15,6 +15,7 @@ from __future__ import annotations
 import csv
 import io
 import os
+import re
 import sys
 import traceback
 
@@ -25,7 +26,7 @@ if ROOT not in sys.path:
 from tests.test_futoi_1m import patched_attr, tmp_out_dir  # noqa: E402
 from tests.test_futoi_1m_live import _FakeProc  # noqa: E402
 
-from services.futoi import cli, eod as eod_mod  # noqa: E402
+from services.futoi import cli, eod as eod_mod, eod_ddl  # noqa: E402
 
 DATE_ISO = "2026-12-02"
 
@@ -447,7 +448,7 @@ class _FakeLedger:
         return 0
 
     def exit_with_reason(self, reason, exit_code=0, **kw):
-        self.closes.append(("exit_with_reason", reason, exit_code))
+        self.closes.append(("exit_with_reason", reason, exit_code, kw))
         return exit_code
 
 
@@ -560,6 +561,107 @@ def g_eod_holiday_noop():
     return True, "a holiday is exit 0 with zero fetch calls and exactly one ledger close"
 
 
+# ------------------------------------------------------------------------------------------- (11) explicit casts (E4 hotfix)
+
+_LIT_CAST_RE = re.compile(r"(?:'(?:[^']|'')*'|NULL)::(\w+)")
+
+
+def g_eod_explicit_casts():
+    """E4 hotfix item 1: every value in the generated upsert -- including a bare NULL -- carries
+    an explicit ::type cast, and that type matches eod_ddl.COLUMN_TYPES (derived independently
+    here from eod_ddl's own column list, never from render_upsert's output -- EOD-CAST-REMOVED).
+    Checked against BOTH fixtures (NSE/NIFTY, BSE/SENSEX), and against a row with one blank field
+    (FininstrmActlXpryDt -- NSE sometimes leaves this empty) so the NULL-cast path is actually
+    exercised, not just the common non-null one."""
+    bad = []
+    n_cols = len(eod_ddl.COLUMNS)
+
+    nifty_rows_blank = _nifty_rows()
+    nifty_rows_blank[0] = dict(nifty_rows_blank[0], FininstrmActlXpryDt="")
+    cases = [
+        ("NSE/NIFTY", "NSE", "NIFTY", _make_fetch_fn(nse_result=(200, _nse_zip_bytes(_csv_text(nifty_rows_blank))))),
+        ("BSE/SENSEX", "BSE", "SENSEX", _make_fetch_fn(bse_result=(200, _csv_text(_sensex_rows()).encode("utf-8")))),
+    ]
+    for label, exchange, symbol, fetch_fn in cases:
+        result = eod_mod.process_exchange(exchange, symbol, DATE_ISO, fetch_fn=fetch_fn)
+        if result["status"] != "ok":
+            bad.append("%s: test setup status=%r (%r)" % (label, result["status"], result.get("reason")))
+            continue
+        rows = result["rows"]
+        script = eod_mod.render_upsert(rows)
+        casts = _LIT_CAST_RE.findall(script)
+        want_n = len(rows) * n_cols
+        if len(casts) != want_n:
+            bad.append("%s: found %d cast value(s) in the script, want %d = %d row(s) x %d column(s) "
+                       "-- a value is missing its cast (EOD-CAST-REMOVED)" % (label, len(casts), want_n, len(rows), n_cols))
+            continue
+        for i, cast_ty in enumerate(casts):
+            col = eod_ddl.COLUMNS[i % n_cols]
+            want_ty = eod_ddl.COLUMN_TYPES[col]
+            if cast_ty != want_ty:
+                bad.append("%s value #%d (column %s) cast as ::%s, want ::%s (EOD-CAST-REMOVED)"
+                           % (label, i, col, cast_ty, want_ty))
+
+    if "NULL::date" not in eod_mod.render_upsert(
+        eod_mod.process_exchange("NSE", "NIFTY", DATE_ISO, fetch_fn=cases[0][3])["rows"]):
+        bad.append("test setup error: the blanked FininstrmActlXpryDt row never produced a NULL::date "
+                   "value -- the NULL-cast path was never actually exercised")
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, "every value in both fixtures' generated upserts, including one NULL, carries the exact cast eod_ddl names for its column"
+
+
+# ------------------------------------------------------------------------------------------- (12) write failure handled, not a traceback (E4 hotfix)
+
+def g_eod_write_failure_handled():
+    """E4 hotfix item 2: a send/read failure (classified via SQLSTATE, never raw stderr text)
+    exits 2 with reason "other:42804" and closes the ledger EXACTLY once -- never an uncaught
+    traceback out of cli.eod_dispatch (EOD-WRITEFAIL-TRACEBACK)."""
+    bad = []
+    from services.futoi import live as live_mod
+
+    def failing_run_psql(argv, child_env, script_text, timeout=60):
+        return _FakeProc(3, b"", b"ERROR:  42804\n")
+
+    ledger = _FakeLedger()
+    with tmp_out_dir() as out:
+        args = cli._parse_args(["eod", "--date", DATE_ISO, "--out", out])
+        try:
+            with patched_attr(live_mod, "_run_psql", failing_run_psql):
+                rc = cli.eod_dispatch(args, {}, fetch_fn=_ok_fetch_fn(), dsn="postgresql://u:p@h/db",
+                                       ledger_factory=lambda **kw: ledger)
+        except Exception as exc:  # noqa: BLE001 -- an uncaught exception here IS the defect
+            return False, ("cli.eod_dispatch raised %s: %s instead of returning an exit code "
+                           "(EOD-WRITEFAIL-TRACEBACK)" % (type(exc).__name__, exc))
+
+    if rc != 2:
+        bad.append("rc=%r, want 2 (EOD-WRITEFAIL-TRACEBACK)" % rc)
+    if len(ledger.closes) != 1:
+        bad.append("ledger closed %d time(s), want exactly 1 (%r)" % (len(ledger.closes), ledger.closes))
+    else:
+        close = ledger.closes[0]
+        if close[0] != "exit_with_reason" or close[1] != "DATA_ERROR" or close[2] != 2:
+            bad.append("ledger close was %r, want ('exit_with_reason', 'DATA_ERROR', 2, ...)" % (close,))
+        msg = (close[3] if len(close) > 3 else {}).get("error_message") or ""
+        if "other:42804" not in msg:
+            bad.append("ledger error_message=%r, want it to contain 'other:42804'" % msg)
+        if "ERROR" in msg or "stdin" in msg:
+            bad.append("ledger error_message=%r leaked raw psql stderr text, want ONLY the classified "
+                       "category:SQLSTATE reason" % msg)
+
+    with patched_attr(live_mod, "_run_psql", failing_run_psql):
+        results = eod_mod.run_date(DATE_ISO, fetch_fn=_ok_fetch_fn(), dsn="postgresql://u:p@h/db")
+    for symbol in ("NIFTY", "SENSEX"):
+        r = results.get(symbol, {})
+        if r.get("status") != "write_failed" or r.get("reason") != "other:42804":
+            bad.append("run_date's %s result=%r, want status=write_failed reason='other:42804'" % (symbol, r))
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, "a write failure is classified (other:42804), exits 2, closes the ledger exactly once, and never raises"
+
+
 # ------------------------------------------------------------------------------------------- main
 
 GUARDS = [
@@ -573,6 +675,8 @@ GUARDS = [
     ("eod-upsert-shape", g_eod_upsert_shape),
     ("eod-ledger-lifecycle", g_eod_ledger_lifecycle),
     ("eod-holiday-noop", g_eod_holiday_noop),
+    ("eod-explicit-casts", g_eod_explicit_casts),
+    ("eod-write-failure-handled", g_eod_write_failure_handled),
 ]
 
 

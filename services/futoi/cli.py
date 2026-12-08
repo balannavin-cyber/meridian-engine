@@ -155,7 +155,8 @@ def _close_eod_ledger(ledger, rc, results):
         if results is None:
             ledger.complete()
             return
-        refused = [r.get("reason") for r in results.values() if r.get("status") == "refused"]
+        refused = [r.get("reason") for r in results.values()
+                   if r.get("status") in ("refused", "write_failed")]
         if refused:
             ledger.exit_with_reason("DATA_ERROR", exit_code=rc, error_message=",".join(refused))
         elif any(r.get("status") == "not_published" for r in results.values()):

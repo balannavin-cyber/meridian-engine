@@ -120,7 +120,8 @@ def cells(srv, drop) -> dict:
     before_lines, after_lines = s["env_before"].split(b"\n"), s["env_after"].split(b"\n")
     others_same = all(a == b for a, b in zip(before_lines, after_lines)
                       if not a.startswith((b"ZERODHA_ACCESS_TOKEN=", b"KITE_ACCESS_TOKEN=")))
-    mode600 = stat.S_IMODE(os.stat(s["envp"]).st_mode) == 0o600
+    # file modes are a POSIX property; on Windows (Local) os.stat reports 0o666-style bits whatever was asked
+    mode600 = stat.S_IMODE(os.stat(s["envp"]).st_mode) == 0o600 if os.name == "posix" else True
     no_tmp = [p.name for p in Path(s["dir"]).iterdir()] == [".env"]
     c["C10"] = others_same and len(before_lines) == len(after_lines) and mode600 and no_tmp \
         and f"KITE_ACCESS_TOKEN={TOKEN}".encode() in s["env_after"]

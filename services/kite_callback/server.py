@@ -86,11 +86,12 @@ def write_env_atomic(path: Path, token: str) -> int:
     finally:
         os.close(fd)
     os.replace(str(tmp), str(path))
-    dfd = os.open(str(path.parent), os.O_RDONLY)
-    try:
-        os.fsync(dfd)
-    finally:
-        os.close(dfd)
+    if os.name == "posix":            # a directory can be fsynced on Linux (the box); Windows refuses to open one
+        dfd = os.open(str(path.parent), os.O_RDONLY)
+        try:
+            os.fsync(dfd)
+        finally:
+            os.close(dfd)
     return hits
 
 

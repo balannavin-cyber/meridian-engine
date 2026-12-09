@@ -123,7 +123,8 @@ def cells(srv, drop) -> dict:
     # file modes are a POSIX property; on Windows (Local) os.stat reports 0o666-style bits whatever was asked
     mode600 = stat.S_IMODE(os.stat(s["envp"]).st_mode) == 0o600 if os.name == "posix" else True
     no_tmp = [p.name for p in Path(s["dir"]).iterdir()] == [".env"]
-    c["C10"] = others_same and len(before_lines) == len(after_lines) and mode600 and no_tmp \
+    # C10 also fails if the write translates line endings (Windows text mode): the fixture mixes \r\n and \n
+    c["C10"] = s["env_after"].count(b"\r\n") == s["env_before"].count(b"\r\n") and others_same and len(before_lines) == len(after_lines) and mode600 and no_tmp \
         and f"KITE_ACCESS_TOKEN={TOKEN}".encode() in s["env_after"]
     t = scenario(srv, query={"status": ["test"]})
     c["C11"] = t["r"].code == 200 and t["kite"].calls == [] and t["env_after"] == t["env_before"] and not t["drop"]
@@ -147,6 +148,8 @@ SRV_MUTANTS = {
     "M5 token in the log": (("    log(\"write_env\", True, f\"lines={hits}\")",
                              "    log(\"write_env\", True, f\"lines={hits} t={token}\")"), ["C8"]),
     "M6 failed drop shown green": (("    green = drop_ok", "    green = True"), ["C9"]),
+    "M7 line endings translated (Windows text mode)": (("        os.write(fd, new)\n",
+                                                        "        os.write(fd, new.replace(b'\\n', b'\\r\\n'))\n"), ["C10"]),
 }
 DROP_MUTANTS = {
     "D-M1 secret sent": (('        "minted_at": minted_at,\n', '        "minted_at": minted_at,\n        "api_secret": "x",\n'),

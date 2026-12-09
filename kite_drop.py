@@ -5,8 +5,10 @@ Same channel, same account and the same safety rules as the Dhan drop: it reuses
 shared sender's, not a Dhan send). Standard library only. Never raises; never sends an empty or malformed token;
 refuses any key containing "secret"; logs a name, a byte count and a reason code only, never a value.
 
-Content, one key=value per line: broker=kite, api_key, access_token, user_id, expires (next 06:00 IST, when Kite
-expires the session), minted_at (+05:30). The API secret is never sent.
+Content, one key=value per line, exactly the five keys the retail drop writer accepts for `kite`
+(kite_release_checklist_2026-11-21.md): broker=kite, api_key, access_token, user_id, expires (next 06:00 IST, when Kite
+expires the session). The writer refuses the whole drop on any other key, so minted_at is NOT sent (the retail lane,
+2026-12-09 10:32 IST). The API secret is never sent.
 """
 from __future__ import annotations
 
@@ -38,8 +40,7 @@ def build_kite_drop(access_token: str, api_key: str, user_id: str, minted: datet
         return None, "bad_api_key"
     if not _FIELD_RE.match((user_id or "").strip()):
         return None, "bad_user_id"
-    minted_at = minted.isoformat(timespec="seconds")
-    if not minted_at.endswith("+05:30"):
+    if not minted.isoformat(timespec="seconds").endswith("+05:30"):
         return None, "bad_minted_at"
     values = {
         "broker": "kite",
@@ -47,7 +48,6 @@ def build_kite_drop(access_token: str, api_key: str, user_id: str, minted: datet
         "access_token": token,
         "user_id": user_id.strip(),
         "expires": next_expiry_ist(minted).isoformat(timespec="seconds"),
-        "minted_at": minted_at,
     }
     if any("secret" in k.lower() for k in values):
         return None, "secret_key"

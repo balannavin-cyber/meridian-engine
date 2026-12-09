@@ -11,7 +11,8 @@ What each cell would catch (Rule 0):
   C9 a failed drop shows green, or stops the engine update
   C10 the .env write changes any other byte, leaves a temp file, or loses mode 600
   C11 status=test touches anything
-  D1 the drop sends the API secret, an empty or malformed token, or a wrong expiry
+  D1 the drop sends the API secret, any key beyond the five the retail writer accepts, an empty or malformed token,
+     or a wrong expiry
 Mutants M1-M6 each undo one guarantee; every mutant must turn a named cell red.
 """
 from __future__ import annotations
@@ -131,7 +132,9 @@ def cells(srv, drop) -> dict:
     minted = datetime(2026, 12, 10, 6, 30, tzinfo=IST)
     content, reason = drop.build_kite_drop(TOKEN, "key123", "AB1234", minted)
     late = drop.build_kite_drop(TOKEN, "key123", "AB1234", datetime(2026, 12, 10, 5, 50, tzinfo=IST))[0]
-    c["D1"] = (reason == "ok" and SECRET not in content and "secret" not in content.lower()
+    keys = [ln.split("=", 1)[0] for ln in (content or "").splitlines()]
+    c["D1"] = (reason == "ok" and keys == ["broker", "api_key", "access_token", "user_id", "expires"]
+               and SECRET not in content and "secret" not in content.lower()
                and "expires=2026-12-11T06:00:00+05:30" in content and "expires=2026-12-10T06:00:00+05:30" in late
                and drop.build_kite_drop("", "key123", "AB1234", minted)[0] is None
                and drop.build_kite_drop(TOKEN[:-1], "key123", "AB1234", minted)[0] is None
@@ -152,8 +155,12 @@ SRV_MUTANTS = {
                                                         "        os.write(fd, new.replace(b'\\n', b'\\r\\n'))\n"), ["C10"]),
 }
 DROP_MUTANTS = {
-    "D-M1 secret sent": (('        "minted_at": minted_at,\n', '        "minted_at": minted_at,\n        "api_secret": "x",\n'),
-                         ["D1"]),
+    "D-M1 secret sent": (('        "expires": next_expiry_ist(minted).isoformat(timespec="seconds"),\n',
+                          '        "expires": next_expiry_ist(minted).isoformat(timespec="seconds"),\n'
+                          '        "api_secret": "x",\n'), ["D1"]),
+    "D-M3 extra key (minted_at) sent": (('        "expires": next_expiry_ist(minted).isoformat(timespec="seconds"),\n',
+                                         '        "expires": next_expiry_ist(minted).isoformat(timespec="seconds"),\n'
+                                         '        "minted_at": "x",\n'), ["D1"]),
     "D-M2 token not checked": (('    if not _TOKEN_RE.match(token):', '    if False:'), ["D1"]),
 }
 

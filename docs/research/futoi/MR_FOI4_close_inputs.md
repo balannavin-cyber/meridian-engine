@@ -47,6 +47,7 @@ MR-FOI4 ran Wed 2026-12-09 ~10:15 to ~11:45 IST. One concern: the PK prune of th
 - **A keep file was deleted in the first batch** (`MR_FOI3_close_inputs.md`). I found it by comparing the doc list and restored it from git; the restored copy still carries the stale lines in §3.
 - **I repeated MR-FOI3's "the engine merges" statement** without checking P8.
 - **I first wrote every file to the root of `docs/research/futoi/`.** Six `pk:` headers name `stage1/`; the header's git path governs, so check the header before choosing the path.
+- **I marked two KEEP files "in git: yes" without checking.** The designer brief v3 and the close-check record v2 were not on `main`; the check at close caught it and both went into the close PR. Run `git cat-file -e` on every row of a delta table before writing "yes".
 - **Not hash-checked.** The older records were retyped from `project_read` output, then deleted from PK. Verification proved the paths are on `main`, not that each is byte-equal to the PK original. The git copy is now the only copy.
 
 ## 6. PK delta (PK Protocol v1, P4)
@@ -61,8 +62,8 @@ MR-FOI4 ran Wed 2026-12-09 ~10:15 to ~11:45 IST. One concern: the PK prune of th
 | `claude/futoi/MR_FOI4_session_prompt.md` | GO | `meridian-engine:docs/research/futoi/MR_FOI4_session_prompt.md` | yes (`a3fa9c9`) | executed prompt (P3.6) |
 | `claude/futoi/rulings_mr_foi3.md` | KEPT | `…/rulings_mr_foi3.md` | yes | rulings for the previous session |
 | `claude/futoi/futoi_board_view_FINAL_2026-12-09.md` | KEPT | `…/futoi_board_view_FINAL_2026-12-09.md` | yes | goes at MR-FOI5's close, once H2 is applied |
-| `claude/futoi/futoi_view_brief_for_designer_v3_2026-12-08.md` | KEPT | `…/futoi_view_brief_for_designer_v3_2026-12-08.md` | yes | current brief |
-| `claude/futoi/futoi_close_oi_check_record_v2_2026-12-08.md` | KEPT | `…/futoi_close_oi_check_record_v2_2026-12-08.md` | yes | item 5 updates it |
+| `claude/futoi/futoi_view_brief_for_designer_v3_2026-12-08.md` | KEPT | `…/futoi_view_brief_for_designer_v3_2026-12-08.md` | after the close PR merges (was not on `main`; added to the PR at close) | current brief |
+| `claude/futoi/futoi_close_oi_check_record_v2_2026-12-08.md` | KEPT | `…/futoi_close_oi_check_record_v2_2026-12-08.md` | after the close PR merges (was not on `main`; added to the PR at close) | item 5 updates it |
 | `claude/futoi/futoi_h3_postclose_gap_report_2026-12-09.md` | KEPT | `…/futoi_h3_postclose_gap_report_2026-12-09.md` | yes | item 4 reads it |
 
 Carried (not in git, still in PK): 0.

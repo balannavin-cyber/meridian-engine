@@ -79,7 +79,7 @@ def write_env_atomic(path: Path, token: str) -> int:
         tmp.unlink()
     except FileNotFoundError:
         pass
-    fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600)  # no newline translation on Windows
     try:
         os.write(fd, new)
         os.fsync(fd)

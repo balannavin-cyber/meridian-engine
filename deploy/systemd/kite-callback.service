@@ -1,0 +1,21 @@
+# S110 H12 (plan A, B1). Install: sudo cp deploy/systemd/kite-callback.service /etc/systemd/system/ ;
+# sudo systemctl daemon-reload ; sudo systemctl enable --now kite-callback.service
+[Unit]
+Description=MERIDIAN Kite login callback (one login by hand, the rest automatic)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ssm-user
+WorkingDirectory=/home/ssm-user/meridian-engine
+ExecStart=/usr/bin/python3 services/kite_callback/server.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+MemoryMax=200M
+LimitAS=700000000
+
+[Install]
+WantedBy=multi-user.target

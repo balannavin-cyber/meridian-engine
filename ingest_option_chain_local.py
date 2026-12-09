@@ -23,6 +23,7 @@ from core.dhan_client import DhanClient
 # governance rule `script_execution_log_contract`.
 from core.execution_log import ExecutionLog, log_child_run  # S90_CHILD_RUN
 from core.supabase_client import SupabaseClient
+from core.ts_parse import parse_pg_ts  # S110 T21b
 from gamma_engine_retry_utils import retry_call
 
 
@@ -233,9 +234,11 @@ def fetch_last_spot_bar(symbol: str) -> tuple[datetime, float] | None:
     rows = r.json()
     if not rows:
         return None
-    ts = datetime.fromisoformat(str(rows[0]["bar_ts"]).replace("Z", "+00:00"))
-    if ts.tzinfo is None:
-        ts = ts.replace(tzinfo=timezone.utc)
+    # S110 T21b: core.ts_parse handles fraction widths 0-6 on Python 3.10 (bare fromisoformat accepts only 0, 3
+    # or 6 digits). An unparseable stamp means no usable bar: return None, so resolve_spot fails closed.
+    ts = parse_pg_ts(rows[0]["bar_ts"])
+    if ts is None:
+        return None
     return ts, rows[0].get("close")
 
 

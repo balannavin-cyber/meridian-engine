@@ -6,13 +6,13 @@ APPLIED" is a FAIL, never a skip), run the named guard against the copy with tes
 FAIL (exit 1; a rule-23 refusal, exit 2, is NOT a catch). Every repeat also runs each guard's control (an unpatched copy),
 which must PASS (exit 0).
 
-  python tests/tape_live_mutants.py [--repeat N] [--only M-L-...]
+  python tests/tape_live_mutants.py [--repeat N] [--only NAME[,NAME...]]   (one name, or a comma-separated list of names)
   (Local, inside 08:30-15:45 IST on a weekday: set TAPE_RULE23_OVERRIDE_R1=1, operator ruling R-1, 2026-11-03)
 
-Last line: "TAPE LIVE MUTANTS PASS (195/195 caught xN, 35/35 controls xN)" or FAIL (61 + 134; the 134 are the stage 2b mutants). Exit 0 / 1.
+Last line: "TAPE LIVE MUTANTS PASS (200/200 caught xN, 35/35 controls xN)" or FAIL (61 + 139; the 139 are the stage 2b mutants). Exit 0 / 1.
 A mutant named in SKIP is not run where its condition holds and is reported SKIPPED, never counted as caught: on Python < 3.11
 M-W-NUL-PASSES is skipped (csv rejects the NUL before the writer, operator ruling 3, 2026-11-22) and the line reads
-"PASS (194/194 caught xN, 1 skipped (M-W-NUL-PASSES), 35/35 controls xN)". Its guard still runs as a control.
+"PASS (199/199 caught xN, 1 skipped (M-W-NUL-PASSES), 35/35 controls xN)". Its guard still runs as a control.
 """
 import argparse
 import os
@@ -160,7 +160,7 @@ M = [
     ("M-R-DBSHAPE-ASOF-WALLCLOCK", "live-dbshape", W, "                cur[k] = dbshape.full(data, as_of, rid, self.code_sha)\n",
      '                cur[k] = dbshape.full(data, __import__("datetime").datetime.now(__import__("datetime").timezone.utc)'
      '.isoformat(timespec="seconds"), rid, self.code_sha)\n'),
-    # Stage 2b (docs/tape/L2_live_runner_plan.md section 16; _l2_logs/2b_writer_plan.md section 10): 134 mutants over the 12 live-2b guards (129 + 5 for ruling R9-B)
+    # Stage 2b (docs/tape/L2_live_runner_plan.md section 16; _l2_logs/2b_writer_plan.md section 10): 139 mutants over the 12 live-2b guards (129 + 5 for ruling R9-B + 5 for the 7a measure, 2026-12-09)
     # live-2b-off (6)
     ("M-W-OFF-WRITES", "live-2b-off", LR,
      '        if self.writer is not None:\n            self.writer.cycle(T, self.ld if T >= GRID_FIRST else None',
@@ -257,7 +257,7 @@ M = [
      '    if rc == 124:\n        return "other"\n'),
     ("M-W-CONNLIMIT-BROAD", "live-2b-metrics", DBW, '    if CONN_LIMIT_TEXT in text:\n        return "connection_limit"',
      '    if CONN_LIMIT_TEXT in text or "max clients" in text or "too many" in text:\n        return "connection_limit"'),
-    # live-2b-stop (21)
+    # live-2b-stop (31)
     ("M-W-RLS-SKIPS", "live-2b-stop", DBW, 'SKIP_TIER = ("statement_timeout", "lock", "connect")',
      'SKIP_TIER = ("statement_timeout", "lock", "connect", "rls_refused")'),
     ("M-W-CONNLIMIT-SKIPS", "live-2b-stop", DBW, 'SKIP_TIER = ("statement_timeout", "lock", "connect")',
@@ -278,6 +278,14 @@ M = [
     ("M-W-7A-NO-REL", "live-2b-stop", DBW, '            if excess > REL_EXCESS_7A * med and excess > MIN_EXCESS_S_7A:', '            if excess > MIN_EXCESS_S_7A:'),
     ("M-W-7A-NO-ABS", "live-2b-stop", DBW, '            if excess > REL_EXCESS_7A * med and excess > MIN_EXCESS_S_7A:', '            if excess > REL_EXCESS_7A * med:'),
     ("M-W-7A-OR", "live-2b-stop", DBW, '            if excess > REL_EXCESS_7A * med and excess > MIN_EXCESS_S_7A:', '            if excess > REL_EXCESS_7A * med or excess > MIN_EXCESS_S_7A:'),
+    # operator ruling 2026-12-09: item 7a measures m = wall_s - chain_wait_s, on the cycle and in the median (docs/tape/L2_7a_measure_plan.md)
+    ("M-W-7A-WALL-BACK", "live-2b-stop", DBW, '            excess = m - med\n', '            excess = wall_s - med\n'),
+    ("M-W-7A-MEDIAN-WALL", "live-2b-stop", DBW, '            self.m_seen.append(m)\n', '            self.m_seen.append(wall_s)\n'),
+    ("M-W-7A-WAIT-ADDED", "live-2b-stop", DBW, '    return max(0.0, wall_s - w)\n', '    return max(0.0, wall_s + w)\n'),
+    ("M-W-7A-NO-EMPTY-ZERO", "live-2b-stop", DBW,
+     '    w = 0.0 if chain_wait_s is None or chain_wait_s == "" else float(chain_wait_s)\n',
+     '    if chain_wait_s is None or chain_wait_s == "":\n        return 0.0\n    w = float(chain_wait_s)\n'),
+    ("M-W-7A-WAIT-NOT-PASSED", "live-2b-stop", LR, 'self.ld.epoch_log, chain_wait_s=self.stats["chain_wait_s"])', 'self.ld.epoch_log)'),
     ("M-W-STOP-ENDS-RUN", "live-2b-stop", LR, '            self.fresh_first = False\n        self._save_state(T, False)\n',
      '            self.fresh_first = False\n            if self.writer.stopped:\n                raise _Stop(0)\n        self._save_state(T, False)\n'),
     ("M-W-STOP-NOT-LATCHED", "live-2b-stop", DBW, '        lt = read_latch(self.out_root, self.redate)\n        if lt is not None:\n',
@@ -439,7 +447,8 @@ def main():
     ap.add_argument("--repeat", type=int, default=1)
     ap.add_argument("--only", default=None)
     a = ap.parse_args()
-    sel = [m for m in M if a.only in (None, m[0])]
+    only = None if a.only is None else a.only.split(",")     # one name selects what `a.only == name` selected; no --only selects all
+    sel = [m for m in M if only is None or m[0] in only]
     guards = sorted({m[1] for m in sel})
     caught, ctl_ok, fails = 0, 0, []
     skipped = sorted(m[0] for m in sel if SKIP.get(m[0], (False, ""))[0])

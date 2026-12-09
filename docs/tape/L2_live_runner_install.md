@@ -216,7 +216,7 @@ Stage 2b is the 2b unit (`docs/tape/L2_live_runner_2b.service.template`), used I
 Everything else in sections 1 to 10 applies unchanged. The writer only upserts; it never sends a removal statement.
 
 **The stop latch (rulings R8-D and R8-I).** When the writer stops (the immediate stops, the second skip, an overrun, a missed grid point after a restart,
-item 7a under ruling R9-B: a `drop` bump cycle whose `wall_s` exceeds the median of the cycles since 09:20 by more than that median and by more than
+item 7a under ruling R9-B: a `drop` bump cycle whose `wall_s - chain_wait_s` (the write cost; ruling of 2026-12-09, the chain wait is not write cost) exceeds the median of the same measure over the cycles since 09:20 by more than that median and by more than
 30 s, once 6 such cycles exist) it writes the latch file `/var/lib/tape-live/WRITE_LATCH.json` (`reason`, `category`, `at`, `day`, `set_utc`), at the root of `--out`, never in a
 day directory. The unit's `--out` is `/var/lib/tape-live` on every day, so the latch is found on every later day:
 

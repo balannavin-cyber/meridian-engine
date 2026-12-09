@@ -4090,6 +4090,7 @@ def _hand_7a(dbw):
       e      6 x 0.05 (08:50-09:15), 4 x 1.0, bump 40.0 at 09:40: window 5 < 6 -> no stop
       steady 6 x 1.0, bump 1.9 -> no stop; non_drop / rebuild: 6 x 1.0 then 32.0 with no bump / a rebuild bump -> no stop;
       sixth  5 x 1.0, bump 32.0: window 6, median 1.0, excess 31.0 -> stop; early 3 x 1.0, bump 32.0: window 4 -> no stop.
+    These calls carry no chain wait, so the measure is wall_s itself; the measure m = wall_s - chain_wait_s is _hand_7a_m's.
     -> findings."""
     def run(case, walls, last_log, start=560):
         w = dbw.DbWriter(None, DAY, 7, os.path.join(_TMP, "hand7a_" + case))
@@ -4114,12 +4115,116 @@ def _hand_7a(dbw):
     return bad
 
 
+def _hand_7a_m_results(dbw):
+    """Item 7a measures the write cost, m = max(0, wall_s - chain_wait_s) (operator ruling 2026-12-09 07:03 IST; an absent or empty
+    wait is 0), and its median over the window uses the same m. Hand-fed, no clock, no run. Cycles are 5 minutes apart from 560
+    (09:20); lag 20.0; the last cycle (the bump) carries a drop epoch-log entry; the 30 s floor and the 6-cycle window are
+    _hand_7a's. Expected values by hand, current cycle in the window:
+      T-A  the 2026-12-07 15:05 cycle: prior walls 42 44 46 48 50 45 with wait 13.3 (m 28.7 30.7 32.7 34.7 36.7 31.7), bump wall
+           131.907 wait 99.309 (m 32.598): window m median 32.598, excess 0 -> NO stop. (On wall_s: median 46, excess 85.9: stop.)
+      T-B  the same priors, bump wall 131.907 wait 13.3 (m 118.607): m median 32.7, excess 85.907 > 32.7 and > 30 -> STOP (a slow
+           write still stops; the control that the rule still bites).
+      T-C  3 x (wall 140, wait 99: m 41), 3 x (45, 13.3: m 31.7), bump (110, 13.3: m 96.7): m median 41.0, excess 55.7 > 41 and
+           > 30 -> STOP. (On wall_s the median is 110, excess 0: no stop. So the median must be taken over m.)
+      T-D1 6 x (1.0, wait '' or None), bump (32.0, ''): m = wall_s, median 1.0, excess 31 > 30 -> STOP; T-D2 the same priors, bump
+           (31.0, None): excess 30, not > 30 -> no stop. Both equal the old rule (_hand_7a cases c and b2).
+      T-D3 6 x (1.0, 0.0), bump (32.0, 40.0): the wait is more than the wall, m = 0, median 1.0, no stop. (Old rule on wall_s: stop.)
+    Called on code whose end_cycle has no chain_wait_s parameter, the old form is used (no wait passed), so the red run fails on
+    the stop decision, not on a TypeError. -> list of dicts."""
+    import inspect
+    import statistics
+    has_wait = "chain_wait_s" in inspect.signature(dbw.DbWriter.end_cycle).parameters
+    prior = [(42.0, 13.3), (44.0, 13.3), (46.0, 13.3), (48.0, 13.3), (50.0, 13.3), (45.0, 13.3)]
+    empties = [(1.0, "")] * 3 + [(1.0, None)] * 3
+    cases = (("T-A", prior, (131.907, 99.309), False), ("T-B", prior, (131.907, 13.3), True),
+             ("T-C", [(140.0, 99.0)] * 3 + [(45.0, 13.3)] * 3, (110.0, 13.3), True),
+             ("T-D1", empties, (32.0, ""), True), ("T-D2", empties, (31.0, None), False),
+             ("T-D3", [(1.0, 0.0)] * 6, (32.0, 40.0), False))
+    out = []
+    for case, pri, bump, want in cases:
+        root = os.path.join(_TMP, "hand7am_" + case)
+        shutil.rmtree(root, ignore_errors=True)
+        w = dbw.DbWriter(None, DAY, 7, os.path.join(root, "day"))
+        rows = list(pri) + [bump]
+        for i, (wall, wait) in enumerate(rows):
+            T = 560 + 5 * i
+            log = [{"trigger": "drop", "at": T}] if i == len(rows) - 1 else []
+            if has_wait:
+                w.end_cycle(T, wall, 20.0, log, chain_wait_s=wait)
+            else:
+                w.end_cycle(T, wall, 20.0, log)
+        ms = [max(0.0, a - (0.0 if b in (None, "") else float(b))) for a, b in rows]
+        out.append({"case": case, "want": want, "form": "chain_wait_s" if has_wait else "old call, no chain_wait_s parameter",
+                    "stop": (w.stopped or {}).get("reason") == "item_7a_drop_bump", "reason": (w.stopped or {}).get("reason"),
+                    "latch": os.path.exists(os.path.join(root, LATCH_NAME)), "sentinel": os.path.exists(os.path.join(root, "day", "WRITE_STOPPED")),
+                    "m_med": statistics.median(ms), "wall_med": statistics.median([a for a, _b in rows]), "bump": bump, "n": len(rows)})
+    return out
+
+
+def _hand_7a_m(dbw):
+    """-> (findings, notes): the stop decision, and that the latch and the sentinel exist exactly when it stops."""
+    bad, notes = [], []
+    for r in _hand_7a_m_results(dbw):
+        if r["stop"] != r["want"] or (r["latch"], r["sentinel"]) != (r["want"], r["want"]):
+            bad.append("5i1 hand-fed 7a on m, %s (%s): bump wall %.3f wait %r after %d cycles -> stop %s, latch %s, sentinel %s; by hand stop "
+                       "%s (m median %.3f, wall median %.3f)" % (r["case"], r["form"], r["bump"][0], r["bump"][1], r["n"], r["reason"],
+                                                                 r["latch"], r["sentinel"], r["want"], r["m_med"], r["wall_med"]))
+        notes.append("%s m median %.3f vs wall median %.3f" % (r["case"], r["m_med"], r["wall_med"]))
+    return bad, "; ".join(notes[:3])
+
+
+@contextlib.contextmanager
+def plant_chain_wait(T=875, secs=60.0):
+    """The first chain poll of the cycle at grid minute T adds `secs` to the fake's perf clock: a chain run that is slow to become
+    readable. Runner._poll is called only from Runner._chain_wait, so the seconds land in chain_wait_s and wall_s and never in a write
+    call (the `slow` plant of FakeWriteShell is the write's)."""
+    lr, ls = rmods()[0], rmods()[1]
+    orig, hit = lr.Runner._poll, {"n": 0}
+
+    def poll_w(self, sym, now):
+        if self.cur_t == T and not hit["n"]:
+            hit["n"] += 1
+            ls.RUN.perf_offset += secs
+        return orig(self, sym, now)
+    lr.Runner._poll = poll_w
+    try:
+        yield hit
+    finally:
+        lr.Runner._poll = orig
+
+
+def _7a_chain_wait_e2e():
+    """T-E, the runner end to end: the epoch day from 08:50 with no write cost planted and 60 s of chain wait at the 14:35 cycle,
+    which is a drop bump. By hand: the window median of m is about 0.3 s, so wall_s alone (60 s over it, above the median and 30 s)
+    would stop 7a at 14:35 (as 5i's slow write does); on m the cycle is ordinary, the writer keeps writing. The metrics row proves
+    the 60 s landed in chain_wait_s. -> findings."""
+    r = w_cli("chainwait7a", fix=epoch_raw(), arrival=gen_live.EPOCH_ARRIVAL, start="08:50", plant=plant_chain_wait)
+    why = need_run(r, "5v chain-wait run")
+    if why:
+        return [why]
+    hb, ws, sent = _stop_of(r)
+    ts_ = sorted(c["T"] for c in w_scripts(r))
+    row = [x for x in w_metrics(r) if x["T"] == "14:35"]
+    if not row or float(row[0]["chain_wait_s"]) < 60.0 or float(row[0]["wall_s"]) < 60.0:
+        return ["5v the planted chain wait did not land in chain_wait_s at 14:35 (metrics row %s): nothing can be said" % (row[0] if row else None)]
+    bad = []
+    if hb.get("state") == "stopped" or ws or sent:
+        bad.append("5v 7a stopped on a chain wait: write %s, latch %s, sentinel %s (chain_wait_s %s, wall_s %s at 14:35; want writing on)" % (
+            hb, ws.get("reason"), sent, row[0]["chain_wait_s"], row[0]["wall_s"]))
+    if 875 not in ts_ or not any(t > 875 for t in ts_):
+        bad.append("5v writes at 14:35 and after: last write at %s (want a write at 14:35 and later)" % (_hh(ts_[-1]) if ts_ else None))
+    return bad
+
+
 def g_2b_stop():
     """Plan guard 5. Red first: no DbWriter (the write flags are unknown)."""
     dbw = _dbw()
     if dbw is None:
         return False, "ImportError: services.tape_live.dbwrite does not exist"
     bad = _hand_7a(dbw)
+    if bad:
+        return False, "; ".join(bad[:6])
+    bad, m_notes = _hand_7a_m(dbw)
     if bad:
         return False, "; ".join(bad[:6])
     off = w_off("off_1520")
@@ -4204,6 +4309,8 @@ def g_2b_stop():
         bad.append(why)
     elif hb.get("state") == "stopped" or not any(c["T"] > 875 for c in w_scripts(r)):
         bad.append("5j 7a before 6 cycles: write %s, last write %s (want writing on)" % (hb, max([c["T"] for c in w_scripts(r)] or [0])))
+    # 5v: item 7a measures wall_s - chain_wait_s: 60 s of chain wait at the 14:35 drop bump does not stop the writer (5i's slow write does)
+    bad += _7a_chain_wait_e2e()
     # 5l / 5o: the latch is the root file; a restart writes nothing, with the day sentinel and without it
     stop1 = {"start": "15:20", "plants": plants_of({"err": "42501", "kill": True})}
     ph = w_phases("stop_restart", [stop1, {"start": "15:28"}])
@@ -4245,7 +4352,7 @@ def g_2b_stop():
                 or "clear-note-9" not in open(os.path.join(c2, DAY, "runner.log"), encoding="utf-8").read() \
                 or json.load(open(os.path.join(c2, DAY, "state.json"), encoding="utf-8")).get("write_skips") != 0:
             bad.append("5u write-clear on a stopped day: rc=%s, latch %s, latch renamed %s, note logged, write_skips reset (want cleared)" % (rc2, _latch_of(c2), bool(cleared)))
-    return not bad, "; ".join(bad[:8]) or "immediate stops (42501, 53300 both forms, 25P03, other), connect / lock / timeouts skip once and stop on the second, overrun, restart gap, fresh start 10:02 (8 missed points) keeps writing, 7a (R9-B) only on a drop bump, 6 cycles from 09:20, excess above the median and 30 s, latch survives restart with and without the sentinel, write-clear"
+    return not bad, "; ".join(bad[:8]) or "immediate stops (42501, 53300 both forms, 25P03, other), connect / lock / timeouts skip once and stop on the second, overrun, restart gap, fresh start 10:02 (8 missed points) keeps writing, 7a (R9-B) only on a drop bump, 6 cycles from 09:20, excess above the median and 30 s, measured on wall_s - chain_wait_s (%s; 60 s of chain wait does not stop it), latch survives restart with and without the sentinel, write-clear" % m_notes
 
 
 def g_2b_latch():

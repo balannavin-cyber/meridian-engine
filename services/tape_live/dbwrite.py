@@ -49,12 +49,21 @@ BATCH_ROWS = 500
 OVERRUN_S = 300.0
 # a rebuild trigger is one of these; any other trigger in the epoch log is a within-epoch removal bump (plan section 4)
 REBUILD_TRIGGERS = ("late_segment", "subscriptions")
-# Item 7a, ruling R9-B: on a drop bump cycle, stop only if the excess of wall_s over the median of the window is above the median
-# (REL_EXCESS_7A x median) AND above MIN_EXCESS_S_7A seconds; the window is the cycles from the 09:20 grid point on, current included.
+# Item 7a, ruling R9-B: on a drop bump cycle, stop only if the excess of the cycle's measure m over the median of m in the window is
+# above the median (REL_EXCESS_7A x median) AND above MIN_EXCESS_S_7A seconds; the window is the cycles from the 09:20 grid point on,
+# current included. The measure (operator ruling 2026-12-09) is m = wall_s - chain_wait_s: the time spent waiting for the chain is
+# not write cost, and the median uses the same m. An absent or empty chain_wait_s is 0.
 FROM_T_7A = tape_cycle.FIRST_T      # 560 = 09:20 IST: pre-open cycles never enter the median
 MIN_CYCLES_7A = 6                   # cycles in that window, the current one included, before 7a can stop
 REL_EXCESS_7A = 1.0
 MIN_EXCESS_S_7A = 30.0
+
+
+def measure_7a(wall_s, chain_wait_s):
+    """The 7a measure of one cycle, m = max(0, wall_s - chain_wait_s); chain_wait_s None or '' is 0."""
+    w = 0.0 if chain_wait_s is None or chain_wait_s == "" else float(chain_wait_s)
+    return max(0.0, wall_s - w)
+
 
 # The privileges the start-up check reads. Whatever the write role must NOT hold sits here, and nowhere else in this module.
 PRIV_PROBE = ("DELETE", "TRUNCATE", "INSERT", "UPDATE")
@@ -324,7 +333,7 @@ class DbWriter:
         self.labels = set()
         self.grain, self.held = {}, {}                   # cycle grain (typed) -> primary key (typed), and back
         self.skips, self.stopped, self.db_written = 0, None, None
-        self.state, self.withheld, self.walls_seen = "none", {}, []    # withheld: typed cycle grain -> its text
+        self.state, self.withheld, self.m_seen = "none", {}, []    # withheld: typed cycle grain -> its text
         self.cur = self._zero()
         self.cols = METRIC_COLS
 
@@ -523,20 +532,22 @@ class DbWriter:
             self._count(cat)
             self._stop(cat, cat, T)
 
-    def end_cycle(self, T, wall_s, lag, epoch_log):
-        """After the cycle's write: the overrun and item-7a (R9-B) stops. wall_s: this cycle's seconds so far; lag: its start lag.
-        walls_seen is the 7a window: wall_s of the cycles from FROM_T_7A on, in memory only (a restart starts it empty)."""
+    def end_cycle(self, T, wall_s, lag, epoch_log, chain_wait_s=None):
+        """After the cycle's write: the overrun and item-7a (R9-B) stops. wall_s: this cycle's seconds so far; lag: its start lag;
+        chain_wait_s: the part of wall_s spent waiting for the chain (None or '' = 0). The overrun keeps wall_s. m_seen is the 7a
+        window: m = wall_s - chain_wait_s of the cycles from FROM_T_7A on, in memory only (a restart starts it empty)."""
         if self.stopped:
             return
+        m = measure_7a(wall_s, chain_wait_s)
         if isinstance(T, int) and T >= FROM_T_7A:
-            self.walls_seen.append(wall_s)
+            self.m_seen.append(m)
         if lag + wall_s > OVERRUN_S:
             self._stop("overrun", "overrun", T)
             return
-        if len(self.walls_seen) >= MIN_CYCLES_7A and isinstance(T, int) and any(
+        if len(self.m_seen) >= MIN_CYCLES_7A and isinstance(T, int) and any(
                 e.get("at") == T and e.get("trigger") not in REBUILD_TRIGGERS for e in epoch_log):
-            med = statistics.median(self.walls_seen)
-            excess = wall_s - med
+            med = statistics.median(self.m_seen)
+            excess = m - med
             if excess > REL_EXCESS_7A * med and excess > MIN_EXCESS_S_7A:
                 self._stop("item_7a_drop_bump", "item_7a", T)
 

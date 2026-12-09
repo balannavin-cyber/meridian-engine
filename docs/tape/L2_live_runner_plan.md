@@ -507,7 +507,7 @@ until the operator runs `cli write-clear` (refused while the runner may be runni
   `--test-redate` is in no template and not in the operator path.
 - Guard `live-2b-latch` (L-a to L-j) and the changed assertions 5a-e, 5l, 5o, 5t, 5u, 3o (retargeted to the root latch), the new 1h and 7n to 7p.
 
-**R9-B (operator ruling, 2026-11-17): item 7a was mis-specified and is replaced.** The Q-op-6 rule (stop on a `drop` bump cycle when `wall_s`
+**R9-B (operator ruling, 2026-11-17): item 7a was mis-specified and is replaced** (since 2026-12-09 the measure is m = `wall_s` - `chain_wait_s`, the median on the same m: `docs/tape/L2_7a_measure_plan.md`). The Q-op-6 rule (stop on a `drop` bump cycle when `wall_s`
 minus the median of ALL cycles so far exceeds that median, after 6 cycles) stopped the writer on ordinary bumps in the real-day gate of 2026-11-16:
 2026-11-05 at 09:45 (9.03 s against a median of 1.87 s over 12 cycles) and 2026-11-06 ooo at 09:55 (9.22 s against 4.29 s over 14), because the
 median held the pre-open cycles (0.01 to 0.07 s) and the 09:20 to 09:40 ramp; and on the fixture at 14:35 (0.60 s against 0.26 s). The fake writer's
@@ -611,5 +611,5 @@ templates; the removal privilege names only in `PRIV_PROBE`), that the write and
   of 3r runs only on the box (Python 3.10.12); Local has no Python 3.10.
 
 **Not tested.** Everything box-only of the build plan section 11 (timings, RLS, pooler, the real psql tag and Time line format, role limits,
-lock contention, the server's reading of the literals: `db-literal-check` is for that); item 7a's real-time behaviour on the box (the R9-B rule itself is checked on hand-fed numbers inside guard 5, `_hand_7a` cases a to e, and with planted costs in 5i and 5j);
+lock contention, the server's reading of the literals: `db-literal-check` is for that); item 7a's real-time behaviour on the box (the R9-B rule itself is checked on hand-fed numbers inside guard 5, `_hand_7a` cases a to e, and with planted costs in 5i and 5j; its measure m = `wall_s` - `chain_wait_s` on `_hand_7a_m` T-A to T-D3 and 5v);
 the LF export; real-day runs; the box suite. (The full x1 of the 190 mutants has run on Local, gate step 2: 190/190 caught, 35/35 controls, EXIT=0, `_l2_logs/2b_x1_full_20261116_0735.log`; the 16 R8-I mutants were first run singly with `--only`.)

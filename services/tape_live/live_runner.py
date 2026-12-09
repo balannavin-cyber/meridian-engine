@@ -515,7 +515,7 @@ class Runner:
             self._write_state_files()
         if self.writer is not None:
             self.writer.cycle(T, self.ld if T >= GRID_FIRST else None, self.stats["missed"], self.fresh_first)
-            self.writer.end_cycle(T, time.perf_counter() - w0, self.last_lag, self.ld.epoch_log)
+            self.writer.end_cycle(T, time.perf_counter() - w0, self.last_lag, self.ld.epoch_log, chain_wait_s=self.stats["chain_wait_s"])
             self.fresh_first = False
         self._save_state(T, False)
         self.last_cycle = _hm(T)

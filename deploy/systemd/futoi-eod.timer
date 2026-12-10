@@ -1,0 +1,37 @@
+# FOI E4 -- capture_futures_oi_eod timer template.
+# DRAFT. Not installed, not enabled. Report only (E4 item 3).
+#
+# The paste's own OnCalendar= syntax ("Mon..Fri 17:15,17:30,...,20:00 Asia/Kolkata", one field)
+# does NOT parse -- `systemd-analyze calendar` accepts a comma list of exactly 2 HH:MM values in
+# the time field and rejects 3+ (measured on this box; not documented anywhere obvious). The
+# equivalent valid form systemd-analyze DOES accept is one OnCalendar= line per time -- a timer
+# unit may repeat the directive, and its triggers are the UNION of all of them, so this fires at
+# exactly the 12 requested timestamps, no more and no fewer (a hopeful hour x minute cross-product
+# would have added 17:00 and 20:15/20:30/20:45, which were never asked for).
+#
+# systemd-analyze calendar "Mon..Fri *-*-* 17:15:00 Asia/Kolkata" --iterations=1, repeated per
+# line below, each normalizes clean; the union's next 3 elapses (checked 2026-12-08 ~17:53 IST)
+# are 19:15, 19:30, 19:45 IST TODAY (Tue 2026-12-08 13:45:00 / 14:00:00 / 14:15:00 UTC) -- the
+# three lines whose time-of-day had not yet passed when this was checked.
+
+[Unit]
+Description=FOI E4 capture_futures_oi_eod timer (Mon-Fri 17:15..20:00 IST, every 15 min)
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 17:15:00 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 17:30:00 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 17:45:00 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 18:00:00 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 18:15:00 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 18:30:00 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 18:45:00 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 19:00:00 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 19:15:00 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 19:30:00 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 19:45:00 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 20:00:00 Asia/Kolkata
+Persistent=false
+Unit=futoi-eod.service
+
+[Install]
+WantedBy=timers.target

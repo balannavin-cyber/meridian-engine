@@ -1,0 +1,48 @@
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+GUARD live-entry           PASS  python3 -m services.futoi.cli live distinguishes ENABLED-unset (0) from a real refusal (2)
+CHECK PASS
+GUARD live-check-dispatch  PASS  live --check never reaches run_day / dhan.call(), and dispatches to real_check_fn exactly once
+GUARD live-clock           FAIL  test setup error: compute_grid returned 377 points, want 392
+GUARD live-dhan            PASS  the Dhan credential is re-read per call (rotated token observed), never leaks into a raised exception
+GUARD live-sink            PASS  the DSN/password never appears in argv, only in the child env; a failing send() is classified
+GUARD live-distinct-ltp    PASS  distinct_ltp issues a real count(DISTINCT ltp) query scoped to symbol/rank/today and returns psql's own answer, uncached
+GUARD live-scripmaster     PASS  ScripmasterSource.fetch returns rows from psql's own output, never the fixture
+GUARD live-rss             PASS  a cap far below any real RSS trips on the first grid point with zero Dhan calls
+GUARD live-restart-catchup FAIL  265 Dhan call(s) made after the restart burst, want 280 (392-112) (RESTART-BURST)
+GUARD live-startup-check   PASS  a failing startup check refuses before any Dhan call, with its reason in the heartbeat; a passing one does not block
+GUARD live-gate-env        PASS  gate_env_fn runs only for a genuine live session, refuses on a missing key, and sets os.environ before core.execution_log is imported
+GUARD live-scripmaster-failure PASS  a failed scripmaster read, or zero contracts for either symbol, refuses before any Dhan call, with the reason in the heartbeat
+GUARD live-scripmaster-expired PASS  an expired scripmaster row is excluded via plain text comparison (no ::date), giving 2/2 contracts, lots 65/65 and 20/25
+GUARD live-orphan-verdict  PASS  the orphan/exhausted path constructs and consults the real sink, never a trivial sink=None pass
+GUARD live-verdict-read    PASS  count_today/distinct_ltp retry once then raise; a mid-session read failure degrades the heartbeat without crashing; _finalize_verdict reports verdict_read_failed
+GUARD live-verdict-read-fail-keeps-day-open PASS  a verdict-read failure keeps the day open (verdict_written stays False); a later restart with healthy reads writes the verdict, with zero Dhan calls
+GUARD live-ledger-lifecycle PASS  the ledger closes exactly once on every exit path, record_write totals match real sends, no error text leaks, and a raising ledger never changes the exit code
+GUARD live-no-secrets      PASS  no string constant (nor a two-constant quoted-key/quoted-value pair) in live.py embeds a token/password/access-token VALUE (both regexes proven non-vacuous)
+GUARD live-dsn-decode      PASS  _parse_dsn URL-decodes both the user and password components
+GUARD live-connect-skip    PASS  connect is skip-tier (one blip costs nothing, 3 consecutive latch+stop); 42501 still latches on the first
+GUARD live-verdict-in-heartbeat PASS  _finalize_verdict writes the heartbeat with state 'verdict', the clause reason (or 'pass'), and the exit code
+GUARD live-refusal-ledger  PASS  scripmaster_read_failed and no_contracts_<SYM> each close exactly one ledger row (DEPENDENCY_MISSING, 2, reason)
+GUARD live-heartbeat-rss   PASS  every heartbeat write carries a positive peak_rss_kb
+GUARD live-grid-schedule   FAIL  AttributeError: module 'services.futoi.runner' has no attribute '_n_sched_list'
+Traceback (most recent call last):
+  File "/tmp/foi_g2f_rf/tests/test_futoi_1m_live.py", line 1619, in main
+    ok, msg = fn()
+  File "/tmp/foi_g2f_rf/tests/test_futoi_1m_live.py", line 1490, in g_live_grid_schedule
+    n_sched_b = runner._n_sched_list(flat_b, day_iso, gp_list)
+AttributeError: module 'services.futoi.runner' has no attribute '_n_sched_list'
+
+FUTOI LIVE GUARDS FAIL (21/24)

@@ -1,0 +1,45 @@
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+GUARD live-entry           PASS  python3 -m services.futoi.cli live distinguishes ENABLED-unset (0) from a real refusal (2)
+CHECK PASS
+GUARD live-check-dispatch  PASS  live --check never reaches run_day / dhan.call(), and dispatches to real_check_fn exactly once
+GUARD live-clock           PASS  RealClock.target_for matches all 377 compute_grid points; wait_until's delta is lag-independent
+GUARD live-dhan            PASS  the Dhan credential is re-read per call (rotated token observed), never leaks into a raised exception
+GUARD live-sink            PASS  the DSN/password never appears in argv, only in the child env; a failing send() is classified
+GUARD live-distinct-ltp    PASS  distinct_ltp issues a real count(DISTINCT ltp) query scoped to symbol/rank/today and returns psql's own answer, uncached
+GUARD live-scripmaster     PASS  ScripmasterSource.fetch returns rows from psql's own output, never the fixture
+GUARD live-rss             PASS  a cap far below any real RSS trips on the first grid point with zero Dhan calls
+GUARD live-restart-catchup FAIL  first Dhan call was '09:15', want '11:07' (RESTART-BURST); 377 Dhan call(s) made after the restart burst, want 265 (377-112) (RESTART-BURST); M=0 after the restart-burst case, want 112 (RESTART-BURST/CATCHUP-NEVER); calls were ['10:00', '10:01'] after a 90s overrun at 10:00, want ['10:00', '10:02'] (10:01 skipped, 30s late) (RESTART-BURST)
+GUARD live-startup-check   FAIL  TypeError: run_day() got an unexpected keyword argument 'startup_check_fn'
+Traceback (most recent call last):
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/f49895b_tree2/tests/test_futoi_1m_live.py", line 974, in main
+    ok, msg = fn()
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/f49895b_tree2/tests/test_futoi_1m_live.py", line 522, in g_live_startup_check
+    rc = runner.run_day("2026-11-28", dhan=probe, sink_factory=lambda: FakeWriteSink(), out=out,
+TypeError: run_day() got an unexpected keyword argument 'startup_check_fn'
+
+GUARD live-gate-env        FAIL  TypeError: main() got an unexpected keyword argument 'gate_env_fn'
+Traceback (most recent call last):
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/f49895b_tree2/tests/test_futoi_1m_live.py", line 974, in main
+    ok, msg = fn()
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/f49895b_tree2/tests/test_futoi_1m_live.py", line 583, in g_live_gate_env
+    cli.main(["live", "--out", d, "--db-write"], env={}, dhan=probe0,
+TypeError: main() got an unexpected keyword argument 'gate_env_fn'
+
+GUARD live-scripmaster-failure FAIL  a failing psql rc returned run_day rc=4, want 2 (SCRIPMASTER-RC-IGNORED); 377 Dhan call(s) made despite a failed scripmaster read (SCRIPMASTER-RC-IGNORED); heartbeat reason was 'dhan_transient_run', want 'scripmaster_read_failed'; zero SENSEX contracts returned run_day rc=4, want 2 (SCRIPMASTER-RC-IGNORED); 377 Dhan call(s) made despite zero SENSEX contracts (SCRIPMASTER-RC-IGNORED); heartbeat reason was 'dhan_transient_run', want 'no_contracts_SENSEX'
+GUARD live-scripmaster-expired FAIL  NIFTY rows [] still include the expired 2026-11-23 contract, or wrong count (EXPIRED-INCLUDED); SENSEX rows [] still include the expired 2026-11-26 contract, or wrong count (EXPIRED-INCLUDED); NIFTY lots [], want [65, 65]; SENSEX lots [], want [20, 25]
+GUARD live-orphan-verdict  FAIL  sink_factory was never called on the orphan/exhausted path (ORPHAN-VERDICT-NO-SINK); verdict passed despite the fake sink's deliberately-wrong count_today()=999 -- the sink was not actually consulted (ORPHAN-VERDICT-NO-SINK)
+GUARD live-verdict-read    FAIL  TypeError: PsqlSink.__init__() got an unexpected keyword argument 'sleep_fn'
+Traceback (most recent call last):
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/f49895b_tree2/tests/test_futoi_1m_live.py", line 974, in main
+    ok, msg = fn()
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/f49895b_tree2/tests/test_futoi_1m_live.py", line 819, in g_live_verdict_read
+    sink = live.PsqlSink("postgresql://futoi_w:x@db.example.invalid:5432/postgres",
+TypeError: PsqlSink.__init__() got an unexpected keyword argument 'sleep_fn'
+
+GUARD live-no-secrets      PASS  no string constant in live.py embeds a token/password/access-token VALUE (regex proven non-vacuous)
+FUTOI LIVE GUARDS FAIL (9/16)

@@ -1,0 +1,239 @@
+worktree services/futoi+docs/futoi sha256 BEFORE: 8c4f5cae241e6b185d429e953cfeebcb92c6196dfb6909c591976f3b4c1ce430
+SENTINEL SENTINEL-SYNTAX-ERROR  CAUGHT rc=1 ['SyntaxError: invalid syntax']
+rep 1 CONTROL eod-exclusions             PASS
+rep 1 CONTROL eod-explicit-casts         PASS
+rep 1 CONTROL eod-final-after            PASS
+rep 1 CONTROL eod-not-published          PASS
+rep 1 CONTROL eod-pw-in-argv             PASS
+rep 1 CONTROL eod-refusals               PASS
+rep 1 CONTROL eod-today-noop             PASS
+rep 1 CONTROL eod-upsert-shape           PASS
+rep 1 CONTROL eod-write-failure-handled  PASS
+rep 1 CONTROL futoi-confined             PASS
+rep 1 CONTROL futoi-contracts            PASS
+rep 1 CONTROL futoi-dhan-creds           PASS
+rep 1 CONTROL futoi-errors-db            PASS
+rep 1 CONTROL futoi-errors-dhan          PASS
+rep 1 CONTROL futoi-files-first          PASS
+rep 1 CONTROL futoi-gate                 PASS
+rep 1 CONTROL futoi-heartbeat            PASS
+rep 1 CONTROL futoi-latch                PASS
+rep 1 CONTROL futoi-off                  PASS
+rep 1 CONTROL futoi-restart              PASS
+rep 1 CONTROL futoi-row                  PASS
+rep 1 CONTROL futoi-session              PASS
+rep 1 CONTROL futoi-startup              PASS
+rep 1 CONTROL futoi-upsert-only          PASS
+rep 1 CONTROL live-check-dispatch        PASS
+rep 1 CONTROL live-clock                 PASS
+rep 1 CONTROL live-connect-skip          PASS
+rep 1 CONTROL live-dhan                  PASS
+rep 1 CONTROL live-distinct-ltp          PASS
+rep 1 CONTROL live-dsn-decode            PASS
+rep 1 CONTROL live-entry                 PASS
+rep 1 CONTROL live-gate-env              PASS
+rep 1 CONTROL live-grid-schedule         PASS
+rep 1 CONTROL live-heartbeat-rss         PASS
+rep 1 CONTROL live-ledger-lifecycle      PASS
+rep 1 CONTROL live-no-secrets            PASS
+rep 1 CONTROL live-orphan-verdict        PASS
+rep 1 CONTROL live-refusal-ledger        PASS
+rep 1 CONTROL live-restart-catchup       PASS
+rep 1 CONTROL live-rss                   PASS
+rep 1 CONTROL live-scripmaster           PASS
+rep 1 CONTROL live-scripmaster-expired   PASS
+rep 1 CONTROL live-scripmaster-failure   PASS
+rep 1 CONTROL live-sink                  PASS
+rep 1 CONTROL live-startup-check         PASS
+rep 1 CONTROL live-verdict-in-heartbeat  PASS
+rep 1 CONTROL live-verdict-read          PASS
+rep 1 CONTROL live-verdict-read-fail-keeps-day-open PASS
+rep 1 DISTINCT-LTP-FROM-TALLY    futoi-heartbeat            SKIPPED (OPEN/deferred -- futoi-heartbeat's X15 case never reaches _finalize_verdict (one grid point of 377); see g4_survivors.md row 12)
+rep 1 OFF-ENABLED-IGNORED        futoi-off                  CAUGHT  GUARD futoi-off FAIL 1 ENABLED unset: 1 Dhan call(s) made, want 0 (OFF-ENABLED-IGNORED/OFF-ENABLED-AFTER-CALL); 2 ENABLED=0: rc=0 calls=1, want 0 and 0
+rep 1 OFF-ENABLED-AFTER-CALL     futoi-off                  CAUGHT  GUARD futoi-off FAIL 1 ENABLED unset: 1 Dhan call(s) made, want 0 (OFF-ENABLED-IGNORED/OFF-ENABLED-AFTER-CALL); 2 ENABLED=0: rc=0 calls=1, want 0 and 0; 3 DSN s
+rep 1 OFF-DSN-KEPT               futoi-off                  CAUGHT  GUARD futoi-off FAIL 5 db-write with DSN: FUTOI_W_DSN still in env after main() (OFF-DSN-KEPT)
+rep 1 OFF-WRITES                 futoi-off                  CAUGHT  GUARD futoi-off FAIL 4 dry run (ENABLED=1, no --db-write): sink was constructed (OFF-WRITES/OFF-DRYRUN-SENDS)
+rep 1 OFF-DRYRUN-SENDS           futoi-off                  CAUGHT  GUARD futoi-off FAIL 4 dry run (ENABLED=1, no --db-write): sink was constructed (OFF-WRITES/OFF-DRYRUN-SENDS)
+rep 1 START-ONE-EARLY            futoi-session              CAUGHT  GUARD futoi-session FAIL compute_grid returned 393 points, want 392; first grid point is ['09:14'], want 09:15 (START-ONE-EARLY would show 09:14); an out-of-gri
+rep 1 END-ONE-LATE               futoi-session              CAUGHT  GUARD futoi-session FAIL 15:55 is missing from the grid (MISS-POSTCLOSE); grid does not end ...15:45, 15:55: ['15:44', '15:45', '15:56'] (END-ONE-LATE would app
+rep 1 MISS-POSTCLOSE             futoi-session              CAUGHT  GUARD futoi-session FAIL compute_grid returned 391 points, want 392; 15:55 is missing from the grid (MISS-POSTCLOSE); grid does not end ...15:45, 15:55: ['15:43
+rep 1 SECOND-00                  futoi-session              CAUGHT  GUARD futoi-session FAIL call(s) at second(s) [0], want only 30 (SECOND-00)
+rep 1 TWICE-PER-MIN              futoi-session              CAUGHT  GUARD futoi-session FAIL compute_grid returned 783 points, want 392; compute_grid repeats a grid point; a simulated day made 783 calls, want 392 (RUNS-PAST-POST
+rep 1 GRID-FROM-CALL-TIME        futoi-session              CAUGHT  GUARD futoi-session FAIL 15:55 IST maps to '2026-11-28T10:25:00.704044+00:00', want 2026-11-28T10:25:00+00:00
+rep 1 GRID-IN-UTC                futoi-session              CAUGHT  GUARD futoi-session FAIL 09:15 IST maps to '2026-11-28T09:15:00+00:00', want 2026-11-28T03:45:00+00:00 (GRID-IN-UTC); 15:55 IST maps to '2026-11-28T15:55:00+00:
+rep 1 RUNS-PAST-POSTCLOSE        futoi-session              CAUGHT  GUARD futoi-session FAIL compute_grid returned 393 points, want 392; grid does not end ...15:45, 15:55: ['15:45', '15:55', '15:56'] (END-ONE-LATE would append 1
+rep 1 GRID-END-1530              futoi-session              CAUGHT  GUARD futoi-session FAIL compute_grid returned 377 points, want 392; grid does not end ...15:45, 15:55: ['15:29', '15:30', '15:55'] (END-ONE-LATE would append 1
+rep 1 GATE-COPIED                futoi-gate                 CAUGHT  GUARD futoi-gate FAIL runner.py:494 calls .weekday() directly (GATE-COPIED)
+rep 1 GATE-AFTER-CALL            futoi-gate                 CAUGHT  GUARD futoi-gate FAIL a closed-day SystemExit(0) from the gate did not stop with 0 calls (GATE-AFTER-CALL/GATE-IGNORES-CLOSURE): rc=4 calls=392
+rep 1 GATE-IGNORES-CLOSURE       futoi-gate                 CAUGHT  GUARD futoi-gate FAIL a closed-day SystemExit(0) from the gate did not stop with 0 calls (GATE-AFTER-CALL/GATE-IGNORES-CLOSURE): rc=4 calls=392
+rep 1 GATE-CRED-MISSING-RUNS     futoi-gate                 CAUGHT  GUARD futoi-gate FAIL X18/absent: preflight_gate_credential says present, want False; X18/empty_key: preflight_gate_credential says present, want False; X18/emp
+rep 1 IMPORT-BEFORE-ENV          futoi-gate                 CAUGHT  GUARD futoi-gate FAIL core.execution_log imported before ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'] was set in os.environ (IMPORT-BEFORE-ENV)
+rep 1 RESOLVE-EVERY-MINUTE       futoi-contracts            CAUGHT  GUARD futoi-contracts FAIL the row source was called 2 times across 3 grid points, want exactly 1 (RESOLVE-EVERY-MINUTE)
+rep 1 EXPIRY-GT                  futoi-contracts            CAUGHT  GUARD futoi-contracts FAIL X3 NIFTY: resolved 2 contracts, want 3 (COUNT-HARDCODED-3/PAD-TO-THREE/LIMIT-ONE); a contract expiring exactly today (2026-11-28) was
+rep 1 TODAY-NAIVE                futoi-contracts            CAUGHT  GUARD futoi-contracts FAIL an expired contract (2026-11-27 vs today 2026-11-28) was resolved (TODAY-NAIVE/EXPIRY-GT)
+rep 1 LIMIT-ONE                  futoi-contracts            CAUGHT  GUARD futoi-contracts FAIL X3 NIFTY: resolved 1 contracts, want 3 (COUNT-HARDCODED-3/PAD-TO-THREE/LIMIT-ONE); X3 SENSEX: resolved 1 contracts, want 3 (COUNT-HAR
+rep 1 ORDER-DESC                 futoi-contracts            CAUGHT  GUARD futoi-contracts FAIL X3 NIFTY: order ['67118', '54749', '58875'] != expiry-ascending ['58875', '54749', '67118'] (ORDER-DESC/EXPIRY-GT/RANK-BY-SECURITY-ID
+rep 1 PAD-TO-THREE               futoi-contracts            CAUGHT  GUARD futoi-contracts FAIL X4 NIFTY: resolved 3 contracts, want 2 (no substitution/PAD-TO-THREE); X4 SENSEX: resolved 3 contracts, want 2 (no substitution/PAD-T
+rep 1 LOT-PER-SYMBOL             futoi-contracts            CAUGHT  GUARD futoi-contracts FAIL X3 SENSEX 1172959: lot_size 20 != 25 (LOT-INT-OF-TEXT/LOT-PER-SYMBOL); X3 SENSEX 838045: lot_size 20 != 25 (LOT-INT-OF-TEXT/LOT-PER-S
+rep 1 LOT-INT-OF-TEXT            futoi-contracts            CAUGHT  GUARD futoi-contracts FAIL ValueError: invalid literal for int() with base 10: '65.0'
+rep 1 COUNT-HARDCODED-3          futoi-contracts            CAUGHT  GUARD futoi-contracts FAIL ValueError: invalid literal for int() with base 10: 'FORCED'
+rep 1 RO-CRED-MODE-UNCHECKED     futoi-contracts            CAUGHT  GUARD futoi-contracts FAIL X19 mode 0o644: accepted=True, want False (RO-CRED-MODE-UNCHECKED)
+rep 1 RANK-BY-SECURITY-ID        futoi-contracts            CAUGHT  GUARD futoi-contracts FAIL X3 NIFTY: order ['54749', '58875', '67118'] != expiry-ascending ['58875', '54749', '67118'] (ORDER-DESC/EXPIRY-GT/RANK-BY-SECURITY-ID
+rep 1 TOKEN-HELD-FROM-START      futoi-dhan-creds           CAUGHT  GUARD futoi-dhan-creds FAIL the token did not change between two reads of a changed file (TOKEN-HELD-FROM-START); the second read did not carry the rotated toke
+rep 1 CRED-FIRST-ASSIGNMENT      futoi-dhan-creds           CAUGHT  GUARD futoi-dhan-creds FAIL duplicated key resolved to 'old', want 'new' (CRED-FIRST-ASSIGNMENT)
+rep 1 CRED-QUOTES-KEPT           futoi-dhan-creds           CAUGHT  GUARD futoi-dhan-creds FAIL quoted value read as '"quoted-token"', want quotes stripped ('quoted-token') (CRED-QUOTES-KEPT)
+rep 1 CRED-MISSING-DEFAULTS-EMPTY futoi-dhan-creds           CAUGHT  GUARD futoi-dhan-creds FAIL an absent DHAN_API_TOKEN key did not refuse (CRED-MISSING-DEFAULTS-EMPTY); a commented-out DHAN_API_TOKEN line was read as live (par
+rep 1 CRED-INTO-ENVIRON          futoi-dhan-creds           CAUGHT  GUARD futoi-dhan-creds FAIL read_dhan_credential changed os.environ: {'DHAN_API_TOKEN': ('quoted-token', 'token-morning')} (CRED-INTO-ENVIRON)
+rep 1 CRED-IN-LOG                futoi-dhan-creds           CAUGHT  GUARD futoi-dhan-creds FAIL the token value leaked into an exception message (CRED-IN-LOG)
+rep 1 CRED-OVERRIDE-IGNORED      futoi-dhan-creds           CAUGHT  GUARD futoi-dhan-creds FAIL resolve_engine_env_path with the override set returned '/home/ssm-user/meridian-engine/.env', want the override path '/tmp/futoi_g1_
+rep 1 ABSENT-AS-ZERO             futoi-row                  CAUGHT  GUARD futoi-row FAIL X10 (oi deleted): row['oi'] = 0, want None (ABSENT-AS-ZERO); X10 (oi deleted): row['oi'] == 0 is indistinguishable from a real zero (ABSENT
+rep 1 OI-DIVIDED-BY-LOT          futoi-row                  CAUGHT  GUARD futoi-row FAIL oi stored as 191805.0, want the raw vendor value 12467325 undivided (OI-DIVIDED-BY-LOT)
+rep 1 TS-IST-AS-UTC              futoi-row                  CAUGHT  GUARD futoi-row FAIL ts = '2026-11-28T09:15:00+00:00' for day=2026-11-28, grid_point=09:15, want 2026-11-28T03:45:00+00:00 (TS-IST-AS-UTC)
+rep 1 TS-IS-CAPTURE              futoi-row                  CAUGHT  GUARD futoi-row FAIL ts = '2026-11-28T03:45:30+00:00' for day=2026-11-28, grid_point=09:15, want 2026-11-28T03:45:00+00:00 (TS-IST-AS-UTC); captured_at equals t
+rep 1 LTT-PARSED                 futoi-row                  CAUGHT  GUARD futoi-row FAIL last_trade_time_raw = '27/11/2026', want byte-identical to the fixture's '27/11/2026 15:39:59' (LTT-PARSED/LTT-REFORMATTED)
+rep 1 LTT-REFORMATTED            futoi-row                  CAUGHT  GUARD futoi-row FAIL last_trade_time_raw = '27-11-2026 15:39:59', want byte-identical to the fixture's '27/11/2026 15:39:59' (LTT-PARSED/LTT-REFORMATTED)
+rep 1 SOURCE-BLANK               futoi-row                  CAUGHT  GUARD futoi-row FAIL source = '', want the fixed constant 'dhan:/v2/marketfeed/quote' (SOURCE-BLANK)
+rep 1 DB-BEFORE-FILE             futoi-files-first          CAUGHT  GUARD futoi-files-first FAIL grid point 09:15: db_sent (seq 0) did not come after csv_written (seq 1) (DB-BEFORE-FILE); grid point 09:16: db_sent (seq 2) did no
+rep 1 NO-FSYNC                   futoi-files-first          CAUGHT  GUARD futoi-files-first FAIL os.fsync was called (['/tmp/futoi_g1_cd6ysu0n/2026-11-29/.04eba14a5ca147679a0c71ef100787a9.tmp', '/tmp/futoi_g1_cd6ysu0n/2026-11-29
+rep 1 FILE-PER-RUN               futoi-files-first          CAUGHT  GUARD futoi-files-first FAIL os.fsync was called (['/tmp/futoi_g1_rxit22tf/2026-11-29/futoi_rows_e981e7fc.csv', '/tmp/futoi_g1_rxit22tf/2026-11-29/.5cc68538e1cc
+rep 1 HEADER-DRIFT               futoi-files-first          CAUGHT  GUARD futoi-files-first FAIL CSV header ['captured_at', 'expiry_date', 'expiry_rank', 'last_trade_time_raw', 'lot_size', 'ltp', 'oi', 'security_id', 'source', '
+rep 1 ONE-ROW-DROPPED            futoi-files-first          CAUGHT  GUARD futoi-files-first FAIL rows sent != rows in file (ONE-ROW-DROPPED): file-only=[] sink-only=[('SENSEX', '2027-01-28', '2026-11-28T03:47:00+00:00'), ('SENSE
+rep 1 D-AS-DELETE                futoi-upsert-only          CAUGHT  GUARD futoi-upsert-only FAIL a write verb 'DELETE' appears outside a quoted literal (D-AS-DELETE/TRUNCATE-IN-TEXT)
+rep 1 TRUNCATE-IN-TEXT           futoi-upsert-only          CAUGHT  GUARD futoi-upsert-only FAIL a write verb 'TRUNCATE' appears outside a quoted literal (D-AS-DELETE/TRUNCATE-IN-TEXT)
+rep 1 CONFLICT-DO-NOTHING        futoi-upsert-only          CAUGHT  GUARD futoi-upsert-only FAIL TypeError: not all arguments converted during string formatting
+rep 1 CONFLICT-KEY-SYMBOL-TS     futoi-upsert-only          CAUGHT  GUARD futoi-upsert-only FAIL TypeError: not all arguments converted during string formatting
+rep 1 QUOTE-NOT-DOUBLED          futoi-upsert-only          CAUGHT  GUARD futoi-upsert-only FAIL literal "it's" not quote-doubled in "'it's'::text" (QUOTE-NOT-DOUBLED); literal "'' ; semi; --" not quote-doubled in "''' ; semi; -
+rep 1 NULL-AS-EMPTY-STRING       futoi-upsert-only          CAUGHT  GUARD futoi-upsert-only FAIL lit(None, 'numeric') = "''::numeric", want bare NULL (NULL-AS-EMPTY-STRING); lit('', 'text') = "''::text", want bare NULL (NULL-AS-
+rep 1 NO-TRANSACTION             futoi-upsert-only          CAUGHT  GUARD futoi-upsert-only FAIL rendered script has no BEGIN/COMMIT (NO-TRANSACTION)
+rep 1 DUP-KEY-SENT               futoi-upsert-only          CAUGHT  GUARD futoi-upsert-only FAIL plan_write did not flag the duplicate key before sending (DUP-KEY-SENT)
+rep 1 R1                         futoi-startup              CAUGHT  GUARD futoi-startup FAIL R1: startup_verdict returned None (no refusal) for a crafted failure
+rep 1 R2                         futoi-startup              CAUGHT  GUARD futoi-startup FAIL R2: startup_verdict returned None (no refusal) for a crafted failure
+rep 1 R3a                        futoi-startup              CAUGHT  GUARD futoi-startup FAIL R3a: startup_verdict returned None (no refusal) for a crafted failure
+rep 1 R3b                        futoi-startup              CAUGHT  GUARD futoi-startup FAIL R3b: startup_verdict returned None (no refusal) for a crafted failure
+rep 1 R4a                        futoi-startup              CAUGHT  GUARD futoi-startup FAIL R4a: startup_verdict returned None (no refusal) for a crafted failure
+rep 1 R4b                        futoi-startup              CAUGHT  GUARD futoi-startup FAIL R4b: startup_verdict returned None (no refusal) for a crafted failure
+rep 1 R5                         futoi-startup              CAUGHT  GUARD futoi-startup FAIL R5: startup_verdict returned None (no refusal) for a crafted failure
+rep 1 R6                         futoi-startup              CAUGHT  GUARD futoi-startup FAIL R6: startup_verdict returned None (no refusal) for a crafted failure
+rep 1 R7                         futoi-startup              CAUGHT  GUARD futoi-startup FAIL R7: startup_verdict returned None (no refusal) for a crafted failure
+rep 1 R8                         futoi-startup              CAUGHT  GUARD futoi-startup FAIL R8: startup_verdict returned None (no refusal) for a crafted failure
+rep 1 R9                         futoi-startup              CAUGHT  GUARD futoi-startup FAIL R9: startup_verdict returned None (no refusal) for a crafted failure; R9: server ist_date != run_day did not refuse even though local_t
+rep 1 R10                        futoi-startup              CAUGHT  GUARD futoi-startup FAIL R10: local_today != run_day did not refuse
+rep 1 CHECK-TWO-RUNS             futoi-startup              CAUGHT  GUARD futoi-startup FAIL CHECK_SQL contains 2 top-level statements, want exactly 1 (CHECK-TWO-RUNS)
+rep 1 THROTTLE-STOPS             futoi-errors-dhan          CAUGHT  GUARD futoi-errors-dhan FAIL a single 429 stopped the writer: 1 of 2 calls made (THROTTLE-STOPS)
+rep 1 DH904-NOT-THROTTLE         futoi-errors-dhan          CAUGHT  GUARD futoi-errors-dhan FAIL 429 -> 'dhan_throttle', DH-904 -> 'dhan_other', want both 'dhan_throttle' (DH904-NOT-THROTTLE)
+rep 1 TIMEOUT-STOPS              futoi-errors-dhan          CAUGHT  GUARD futoi-errors-dhan FAIL a single timeout stopped the writer: 1 of 2 calls made (TIMEOUT-STOPS)
+rep 1 NONJSON-AS-EMPTY           futoi-errors-dhan          CAUGHT  GUARD futoi-errors-dhan FAIL JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+rep 1 NODATA-AS-ZERO-ROWS        futoi-errors-dhan          CAUGHT  GUARD futoi-errors-dhan FAIL a response with no 'data' block not classified dhan_no_data (NODATA-AS-ZERO-ROWS)
+rep 1 TRANSIENT-LATCHES          futoi-errors-dhan          CAUGHT  GUARD futoi-errors-dhan FAIL a run of 6 consecutive transient Dhan faults wrote the cross-day latch (TRANSIENT-LATCHES)
+rep 1 WARN-AT-WRONG-N            futoi-errors-dhan          CAUGHT  GUARD futoi-errors-dhan FAIL heartbeat reason is dhan_transient_run after only 4 consecutive transients, want unset (WARN-AT-WRONG-N)
+rep 1 WARN-IS-A-STOP             futoi-errors-dhan          CAUGHT  GUARD futoi-errors-dhan FAIL the writer stopped calling Dhan after transient faults: 5 of 7 calls made (WARN-IS-A-STOP)
+rep 1 401-SKIPS                  futoi-errors-dhan          CAUGHT  GUARD futoi-errors-dhan FAIL 401/403 not both classified dhan_auth (401-SKIPS/403-SKIPS naming); 401 then 401: 3 Dhan calls made, want exactly 2 (stop after the
+rep 1 403-SKIPS                  futoi-errors-dhan          CAUGHT  GUARD futoi-errors-dhan FAIL 401/403 not both classified dhan_auth (401-SKIPS/403-SKIPS naming)
+rep 1 DH901-SKIPS                futoi-errors-dhan          CAUGHT  GUARD futoi-errors-dhan FAIL a DH-901 body not classified dhan_auth (DH901-SKIPS)
+rep 1 AUTH-NO-REREAD             futoi-errors-dhan          CAUGHT  GUARD futoi-errors-dhan FAIL 2 Dhan calls but 0 credential reads -- the credential must be re-read before every call, including the retry (AUTH-NO-REREAD)
+rep 1 AUTH-STOPS-ON-FIRST        futoi-errors-dhan          CAUGHT  GUARD futoi-errors-dhan FAIL 401 then 401: 1 Dhan calls made, want exactly 2 (stop after the 2nd) (AUTH-STOPS-ON-FIRST); 401 then 200: the writer stopped early 
+rep 1 AUTH-LATCHES               futoi-errors-dhan          CAUGHT  GUARD futoi-errors-dhan FAIL 401 then 401 wrote the CROSS-DAY latch -- auth stops are day-scoped only (AUTH-LATCHES); the next trading day made zero Dhan calls 
+rep 1 AUTH-CARRIES-TO-NEXT-DAY   futoi-errors-dhan          CAUGHT  GUARD futoi-errors-dhan FAIL the next trading day made zero Dhan calls after a prior day's auth stop (AUTH-CARRIES-TO-NEXT-DAY)
+rep 1 SKIP-TIER-WIDENED          futoi-errors-db            CAUGHT  GUARD futoi-errors-db FAIL a single 42501 (rls_refused, a STOP-tier fault) did not latch+stop on the FIRST occurrence -- it is being treated as skip-tier (SKIP-
+rep 1 SKIP-TIER-NARROWED         futoi-errors-db            CAUGHT  GUARD futoi-errors-db FAIL 57014 classified 'other', want 'statement_timeout' (SKIP-TIER-NARROWED/SQLSTATE-NOT-PARSED); only 2 consecutive 57014s already latche
+rep 1 THRESHOLD-OFF-BY-ONE       futoi-errors-db            CAUGHT  GUARD futoi-errors-db FAIL 3 consecutive 57014s did not write the cross-day latch (THRESHOLD-OFF-BY-ONE/SKIPS-CUMULATIVE-NOT-CONSECUTIVE)
+rep 1 SKIPS-CUMULATIVE-NOT-CONSECUTIVE futoi-errors-db            CAUGHT  GUARD futoi-errors-db FAIL 2 skips, an OK, then 2 more skips (never >2 consecutive, 4 total) latched -- the counter is cumulative, not consecutive (SKIPS-CUMULA
+rep 1 SQLSTATE-NOT-PARSED        futoi-errors-db            CAUGHT  GUARD futoi-errors-db FAIL 57014 classified 'other', want 'statement_timeout' (SKIP-TIER-NARROWED/SQLSTATE-NOT-PARSED); 55P03 classified 'other', want 'lock' (S
+rep 1 CONNECT-NOT-CLASSIFIED     futoi-errors-db            CAUGHT  GUARD futoi-errors-db FAIL the exact connection-limit text not classified connection_limit (CONNECT-NOT-CLASSIFIED)
+rep 1 LATCH-NOT-WRITTEN          futoi-latch                CAUGHT  GUARD futoi-latch FAIL write_latch did not create /tmp/futoi_g1_hmuxk82h/FUTOI_WRITE_LATCH.json (LATCH-NOT-WRITTEN); no .tmp file exists after the simulated cra
+rep 1 LATCH-NOT-ATOMIC           futoi-latch                CAUGHT  GUARD futoi-latch FAIL the final latch file's content changed even though the rename raised -- a partial write reached the real path (LATCH-NOT-ATOMIC); no .tmp
+rep 1 LATCH-CORRUPT-OPENS        futoi-latch                CAUGHT  GUARD futoi-latch FAIL a corrupt latch file read as 'no latch' (LATCH-CORRUPT-OPENS)
+rep 1 CLEAR-WHILE-ALIVE          futoi-latch                CAUGHT  GUARD futoi-latch FAIL write-clear succeeded against a live heartbeat (CLEAR-WHILE-ALIVE)
+rep 1 CLEAR-STALE-600            futoi-latch                CAUGHT  GUARD futoi-latch FAIL write-clear refused a 181s-old dead-pid heartbeat (bound must be 180s, not 600: CLEAR-STALE-600)
+rep 1 CHECK-DURING-SESSION       futoi-latch                CAUGHT  GUARD futoi-latch FAIL --check against a live heartbeat with NO latch present returned rc=0, want exactly 2 (CHECK-DURING-SESSION)
+rep 1 LATCH-DAY-SCOPED           futoi-latch                CAUGHT  GUARD futoi-latch FAIL FileNotFoundError: [Errno 2] No such file or directory: '/tmp/futoi_g1_2fhu9l_c/2026-11-28/.985c499b115c46f9a1493e5b4c674a29.tmp'
+rep 1 CLEAR-KEEPS-LATCH          futoi-latch                CAUGHT  GUARD futoi-latch FAIL write-clear succeeded but the latch file is still at its original path (CLEAR-KEEPS-LATCH)
+rep 1 HB-NOT-WRITTEN             futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL heartbeat.json was not written during a 3-grid-point session (HB-NOT-WRITTEN); heartbeat.json's content was identical across grid poi
+rep 1 HB-NOT-UPDATED             futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL heartbeat.json's content was identical across grid points (1 distinct snapshots of 2) (HB-NOT-UPDATED)
+rep 1 VERDICT-NOT-IN-EXIT        futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL a failing verdict returned exit code 0, want 4 (VERDICT-EXIT-IS-ONE/VERDICT-NOT-IN-EXIT)
+rep 1 EXPECTED-AS-FLOOR          futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL an OVER-write (rows_written = expected+1) PASSED clause 1 (VERDICT-USES-GE/EXPECTED-AS-FLOOR)
+rep 1 VERDICT-USES-GE            futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL an OVER-write (rows_written = expected+1) PASSED clause 1 (VERDICT-USES-GE/EXPECTED-AS-FLOOR)
+rep 1 LEDGER-ROW-PER-MINUTE      futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL the ledger was constructed 2 times across 3 grid points, want exactly 1 (LEDGER-ROW-PER-MINUTE)
+rep 1 CONTRACT-ADJUSTED-TO-OBSERVED futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL ledger_factory was never called with a non-None expected_writes argument -- it must be declared at ledger construction, matching Exec
+rep 1 VERDICT-IGNORES-SDHAN      futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL S_dhan=31 PASSED clause 2, want fail (MAX_DHAN_SKIPPED_GRID_POINTS=30: VERDICT-SDHAN-AT-31)
+rep 1 VERDICT-IGNORES-BLOCKS     futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL runner.rows_expected_final with S_dhan=5,M=7,B=2,L=1 = 1519, want 1517 (VERDICT-IGNORES-SDHAN/VERDICT-IGNORES-BLOCKS/VERDICT-IGNORES-
+rep 1 VERDICT-IGNORES-L          futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL runner.rows_expected_final with S_dhan=5,M=7,B=2,L=1 = 1518, want 1517 (VERDICT-IGNORES-SDHAN/VERDICT-IGNORES-BLOCKS/VERDICT-IGNORES-
+rep 1 VERDICT-SDHAN-AT-31        futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL S_dhan=31 PASSED clause 2, want fail (MAX_DHAN_SKIPPED_GRID_POINTS=30: VERDICT-SDHAN-AT-31)
+rep 1 VERDICT-ONE-SYMBOL-PASSES  futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL SENSEX resolving 0 contracts (NIFTY resolving 2) PASSED the verdict, want fail with symbol_unresolved (VERDICT-ONE-SYMBOL-PASSES)
+rep 1 VERDICT-IGNORES-M          futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL runner.rows_expected_final with S_dhan=5,M=7,B=2,L=1 = 1545, want 1517 (VERDICT-IGNORES-SDHAN/VERDICT-IGNORES-BLOCKS/VERDICT-IGNORES-
+rep 1 VERDICT-M-CLAUSE-REMOVED   futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL M=392 did not fail clause 7 with reason missed_grid_points (VERDICT-M-CLAUSE-REMOVED); a failing verdict returned exit code 0, want 4
+rep 1 VERDICT-EXIT-RESTARTS      futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL RestartPreventExitStatus is '2 3', want exactly {2,3,4} (VERDICT-EXIT-RESTARTS)
+rep 1 VERDICT-EXIT-IS-ONE        futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL a failing verdict returned exit code 1, want 4 (VERDICT-EXIT-IS-ONE/VERDICT-NOT-IN-EXIT)
+rep 1 ROWS-WRITTEN-FROM-COUNTER  futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL heartbeat rows_written=4 != the table's real count 5 -- it must be read from the table (SELECT count(*)), never tallied, under- or ov
+rep 1 PRIOR-DAY-VERDICT-SKIPPED  futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL the genuinely unverdicted day (2026-12-14) was not reported (PRIOR-DAY-VERDICT-SKIPPED)
+rep 1 STOP-CLAUSE-MEMORY-ONLY    futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL _finalize_verdict (called cold, no prior process, no in-memory state at all) PASSED despite an on-disk latch (STOP-CLAUSE-MEMORY-ONLY
+rep 1 CARRY-REPEATS              futoi-heartbeat            CAUGHT  GUARD futoi-heartbeat FAIL 2026-12-14 (reported on the FIRST scan) was reported AGAIN on a second scan with the same (out, today_iso) -- its carried marker was 
+rep 1 PW-IN-ARGV                 futoi-confined             CAUGHT  GUARD futoi-confined FAIL the write password, PGPASSWORD, or the DSN appears in argv ['psql', '-X', '-f', '-', 'secret-marker-7q2'] (PW-IN-ARGV)
+rep 1 DSN-LEFT-IN-ENV            futoi-confined             CAUGHT  GUARD futoi-confined FAIL the full DSN string appears as a value in the write env (DSN-LEFT-IN-ENV)
+rep 1 STDERR-RAW                 futoi-confined             CAUGHT  GUARD futoi-confined FAIL classify_sqlstate's return value echoes the raw stderr text verbatim (STDERR-RAW)
+rep 1 SUBPROCESS-IMPORT          futoi-confined             CAUGHT  GUARD futoi-confined FAIL dbwrite.py imports subprocess (SUBPROCESS-IMPORT)
+rep 1 WRITE-SQL-OUTSIDE-MODULE   futoi-confined             CAUGHT  GUARD futoi-confined FAIL runner.py:26 names a write verb outside dbwrite.py/ddl.py: 'DELETE FROM public.futures_oi_1m' (WRITE-SQL-OUTSIDE-MODULE)
+rep 1 ENV-ALLOWLIST-WIDENED      futoi-confined             CAUGHT  GUARD futoi-confined FAIL write env carries keys outside the allowlist: {'HOME'} (ENV-ALLOWLIST-WIDENED)
+rep 1 MODEL-FROM-FILES           futoi-restart              CAUGHT  GUARD futoi-restart FAIL the rebuilt model after restart does not equal the fake table's rows (MODEL-FROM-FILES)
+rep 1 MISSED-NOT-RECORDED        futoi-restart              CAUGHT  GUARD futoi-restart FAIL M=287 after the restart, want 7 (MISSED-NOT-COUNTED/MISSED-NOT-RECORDED); the table holds 1540 row(s) but rows_expected_final from the 
+rep 1 DOUBLE-COUNT               futoi-restart              CAUGHT  GUARD futoi-restart FAIL M=6 after the restart, want 7 (MISSED-NOT-COUNTED/MISSED-NOT-RECORDED)
+rep 1 RESUME-REWRITES-DAY        futoi-restart              CAUGHT  GUARD futoi-restart FAIL M=112 after the restart, want 7 (MISSED-NOT-COUNTED/MISSED-NOT-RECORDED); counters.json shows only 1 instance after a restart, want >=2
+rep 1 SKIPS-RESET                futoi-restart              CAUGHT  GUARD futoi-restart FAIL two-instance union S_dhan=2, want 3+2=5 -- a restart must not reset or drop an earlier instance's skip count (SKIPS-RESET); rows_expect
+rep 1 VERDICT-PER-PROCESS        futoi-restart              CAUGHT  GUARD futoi-restart FAIL the table holds 1540 row(s) but rows_expected_final from the persisted counters says 1120 -- the killed instance's grid point was not f
+rep 1 MISSED-NOT-COUNTED         futoi-restart              CAUGHT  GUARD futoi-restart FAIL M=0 after the restart, want 7 (MISSED-NOT-COUNTED/MISSED-NOT-RECORDED)
+rep 1 COUNTERS-NOT-PERSISTED     futoi-restart              CAUGHT  GUARD futoi-restart FAIL counters.json was not persisted after the first (killed) process (COUNTERS-NOT-PERSISTED); M=392 after the restart, want 7 (MISSED-NOT-
+rep 1 COUNTERS-OVERLAP-UNCHECKED futoi-restart              CAUGHT  GUARD futoi-restart FAIL X23 overlapping_attempted did not fail invariant 1 (COUNTERS-OVERLAP-UNCHECKED)
+rep 1 L-SUMMED-TWICE             futoi-restart              CAUGHT  GUARD futoi-restart FAIL X23 two_instances_l_nonzero did not fail invariant 3 (L-SUMMED-TWICE)
+rep 1 VERDICT-ORPHANED           futoi-restart              CAUGHT  GUARD futoi-restart FAIL the orphan-recovery process made a Dhan call (should write the verdict only) (VERDICT-ORPHANED)
+rep 1 VERDICT-ALREADY-WRITTEN-RERUNS futoi-restart              CAUGHT  GUARD futoi-restart FAIL a process starting with verdict_written=True made a Dhan call (VERDICT-ALREADY-WRITTEN-RERUNS)
+rep 1 G-LITERAL                  live-grid-schedule         CAUGHT  GUARD live-grid-schedule FAIL G_GRID_POINTS is not assigned from len(rows_mod.compute_grid(...)) in source (G-LITERAL)
+rep 1 HEX-WIDTH-LITERAL          live-grid-schedule         CAUGHT  GUARD live-grid-schedule FAIL _persist_instance's hex width is not computed via _hex_width(g) in source (HEX-WIDTH-LITERAL)
+rep 1 EXPIRY-SCHEDULE-IGNORED    live-grid-schedule         CAUGHT  GUARD live-grid-schedule FAIL expiry-day 1-of-6: rows_expected_final=2352, want 2337==2337 (EXPIRY-SCHEDULE-IGNORED/EXPIRY-NO-POSTCLOSE/EXPIRY-WRONG-DAY); the e
+rep 1 EXPIRY-NO-POSTCLOSE        live-grid-schedule         CAUGHT  GUARD live-grid-schedule FAIL expiry-day 1-of-6: rows_expected_final=2336, want 2337==2337 (EXPIRY-SCHEDULE-IGNORED/EXPIRY-NO-POSTCLOSE/EXPIRY-WRONG-DAY); the e
+rep 1 EXPIRY-WRONG-DAY           live-grid-schedule         CAUGHT  GUARD live-grid-schedule FAIL expiry-day 1-of-6: rows_expected_final=2352, want 2337==2337 (EXPIRY-SCHEDULE-IGNORED/EXPIRY-NO-POSTCLOSE/EXPIRY-WRONG-DAY); the e
+rep 1 NSCHED-RECOMPUTED          live-grid-schedule         CAUGHT  GUARD live-grid-schedule FAIL n_sched changed from [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 
+rep 1 EOD-LOT-CHECK-REMOVED      eod-refusals               CAUGHT  GUARD eod-refusals FAIL OpnIntrst not a multiple of lot: status='ok' reason=None, want refused/oi_not_multiple_of_lot (EOD-LOT-CHECK-REMOVED)
+rep 1 EOD-SENSEX50-ADMITTED      eod-exclusions             CAUGHT  GUARD eod-exclusions FAIL SENSEX with SENSEX50/BANKEX/FOCIT present: status='refused' rows=0, want ok/3 (EOD-SENSEX50-ADMITTED)
+rep 1 EOD-DATE-CHECK-REMOVED     eod-refusals               CAUGHT  GUARD eod-refusals FAIL one row with a different TradDt: status='ok' reason=None, want refused/trade_date_mismatch (EOD-DATE-CHECK-REMOVED)
+rep 1 EOD-HEADER-CHECK-REMOVED   eod-refusals               CAUGHT  GUARD eod-refusals FAIL dropped-column header: status='ok' reason=None, want refused/header_mismatch (EOD-HEADER-CHECK-REMOVED)
+rep 1 EOD-NOTPUB-AS-REFUSAL      eod-not-published          CAUGHT  GUARD eod-not-published FAIL KeyError: 'raw'
+rep 1 EOD-FINAL-NEVER            eod-final-after            CAUGHT  GUARD eod-final-after FAIL not_published AT final_after=20:00: rc=0, want 2 (EOD-FINAL-NEVER); not_published AFTER final_after=20:00: rc=0, want 2 (EOD-FINAL-NE
+rep 1 EOD-PW-IN-ARGV             eod-pw-in-argv             CAUGHT  GUARD eod-pw-in-argv FAIL the password appeared in argv ['psql', '-X', '-f', '-', '--dsn=postgresql://futoi_eod_w:eod-secret-marker-5h9@db.example.invalid:5432/
+rep 1 EOD-DELETE-ADDED           eod-upsert-shape           CAUGHT  GUARD eod-upsert-shape FAIL the upsert script names DELETE (EOD-DELETE-ADDED): "\\set ON_ERROR_STOP 1\n\\set VERBOSITY sqlstate\nBEGIN;\nSET LOCAL standard_conf
+rep 1 EOD-NOOP-IGNORES-SHA       eod-today-noop             CAUGHT  GUARD eod-today-noop FAIL already-loaded today: (rc,results)=(0, {'NIFTY': {'status': 'ok', 'rows': [{'exchange': 'NSE', 'symbol': 'NIFTY', 'source_file': 'Bhav
+rep 1 EOD-CAST-REMOVED           eod-explicit-casts         CAUGHT  GUARD eod-explicit-casts FAIL NSE/NIFTY: found 47 cast value(s) in the script, want 48 = 3 row(s) x 16 column(s) -- a value is missing its cast (EOD-CAST-REMOVE
+rep 1 EOD-WRITEFAIL-TRACEBACK    eod-write-failure-handled  CAUGHT  GUARD eod-write-failure-handled FAIL cli.eod_dispatch raised EodWriteFailed: other:42804 instead of returning an exit code (EOD-WRITEFAIL-TRACEBACK)
+rep 1 NO-MAIN                    live-entry                 CAUGHT  GUARD live-entry FAIL ENABLED=1, --db-write, no DSN: subprocess exited 0, want 2 (stderr '')
+rep 1 CHECK-RUNS-SESSION         live-check-dispatch        CAUGHT  GUARD live-check-dispatch FAIL dhan.call() was reached 392 time(s) during --check (CHECK-RUNS-SESSION); real_check_fn was called 0 times, want exactly 1; rc=4, 
+rep 1 CLOCK-SECOND-00            live-clock                 CAUGHT  GUARD live-clock FAIL 392 of 392 targets were not (minute-start + 30s), e.g. [('09:15', '2026-11-28T03:45:00+00:00', '2026-11-28T03:45:30+00:00'), ('09:16', '20
+rep 1 CLOCK-ACCUMULATES          live-clock                 CAUGHT  GUARD live-clock FAIL a SECOND sequential wait_until('09:16'), with now() 1s before its OWN target, slept [5.0, 60.0], want the second delta ~1.0s computed from
+rep 1 TOKEN-CACHED               live-dhan                  CAUGHT  GUARD live-dhan FAIL tokens seen were 'token-one' then 'token-one', want 'token-one' then 'token-two' (TOKEN-CACHED)
+rep 1 TOKEN-IN-ERROR             live-dhan                  CAUGHT  GUARD live-dhan FAIL the token leaked into the raised exception's message: 'dhan request failed: OSError (token=token-two)' (TOKEN-IN-ERROR)
+rep 1 LIVE-PW-IN-ARGV            live-sink                  CAUGHT  GUARD live-sink FAIL the DSN password appeared in argv ['psql', '-X', '-f', '-', 'live-sink-secret-marker-9q3'] (DSN-ON-ARGV/LIVE-PW-IN-ARGV)
+rep 1 DSN-ON-ARGV                live-sink                  CAUGHT  GUARD live-sink FAIL the password leaked into the raised exception's message (DSN-ON-ARGV)
+rep 1 DISTINCT-LTP-FROM-SENT     live-distinct-ltp          CAUGHT  GUARD live-distinct-ltp FAIL distinct_ltp returned 0, want 7 (the fake psql's own output); the query sent to psql is not count(DISTINCT ltp): ''; the query is n
+rep 1 FIXTURE-ROWS-LIVE          live-scripmaster           CAUGHT  GUARD live-scripmaster FAIL NIFTY rows were ['58875', '54749'], want ['99999'] from the fake psql output (FIXTURE-ROWS-LIVE); SENSEX rows were ['1145756', '1172
+rep 1 RSS-CAP-IGNORED            live-rss                   CAUGHT  GUARD live-rss FAIL rss_cap_mb=0.001 returned rc=0, want 3 (RSS-CAP-IGNORED); 5 Dhan call(s) were made even though the cap was already exceeded before the first
+rep 1 RESTART-BURST              live-restart-catchup       CAUGHT  GUARD live-restart-catchup FAIL first Dhan call was '09:15', want '11:07' (RESTART-BURST); 392 Dhan call(s) made after the restart burst, want 280 (392-112) (RE
+rep 1 CATCHUP-NEVER              live-restart-catchup       CAUGHT  GUARD live-restart-catchup FAIL first Dhan call was '09:15', want '11:07' (RESTART-BURST); 392 Dhan call(s) made after the restart burst, want 280 (392-112) (RE
+rep 1 STARTUP-CHECK-SKIPPED      live-startup-check         CAUGHT  GUARD live-startup-check FAIL a failing startup check returned rc=0, want 2 (STARTUP-CHECK-SKIPPED); 3 Dhan call(s) made despite a failing startup check (STARTU
+rep 1 GATE-ENV-NOT-SET           live-gate-env              CAUGHT  GUARD live-gate-env FAIL ENABLED=1 with the gate key missing: rc=4, want 2 (GATE-ENV-NOT-SET); 392 Dhan call(s) made despite a missing gate credential (GATE-ENV
+rep 1 SCRIPMASTER-RC-IGNORED     live-scripmaster-failure   CAUGHT  GUARD live-scripmaster-failure FAIL heartbeat reason was 'no_contracts_NIFTY', want 'scripmaster_read_failed'
+rep 1 EXPIRED-INCLUDED           live-scripmaster-expired   CAUGHT  GUARD live-scripmaster-expired FAIL NIFTY rows ['88001', '58875', '54749'] still include the expired 2026-11-23 contract, or wrong count (EXPIRED-INCLUDED); SEN
+rep 1 ORPHAN-VERDICT-NO-SINK     live-orphan-verdict        CAUGHT  GUARD live-orphan-verdict FAIL sink_factory was never called on the orphan/exhausted path (ORPHAN-VERDICT-NO-SINK); verdict passed despite the fake sink's delib
+rep 1 HB-READ-CRASHES            live-verdict-read          CAUGHT  GUARD live-verdict-read FAIL VerdictReadFailed: connect
+rep 1 SCALAR-PARSE-UNCAUGHT      live-verdict-read          CAUGHT  GUARD live-verdict-read FAIL count_today() let a bare ValueError escape instead of VerdictReadFailed (SCALAR-PARSE-UNCAUGHT)
+rep 1 READ-FAIL-CLOSES-DAY       live-verdict-read-fail-keeps-day-open CAUGHT  GUARD live-verdict-read-fail-keeps-day-open FAIL verdict_written was set True after a READ failure (READ-FAIL-CLOSES-DAY)
+rep 1 LEDGER-NEVER-CLOSED        live-ledger-lifecycle      CAUGHT  GUARD live-ledger-lifecycle FAIL a full sim day produced 0 closing call(s), want exactly 1 (LEDGER-NEVER-CLOSED/LEDGER-CLOSED-TWICE); a passing day's close was 
+rep 1 LEDGER-CLOSED-TWICE        live-ledger-lifecycle      CAUGHT  GUARD live-ledger-lifecycle FAIL an unexpected exception produced complete_calls=0, exit_with_reason=2, want 0 and 1
+rep 1 LEDGER-WRITES-NOT-RECORDED live-ledger-lifecycle      CAUGHT  GUARD live-ledger-lifecycle FAIL record_write totalled 0, want 1568 (= the table's real row count) (LEDGER-WRITES-NOT-RECORDED)
+rep 1 LEDGER-ERROR-MESSAGE-LEAKS live-ledger-lifecycle      CAUGHT  GUARD live-ledger-lifecycle FAIL the exception's own text leaked into the ledger close: "'live-ledger-lifecycle-secret-marker-5k2'" (LEDGER-ERROR-MESSAGE-LEAKS)
+rep 1 HARDCODED-SECRET           live-no-secrets            CAUGHT  GUARD live-no-secrets FAIL live.py's raw source has 1 quoted-key/quoted-value secret pair(s): ['access-token'] (HARDCODED-SECRET)
+rep 1 DSN-NOT-DECODED            live-dsn-decode            CAUGHT  GUARD live-dsn-decode FAIL PGUSER = 'u%2Eb', want 'u.b' (DSN-NOT-DECODED); PGPASSWORD = 'p%40ss%25w', want 'p@ss%w' (DSN-NOT-DECODED)
+rep 1 CONNECT-STOPS              live-connect-skip          CAUGHT  GUARD live-connect-skip FAIL a SINGLE connect failure wrote the cross-day latch (CONNECT-STOPS); a single connect failure stopped the writer: 1 of 3 Dhan calls 
+rep 1 VERDICT-NOT-IN-HEARTBEAT   live-verdict-in-heartbeat  CAUGHT  GUARD live-verdict-in-heartbeat FAIL FileNotFoundError: [Errno 2] No such file or directory: '/tmp/futoi_g1_w4v19aki/2026-11-28/heartbeat.json'
+rep 1 REFUSAL-NO-LEDGER          live-refusal-ledger        CAUGHT  GUARD live-refusal-ledger FAIL scripmaster_read_failed closed the ledger as [], want exactly one ('DEPENDENCY_MISSING', 2, 'scripmaster_read_failed') (REFUSAL-N
+rep 1 RSS-NOT-IN-HEARTBEAT       live-heartbeat-rss         CAUGHT  GUARD live-heartbeat-rss FAIL heartbeat peak_rss_kb=None, want a positive number (RSS-NOT-IN-HEARTBEAT)
+rep 1 LOCK-STOPS                 futoi-errors-db            CAUGHT  GUARD futoi-errors-db FAIL 55P03 classified 'other', want 'lock' (SKIP-TIER-NARROWED/SQLSTATE-NOT-PARSED); 40P01 classified 'other', want 'lock' (SKIP-TIER-NARR
+worktree services/futoi+docs/futoi sha256 AFTER:  8c4f5cae241e6b185d429e953cfeebcb92c6196dfb6909c591976f3b4c1ce430
+FUTOI MUTANTS PASS (186/186 caught x1, 1 skipped (DISTINCT-LTP-FROM-TALLY), 48/48 controls x1)

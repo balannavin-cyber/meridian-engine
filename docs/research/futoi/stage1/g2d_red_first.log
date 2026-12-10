@@ -1,0 +1,31 @@
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+GUARD live-entry           PASS  python3 -m services.futoi.cli live distinguishes ENABLED-unset (0) from a real refusal (2)
+CHECK PASS
+GUARD live-check-dispatch  PASS  live --check never reaches run_day / dhan.call(), and dispatches to real_check_fn exactly once
+GUARD live-clock           PASS  RealClock.target_for matches all 377 compute_grid points; wait_until's delta is lag-independent
+GUARD live-dhan            PASS  the Dhan credential is re-read per call (rotated token observed), never leaks into a raised exception
+GUARD live-sink            PASS  the DSN/password never appears in argv, only in the child env; a failing send() is classified
+GUARD live-distinct-ltp    PASS  distinct_ltp issues a real count(DISTINCT ltp) query scoped to symbol/rank/today and returns psql's own answer, uncached
+GUARD live-scripmaster     PASS  ScripmasterSource.fetch returns rows from psql's own output, never the fixture
+GUARD live-rss             PASS  a cap far below any real RSS trips on the first grid point with zero Dhan calls
+GUARD live-restart-catchup PASS  a restart burst skips every stale point (M=112); a single overrun skips exactly the next point; the 20s boundary is exact
+GUARD live-startup-check   PASS  a failing startup check refuses before any Dhan call, with its reason in the heartbeat; a passing one does not block
+GUARD live-gate-env        PASS  gate_env_fn runs only for a genuine live session, refuses on a missing key, and sets os.environ before core.execution_log is imported
+GUARD live-scripmaster-failure PASS  a failed scripmaster read, or zero contracts for either symbol, refuses before any Dhan call, with the reason in the heartbeat
+GUARD live-scripmaster-expired PASS  an expired scripmaster row is excluded via plain text comparison (no ::date), giving 2/2 contracts, lots 65/65 and 20/25
+GUARD live-orphan-verdict  PASS  the orphan/exhausted path constructs and consults the real sink, never a trivial sink=None pass
+GUARD live-verdict-read    PASS  count_today/distinct_ltp retry once then raise; a mid-session read failure degrades the heartbeat without crashing; _finalize_verdict reports verdict_read_failed
+GUARD live-verdict-read-fail-keeps-day-open FAIL  verdict_written was set True after a READ failure (READ-FAIL-CLOSES-DAY); counters.json has no verdict_read_failed_at after a read failure
+GUARD live-ledger-lifecycle FAIL  a full sim day produced 0 closing call(s), want exactly 1 (LEDGER-NEVER-CLOSED/LEDGER-CLOSED-TWICE); a passing day's close was rc=0 (complete_calls=0, exit_with_reason=[]), want complete() once and rc=0; record_write totalled 0, want 1508 (= the table's real row count) (LEDGER-WRITES-NOT-RECORDED); rss cap produced complete_calls=0, exit_with_reason=0, want 0 and 1 (LEDGER-NEVER-CLOSED/LEDGER-CLOSED-TWICE); an unexpected exception produced complete_calls=0, exit_with_reason=0, want 0 and 1
+GUARD live-no-secrets      PASS  no string constant in live.py embeds a token/password/access-token VALUE (regex proven non-vacuous)
+FUTOI LIVE GUARDS FAIL (16/18)

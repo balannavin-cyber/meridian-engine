@@ -1,0 +1,68 @@
+GUARD live-entry           FAIL  ENABLED=1, --db-write, no DSN: subprocess exited 0, want 2 (stderr '')
+GUARD live-check-dispatch  FAIL  TypeError: main() got an unexpected keyword argument 'real_check_fn'
+Traceback (most recent call last):
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/tests/test_futoi_1m_live.py", line 461, in main
+    ok, msg = fn()
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/tests/test_futoi_1m_live.py", line 103, in g_live_check_dispatch
+    rc = cli.main(
+TypeError: main() got an unexpected keyword argument 'real_check_fn'
+
+GUARD live-clock           FAIL  ImportError: cannot import name 'live' from 'services.futoi' (/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/services/futoi/__init__.py)
+Traceback (most recent call last):
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/tests/test_futoi_1m_live.py", line 461, in main
+    ok, msg = fn()
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/tests/test_futoi_1m_live.py", line 128, in g_live_clock
+    from services.futoi import live
+ImportError: cannot import name 'live' from 'services.futoi' (/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/services/futoi/__init__.py)
+
+GUARD live-dhan            FAIL  ImportError: cannot import name 'live' from 'services.futoi' (/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/services/futoi/__init__.py)
+Traceback (most recent call last):
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/tests/test_futoi_1m_live.py", line 461, in main
+    ok, msg = fn()
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/tests/test_futoi_1m_live.py", line 184, in g_live_dhan
+    from services.futoi import live
+ImportError: cannot import name 'live' from 'services.futoi' (/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/services/futoi/__init__.py)
+
+GUARD live-sink            FAIL  ImportError: cannot import name 'live' from 'services.futoi' (/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/services/futoi/__init__.py)
+Traceback (most recent call last):
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/tests/test_futoi_1m_live.py", line 461, in main
+    ok, msg = fn()
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/tests/test_futoi_1m_live.py", line 245, in g_live_sink
+    from services.futoi import live
+ImportError: cannot import name 'live' from 'services.futoi' (/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/services/futoi/__init__.py)
+
+GUARD live-distinct-ltp    FAIL  ImportError: cannot import name 'live' from 'services.futoi' (/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/services/futoi/__init__.py)
+Traceback (most recent call last):
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/tests/test_futoi_1m_live.py", line 461, in main
+    ok, msg = fn()
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/tests/test_futoi_1m_live.py", line 309, in g_live_distinct_ltp
+    from services.futoi import live
+ImportError: cannot import name 'live' from 'services.futoi' (/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/services/futoi/__init__.py)
+
+GUARD live-scripmaster     FAIL  ImportError: cannot import name 'live' from 'services.futoi' (/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/services/futoi/__init__.py)
+Traceback (most recent call last):
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/tests/test_futoi_1m_live.py", line 461, in main
+    ok, msg = fn()
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/tests/test_futoi_1m_live.py", line 354, in g_live_scripmaster
+    from services.futoi import live, contracts
+ImportError: cannot import name 'live' from 'services.futoi' (/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/services/futoi/__init__.py)
+
+GUARD live-rss             FAIL  TypeError: run_day() got an unexpected keyword argument 'rss_cap_mb'
+Traceback (most recent call last):
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/tests/test_futoi_1m_live.py", line 461, in main
+    ok, msg = fn()
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/tests/test_futoi_1m_live.py", line 398, in g_live_rss
+    rc = runner.run_day("2026-11-28", dhan=dhan, out=out, clock="sim", max_grid_points=5,
+TypeError: run_day() got an unexpected keyword argument 'rss_cap_mb'
+
+GUARD live-no-secrets      FAIL  FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/services/futoi/live.py'
+Traceback (most recent call last):
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/tests/test_futoi_1m_live.py", line 461, in main
+    ok, msg = fn()
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/tests/test_futoi_1m_live.py", line 428, in g_live_no_secrets
+    tree, _src = _parse_py(live_path)
+  File "/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/tests/test_futoi_1m.py", line 285, in _parse_py
+    with open(path, "rb") as fh:
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/claude-1001/-home-ssm-user-meridian-foi/b7013167-7cff-407a-a55d-80788cdc387d/scratchpad/b00e124_tree2/services/futoi/live.py'
+
+FUTOI LIVE GUARDS FAIL (0/9)

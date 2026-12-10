@@ -1,0 +1,27 @@
+GUARD futoi-off            FAIL  ImportError: services.futoi.cli does not exist (No module named 'services.futoi')
+GUARD futoi-session        FAIL  ImportError: services.futoi.rows does not exist (No module named 'services.futoi')
+GUARD futoi-gate           FAIL  ImportError: services.futoi.runner does not exist (No module named 'services.futoi')
+GUARD futoi-contracts      FAIL  ImportError: services.futoi.contracts does not exist (No module named 'services.futoi')
+GUARD futoi-dhan-creds     FAIL  ImportError: services.futoi.creds does not exist (No module named 'services.futoi')
+GUARD futoi-monitor-gap    PASS  monitor_orchestrator_health.py still scopes the hung-run probe to ORCHESTRATOR_SCRIPT only (plan section 3.1): capture_futures_oi_1m is NOT covered by it
+GUARD futoi-row            FAIL  ImportError: services.futoi.rows does not exist (No module named 'services.futoi')
+GUARD futoi-files-first    FAIL  ImportError: services.futoi.runner does not exist (No module named 'services.futoi')
+GUARD futoi-upsert-only    FAIL  ImportError: services.futoi.dbwrite does not exist (No module named 'services.futoi')
+GUARD futoi-startup        FAIL  ImportError: services.futoi.dbwrite does not exist (No module named 'services.futoi')
+GUARD futoi-errors-dhan    FAIL  ImportError: services.futoi.quote_source does not exist (No module named 'services.futoi')
+GUARD futoi-errors-db      FAIL  ImportError: services.futoi.dbwrite does not exist (No module named 'services.futoi')
+GUARD futoi-latch          FAIL  ImportError: services.futoi.dbwrite does not exist (No module named 'services.futoi')
+GUARD futoi-heartbeat      FAIL  ImportError: services.futoi.runner does not exist (No module named 'services.futoi')
+GUARD futoi-confined       FAIL  ImportError: services.futoi.dbwrite does not exist (No module named 'services.futoi')
+GUARD futoi-restart        FAIL  ImportError: services.futoi.runner does not exist (No module named 'services.futoi')
+GUARD futoi-unchanged      PASS  every tracked file at b24ff39 (except tests/run_offline.sh) is byte-identical here
+FUTOI GUARDS FAIL (2/17)
+
+REDCHECK futoi-unchanged      MUTATION CAUGHT  1 tracked file(s) differ from b24ff39: capture_index_futures_snapshot_local.py: sha256 16f0e650a4a1 at b24ff39 != 4e234c01cc7e here
+REDCHECK futoi-monitor-gap    MUTATION CAUGHT  hung-run probe no longer scoped to one script_name in /tmp/futoi_g1_monitor_gap_rsp8o2iv.py -- the gap this guard pins may have CLOSED; revisit plan section 3.1
+
+SELFTEST PASS  22/22 selftest cases passed (fakes and helpers can both fire and clear)
+
+real	1m11.876s
+user	0m37.681s
+sys	0m36.243s

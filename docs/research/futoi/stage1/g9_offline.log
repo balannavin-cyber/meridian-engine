@@ -1,0 +1,108 @@
+== 1/42 contract runner unit tests
+ALL PASS
+== 2/42 seeded defects on golden day
+SEEDED ALL PASS
+== 3/42 replay vs pinned statuses
+REPLAY CHECK PASS
+== 4/42 ledger child runs (S90_CHILD_RUN)
+CHILD RUN ALL PASS
+== 5/42 CAS close slot pick (S90_CAS_SLOT_PICK)
+CAS SLOT PICK ALL PASS
+== 6/42 CAS recon auto-correct (two sources)
+CAS RECON AUTOCORRECT ALL PASS
+== 7/42 cycle-history ts fraction widths (ENH-133 _ist_date)
+TS PARSE ALL PASS
+== 8/42 marker writer ts fraction widths (TD-S91-NEW-2 site 2)
+MARKER TS PARSE ALL PASS
+== 9/42 orchestrator monitor alert gate + dedupe
+MONITOR GATE ALL PASS
+== 10/42 core.ts_parse shared ts parser (TD-S91-NEW-2 site 7)
+CORE TS PARSE ALL PASS
+== 11/42 DEX recompute vs golden day (S93 / ENH-140 P6)
+DEX_RECOMPUTE PASS (11 ok, 2 observed, 0 failed)
+== 12/42 P3a invariants + independent recompute, six golden days (S95)
+P3A PASS
+== 13/42 contract check spot condition (S97-N / TD-S97-NEW-7)
+CONTRACT CHECK S97-N ALL PASS
+== 14/42 shadow runner cycle wait (S98-B / TD-S97-NEW-4)
+RUNNER CYCLE WAIT ALL PASS
+== 15/42 WCB writer no-input guard (S99 R2 / TD-S97-NEW-9)
+WCB NO-INPUT ALL PASS
+== 16/42 orchestrator monitor hung-run probe (S100 R3 / TD-S97-NEW-3)
+MONITOR HUNG RUN ALL PASS
+== 17/42 orchestrator monitor window = union of runner lines (S100 R42)
+MONITOR WINDOW UNION ALL PASS
+== 18/42 pre-open broker access probe (S100 R4)
+PREOPEN PROBE ALL PASS
+== 19/42 wsfeed retry + deduped preflight alert (S100 R4 / TD-S80-NEW-17)
+WSFEED RETRY ALL PASS
+== 20/42 breadth-from-ticks writer (S100 R40)
+BREADTH FROM TICKS ALL PASS
+== 21/42 chain ingest Dhan 5xx retry (S100 / TD-S81-NEW-11)
+CHAIN DHAN RETRY ALL PASS
+== 22/42 daily breadth gap-fill (S100 R19 / TD-S97-NEW-11)
+BREADTH DAILY GAPFILL ALL PASS
+== 23/42 Dhan plan lapse -> SUBSCRIPTION_LAPSED (S100-M / TD-S97-NEW-21 b)
+SUBSCRIPTION LAPSED ALL PASS
+== 24/42 merdian_compute import purity (S101 / retail scope §1.3)
+IMPORT PURITY ALL PASS
+== 25/42 merdian_compute contract vs production golden rows (S101 / retail scope §1.3)
+CONTRACT ALL PASS
+== 26/42 run_ingest.sh rc on the END line (S102 / tracker 2.2 R48)
+run_ingest rc: PASS (3 cells + mutant M1)
+== 27/42 refresh_equity_intraday_last ledger via core.execution_log (S102 / TD-S77-NEW-8)
+REFRESH EQUITY INTRADAY LAST ALL PASS
+== 28/42 futures basis vs the same-request index LTP (S102 / TD-S100-NEW-1)
+FUTURES SPOT ALL PASS
+== 29/42 session markers close_1530 from the CAS-settled bar (S102 / TD-S91-NEW-18)
+MARKER CLOSE CAS ALL PASS
+== 30/42 gamma prior-row read: raw selected, same-IST-session bound (S103 / TD-S101-NEW-3, -4)
+GAMMA PRIOR ROW PASS (14 cells, 4 mutants, 0 surviving)
+== 31/42 tape T0 guards (22) + unit checks (docs/tape/T0_plan.md §8)
+TAPE T0 PASS (22/22 guards, 12/12 unit checks)
+== 32/42 tape T0 mutants (39, each must be caught)
+TAPE T0 MUTANTS PASS (39/39 caught x1, 22/22 controls x1)
+== 33/42 tape T1a guards (12) + unit checks (docs/tape/T1a_plan.md)
+TAPE T1A PASS (12/12 guards, 9/9 unit checks)
+== 34/42 tape T1a mutants (15, each must be caught)
+TAPE T1A MUTANTS PASS (15/15 caught x1, 12/12 controls x1)
+== 35/42 tape T1b guards (14) + unit checks (docs/tape/T1b_plan.md)
+TAPE T1B PASS (14/14 guards, 5/5 unit checks)
+== 36/42 tape T1b mutants (21, each must be caught)
+TAPE T1B MUTANTS PASS (21/21 caught x1, 14/14 controls x1)
+== 37/42 tape T1-db guards (9) + unit checks (docs/tape/T1_db_plan.md)
+TAPE T1DB PASS (9/9 guards, 15/15 unit checks)
+== 38/42 tape T1-db mutants (10 x5, each must be caught)
+TAPE T1DB MUTANTS PASS (10/10 caught x5, 9/9 controls x5)
+== 39/42 tape scoring guards (25) + unit checks (docs/tape/scoring_plan.md, scoring_plan_v04.md)
+TAPE SCORING PASS (25/25 guards, 21/21 unit checks)
+== 40/42 tape scoring mutants (40 x5, each must be caught)
+TAPE SCORING MUTANTS PASS (40/40 caught x5, 5/5 controls)
+== 41/42 dhan_drop SSH-drop helper + login wiring (e1-e3-e10 / E1, E3)
+DHAN DROP PASS
+== 42/42 dhan login spacing guard (e1-e3-e10 / E10)
+DHAN LOGIN GUARD PASS
+OFFLINE PASS
+	Command being timed: "bash tests/run_offline.sh"
+	User time (seconds): 1303.33
+	System time (seconds): 51.89
+	Percent of CPU this job got: 108%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 20:50.65
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 336640
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 58
+	Minor (reclaiming a frame) page faults: 10005304
+	Voluntary context switches: 38125
+	Involuntary context switches: 509511
+	Swaps: 0
+	File system inputs: 1664
+	File system outputs: 2913304
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

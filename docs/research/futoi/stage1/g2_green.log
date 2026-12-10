@@ -1,0 +1,55 @@
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] check failed (HTTPSConnectionPool(host='example.invalid', port=443): Max retries exceeded with url: /rest/v1/trading_calendar?trade_date=eq.2026-11-29&select=is_open%2Copen_time (Caused by NewConnectionError('<urllib3.connection.HTTPSConnection object at 0x79560977d5a0>: Failed to establish a new connection: [Errno -2] Name or service not known'))); failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+GUARD futoi-off            PASS  ENABLED gate and --db-write/DSN wiring all behave as section 5 specifies (5 cases)
+GUARD futoi-session        PASS  377-point grid exact, every call at second :30, one call per point, stops at 15:40
+GUARD futoi-gate           PASS  gate wired by import+call, no inline weekday(); cred-missing refuses before core.*; fail-open preserved
+GUARD futoi-contracts      PASS  resolver columns/filter/order/rank/lot/segment correct on X3+X4; RO credential mode enforced (X19)
+GUARD futoi-dhan-creds     PASS  the credential is re-read per call, last-wins, quotes stripped, never in os.environ or a log (X16)
+GUARD futoi-monitor-gap    PASS  monitor_orchestrator_health.py still scopes the hung-run probe to ORCHESTRATOR_SCRIPT only (plan section 3.1): capture_futures_oi_1m is NOT covered by it
+GUARD futoi-row            PASS  block_to_row maps ts/captured_at/oi/volume/last_trade_time_raw/source correctly on X1 and X10
+GUARD futoi-files-first    PASS  write-order events, os.fsync, one file per day across invocations, header, and row-set equality all hold
+GUARD futoi-upsert-only    PASS  upsert shape, no write-verb token, quote-doubling, NUL refusal and dup-key refusal all hold
+GUARD futoi-startup        PASS  each of R1-R10 refuses alone on a crafted check CSV; a clean CSV passes; parse_check is pure
+GUARD futoi-errors-dhan    PASS  classifier groups 429/DH-904 together; transients warn at 5 and never latch; auth is two-strike and day-scoped (X5-X9,X11,X17)
+GUARD futoi-errors-db      PASS  SQLSTATE split, connect-by-text, and the 2-continues/3-stops boundary all hold
+GUARD futoi-latch          PASS  latch atomicity, corruption-fails-closed, and write-clear/--check liveness (180s bound, X20) all hold
+GUARD futoi-heartbeat      PASS  verdict formula, all 7 clauses at their boundary, exit code 4, template, and carry-forward scan all hold
+GUARD futoi-confined       PASS  no subprocess/network import in dbwrite.py; no write verb outside dbwrite.py/ddl.py
+GUARD futoi-restart        PASS  cross-process counter union, M over the gap, all three invariants, and all three ownership states hold (X21,X23,X24)
+GUARD futoi-unchanged      PASS  every tracked file at b24ff39 (except tests/run_offline.sh) is byte-identical here
+FUTOI GUARDS PASS (17/17)
+
+REDCHECK futoi-unchanged      MUTATION CAUGHT  1 tracked file(s) differ from b24ff39: capture_index_futures_snapshot_local.py: sha256 16f0e650a4a1 at b24ff39 != 4e234c01cc7e here
+REDCHECK futoi-monitor-gap    MUTATION CAUGHT  hung-run probe no longer scoped to one script_name in /tmp/futoi_g1_monitor_gap_uu8y4inm.py -- the gap this guard pins may have CLOSED; revisit plan section 3.1
+
+SELFTEST PASS  22/22 selftest cases passed (fakes and helpers can both fire and clear)
+
+real	1m27.208s
+user	0m40.255s
+sys	0m38.357s

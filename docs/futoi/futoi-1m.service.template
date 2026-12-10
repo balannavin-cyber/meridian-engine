@@ -1,0 +1,52 @@
+# FOI Stage 1 -- capture_futures_oi_1m unit template (plan section 3.2).
+# DRAFT. Not installed, not enabled.
+#
+# G6a (2026-11-30): G6's replay (tests/futoi_1m_replay.py, 377 grid points, db-write against the
+# fake table, docs/research/futoi/stage1/g6_replay.log) measured peak RSS P = 37036 KB = 36.168 MB.
+# Rule: MemoryMax = max(2 x P, 256) MB; --rss-cap-mb = max(ceil(1.5 x P), 150).
+#   MemoryMax:    2 x 36.168 = 72.336 MB  -> floor 256 wins  -> MemoryMax=256M
+#   --rss-cap-mb: ceil(1.5 x 36.168) = ceil(54.252) = 55     -> floor 150 wins -> --rss-cap-mb=150
+# OPERATOR DEVIATION: the bare ceil(1.5P)=55 value is NOT used. The sim replay excludes live-only
+# memory (real TLS/HTTPS connections, real response parsing under urllib), so 55 MB is too tight to
+# bet the first live day on -- raised to a 150 MB floor. Re-derive both numbers from G13's measured
+# LIVE peak RSS once the first live day has run; this floor is a deliberate placeholder, not a
+# second measurement.
+#
+# No --day on ExecStart=: systemd does not expand strftime codes (%Y/%m/%d are literal percent
+# escapes in a unit file, not a shell), so `futoi live` defaults --day to today in Asia/Kolkata when
+# the flag is absent (services/futoi/cli.py). This default is NOT exercised by any G1/G2 guard --
+# every guard call passes --day explicitly (g1_api_contract.md).
+
+[Unit]
+Description=FOI Stage 1 capture_futures_oi_1m (one session per trading day)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=ssm-user
+Group=ssm-user
+WorkingDirectory=/home/ssm-user/futoi-1m-code
+EnvironmentFile=/home/ssm-user/.futoi_w_env
+ExecStart=/usr/bin/python3 -m services.futoi.cli live --out /home/ssm-user/futoi-1m --clock real --db-write --rss-cap-mb 150
+Restart=on-failure
+RestartSec=30
+RestartPreventExitStatus=2 3 4
+KillSignal=SIGTERM
+Nice=10
+CPUQuota=100%
+MemoryMax=256M
+MemorySwapMax=0
+OOMPolicy=stop
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/ssm-user/futoi-1m
+NoNewPrivileges=true
+PrivateTmp=true
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/tmp/foi_e4_rf/tests/test_futoi_eod.py", line 28, in <module>
+    from services.futoi import cli, eod as eod_mod  # noqa: E402
+ImportError: cannot import name 'eod' from 'services.futoi' (/tmp/foi_e4_rf/services/futoi/__init__.py)

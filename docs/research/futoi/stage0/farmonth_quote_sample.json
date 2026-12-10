@@ -1,0 +1,167 @@
+{
+  "data": {
+    "BSE_FNO": {
+      "838045": {
+        "52_week_high": 0,
+        "52_week_low": 0,
+        "average_price": 85532.7,
+        "buy_quantity": 0,
+        "depth": {
+          "buy": [
+            {
+              "orders": 0,
+              "price": 0,
+              "quantity": 0
+            },
+            {
+              "orders": 0,
+              "price": 0,
+              "quantity": 0
+            },
+            {
+              "orders": 0,
+              "price": 0,
+              "quantity": 0
+            },
+            {
+              "orders": 0,
+              "price": 0,
+              "quantity": 0
+            },
+            {
+              "orders": 0,
+              "price": 0,
+              "quantity": 0
+            }
+          ],
+          "sell": [
+            {
+              "orders": 0,
+              "price": 0,
+              "quantity": 0
+            },
+            {
+              "orders": 0,
+              "price": 0,
+              "quantity": 0
+            },
+            {
+              "orders": 0,
+              "price": 0,
+              "quantity": 0
+            },
+            {
+              "orders": 0,
+              "price": 0,
+              "quantity": 0
+            },
+            {
+              "orders": 0,
+              "price": 0,
+              "quantity": 0
+            }
+          ]
+        },
+        "last_price": 85532.7,
+        "last_quantity": 25,
+        "last_trade_time": "27/11/2026 10:18:01",
+        "lower_circuit_limit": 82966.75,
+        "net_change": 85532.7,
+        "ohlc": {
+          "close": 0,
+          "high": 85532.7,
+          "low": 85532.7,
+          "open": 85532.7
+        },
+        "oi": 25,
+        "oi_day_high": 0,
+        "oi_day_low": 0,
+        "sell_quantity": 0,
+        "upper_circuit_limit": 88098.65,
+        "volume": 25
+      }
+    },
+    "NSE_FNO": {
+      "67118": {
+        "52_week_high": 0,
+        "52_week_low": 0,
+        "average_price": 26134.68,
+        "buy_quantity": 9100,
+        "depth": {
+          "buy": [
+            {
+              "orders": 1,
+              "price": 26019,
+              "quantity": 65
+            },
+            {
+              "orders": 1,
+              "price": 26016,
+              "quantity": 325
+            },
+            {
+              "orders": 1,
+              "price": 26011,
+              "quantity": 65
+            },
+            {
+              "orders": 4,
+              "price": 26010,
+              "quantity": 325
+            },
+            {
+              "orders": 1,
+              "price": 26008,
+              "quantity": 260
+            }
+          ],
+          "sell": [
+            {
+              "orders": 1,
+              "price": 26024.1,
+              "quantity": 65
+            },
+            {
+              "orders": 1,
+              "price": 26024.9,
+              "quantity": 130
+            },
+            {
+              "orders": 1,
+              "price": 26025.3,
+              "quantity": 65
+            },
+            {
+              "orders": 1,
+              "price": 26026.5,
+              "quantity": 195
+            },
+            {
+              "orders": 2,
+              "price": 26026.9,
+              "quantity": 195
+            }
+          ]
+        },
+        "last_price": 26030.2,
+        "last_quantity": 130,
+        "last_trade_time": "27/11/2026 15:39:58",
+        "lower_circuit_limit": 25256.6,
+        "net_change": -326.9,
+        "ohlc": {
+          "close": 26357.1,
+          "high": 26320.6,
+          "low": 26010.2,
+          "open": 26300
+        },
+        "oi": 128440,
+        "oi_day_high": 128440,
+        "oi_day_low": 87880,
+        "sell_quantity": 17225,
+        "upper_circuit_limit": 26818.8,
+        "volume": 103090
+      }
+    }
+  },
+  "status": "success"
+}

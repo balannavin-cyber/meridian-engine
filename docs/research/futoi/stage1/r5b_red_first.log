@@ -1,0 +1,93 @@
+FOI R5-B red-first -- the 5 new guards against 6d83013's services/futoi/
+date_utc: 2026-12-10T12:23:57Z   date_ist: 2026-12-10T17:53:57+0530
+HEAD: 6d83013760504ddf9ef941b3d0ecfd492ed8dff8
+services/futoi/cli.py sha256:    6359aa478c0a79abe075e066d313c40682b26df7ce26de02cdcc59cd40d6242f  (git: 362af3b707a666add3047d909ef7963e4308a4f5)
+services/futoi/runner.py sha256: e83b8d15dad4432e9ceeba8bd8627fece767c9e932b61199951afca3e049b86a  (git: b0ed90e5f79aed33b68b0decf4a9c8818cc41b46)
+git status --porcelain (only tests/ carry the new guards):
+   M tests/test_futoi_1m_live.py
+   M tests/test_futoi_eod.py
+  ?? docs/research/futoi/stage1/r5b_red_first.log
+
+ulimit -v 700000, python3 -B; time as in date_ist above (outside the 08:30-15:45 IST weekday window)
+----------------------------------------------------------------------- tests/test_futoi_eod.py
+GUARD eod-parse-values         PASS all six rows' mapped fields match the hand-checked values exactly
+GUARD eod-exclusions           PASS option rows and SENSEX50/BANKEX/FOCIT are excluded from the kept symbol rows
+GUARD eod-refusals             PASS header_mismatch, trade_date_mismatch, no_rows_NIFTY, too_many_rows_NIFTY, oi_not_multiple_of_lot, bad_number all fire on exactly the input that names them
+GUARD eod-not-published        PASS 404, an HTML body, and a non-zip body are all not_published, never a refusal
+GUARD eod-today-noop           PASS --today makes zero fetch calls when already loaded; it does fetch otherwise
+GUARD eod-final-after          PASS not_published is 0 before final_after, 2 at/after it
+GUARD eod-pw-in-argv           PASS the DSN password is in the child env only, never argv
+GUARD eod-upsert-shape         PASS the upsert is ON CONFLICT (trade_date, symbol, expiry_date) DO UPDATE SET ..., never a DELETE
+EOD 2026-12-02 NIFTY ok
+EOD 2026-12-02 SENSEX ok
+EOD 2026-12-02 NIFTY not_published
+EOD 2026-12-02 SENSEX ok
+EOD 2026-12-02 NIFTY ok
+EOD 2026-12-02 SENSEX ok
+GUARD eod-ledger-lifecycle     PASS the ledger closes exactly once on every eod exit path exercised
+GUARD eod-holiday-noop         PASS a holiday is exit 0 with zero fetch calls and exactly one ledger close
+GUARD eod-explicit-casts       PASS every value in both fixtures' generated upserts, including one NULL, carries the exact cast eod_ddl names for its column
+EOD 2026-12-02 NIFTY write_failed:other:42804
+EOD 2026-12-02 SENSEX write_failed:other:42804
+GUARD eod-write-failure-handled PASS a write failure is classified (other:42804), exits 2, closes the ledger exactly once, and never raises
+EOD 2026-12-02 NIFTY not_published
+EOD 2026-12-02 SENSEX ok
+GUARD eod-ledger-partial       FAIL ledger closed as ('exit_with_reason', 'SKIPPED_NO_INPUT', 0, {'notes': 'waiting'}), want ('complete', ...) -> exit_reason SUCCESS (EOD-WRITING-RUN-AS-SKIPPED); notes='waiting' does not name NIFTY as waiting (EOD-WRITING-RUN-AS-SKIPPED); notes='waiting' does not name SENSEX as written (EOD-WRITING-RUN-AS-SKIPPED)
+EOD 2026-12-02 NIFTY not_published
+EOD 2026-12-02 SENSEX not_published
+EOD 2026-12-02 NIFTY not_published
+EOD 2026-12-02 SENSEX ok
+GUARD eod-ledger-nothing-written FAIL control: a run that DID write SENSEX also closed SKIPPED_NO_INPUT (('exit_with_reason', 'SKIPPED_NO_INPUT', 0, {'notes': 'waiting'})) -- 'nothing written' is indistinguishable from 'something written'
+EOD 2026-12-02 NIFTY not_published
+EOD 2026-12-02 SENSEX ok
+EOD 2026-12-02 NIFTY not_published
+EOD 2026-12-02 SENSEX ok
+GUARD eod-ledger-dryrun        FAIL control: the same day WITHOUT --dry-run closed as ('exit_with_reason', 'SKIPPED_NO_INPUT', 0, {'notes': 'waiting'}), want ('complete', ...) -- the dry-run assertion above is vacuous unless a real write differs
+GUARD eod-ledger-final-partial FAIL notes='' does not name SENSEX as written
+FUTOI EOD GUARDS FAIL (12/16)
+EOD_RC=1
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+[trading_calendar_gate] no Supabase creds; failing open (allow run)
+GUARD live-entry           PASS  python3 -m services.futoi.cli live distinguishes ENABLED-unset (0) from a real refusal (2)
+CHECK PASS
+GUARD live-check-dispatch  PASS  live --check never reaches run_day / dhan.call(), and dispatches to real_check_fn exactly once
+GUARD live-clock           PASS  RealClock.target_for matches all 392 compute_grid points; wait_until's delta is lag-independent
+GUARD live-dhan            PASS  the Dhan credential is re-read per call (rotated token observed), never leaks into a raised exception
+GUARD live-sink            PASS  the DSN/password never appears in argv, only in the child env; a failing send() is classified
+GUARD live-distinct-ltp    PASS  distinct_ltp issues a real count(DISTINCT ltp) query scoped to symbol/rank/today and returns psql's own answer, uncached
+GUARD live-scripmaster     PASS  ScripmasterSource.fetch returns rows from psql's own output, never the fixture
+GUARD live-rss             PASS  a cap far below any real RSS trips on the first grid point with zero Dhan calls
+GUARD live-restart-catchup PASS  a restart burst skips every stale point (M=112); a single overrun skips exactly the next point; the 20s boundary is exact
+GUARD live-startup-check   PASS  a failing startup check refuses before any Dhan call, with its reason in the heartbeat; a passing one does not block
+GUARD live-gate-env        PASS  gate_env_fn runs only for a genuine live session, refuses on a missing key, and sets os.environ before core.execution_log is imported
+GUARD live-scripmaster-failure PASS  a failed scripmaster read, or zero contracts for either symbol, refuses before any Dhan call, with the reason in the heartbeat
+GUARD live-scripmaster-expired PASS  an expired scripmaster row is excluded via plain text comparison (no ::date), giving 2/2 contracts, lots 65/65 and 20/25
+GUARD live-orphan-verdict  PASS  the orphan/exhausted path constructs and consults the real sink, never a trivial sink=None pass
+GUARD live-verdict-read    PASS  count_today/distinct_ltp retry once then raise; a mid-session read failure degrades the heartbeat without crashing; _finalize_verdict reports verdict_read_failed
+GUARD live-verdict-read-fail-keeps-day-open PASS  a verdict-read failure keeps the day open (verdict_written stays False); a later restart with healthy reads writes the verdict, with zero Dhan calls
+GUARD live-ledger-lifecycle PASS  the ledger closes exactly once on every exit path, record_write totals match real sends, no error text leaks, and a raising ledger never changes the exit code
+GUARD live-no-secrets      PASS  no string constant (nor a two-constant quoted-key/quoted-value pair) in live.py embeds a token/password/access-token VALUE (both regexes proven non-vacuous)
+GUARD live-dsn-decode      PASS  _parse_dsn URL-decodes both the user and password components
+GUARD live-connect-skip    PASS  connect is skip-tier (one blip costs nothing, 3 consecutive latch+stop); 42501 still latches on the first
+GUARD live-verdict-in-heartbeat PASS  _finalize_verdict writes the heartbeat with state 'verdict', the clause reason (or 'pass'), and the exit code
+GUARD live-refusal-ledger  PASS  scripmaster_read_failed and no_contracts_<SYM> each close exactly one ledger row (DEPENDENCY_MISSING, 2, reason)
+GUARD live-heartbeat-rss   PASS  every heartbeat write carries a positive peak_rss_kb
+GUARD live-grid-schedule   PASS  392-point union grid to 15:45+15:55; expiry-day schedule 377/392-correct; old counters files verdict unchanged; n_sched persisted once across a restart; G_GRID_POINTS and hex width are both source-derived, never literal
+GUARD verdict-hb-expected  FAIL  verdict heartbeat rows_expected_so_far=None, want 1568 == rows_expected_final(counters) (VERDICT-HB-EXPECTED-NONE); verdict heartbeat rows_expected_so_far=None != rows_written=1568 on a clean day (VERDICT-HB-EXPECTED-NONE)
+FUTOI LIVE GUARDS FAIL (24/25)
+LIVE_RC=1

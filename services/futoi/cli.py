@@ -148,7 +148,13 @@ def _close_eod_ledger(ledger, rc, results):
     reaches on its way out -- mirrors runner._close_ledger: a ledger failure here must never
     change the exit code the caller already decided on. `results` is the per-symbol dict
     run_date/run_today returns, or None for run_today's already-loaded short-circuit and for
-    --check (which never constructs a ledger at all, same as live --check)."""
+    --check (which never constructs a ledger at all, same as live --check).
+
+    R5-B: "written" means the rows of that symbol actually reached the table in THIS run -- status
+    "ok" AND write_rc "sent". A dry run's "skipped" is deliberately NOT a write. A run that wrote
+    one exchange while the other's file is merely not published yet is therefore SUCCESS (partial),
+    not SKIPPED_NO_INPUT, which asserts the run did nothing; rc is unchanged on every path, and the
+    final-after escalation stays DEPENDENCY_MISSING whatever was written."""
     if ledger is None:
         return
     try:
@@ -160,10 +166,20 @@ def _close_eod_ledger(ledger, rc, results):
         if refused:
             ledger.exit_with_reason("DATA_ERROR", exit_code=rc, error_message=",".join(refused))
         elif any(r.get("status") == "not_published" for r in results.values()):
+            written = [sym for sym, _ex in eod_mod.SYMBOL_EXCHANGES
+                       if (results.get(sym) or {}).get("status") == "ok"
+                       and (results.get(sym) or {}).get("write_rc") == "sent"]
+            waiting = [sym for sym, _ex in eod_mod.SYMBOL_EXCHANGES
+                       if (results.get(sym) or {}).get("status") == "not_published"]
+            wrote_note = ("wrote %s" % ", ".join(written)) if written else None
             if rc == 0:
-                ledger.exit_with_reason("SKIPPED_NO_INPUT", exit_code=0, notes="waiting")
+                if written:
+                    ledger.complete(notes="partial: %s waiting; %s" % (", ".join(waiting), wrote_note))
+                else:
+                    ledger.exit_with_reason("SKIPPED_NO_INPUT", exit_code=0, notes="waiting")
             else:
-                ledger.exit_with_reason("DEPENDENCY_MISSING", exit_code=rc, error_message="not_published")
+                ledger.exit_with_reason("DEPENDENCY_MISSING", exit_code=rc,
+                                         error_message="not_published", notes=wrote_note)
         else:
             ledger.complete()
     except Exception:  # noqa: BLE001 -- the ledger must never change what already happened

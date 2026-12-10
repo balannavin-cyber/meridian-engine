@@ -96,6 +96,13 @@ GUARD_MODULE = {
     "eod-pw-in-argv": "tests.test_futoi_eod", "eod-upsert-shape": "tests.test_futoi_eod",
     "eod-ledger-lifecycle": "tests.test_futoi_eod", "eod-holiday-noop": "tests.test_futoi_eod",
     "eod-explicit-casts": "tests.test_futoi_eod", "eod-write-failure-handled": "tests.test_futoi_eod",
+    # R5-B: the eod ledger label (cli.py) and the verdict heartbeat's own expected figure (runner.py).
+    # eod-ledger-nothing-written is deliberately absent: it asserts behaviour this round does NOT
+    # change, so no mutant names it; its discrimination control is what makes it a check, and the
+    # mutants for the other three are what prove the label can read differently at all.
+    "eod-ledger-partial": "tests.test_futoi_eod", "eod-ledger-dryrun": "tests.test_futoi_eod",
+    "eod-ledger-final-partial": "tests.test_futoi_eod",
+    "verdict-hb-expected": "tests.test_futoi_1m_live",
 }
 
 # guards needing a monkeypatched module global beyond the always-on FUTOI_PKG_DIR redirect, because
@@ -1090,7 +1097,7 @@ MUTANTS = [
     ("VERDICT-NOT-IN-HEARTBEAT", "live-verdict-in-heartbeat", RUNNER,
      '    _write_heartbeat(day_dir, counters.get("day", ""), "verdict", None, contracts_resolved, 0, 0,\n'
      '                      reason=(reason if reason is not None else "pass"), rows_written=rows_written,\n'
-     '                      exit_code=code)\n',
+     '                      exit_code=code, rows_expected_so_far=rows_expected_final(counters))\n',
      '    pass\n'),
     ("REFUSAL-NO-LEDGER", "live-refusal-ledger", RUNNER,
      '        _close_ledger(ledger_factory(expected_writes=None), "DEPENDENCY_MISSING", 2,\n'
@@ -1106,6 +1113,36 @@ MUTANTS = [
     ("LOCK-STOPS", "futoi-errors-db", DBWRITE,
      'SKIP_TIER = {"57014": "statement_timeout", "55P03": "lock", "40P01": "lock"}\n',
      'SKIP_TIER = {"57014": "statement_timeout"}\n'),
+
+    # ---------------------------------------------------------------------------- R5-B item 1 (eod ledger label, cli.py), 3
+    ("EOD-WRITING-RUN-AS-SKIPPED", "eod-ledger-partial", CLI,
+     '            if rc == 0:\n'
+     '                if written:\n'
+     '                    ledger.complete(notes="partial: %s waiting; %s" % (", ".join(waiting), wrote_note))\n'
+     '                else:\n'
+     '                    ledger.exit_with_reason("SKIPPED_NO_INPUT", exit_code=0, notes="waiting")\n',
+     '            if rc == 0:\n'
+     '                ledger.exit_with_reason("SKIPPED_NO_INPUT", exit_code=0, notes="waiting")\n'),
+    ("EOD-DRYRUN-COUNTS-AS-WRITE", "eod-ledger-dryrun", CLI,
+     '            written = [sym for sym, _ex in eod_mod.SYMBOL_EXCHANGES\n'
+     '                       if (results.get(sym) or {}).get("status") == "ok"\n'
+     '                       and (results.get(sym) or {}).get("write_rc") == "sent"]\n',
+     '            written = [sym for sym, _ex in eod_mod.SYMBOL_EXCHANGES\n'
+     '                       if (results.get(sym) or {}).get("status") == "ok"]\n'),
+    ("EOD-FINAL-PARTIAL-AS-SUCCESS", "eod-ledger-final-partial", CLI,
+     '            else:\n'
+     '                ledger.exit_with_reason("DEPENDENCY_MISSING", exit_code=rc,\n'
+     '                                         error_message="not_published", notes=wrote_note)\n',
+     '            elif written:\n'
+     '                ledger.complete(notes=wrote_note)\n'
+     '            else:\n'
+     '                ledger.exit_with_reason("DEPENDENCY_MISSING", exit_code=rc,\n'
+     '                                         error_message="not_published", notes=wrote_note)\n'),
+
+    # ---------------------------------------------------------------------------- R5-B item 8 (verdict heartbeat, runner.py), 1
+    ("VERDICT-HB-EXPECTED-NONE", "verdict-hb-expected", RUNNER,
+     '                      exit_code=code, rows_expected_so_far=rows_expected_final(counters))\n',
+     '                      exit_code=code)\n'),
 ]
 
 # Isolation-proof sentinel (not counted in MUTANTS): a deliberate syntax error in the copy, run

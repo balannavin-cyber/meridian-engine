@@ -108,8 +108,11 @@ def cells(srv, drop) -> dict:
     g2 = scenario(srv, now=(2026, 12, 10, 10, 0),
                   query={"status": ["success"], "request_token": [REQ], "confirm": ["1"]})
     g3 = scenario(srv, now=(2026, 12, 12, 10, 0), trading=False)
+    g4 = scenario(srv, now=(2026, 12, 10, 15, 50))     # the recorder's last minutes (it runs to 15:55)
+    g5 = scenario(srv, now=(2026, 12, 10, 16, 0))      # after the guard: no confirm page
     c["C7"] = (g1["kite"].calls == [] and g1["r"].confirm_url and "confirm=1" in g1["r"].confirm_url
-               and g2["r"].code == 200 and g3["r"].code == 200)
+               and g2["r"].code == 200 and g3["r"].code == 200
+               and g4["kite"].calls == [] and bool(g4["r"].confirm_url) and g5["r"].code == 200)
     leak = False
     for sc in (s, scenario(srv, drop_ok=False), scenario(srv, "profile_error")):
         blob = sc["log"] + sc["page"] + "".join(t for _, t in sc["tg"])
@@ -148,6 +151,8 @@ SRV_MUTANTS = {
     "M2 no user check": (("    if user != want:", "    if False:"), ["C4"]),
     "M3 no email check": (("if not allowed or (email or \"\").strip().lower() != allowed:", "if False:"), ["C5"]),
     "M4 no market-hours guard": (("            and q.get(\"confirm\") != \"1\"):", "            and False):"), ["C7"]),
+    "M8 guard ends 15:45 (recorder still running)": (("GUARD_FROM, GUARD_TO = time(8, 45), time(16, 0)",
+                                                      "GUARD_FROM, GUARD_TO = time(8, 45), time(15, 45)"), ["C7"]),
     "M5 token in the log": (("    log(\"write_env\", True, f\"lines={hits}\")",
                              "    log(\"write_env\", True, f\"lines={hits} t={token}\")"), ["C8"]),
     "M6 failed drop shown green": (("    green = drop_ok", "    green = True"), ["C9"]),

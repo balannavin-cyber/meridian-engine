@@ -15,7 +15,7 @@ step 4:
      folder, mode 600, fsync, rename; every other line byte-identical) and stamps runtime/kite_minted_at;
   5. sends the `kite` drop to the retail box (kite_drop.py);
   6. sends one Telegram line; 7. returns a page with a tick or a cross per step. The page never shows the token.
-Guard (D1): on a trading day 08:45-15:45 IST a login first gets a confirm page (a new login ends the recorder's and
+Guard (D1): on a trading day 08:45-16:00 IST a login first gets a confirm page (a new login ends the recorder's and
 the feed's session). status=test returns the test page and touches nothing.
 No token or secret is ever logged, printed, shown or sent to Telegram. The request_token (single use, useless
 without the API secret) appears only in the confirm link of the market-hours page, which must carry it back.
@@ -45,7 +45,8 @@ BIND = ("127.0.0.1", 8765)
 REQ_TOKEN_RE = re.compile(r"^[A-Za-z0-9]{8,64}$")
 ACCESS_TOKEN_RE = re.compile(r"^[A-Za-z0-9]{32}$")
 TOKEN_KEYS = ("ZERODHA_ACCESS_TOKEN", "KITE_ACCESS_TOKEN")
-GUARD_FROM, GUARD_TO = time(8, 45), time(15, 45)
+# The tape recorder runs to 15:55 IST from its 15:45 build (OFL plan, 10 Dec); 16:00 leaves a margin past its stop.
+GUARD_FROM, GUARD_TO = time(8, 45), time(16, 0)
 
 
 def log(step: str, ok: bool, reason: str = "") -> None:

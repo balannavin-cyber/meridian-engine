@@ -49,6 +49,10 @@ TAPE_UNIT, TAPE_TIMER, TAPE_USER = "tape-live.service", "tape-live.timer", "tape
 HEARTBEAT_MAX_AGE_S = 360             # OFL rule 6
 OK_EXITS = {"SUCCESS"}
 CLOSED_EXITS = {"HOLIDAY_GATE", "OFF_HOURS"}
+# Expected at the first cycle and never an alert: the basis job has no futures rows before the futures capture
+# starts at 09:30 IST and records SKIPPED_NO_INPUT with exit code 0 (ruling S92-SKIP-EXIT0, 2026-10-08).
+# Exact pairs only: the same reason from any other job is still reported.
+EXPECTED_FIRST_CYCLE = {("compute_basis_context_local.py", "SKIPPED_NO_INPUT")}
 
 
 # ---------------------------------------------------------------------------------------------- small helpers
@@ -234,7 +238,7 @@ def check_first_cycle(rows: list[dict], now: datetime) -> list[str]:
     bad = []
     for r in rows:
         ex = r.get("exit_reason")
-        if ex in OK_EXITS or ex in CLOSED_EXITS:
+        if ex in OK_EXITS or ex in CLOSED_EXITS or (r.get("script_name"), ex) in EXPECTED_FIRST_CYCLE:
             continue
         who = f"{r.get('script_name')}{'/' + r['symbol'] if r.get('symbol') else ''}"
         bad.append(f"first cycle: {who} {'still RUNNING' if ex == 'RUNNING' else ex}")

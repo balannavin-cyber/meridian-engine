@@ -122,6 +122,13 @@ def cells(m) -> dict[str, bool]:
                               {"script_name": "vol", "exit_reason": "RUNNING"}], at(9, 25))
     c["F2"] = len(f2) == 2 and "RUNNING" in f2[1]
     c["F3"] = bool(m.check_first_cycle([], at(9, 25)))
+    # S110 fix: the basis job's pre-09:30 skip is expected; the same reason from another job is not
+    c["F4"] = m.check_first_cycle([{"script_name": "compute_basis_context_local.py",
+                                    "exit_reason": "SKIPPED_NO_INPUT"}], at(9, 25)) == []
+    f5 = m.check_first_cycle([{"script_name": "compute_volatility_metrics_local.py", "symbol": "NIFTY",
+                               "exit_reason": "SKIPPED_NO_INPUT"},
+                              {"script_name": "compute_basis_context_local.py", "exit_reason": "DATA_ERROR"}], at(9, 25))
+    c["F5"] = len(f5) == 2
     # silence: at 08:52 with kite_remind and dhan stamped but nothing else due, a PASS sends nothing;
     # remove the dhan stamp and the PASS must alert that dhan did not run
     full = {"kite_remind": {"status": "PASS"}, "dhan": {"status": "PASS"}}
@@ -148,6 +155,9 @@ MUTANTS = {
     "M4 silence ignored": (('if due and read(now.date(), other) is None:', 'if False:'), ["S1"]),
     "M5 Telegram failure swallowed": (('        return 3\n    return 1 if reasons else 0',
                                        '        return 0\n    return 1 if reasons else 0'), ["S4"]),
+    "M7 any skip counts as clean": (('or (r.get("script_name"), ex) in EXPECTED_FIRST_CYCLE:',
+                                     'or ex == "SKIPPED_NO_INPUT":'), ["F5"]),
+    "M8 basis skip alerts again": (('or (r.get("script_name"), ex) in EXPECTED_FIRST_CYCLE:', ':'), ["F4"]),
     "M6 heartbeat age unchecked": (('(now - upd).total_seconds() > HEARTBEAT_MAX_AGE_S', 'False'), ["T8"]),
 }
 

@@ -437,6 +437,9 @@ def g_eod_upsert_shape():
 # ------------------------------------------------------------------------------------------- (9) ledger closes exactly once
 
 class _FakeLedger:
+    """Every close records its kwargs as the LAST tuple element, on both paths, so a guard can read
+    `close[-1].get("notes")` without first knowing which path was taken."""
+
     def __init__(self):
         self.closes = []
 
@@ -444,7 +447,7 @@ class _FakeLedger:
         pass
 
     def complete(self, *a, **kw):
-        self.closes.append(("complete",))
+        self.closes.append(("complete", kw))
         return 0
 
     def exit_with_reason(self, reason, exit_code=0, **kw):
@@ -662,6 +665,188 @@ def g_eod_write_failure_handled():
     return True, "a write failure is classified (other:42804), exits 2, closes the ledger exactly once, and never raises"
 
 
+# ------------------------------------------------------------------------------------------- (13-15) ledger label on a partial run (R5-B)
+
+def _ok_run_psql(argv, child_env, script_text, timeout=60):
+    """A psql that succeeds and does nothing. No network, no database, no credential file -- the
+    same seam g_eod_pw_in_argv already patches, with rc 0 instead of rc 3."""
+    return _FakeProc(0, b"", b"")
+
+
+def _notpub_nse_ok_bse():
+    """NSE/NIFTY 404 -> not_published; BSE/SENSEX a valid bhavcopy -> ok."""
+    return _make_fetch_fn(nse_result=(404, b""),
+                          bse_result=(200, _csv_text(_sensex_rows()).encode("utf-8")))
+
+
+def _run_date_dispatch(ledger, fetch_fn, extra_argv=(), run_psql=_ok_run_psql):
+    """One `eod --date` dispatch against the injected fetch_fn, with live._run_psql replaced. An
+    --out is ALWAYS passed: a successful BSE fetch persists its bytes, and out_root=None would
+    write them under eod.DEFAULT_OUT_ROOT, outside the temp directory."""
+    from services.futoi import live as live_mod
+    with tmp_out_dir() as out:
+        args = cli._parse_args(["eod", "--date", DATE_ISO, "--out", out] + list(extra_argv))
+        with patched_attr(live_mod, "_run_psql", run_psql):
+            return cli.eod_dispatch(args, {}, fetch_fn=fetch_fn, dsn="postgresql://u:p@h/db",
+                                     ledger_factory=lambda **kw: ledger)
+
+
+def _one_close(label, ledger, bad):
+    if len(ledger.closes) != 1:
+        bad.append("%s: ledger closed %d time(s), want exactly 1 (%r)"
+                   % (label, len(ledger.closes), ledger.closes))
+        return None
+    return ledger.closes[0]
+
+
+def _notes_of(close):
+    return (close[-1] or {}).get("notes") or ""
+
+
+def g_eod_ledger_partial():
+    """R5-B item 1 case (a): a run in which ONE exchange's rows were actually written and the other
+    is merely not published yet closes the ledger SUCCESS (`complete`) with notes naming both
+    sides -- NOT SKIPPED_NO_INPUT, which asserts the run did nothing. rc stays 0 (NIFTY is waiting;
+    nothing needs a human) and the ledger still closes exactly once.
+    Mutant EOD-WRITING-RUN-AS-SKIPPED: case (a) reverted to the SKIPPED_NO_INPUT close."""
+    bad = []
+    ledger = _FakeLedger()
+    rc = _run_date_dispatch(ledger, _notpub_nse_ok_bse())
+
+    if rc != 0:
+        bad.append("rc=%r, want 0 (a not-yet-published NIFTY before any final-after is 'waiting')" % rc)
+    close = _one_close("partial", ledger, bad)
+    if close is not None:
+        if close[0] != "complete":
+            bad.append("ledger closed as %r, want ('complete', ...) -> exit_reason SUCCESS "
+                       "(EOD-WRITING-RUN-AS-SKIPPED)" % (close,))
+        notes = _notes_of(close)
+        if "NIFTY" not in notes or "waiting" not in notes:
+            bad.append("notes=%r does not name NIFTY as waiting (EOD-WRITING-RUN-AS-SKIPPED)" % notes)
+        if "SENSEX" not in notes or "wrote" not in notes:
+            bad.append("notes=%r does not name SENSEX as written (EOD-WRITING-RUN-AS-SKIPPED)" % notes)
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, ("a run that wrote SENSEX while NIFTY is unpublished closes SUCCESS once, with "
+                  "notes naming NIFTY waiting and SENSEX written, rc 0")
+
+
+def g_eod_ledger_nothing_written():
+    """R5-B item 1 case (b), UNCHANGED behaviour: when NOTHING was written, a not_published day is
+    still SKIPPED_NO_INPUT with notes "waiting". Paired with its own discrimination control -- the
+    identical dispatch in which one exchange WAS written must NOT close SKIPPED_NO_INPUT, otherwise
+    this guard would read the same verdict for a run that did nothing and a run that wrote half the
+    day, and so could not fail for the reason it names (rule 0)."""
+    bad = []
+    ledger = _FakeLedger()
+    rc = _run_date_dispatch(ledger, _make_fetch_fn(nse_result=(404, b""), bse_result=(404, b"")))
+
+    if rc != 0:
+        bad.append("both not_published, before final-after: rc=%r, want 0" % rc)
+    close = _one_close("nothing-written", ledger, bad)
+    if close is not None:
+        if close[0] != "exit_with_reason" or close[1] != "SKIPPED_NO_INPUT" or close[2] != 0:
+            bad.append("ledger closed as %r, want ('exit_with_reason', 'SKIPPED_NO_INPUT', 0, ...)"
+                       % (close,))
+        elif _notes_of(close) != "waiting":
+            bad.append("notes=%r, want 'waiting'" % _notes_of(close))
+
+    # control: one exchange written -> NOT SKIPPED_NO_INPUT. Without this, "nothing written reads
+    # SKIPPED_NO_INPUT" is satisfied by an implementation that reads SKIPPED_NO_INPUT always.
+    ledger_ctl = _FakeLedger()
+    _run_date_dispatch(ledger_ctl, _notpub_nse_ok_bse())
+    close_ctl = _one_close("nothing-written control", ledger_ctl, bad)
+    if close_ctl is not None and close_ctl[0] == "exit_with_reason" and close_ctl[1] == "SKIPPED_NO_INPUT":
+        bad.append("control: a run that DID write SENSEX also closed SKIPPED_NO_INPUT (%r) -- "
+                   "'nothing written' is indistinguishable from 'something written'" % (close_ctl,))
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, ("nothing written + not_published is SKIPPED_NO_INPUT 'waiting'; the same day with "
+                  "one exchange written is not")
+
+
+def g_eod_ledger_dryrun():
+    """R5-B item 1: a DRY RUN is not a write. --dry-run leaves write_rc "skipped", so a day with one
+    ok-but-skipped exchange and one not_published exchange is still SKIPPED_NO_INPUT. Paired with
+    its own control -- the identical dispatch WITHOUT --dry-run must close SUCCESS, otherwise this
+    guard cannot tell "skipped does not count" from "nothing ever counts".
+    Mutant EOD-DRYRUN-COUNTS-AS-WRITE: `written` stops requiring write_rc == "sent"."""
+    bad = []
+    ledger = _FakeLedger()
+    rc = _run_date_dispatch(ledger, _notpub_nse_ok_bse(), extra_argv=["--dry-run"])
+
+    if rc != 0:
+        bad.append("--dry-run with one not_published exchange: rc=%r, want 0" % rc)
+    close = _one_close("dry-run", ledger, bad)
+    if close is not None:
+        if close[0] != "exit_with_reason" or close[1] != "SKIPPED_NO_INPUT" or close[2] != 0:
+            bad.append("--dry-run closed the ledger as %r, want ('exit_with_reason', "
+                       "'SKIPPED_NO_INPUT', 0, ...) -- a dry run is not a write "
+                       "(EOD-DRYRUN-COUNTS-AS-WRITE)" % (close,))
+        elif _notes_of(close) != "waiting":
+            bad.append("--dry-run notes=%r, want 'waiting' (EOD-DRYRUN-COUNTS-AS-WRITE)" % _notes_of(close))
+
+    # control: the SAME day WITHOUT --dry-run does send, and closes SUCCESS.
+    ledger_ctl = _FakeLedger()
+    _run_date_dispatch(ledger_ctl, _notpub_nse_ok_bse())
+    close_ctl = _one_close("dry-run control", ledger_ctl, bad)
+    if close_ctl is not None and close_ctl[0] != "complete":
+        bad.append("control: the same day WITHOUT --dry-run closed as %r, want ('complete', ...) -- "
+                   "the dry-run assertion above is vacuous unless a real write differs" % (close_ctl,))
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, "--dry-run's skipped write is not counted as a write; the same day without it is"
+
+
+def g_eod_ledger_final_partial():
+    """R5-B item 1 case (c): at/after --final-after, a still-unpublished exchange is
+    DEPENDENCY_MISSING with exit_code 2 and error_message "not_published" (unchanged) -- but when
+    the OTHER exchange was written in this same run, the close now also carries notes naming it.
+    Mutant EOD-FINAL-PARTIAL-AS-SUCCESS: the final-after branch closes SUCCESS when anything was
+    written, hiding a file that never showed up."""
+    bad = []
+    from services.futoi import live as live_mod
+
+    def not_loaded(dsn, date_iso, base_env=None):
+        return {"NIFTY": None, "SENSEX": None}
+
+    ledger = _FakeLedger()
+    import core.trading_calendar_gate as _gate_mod
+    with tmp_out_dir() as out:
+        with patched_attr(_gate_mod, "assert_trading_day_or_exit", lambda log=None: None), \
+             patched_attr(live_mod, "_run_psql", _ok_run_psql):
+            rc = cli.eod_dispatch(
+                cli._parse_args(["eod", "--today", "--final-after", "20:00", "--out", out]), {},
+                fetch_fn=_notpub_nse_ok_bse(), dsn="postgresql://u:p@h/db",
+                ledger_factory=lambda **kw: ledger, gate_env_fn=lambda: {"ok": True},
+                today_iso_fn=lambda: DATE_ISO, now_hhmm_fn=lambda: "20:05",
+                read_loaded_shas_fn=not_loaded)
+
+    if rc != 2:
+        bad.append("NIFTY still unpublished at 20:05 with --final-after 20:00: rc=%r, want 2 "
+                   "(EOD-FINAL-PARTIAL-AS-SUCCESS)" % rc)
+    close = _one_close("final-partial", ledger, bad)
+    if close is not None:
+        if close[0] != "exit_with_reason" or close[1] != "DEPENDENCY_MISSING" or close[2] != 2:
+            bad.append("ledger closed as %r, want ('exit_with_reason', 'DEPENDENCY_MISSING', 2, ...) "
+                       "(EOD-FINAL-PARTIAL-AS-SUCCESS)" % (close,))
+        else:
+            kw = close[-1] or {}
+            if (kw.get("error_message") or "") != "not_published":
+                bad.append("error_message=%r, want 'not_published'" % kw.get("error_message"))
+            notes = kw.get("notes") or ""
+            if "SENSEX" not in notes or "wrote" not in notes:
+                bad.append("notes=%r does not name SENSEX as written" % notes)
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, ("a final-after partial is DEPENDENCY_MISSING/2/not_published, with notes naming "
+                  "SENSEX as written")
+
+
 # ------------------------------------------------------------------------------------------- main
 
 GUARDS = [
@@ -677,6 +862,10 @@ GUARDS = [
     ("eod-holiday-noop", g_eod_holiday_noop),
     ("eod-explicit-casts", g_eod_explicit_casts),
     ("eod-write-failure-handled", g_eod_write_failure_handled),
+    ("eod-ledger-partial", g_eod_ledger_partial),
+    ("eod-ledger-nothing-written", g_eod_ledger_nothing_written),
+    ("eod-ledger-dryrun", g_eod_ledger_dryrun),
+    ("eod-ledger-final-partial", g_eod_ledger_final_partial),
 ]
 
 

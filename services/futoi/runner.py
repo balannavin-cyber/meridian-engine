@@ -759,9 +759,13 @@ def _finalize_verdict(out, day_dir, counters_path, counters, contracts_resolved,
     # = the failing clause name or "pass", plus the exit code) -- the previous revision only wrote
     # a heartbeat on the exception path above, so a day's FINAL disposition was never recorded
     # anywhere a later reader (an operator, a monitor) could see without re-deriving it.
+    # R5-B item 8: this one heartbeat passed rows_expected_so_far=None, so the day's FINAL record
+    # carried rows_written with nothing to read it against -- the cycling heartbeat (persist()) has
+    # carried the partial figure since G2f item 5. The verdict's own denominator is the FINAL one,
+    # rows_expected_final(counters), i.e. exactly what compute_verdict's clause 1 compared against.
     _write_heartbeat(day_dir, counters.get("day", ""), "verdict", None, contracts_resolved, 0, 0,
                       reason=(reason if reason is not None else "pass"), rows_written=rows_written,
-                      exit_code=code)
+                      exit_code=code, rows_expected_so_far=rows_expected_final(counters))
     if passed:
         _close_ledger(ledger, "SUCCESS", 0)
     else:

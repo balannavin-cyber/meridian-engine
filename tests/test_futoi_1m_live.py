@@ -1582,6 +1582,61 @@ def g_live_grid_schedule():
                   "G_GRID_POINTS and hex width are both source-derived, never literal")
 
 
+# ------------------------------------------------------------------------------------------- verdict-hb-expected
+
+def g_verdict_hb_expected():
+    """verdict-hb-expected (R5-B item 8): the FINAL "verdict" heartbeat carries
+    rows_expected_so_far -- the same rows_expected_final(counters) the verdict was computed
+    against -- instead of the None every other field's writer never passes. The expected figure is
+    STATED here before it is measured (rule 0): the fixture scripmaster resolves 4 contracts, none
+    of them expiring on 2026-11-29, over a 392-point grid, so rows_expected_final is 4 x 392 =
+    1568; on a clean day with no sink _finalize_verdict's rows_written is that same number, so the
+    heartbeat's two row figures must agree. Mutant VERDICT-HB-EXPECTED-NONE: the argument dropped
+    again, so the field reads None while every other verdict field is correct."""
+    from services.futoi import runner
+
+    bad = []
+    want = 4 * 392  # stated belief: 4 resolved contracts x 392 grid points, none expiring that day
+    day_iso = "2026-11-29"
+    with tmp_out_dir() as out:
+        day_dir = os.path.join(out, day_iso)
+        os.makedirs(day_dir, exist_ok=True)
+        width = runner._hex_width(runner.G_GRID_POINTS)
+        full_attempted = "%0*x" % (width, (1 << runner.G_GRID_POINTS) - 1)
+        _write_text(os.path.join(day_dir, "counters.json"), json.dumps(
+            {"day": day_iso, "G": runner.G_GRID_POINTS, "C": 4, "verdict_written": False,
+             "instances": [{"instance_id": str(uuid.uuid4()), "attempted": full_attempted,
+                             "no_response": "%0*x" % (width, 0), "b": 0, "l": 0}]}))
+        # Every grid point is already attempted, so this is the orphan/exhausted path: no Dhan call
+        # (_CountingDhan raises if one is made), no sink (db_write defaults to False), straight to
+        # _finalize_verdict.
+        rc = runner.run_day(day_iso, dhan=_CountingDhan(), out=out, clock="sim")
+        counters_after = _runner_read_json(os.path.join(day_dir, "counters.json")) or {}
+        hb = _runner_read_json(os.path.join(day_dir, "heartbeat.json")) or {}
+
+    if rc != 0:
+        bad.append("test setup error: the clean-day orphan verdict returned rc=%r, want 0" % rc)
+    if hb.get("state") != "verdict" or hb.get("reason") != "pass":
+        bad.append("test setup error: heartbeat state=%r reason=%r, want 'verdict'/'pass'"
+                   % (hb.get("state"), hb.get("reason")))
+    expected = runner.rows_expected_final(counters_after)
+    if expected != want:
+        bad.append("test setup error: rows_expected_final(counters)=%r, want the stated %d "
+                   "(4 contracts x 392 grid points)" % (expected, want))
+    got = hb.get("rows_expected_so_far")
+    if got != expected:
+        bad.append("verdict heartbeat rows_expected_so_far=%r, want %r == rows_expected_final("
+                   "counters) (VERDICT-HB-EXPECTED-NONE)" % (got, expected))
+    if got != hb.get("rows_written"):
+        bad.append("verdict heartbeat rows_expected_so_far=%r != rows_written=%r on a clean day "
+                   "(VERDICT-HB-EXPECTED-NONE)" % (got, hb.get("rows_written")))
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, ("the verdict heartbeat carries rows_expected_so_far == rows_expected_final("
+                  "counters) == rows_written == %d" % want)
+
+
 # ------------------------------------------------------------------------------------------- main
 
 GUARDS = [
@@ -1609,6 +1664,7 @@ GUARDS = [
     ("live-refusal-ledger", g_live_refusal_ledger),
     ("live-heartbeat-rss", g_live_heartbeat_rss),
     ("live-grid-schedule", g_live_grid_schedule),
+    ("verdict-hb-expected", g_verdict_hb_expected),
 ]
 
 

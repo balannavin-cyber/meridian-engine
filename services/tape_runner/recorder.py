@@ -62,9 +62,11 @@ class Recorder:
         self.start_ns = clock.now_ns()
         self.day = clk.ist_date(self.start_ns)
         self.win = session.window(self.day, log=self.log)      # today's timeline (special_sessions.json overrides)
-        self.log("SESSION kind=%s label=%s open=%s close=%s start=%s closed_check=%s stop=%s" % (
+        self.log("SESSION kind=%s label=%s open=%s close=%s start=%s closed_check=%s stop=%s expiring_end=%s" % (
             "special" if self.win["special"] else "regular", self.win["label"], self.win["session_start"],
-            self.win["session_end"], self.win["start"], self.win["closed_check"], self.win["stop"]))
+            self.win["session_end"], self.win["start"], self.win["closed_check"], self.win["stop"],
+            self.win["expiring_end"]))
+        self._tok_end = {}               # token -> its end (epoch ns) under the expiry rule, set at resolve
         self._open_ns = clk.ist_ns(self.day, self.win["session_start"])
         self._close_ns = clk.ist_ns(self.day, self.win["session_end"])
         self.last_frame_ns = None        # any websocket frame, tick packet or 1-byte heartbeat (silence watchdog)
@@ -242,6 +244,8 @@ class Recorder:
                     self._heartbeat(now)
                     return config.EXIT_FAIL
                 self.next_resolve_ns = now + config.RESOLVE_RETRY_S * clk.NS
+            if self.universe is not None:
+                self._set_ends()           # never raises: a fault there falls back to session_end (EXPECTED_END_FAIL)
         if self.universe is not None and self.ticker is None:
             self._start_ticker(now)
         if self._token_probe_due(now):
@@ -274,6 +278,49 @@ class Recorder:
         if not self.threaded:
             self.uploader.process_once(now)
         return None
+
+    def _set_ends(self):
+        """Per-token and per-symbol expected ends from the resolved universe (session.instrument_end: the expiry rule
+        lives there, not here). Logged once per resolve; handed to the day stats for gaps and minutes.
+        Never raises: a fault anywhere here logs EXPECTED_END_FAIL <type> and falls back EXPLICITLY to every instrument
+        and every symbol ending at win["session_end"], with expected_end_by_role = {} so the daily report shows the
+        fallback. Recording and the watchdog are unaffected (the watchdog never reads these ends)."""
+        try:
+            core = self.win["expiring_end"]
+            tok_end, rows = {}, []
+            for sym, su in self.universe.symbols.items():
+                opt_exp = next((i.expiry for i in su.options.values()), None)   # resolve keeps ONE option expiry per symbol
+                by_role = {"IDX": session.instrument_end("IDX", None, self.day, self.win),
+                           "FUT": session.instrument_end("FUT", su.future.expiry, self.day, self.win),
+                           "OPT": session.instrument_end("OPT", opt_exp, self.day, self.win) if su.options else None}
+                n_ext = 0
+                for inst in [su.index, su.future] + list(su.options.values()):
+                    e = by_role[inst.role]
+                    tok_end[inst.token] = clk.ist_ns(self.day, e)
+                    n_ext += e > core
+                rows.append((sym, by_role, session.symbol_end(by_role.values()), n_ext))
+        except Exception as exc:  # noqa: BLE001 -- a fault in the expiry rule must never stop recording
+            self.log("EXPECTED_END_FAIL %s (fallback: every instrument and symbol ends at %s)"
+                     % (type(exc).__name__, self.win["session_end"]))
+            self._tok_end = {}
+            try:
+                end = self.win["session_end"]
+                end_ns = clk.ist_ns(self.day, end)
+                for sym, su in self.universe.symbols.items():
+                    insts = [su.index, su.future] + list(su.options.values())
+                    for inst in insts:
+                        self._tok_end[inst.token] = end_ns
+                    self.stats.set_ends(sym, {}, end, len(insts))
+            except Exception as exc2:  # noqa: BLE001 -- the fallback ends as a logged no-op, never a raise
+                self._tok_end = {}
+                self.log("EXPECTED_END_FALLBACK_FAIL %s (ends left unset: the stats default every instrument and "
+                         "symbol to %s)" % (type(exc2).__name__, self.win["session_end"]))
+            return
+        self._tok_end = tok_end
+        for sym, by_role, sym_end, n_ext in rows:
+            self.stats.set_ends(sym, by_role, sym_end, n_ext)
+            self.log("EXPECTED_END sym=%s idx=%s fut=%s opt=%s symbol=%s"
+                     % (sym, by_role["IDX"], by_role["FUT"], by_role["OPT"], sym_end))
 
     def _start_ticker(self, now):
         self.disconnected_since = now
@@ -649,7 +696,7 @@ class Recorder:
         self.writer.write(sym, rec, now)
         ets = rec.get("exchange_timestamp")
         self.stats.on_packet(sym, role, inst.token in self.band.get(sym, ()), now, skew_seconds(rec),
-                             ets[:10] if isinstance(ets, str) else None)
+                             ets[:10] if isinstance(ets, str) else None, self._tok_end.get(inst.token))
         if role == "IDX":
             if isinstance(pkt.get("last_price"), (int, float)):
                 self.last_idx_price[sym] = pkt["last_price"]
@@ -802,6 +849,7 @@ class Recorder:
         syms = {}
         for s in self.symbols:
             ln = st.last_ns[s]
+            live, expected = st.minutes(s)
             syms[s] = {
                 "packets": st.packets[s],
                 "packets_per_minute": st.ppm[s],
@@ -813,13 +861,17 @@ class Recorder:
                 "subscribed_count": st.subscribed_count[s],
                 "last_packet_ist": clk.ist_iso(ln) if ln else None,
                 "clock_skew": st.skew_summary(s),
+                "expected_end": st.expected_end[s], "expected_end_by_role": st.expected_end_by_role[s],
+                "ext_live_tokens": st.ext_live_tokens[s], "after_end_packets": st.after_end_packets[s],
+                "minutes_expected": expected, "minutes_live": live,
             }
         return jsonable({
             "day": self.day, "generated_ist": clk.ist_iso(now), "phase": "T0",
             "process_start_ist": clk.ist_iso(self.start_ns), "classified": None,
             "closed": st.closed, "closed_check": st.closed_check, "restarts": st.restarts,
             "session": {"kind": "special" if self.win["special"] else "regular", "label": self.win["label"],
-                        "open": self.win["session_start"], "close": self.win["session_end"]},
+                        "open": self.win["session_start"], "close": self.win["session_end"],
+                        "expiring_end": self.win["expiring_end"]},
             "connects": st.connects, "reconnects": st.reconnects, "reconnect_attempts": st.reconnect_attempts,
             "disconnects": st.disconnects, "close_at_stop": st.close_at_stop,
             "watchdog_trips": st.watchdog_trips, "watchdog_errors": st.watchdog_errors, "watchdog": st.watchdog,

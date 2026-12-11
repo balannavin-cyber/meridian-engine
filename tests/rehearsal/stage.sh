@@ -4,12 +4,12 @@
 # Copies the committed services/ and tests/rehearsal/ at the clone's HEAD to
 # /var/lib/tape/rehearsal_app (root-owned, read-only for tape) and creates the rehearsal's own
 # directories. Touches nothing of the production install (/var/lib/tape/app, spool, state, manifest,
-# the unit or the timer). Refused Mon-Fri 08:30-15:45 IST.
+# the unit or the timer). Refused Mon-Fri 08:30-16:00 IST (recorder stop 15:55 + 5 min).
 set -euo pipefail
 die() { echo "STAGE REFUSED: $*" >&2; exit 2; }
 [ "$(id -u)" -eq 0 ] || die "run with sudo"
 ist=$(TZ=Asia/Kolkata date +%u/%H%M); dow=${ist%%/*}; hhmm=$((10#${ist##*/}))
-if [ "$dow" -le 5 ] && [ "$hhmm" -ge 830 ] && [ "$hhmm" -lt 1545 ]; then die "market hours"; fi
+if [ "$dow" -le 5 ] && [ "$hhmm" -ge 830 ] && [ "$hhmm" -lt 1600 ]; then die "market hours"; fi
 id tape >/dev/null 2>&1 || die "user tape does not exist"
 [ -x /var/lib/tape/venv/bin/python ] || die "missing /var/lib/tape/venv"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

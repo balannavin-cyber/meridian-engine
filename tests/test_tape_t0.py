@@ -250,7 +250,7 @@ def s3_records(s3, prefix):
 
 
 def run_to_stop(rec, clock):
-    clock.set(ist_ns(DAY, "15:40"))
+    clock.set(ist_ns(DAY, "15:55"))       # T0.2 (operator ruling 2026-12-10): regular stop = close 15:45 + 10
     return rec.step(clock.now_ns())
 
 

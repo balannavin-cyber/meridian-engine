@@ -13,11 +13,12 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 die() { echo "INSTALL REFUSED: $*" >&2; exit 2; }
 
-# 1. root, and not during market hours (Mon-Fri 08:30-15:45 IST) or a special session (calendar: open-60 min .. close+30 min)
+# 1. root, and not during market hours (Mon-Fri 08:30-16:00 IST = recorder stop 15:55 + 5 min) or a special session
+#    (calendar: open-60 min .. close+30 min)
 [ "$(id -u)" -eq 0 ] || die "run with sudo"
 ist=$(TZ=Asia/Kolkata date +%u/%H%M); dow=${ist%%/*}; hhmm=$((10#${ist##*/}))
-if [ "$dow" -le 5 ] && [ "$hhmm" -ge 830 ] && [ "$hhmm" -lt 1545 ]; then
-  die "market hours (Mon-Fri 08:30-15:45 IST); install after 15:45 or at the weekend"
+if [ "$dow" -le 5 ] && [ "$hhmm" -ge 830 ] && [ "$hhmm" -lt 1600 ]; then
+  die "market hours (Mon-Fri 08:30-16:00 IST); install after 16:00 or at the weekend"
 fi
 IST_DATE=$(TZ=Asia/Kolkata date +%F); IST_HHMM=$(TZ=Asia/Kolkata date +%H%M)
 
@@ -69,6 +70,9 @@ if [ ! -d "$DEST" ]; then
   "${G[@]}" archive HEAD services/__init__.py services/tape_runner | tar -x -C "$DEST.tmp"
   chown -R root:root "$DEST.tmp"; chmod -R u=rwX,go=rX "$DEST.tmp"
   mv "$DEST.tmp" "$DEST"
+fi
+if [ -L "$APP_ROOT/current" ]; then
+  echo "previous current -> $(readlink "$APP_ROOT/current")  (one-step rollback: sudo bash services/tape_runner/rollback.sh <that sha>)"
 fi
 ln -sfn "$DEST" "$APP_ROOT/current.new" && mv -T "$APP_ROOT/current.new" "$APP_ROOT/current"
 echo "app $APP_ROOT/current -> $(readlink "$APP_ROOT/current")"

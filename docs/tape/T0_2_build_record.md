@@ -1,8 +1,9 @@
 # Tape T0.2 build record: the recorder captures to 15:45 IST and stops at 15:55
 
-Status: **DRAFT, Local build complete 2026-12-11, not committed.** Every Local gate has run (sections below); the LF
-export hashes and the Linux x5 matrix come after the commit. Worktree `C:\wt-tape-rec`, branch `tape/recorder-1545`, base
-`origin/main` `bedced5`. Nothing committed.
+Status: **DRAFT.** Local build complete and committed 2026-12-11 (`09367e5`, record `1bf1611`, test fix `f6c3b7e`, on
+`tape/recorder-1545` at tape-staging); LF export hashes taken; box x5 matrix and rollback rehearsal PASS (section
+"Box x5 on 1bf1611"). Open: the fenced load rehearsal, install, first live day. Worktree `C:\wt-tape-rec`, base
+`origin/main` `bedced5`.
 
 ## Host differences in the T0.2 guards (Windows Local vs the Linux retail box)
 
@@ -305,6 +306,57 @@ Local cannot show these red-for-the-named-reason or green, because their guard f
 - T0.2 host-skipped cells: the S3 upload path of `stop-1555`, `report-expected-silence`, `restart-1545` and the
   `expected-end` fault cells, and the rollback repoint (section "Host differences").
 On Linux each of these must PASS as a control and each mutant must be caught, x5.
+
+### Box x5 on 1bf1611: T0 unit `u_report_gaps_and_skew` (2026-12-11)
+
+The operator's box x5 run on `1bf1611` reported `test_tape_t0.py` unit `u_report_gaps_and_skew` failing:
+`[XX] gaps >10s [12.0, 75.0, 902.6], >60s [75.0, 902.6]`. Cause (read from the code): the unit's fixture fed NIFTY and
+SENSEX futures every 5 s only while `s < 6*3600 + 15*60` (to 15:30, the old close; last packet received 15:29:57.4).
+The fixture's futures expire 2026-11-25, not on the test day 2026-11-02, so under T0.2 (`session.instrument_end`) they end
+at 15:45, and `stats.py` now ends the gap window at the symbol's end: the trailing gap 15:29:57.4 -> 15:45:00.0 = 902.6 s.
+That is the ruled behaviour; the fixture and its expectation were left at the old 15:30 close (this unit was missing from
+plan section 2.2). Local could not show it: on this Windows host the daily report never reaches the fake S3, and the
+mutant harnesses run guards only (`--only`), never unit checks.
+
+Fix (operator, option a), commit **`f6c3b7ef182ca0b83d568e2d55055b7f6be6cc54`**, pushed to tape-staging: the feed runs
+while `s < 6*3600 + 30*60` (to 15:45; last packet 15:44:57.4, trailing 2.6 s, not a gap); the expectation
+`[12.0, 75.0]` / `[75.0]` is unchanged. Not run on Local (memory under 1,200 MB, and the unit cannot reach its gap
+assertion on this host); the proof is the box rerun.
+
+**Expected T0 suite line on the box: `TAPE T0 PASS (22/22 guards, 12/12 unit checks)`.** The suite counts unit **cells**,
+not unit functions (`tests/test_tape_t0.py:1481-1483`): 6 functions return 1 + 1 + 2 + 1 + 5 + 2 = 12 cells. An earlier
+box runbook in this session said `6/6 unit checks`; that was wrong (it counted the functions).
+
+**Box x5 on `f6c3b7e`** (operator, retail box, 2026-12-11 12:26:18-12:45:24 UTC, log `~/t0_2_x5_*.log` on the box;
+29 runs, every one `rc=0`: 5 guard suites x5 runs + 4 mutant harnesses with `--repeat 5`):
+
+| run | result line (as reported from the box log) |
+|---|---|
+| `test_tape_t0.py` x5 | `TAPE T0 PASS (22/22 guards, 12/12 unit checks)` |
+| `test_tape_t0_1.py` x5 | `TAPE T0.1 PASS (11/11 guards, 7/7 unit checks)` |
+| `test_tape_t0_2.py` x5 | `TAPE T0.2 PASS (10/10 guards, 0 host-skipped cells)` |
+| `test_tape_gate.py` x5 | `TAPE GATE PASS (1/1 guards)` |
+| `test_tape_t0_2_fixtures.py` x5 | `TAPE T0.2 FIXTURES PASS (3/3 guards)` |
+| `tape_mutants.py --repeat 5` | `TAPE T0 MUTANTS PASS (39/39 caught x5, 22/22 controls x5)` |
+| `tape_t0_1_mutants.py --repeat 5` | `TAPE T0.1 MUTANTS PASS (8/8 required caught x5, 12/12 extra caught, 10/10 controls x5)` |
+| `tape_t0_2_mutants.py --repeat 5` | `TAPE T0.2 MUTANTS PASS (16/16 required caught x5, 4/4 extra caught, 10/10 controls)` |
+| `tape_gate_mutants.py --repeat 5` | `TAPE GATE MUTANTS PASS (15/15 caught x5, 1/1 controls)` |
+
+The T0.1 unit-check count on Linux is 7 cells (the same cell counting); the earlier box runbook's `2/2` counted functions
+and was wrong in the same way as `6/6`.
+
+**Rollback rehearsal on the box** (operator, on `1bf1611`, 2026-12-11 17:46 IST; `tests/rehearsal/rollback_rehearsal.sh`
+in `/var/lib/tape/rehearsal_apps`, production install untouched): `ROLLBACK REHEARSAL OK prev=bedced5c5bd0
+new=1bf16116942e`; the rolled-back build's SESSION line read `close=15:30 ... stop=15:40`, the rolled-forward build's
+`close=15:45 ... stop=15:55 ... expiring_end=15:30`. `f6c3b7e` changes only `tests/test_tape_t0.py`, so the two app
+directories it builds (from `services/__init__.py` and `services/tape_runner`) are the same at `f6c3b7e`.
+
+**Every item in "Carried to the Linux x5 matrix" passed on the box:** the T0.1 guards `counters` and `timer-sync` PASS x5
+as suite guards and as mutant controls (10/10 controls x5), with all of their mutants caught x5 (8/8 required, 12/12
+extra); the eight T0 guards `ctl-records`, `segment-race`, `token-midsession`, `sigterm`, `boot-start`, `gzip-offthread`,
+`fsync-offlock`, `install-root-reads` PASS x5 (22/22 guards; 22/22 controls x5), with all 39 T0 mutants caught x5,
+including M-T0-NO-SIGTERM-HANDLER and M-T0-TERM-NO-CLOSE; the T0.2 upload-path cells ran on the box with
+`0 host-skipped cells` x5; the rollback repoint is proven by the rehearsal above.
 
 ## Fixture test and tests/run_offline.sh
 

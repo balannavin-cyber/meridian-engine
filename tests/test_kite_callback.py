@@ -142,6 +142,34 @@ def cells(srv, drop) -> dict:
                and drop.build_kite_drop("", "key123", "AB1234", minted)[0] is None
                and drop.build_kite_drop(TOKEN[:-1], "key123", "AB1234", minted)[0] is None
                and drop.build_kite_drop(TOKEN + "\nx=1", "key123", "AB1234", minted)[0] is None)
+    # C12: the live drop sender copies the three channel settings from the engine .env into the process
+    # environment (the service has no EnvironmentFile; dhan_drop reads them with os.getenv)
+    import os as _os
+    import tempfile as _tf
+    import types as _ty
+    with _tf.TemporaryDirectory() as td:
+        envp = Path(td) / ".env"
+        envp.write_text("MERIDIAN_RETAIL_DROP_KEY=/k\nMERIDIAN_RETAIL_DROP_KNOWN_HOSTS=/h\n"
+                        "MERIDIAN_RETAIL_DROP_HOST=10.0.0.9\nOTHER=1\n")
+        saved = {k: _os.environ.pop(k, None) for k in srv.DROP_SETTINGS}
+        old_path, old_mod, seen = srv.ENV_PATH, sys.modules.get("kite_drop"), {}
+        fake = _ty.ModuleType("kite_drop")
+        fake.send_kite_drop = lambda *a: seen.update({k: _os.environ.get(k) for k in srv.DROP_SETTINGS}) or True
+        srv.ENV_PATH, sys.modules["kite_drop"] = envp, fake
+        try:
+            ok11 = srv.live_deps().send_drop("t", "k", "u", None)
+        finally:
+            srv.ENV_PATH = old_path
+            if old_mod is None:
+                sys.modules.pop("kite_drop", None)
+            else:
+                sys.modules["kite_drop"] = old_mod
+            for k, v in saved.items():
+                _os.environ.pop(k, None)
+                if v is not None:
+                    _os.environ[k] = v
+    c["C12"] = ok11 is True and seen == {"MERIDIAN_RETAIL_DROP_KEY": "/k", "MERIDIAN_RETAIL_DROP_KNOWN_HOSTS": "/h",
+                                         "MERIDIAN_RETAIL_DROP_HOST": "10.0.0.9"}
     return c
 
 
@@ -153,6 +181,8 @@ SRV_MUTANTS = {
     "M4 no market-hours guard": (("            and q.get(\"confirm\") != \"1\"):", "            and False):"), ["C7"]),
     "M8 guard ends 15:45 (recorder still running)": (("GUARD_FROM, GUARD_TO = time(8, 45), time(16, 0)",
                                                       "GUARD_FROM, GUARD_TO = time(8, 45), time(15, 45)"), ["C7"]),
+    "M9 drop settings not passed to the sender": (("            if cfg.get(k) and not os.environ.get(k):",
+                                                   "            if False:"), ["C12"]),
     "M5 token in the log": (("    log(\"write_env\", True, f\"lines={hits}\")",
                              "    log(\"write_env\", True, f\"lines={hits} t={token}\")"), ["C8"]),
     "M6 failed drop shown green": (("    green = drop_ok", "    green = True"), ["C9"]),

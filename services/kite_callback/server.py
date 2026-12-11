@@ -42,6 +42,7 @@ IST = ZoneInfo("Asia/Kolkata")
 ENV_PATH = REPO / ".env"
 STAMP_PATH = REPO / "runtime" / "kite_minted_at"
 BIND = ("127.0.0.1", 8765)
+DROP_SETTINGS = ("MERIDIAN_RETAIL_DROP_KEY", "MERIDIAN_RETAIL_DROP_KNOWN_HOSTS", "MERIDIAN_RETAIL_DROP_HOST")
 REQ_TOKEN_RE = re.compile(r"^[A-Za-z0-9]{8,64}$")
 ACCESS_TOKEN_RE = re.compile(r"^[A-Za-z0-9]{32}$")
 TOKEN_KEYS = ("ZERODHA_ACCESS_TOKEN", "KITE_ACCESS_TOKEN")
@@ -213,6 +214,13 @@ def live_deps() -> Deps:
 
     def send_drop(token, key, user, now):
         import kite_drop
+        # dhan_drop._ssh_put reads its three settings with os.getenv. This service has no EnvironmentFile, so they
+        # are copied from the engine .env here; without this the drop would depend on another module having loaded
+        # the .env first. Paths and a host name only; no secret.
+        cfg = dotenv_values(ENV_PATH)
+        for k in DROP_SETTINGS:
+            if cfg.get(k) and not os.environ.get(k):
+                os.environ[k] = str(cfg[k]).strip()
         return kite_drop.send_kite_drop(token, key, user, now)
 
     def send_telegram(text, level):

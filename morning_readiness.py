@@ -7,6 +7,8 @@ checks cover only what the login does not cause, plus a reminder that starts at 
 
     python3 morning_readiness.py kite_remind   # 08:00, 08:15, 08:30 IST: the engine's Kite token works today?
     python3 morning_readiness.py dhan          # 08:25: Dhan profile answers 200 with the engine's token
+    python3 morning_readiness.py retail_adopt  # 08:32: retail box adopted today's Kite token (after cutover)
+    python3 morning_readiness.py retail_verify # 08:43: retail box's 08:40 verify passed (after cutover)
     python3 morning_readiness.py tape_live     # 08:52: tape-live.service armed (OFL rules 2a, 9 Dec)
     python3 morning_readiness.py first_cycle   # 09:25: every job started 09:15-09:25 ended cleanly
     python3 morning_readiness.py summary       # 09:30: one line per check, always sent
@@ -39,11 +41,22 @@ STAMP_ROOT = REPO / "runtime" / "morning_readiness"
 SCHEDULE: dict[str, list[time]] = {
     "kite_remind": [time(8, 0), time(8, 15), time(8, 30)],
     "dhan": [time(8, 25)],
+    "retail_adopt": [time(8, 32)],
+    "retail_verify": [time(8, 43)],
     "tape_live": [time(8, 52)],
     "first_cycle": [time(9, 25)],
     "summary": [time(9, 30)],
 }
 GRACE = timedelta(minutes=3)          # a run counts as missing this long after its slot
+# Cutover switch (plan A): this file exists once the Kite callback is live (the operator creates it on the cutover
+# evening and removes it on a rollback). Without it the two retail checks stamp SKIP, and the Kite reminder asks
+# for the manual token steps, because a Kite login alone does nothing until the callback is live.
+LIVE_FLAG = STAMP_ROOT / "kite_callback.live"
+RETAIL_CHECKS = ("retail_adopt", "retail_verify")
+VERIFY_NOT_BEFORE = time(8, 40)       # retail R-S14-13: the 08:40 verify result, read at 08:43
+KITE_HOW_LIVE = "Log in to Kite now"
+KITE_HOW_MANUAL = ("Refresh the Kite token by hand now (the manual steps on both boxes). "
+                   "A Kite login alone does nothing until the callback is live")
 TAPE_DIR = Path("/var/lib/tape-live")
 TAPE_UNIT, TAPE_TIMER, TAPE_USER = "tape-live.service", "tape-live.timer", "tapelive"
 HEARTBEAT_MAX_AGE_S = 360             # OFL rule 6
@@ -143,7 +156,7 @@ def check_kite(env: dict, profile_fn) -> list[str]:
     try:
         prof = profile_fn(key, tok)
     except Exception as e:  # noqa: BLE001
-        return [f"kite: profile() failed ({type(e).__name__}): log in to Kite now"]
+        return [f"kite: profile() failed ({type(e).__name__}): the token is not valid today"]
     if not prof or not prof.get("user_id"):
         return ["kite: profile() returned no user"]
     return []
@@ -231,6 +244,87 @@ def _sudo_exists(path: Path) -> bool:
     return rc == 0
 
 
+def callback_live() -> bool:
+    return LIVE_FLAG.exists()
+
+
+def _word(v: Any) -> str:
+    """An enum value safe to echo: short lowercase word, else 'invalid'. Never echoes free text."""
+    import re
+    return v if isinstance(v, str) and re.fullmatch(r"[a-z_]{1,24}", v) else ("null" if v is None else "invalid")
+
+
+def _ist_stamp(text: Any) -> Optional[datetime]:
+    try:
+        d = datetime.fromisoformat(str(text))
+    except (TypeError, ValueError):
+        return None
+    return d.astimezone(IST) if d.tzinfo else None
+
+
+def check_retail(kind: str, now: datetime, fetch: Callable[[], tuple[int, str]]) -> list[str]:
+    """The retail box's own account of the Kite token (retail R-S14-13; key list in
+    retail_to_engine_ked_install_2026-12-11.md). kind 'adopt' is the 08:32 read, 'verify' the 08:43 read.
+    Anything other than a clean, complete, dated answer is a failure: refusal, timeout, bad JSON, missing key."""
+    import re
+    who = f"retail {kind}"
+    try:
+        rc, text = fetch()
+    except Exception as e:  # noqa: BLE001
+        return [f"{who}: the status call failed ({type(e).__name__})"]
+    if rc != 0:
+        m = re.search(r"reason[=: ]+([a-z_]{1,24})", text or "")
+        return [f"{who}: status call refused or failed (rc {rc}{', reason ' + m.group(1) if m else ''})"]
+    try:
+        doc = json.loads(text)
+    except (TypeError, ValueError):
+        return [f"{who}: the reply is not JSON"]
+    if not isinstance(doc, dict) or not isinstance(doc.get("adopt"), dict):
+        return [f"{who}: the reply has no adopt object"]
+    a, t, today, bad = doc["adopt"], doc.get("tape"), now.date(), []
+    if a.get("status") != "ok":
+        bad.append(f"{who}: adopt status {_word(a.get('status'))} (reason {_word(a.get('reason'))})")
+    upd = _ist_stamp(a.get("updated_at"))
+    if upd is None or upd.date() != today:
+        bad.append(f"{who}: adopt record is not from today")
+    if kind == "adopt":
+        if "handoff" not in a:
+            bad.append(f"{who}: token dropped but not adopted yet (no handoff)")
+        elif a.get("handoff") != "written":
+            bad.append(f"{who}: handoff {_word(a.get('handoff'))}")
+    if not isinstance(t, dict):
+        return bad + [f"{who}: no tape result"]
+    want_mode = "write" if kind == "adopt" else "verify"
+    if t.get("mode") != want_mode:
+        bad.append(f"{who}: tape result is mode {_word(t.get('mode'))}, expected {want_mode}")
+    chk = _ist_stamp(t.get("checked_at"))
+    if chk is None or chk.date() != today:
+        bad.append(f"{who}: tape result is not from today")
+    elif kind == "verify" and chk.time() < VERIFY_NOT_BEFORE:
+        bad.append(f"{who}: tape verify ran at {chk.strftime('%H:%M:%S')}, before 08:40")
+    if kind == "adopt" and t.get("write") != "ok":
+        bad.append(f"{who}: tape write {_word(t.get('write'))} (reason {_word(t.get('reason'))})")
+    if t.get("profile") != "ok":
+        bad.append(f"{who}: tape profile {_word(t.get('profile'))} (reason {_word(t.get('reason'))})")
+    return bad
+
+
+def retail_status_fetch(env: dict) -> tuple[int, str]:
+    """`get kite_status` over the drop channel, with the same ssh options as dhan_drop._ssh_put."""
+    import dhan_drop
+    cfg = {k: (env.get(k) or os.getenv(k, "")).strip() for k in
+           ("MERIDIAN_RETAIL_DROP_KEY", "MERIDIAN_RETAIL_DROP_KNOWN_HOSTS", "MERIDIAN_RETAIL_DROP_HOST")}
+    if not all(cfg.values()):
+        return 98, "reason=not_configured"
+    p = subprocess.run(
+        ["ssh", "-F", "/dev/null", "-i", cfg["MERIDIAN_RETAIL_DROP_KEY"], "-o", "BatchMode=yes",
+         "-o", "IdentitiesOnly=yes", "-o", "ConnectTimeout=10", "-o", "StrictHostKeyChecking=yes",
+         "-o", f"UserKnownHostsFile={cfg['MERIDIAN_RETAIL_DROP_KNOWN_HOSTS']}",
+         f"{dhan_drop.SSH_USER}@{cfg['MERIDIAN_RETAIL_DROP_HOST']}", "get", "kite_status"],
+        input=b"", timeout=30, capture_output=True)
+    return p.returncode, (p.stdout or p.stderr or b"").decode("utf-8", "replace")[:2100]
+
+
 def check_first_cycle(rows: list[dict], now: datetime) -> list[str]:
     """rows: script_execution_log rows started 09:15-09:25 IST today (script_name, symbol, exit_reason)."""
     if not rows:
@@ -285,7 +379,8 @@ def send_telegram(text: str, level: str) -> bool:
 
 # ---------------------------------------------------------------------------------------------- one run
 def run(check: str, now: datetime, *, is_trading_day: Callable[[str], bool], send: Callable[[str, str], bool],
-        probe: Callable[[], list[str]], read=read_stamp, write=write_stamp) -> int:
+        probe: Callable[[], list[str]], read=read_stamp, write=write_stamp,
+        live: Callable[[], bool] = callback_live) -> int:
     day = now.date()
     if not is_trading_day(day.isoformat()):
         write(day, check, "SKIP", ["not a trading day"], now)
@@ -309,6 +404,10 @@ def run(check: str, now: datetime, *, is_trading_day: Callable[[str], bool], sen
             "\n".join(lines)
         write(day, check, "PASS" if red == 0 else "FAIL", [] if red == 0 else [f"{red} red"], now)
         return 0 if send(text, "INFO" if red == 0 else "CRITICAL") else 3
+    if check in RETAIL_CHECKS and not live():
+        write(day, check, "SKIP", ["Kite callback not live yet"], now)
+        print(f"{check}: SKIP (Kite callback not live yet)")
+        return 0
     reasons = probe()
     gaps = missing_earlier(check, now, read)
     status = "PASS" if not reasons else "FAIL"
@@ -318,7 +417,7 @@ def run(check: str, now: datetime, *, is_trading_day: Callable[[str], bool], sen
         return 0
     if check == "kite_remind" and reasons:
         last = now.time() >= time(8, 30)
-        text = ("Kite: not logged in today, or the token is dead. Log in to Kite now"
+        text = ("Kite: the engine's token is not valid today. " + (KITE_HOW_LIVE if live() else KITE_HOW_MANUAL)
                 + (" — LAST reminder: the retail box stops taking a new token at 08:45." if last else "."))
     else:
         text = f"Morning check {check} {now.strftime('%H:%M')} IST: " + ("FAILED" if reasons else "passed")
@@ -342,6 +441,8 @@ def main(argv: list[str]) -> int:
     probes = {
         "kite_remind": lambda: check_kite(env, kite_profile),
         "dhan": lambda: check_dhan(env, dhan_profile_status),
+        "retail_adopt": lambda: check_retail("adopt", now, lambda: retail_status_fetch(env)),
+        "retail_verify": lambda: check_retail("verify", now, lambda: retail_status_fetch(env)),
         "tape_live": lambda: check_tape_live(now),
         "first_cycle": lambda: check_first_cycle(first_cycle_rows(env, now), now),
         "summary": lambda: [],

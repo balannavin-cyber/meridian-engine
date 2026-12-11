@@ -3,6 +3,8 @@
 30,45 2 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; timeout 120 python3 morning_readiness.py kite_remind ) >> logs/morning_readiness.log 2>&1
 0 3 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; timeout 120 python3 morning_readiness.py kite_remind ) >> logs/morning_readiness.log 2>&1
 55 2 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; timeout 120 python3 morning_readiness.py dhan ) >> logs/morning_readiness.log 2>&1
+2 3 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; timeout 120 python3 morning_readiness.py retail_adopt ) >> logs/morning_readiness.log 2>&1
+13 3 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; timeout 120 python3 morning_readiness.py retail_verify ) >> logs/morning_readiness.log 2>&1
 22 3 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; timeout 120 python3 morning_readiness.py tape_live ) >> logs/morning_readiness.log 2>&1
 55 3 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; timeout 120 python3 morning_readiness.py first_cycle ) >> logs/morning_readiness.log 2>&1
 0 4 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; timeout 120 python3 morning_readiness.py summary ) >> logs/morning_readiness.log 2>&1

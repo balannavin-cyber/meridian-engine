@@ -324,6 +324,42 @@ recount of CR bytes in every member that must be **0**. The same command on the 
 member hashes. `core.autocrlf=false` because this host's `core.autocrlf=true` makes `git archive` write CRLF (section
 "Windows accommodations").
 
+Taken 2026-12-11 from commit **`09367e5291b20e6b25f2502e9877aab971bd190b`** (Local, `tape/recorder-1545`, not pushed):
+`git -c core.autocrlf=false archive --format=tar 09367e5 services/__init__.py services/tape_runner`, extracted into a new
+scratch folder (log `lf_export_09367e5_20261211_1737.log`). Tar stream sha256
+`e1436d625360334d0646858259617e7c35da960f065f14e3cb56d7d3e1f20bca` (143,360 bytes). **22 members**, the same list as
+`git ls-tree -r --name-only 09367e5 -- services/__init__.py services/tape_runner`; **CR bytes 0 in every member, 0 in
+total** (control: the same counter reports 1 on a one-CRLF sample).
+
+| sha256 | CR bytes | member |
+|---|---|---|
+| `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` | 0 | `services/__init__.py` (empty file) |
+| `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` | 0 | `services/tape_runner/__init__.py` (empty file) |
+| `93cea0fcaa0adaf2b6825942fe55f05cdfcca1a4419b16f43bb495267e8785b7` | 0 | `services/tape_runner/__main__.py` |
+| `cd5e8071c6266c294a851896c6d07d23ab5ca0daf6e186184195364f1770dcc0` | 0 | `services/tape_runner/clock.py` |
+| `d0305ec8b16aa81648cf8e531358327ac8a022b578f5a1c5aa8ece35d879be88` | 0 | `services/tape_runner/config.py` |
+| `4fd03a7baefb6e3be92c6ae3f8d5c9298206907d60ccb2b5aff2fe8c90d6f5b3` | 0 | `services/tape_runner/gate.py` |
+| `688f28fcafe81432a40ce7d83aa1392f6cdb5043c0f7ff6187e6b6e849aab628` | 0 | `services/tape_runner/install.sh` |
+| `d8f3ee571debf856d65c89c137fa9b427d8aa41b9137dcdf9c55e8f3c5a5d98b` | 0 | `services/tape_runner/instruments.py` |
+| `a51d6672950a67eb570660c65dfa2432e968c3c31ffa50e8b81a2ef17007a6d8` | 0 | `services/tape_runner/recorder.py` |
+| `56423cfa90e9e7fa006f5a6a33049aa841d843986e919217e55d87aaf3d9e57a` | 0 | `services/tape_runner/requirements.txt` |
+| `018929a02e55662601a6d58f3892865fbf3cd4af5638e7e2aebe77cec0215a2b` | 0 | `services/tape_runner/rollback.sh` |
+| `1b242da54e2c526b3e9928b53b89c44457e9b5dbe2923e4f2c76fd9059ac82f1` | 0 | `services/tape_runner/segments.py` |
+| `6224da5810650e48ef8b79d8d8743779ad3567588fc2050a7a49f2ae1b629451` | 0 | `services/tape_runner/serialize.py` |
+| `9df7ba9a9bfef021cc00f33b3e3ae41fdca0addf2fe58ad689ad92772c909b87` | 0 | `services/tape_runner/session.py` |
+| `9d12fb6bbb4fcbdadc749e3147b4986917c5728fb77fcfae3024b7a45dcf2a44` | 0 | `services/tape_runner/smoke.py` |
+| `570e788649d5beb549b5763971d7c2347d03c65e088b6bba8a9fcd97af3453bc` | 0 | `services/tape_runner/special_sessions.json` |
+| `452ee38f570872f0dd2114171bdf0eaa1f4cdcf6bb9b8482a39c755162ef5dc6` | 0 | `services/tape_runner/stats.py` |
+| `e065c1f78b42da6fe3e3fc19a97fe390e500497ffad3160a2b911addefdc701a` | 0 | `services/tape_runner/sync_special_timers.sh` |
+| `d10654587df7b4884be859f8db16143aad3dfd9ed52b5b17d8a78ccfd9cb1550` | 0 | `services/tape_runner/tape-runner.service` |
+| `7ccc4fbeb2b0f261ebc19951bfcb6673bd5203e0b38cf1313dd1cab7fc091280` | 0 | `services/tape_runner/tape-runner.timer` |
+| `8651d840c1d9b1dd7bc096c90f507c534df6fc1b916b0244b7eea56af118cf42` | 0 | `services/tape_runner/ticker_glue.py` |
+| `8081803ad9a1ac2e68b47e2f0508f14f2b5638da5c49ced79d7336ab822cc8f3` | 0 | `services/tape_runner/uploader.py` |
+
+The box check (plan section 4 step 6): after `git pull` of this commit, the same command must give these 22 member
+hashes. The tar stream hash depends on the git version's tar writer as well as the content, so it is recorded but the
+member hashes are the comparison. This section was written after `09367e5` and is not part of it.
+
 ## Not tested (plan section 10)
 
 - Live Kite after 15:30 (packets from expiring contracts, the index during the closing auction, heartbeat cadence while

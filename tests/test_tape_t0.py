@@ -1386,7 +1386,9 @@ def u_report_gaps_and_skew():
     vol = 0
     plan = []
     s = 0
-    while s < 6 * 3600 + 15 * 60:
+    # T0.2 (operator ruling 2026-12-10): the futures here expire 2026-11-25, not today, so they trade to the 15:45 close
+    # and the gap window ends there; the feed runs to 15:45 (last packet 15:44:57.4, trailing 2.6 s, not a gap).
+    while s < 6 * 3600 + 30 * 60:
         plan.append(s)
         s += 12 if s == 3600 else (75 if s == 7202 else 5)   # one 12 s and one 75 s gap planted
     for s in plan:

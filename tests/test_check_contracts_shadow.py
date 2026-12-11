@@ -49,7 +49,22 @@ c_edge=datetime(2026,12,8,10,15,tzinfo=U)  # 15:45 IST exactly: inside
 print('close 4 Dec 15:40', m.session_open_at(c_old,td), '| 8 Dec 15:40', m.session_open_at(c_new,td),
       '| 8 Dec 15:45', m.session_open_at(c_edge,td), '| 8 Dec 15:46', m.session_open_at(c_end,td))
 assert m.session_open_at(c_old,td) is False and m.session_open_at(c_new,td) is True
-assert m.session_open_at(c_edge,td) is True and m.session_open_at(c_end,td) is False
+assert m.session_open_at(c_edge,td) is True
+# S110 E1b: judged on the 5-minute cycle mark, because the checker runs seconds after the mark
+I=lambda d,h,mi,sec=0: datetime(2026,12,d,h,mi,sec,tzinfo=U)
+e1b={'8 Dec 15:45:20': (I(8,10,15,20), True), '8 Dec 15:46': (c_end, True), '8 Dec 15:49:59': (I(8,10,19,59), True),
+     '8 Dec 15:50:00': (I(8,10,20,0), False), '8 Dec 09:14:59': (I(8,3,44,59), False), '8 Dec 09:15:00': (I(8,3,45,0), True),
+     '4 Dec 15:30:20': (I(4,10,0,20), True), '4 Dec 15:34:59': (I(4,10,4,59), True), '4 Dec 15:35:00': (I(4,10,5,0), False)}
+for k,(t,want) in e1b.items():
+    got=m.session_open_at(t,td); print('E1b',k,got); assert got is want, k
+import inspect, types
+src=inspect.getsource(m)
+for name,(old_,new_) in {'M-E1b wall clock, not the mark': ('SESSION_OPEN <= mark <= session_close_on', 'SESSION_OPEN <= local.time() <= session_close_on'),
+                         'M-E1b mark rounded up': ('local.minute - local.minute % 5', 'local.minute + (5 - local.minute % 5) % 5 if local.minute < 56 else local.minute')}.items():
+    assert src.count(old_)==1, name
+    mm=types.ModuleType('mut'); mm.__file__=m.__file__; exec(compile(src.replace(old_,new_),'mut','exec'),mm.__dict__)
+    bad=[k for k,(t,want) in e1b.items() if mm.session_open_at(t,td) is not want]
+    print(name,'-> caught by',bad); assert bad, name+' NOT CAUGHT'
 assert m.session_open_at(c_new,lambda d: False) is False  # a closed day stays closed
 # the index price ends 15:30: judged at its end, a live feed is OK at 15:44, a feed that died at 15:20 is caught
 spot2={**spot,'session_end_ist':'15:30:00'}

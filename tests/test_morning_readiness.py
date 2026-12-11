@@ -73,13 +73,14 @@ def tape(m, unit=None, timer=None, hb=GOOD_HB, files=(), now=at(8, 52)):
                              exists=lambda p: p.name in files)
 
 
-def run_check(m, check, now, probe, stamps=None, trading=True, send_ok=True):
+def run_check(m, check, now, probe, stamps=None, trading=True, send_ok=True, live=False):
     st, sent = Store(stamps), []
 
     def send(text, level):
         sent.append((level, text))
         return send_ok
-    rc = m.run(check, now, is_trading_day=lambda d: trading, send=send, probe=probe, read=st.read, write=st.write)
+    rc = m.run(check, now, is_trading_day=lambda d: trading, send=send, probe=probe, read=st.read, write=st.write,
+               live=lambda: live)
     return rc, sent, st
 
 
@@ -131,11 +132,12 @@ def cells(m) -> dict[str, bool]:
     c["F5"] = len(f5) == 2
     # silence: at 08:52 with kite_remind and dhan stamped but nothing else due, a PASS sends nothing;
     # remove the dhan stamp and the PASS must alert that dhan did not run
-    full = {"kite_remind": {"status": "PASS"}, "dhan": {"status": "PASS"}}
+    skip2 = {"retail_adopt": {"status": "SKIP"}, "retail_verify": {"status": "SKIP"}}
+    full = {"kite_remind": {"status": "PASS"}, "dhan": {"status": "PASS"}, **skip2}
     rc_a, sent_a, _ = run_check(m, "tape_live", at(8, 52), lambda: [], stamps=full)
-    rc_b, sent_b, _ = run_check(m, "tape_live", at(8, 52), lambda: [], stamps={"kite_remind": {"status": "PASS"}})
+    rc_b, sent_b, _ = run_check(m, "tape_live", at(8, 52), lambda: [], stamps={"kite_remind": {"status": "PASS"}, **skip2})
     c["S1"] = rc_a == 0 and sent_a == [] and len(sent_b) == 1 and "dhan did not run" in sent_b[0][1]
-    green = {k: {"status": "PASS"} for k in ("kite_remind", "dhan", "tape_live", "first_cycle")}
+    green = {**{k: {"status": "PASS"} for k in ("kite_remind", "dhan", "tape_live", "first_cycle")}, **skip2}
     rc_s, sent_s, _ = run_check(m, "summary", at(9, 30), lambda: [], stamps=green)
     rc_r, sent_r, _ = run_check(m, "summary", at(9, 30), lambda: [], stamps={**green, "dhan": {"status": "FAIL",
                                                                                      "reasons": ["dhan: 401"]}})
@@ -144,6 +146,42 @@ def cells(m) -> dict[str, bool]:
     c["S3"] = rc_h == 0 and sent_h == [] and st_h.s["kite_remind"]["status"] == "SKIP"
     rc_t, _, _ = run_check(m, "dhan", at(8, 25), lambda: ["dhan: 401"], send_ok=False)
     c["S4"] = rc_t == 3
+    # --- S110 retail Kite status (retail R-S14-13) and the cutover switch
+    D = "2026-12-09"
+    adopt_ok = {"status": "ok", "reason": "ok", "handoff": "written", "minted_at": f"{D}T06:20:00+05:30",
+                "updated_at": f"{D}T06:21:00+05:30"}
+    tape_w = {"write": "ok", "profile": "ok", "reason": "ok", "mode": "write", "handoff_id": "0123456789abcdef",
+              "checked_at": f"{D}T06:21:05+05:30"}
+    tape_v = {**tape_w, "write": "not_run", "mode": "verify", "checked_at": f"{D}T08:40:12+05:30"}
+
+    def rk(kind, adopt, tape_, now, rc=0, raw=None):
+        body = raw if raw is not None else json.dumps({"adopt": adopt, "tape": tape_})
+        return m.check_retail(kind, now, lambda: (rc, body))
+    c["RK1"] = rk("adopt", adopt_ok, tape_w, at(8, 32)) == []
+    set1 = {k: v for k, v in adopt_ok.items() if k != "handoff"}
+    c["RK2"] = any("not adopted yet" in r for r in rk("adopt", {**set1, "status": "pending"}, tape_w, at(8, 32)))
+    friday = {**tape_v, "checked_at": "2026-12-08T08:40:12+05:30"}
+    r3 = rk("adopt", adopt_ok, friday, at(8, 32))
+    c["RK3"] = any("mode verify" in r for r in r3) and any("not from today" in r for r in r3)
+    c["RK4"] = rk("verify", adopt_ok, tape_v, at(8, 43)) == []
+    c["RK5"] = any("before 08:40" in r for r in rk("verify", adopt_ok, {**tape_v, "checked_at": f"{D}T08:39:59+05:30"},
+                                                   at(8, 43)))
+    c["RK6"] = bool(rk("verify", adopt_ok, {k: v for k, v in tape_v.items() if k != "checked_at"}, at(8, 43)))
+    r7 = rk("adopt", adopt_ok, tape_w, at(8, 32), rc=1, raw="refused reason=missing")
+    c["RK7"] = len(r7) == 1 and "reason missing" in r7[0]
+    c["RK8"] = bool(rk("adopt", None, None, at(8, 32), raw="<html>")) and bool(rk("verify", adopt_ok, None, at(8, 43)))
+    c["RK9"] = bool(rk("verify", {**adopt_ok, "updated_at": "2026-12-08T06:21:00+05:30"}, tape_v, at(8, 43)))
+    leak = rk("adopt", {**adopt_ok, "status": "A" * 40}, {**tape_w, "profile": "x y;z"}, at(8, 32))
+    c["RK10"] = bool(leak) and not any("AAAA" in r or "x y" in r for r in leak)
+    rc_k, sent_k, st_k = run_check(m, "retail_adopt", at(8, 32), lambda: ["would fail"], stamps={}, live=False)
+    c["RK11"] = rc_k == 0 and sent_k == [] and st_k.s["retail_adopt"]["status"] == "SKIP"
+    rc_l, sent_l, _ = run_check(m, "retail_adopt", at(8, 32), lambda: ["retail adopt: x"],
+                                stamps={"kite_remind": {"status": "PASS"}, "dhan": {"status": "PASS"}}, live=True)
+    c["RK12"] = rc_l == 1 and len(sent_l) == 1
+    _, sent_m, _ = run_check(m, "kite_remind", at(8, 0), lambda: ["kite: dead"], live=False)
+    _, sent_n, _ = run_check(m, "kite_remind", at(8, 0), lambda: ["kite: dead"], live=True)
+    c["W1"] = "by hand" in sent_m[0][1] and "Log in to Kite now" not in sent_m[0][1] and \
+        "Log in to Kite now" in sent_n[0][1] and "by hand" not in sent_n[0][1]
     return c
 
 
@@ -158,6 +196,16 @@ MUTANTS = {
     "M7 any skip counts as clean": (('or (r.get("script_name"), ex) in EXPECTED_FIRST_CYCLE:',
                                      'or ex == "SKIPPED_NO_INPUT":'), ["F5"]),
     "M8 basis skip alerts again": (('or (r.get("script_name"), ex) in EXPECTED_FIRST_CYCLE:', ':'), ["F4"]),
+    "M9 retail record date unchecked": (('    if upd is None or upd.date() != today:', '    if upd is None:'), ["RK9"]),
+    "M10 verify time bound dropped": (('    elif kind == "verify" and chk.time() < VERIFY_NOT_BEFORE:',
+                                       '    elif False:'), ["RK5"]),
+    "M11 refused call passes": (('    if rc != 0:\n        m = re.search', '    if False:\n        m = re.search'), ["RK7"]),
+    "M12 retail checks run before cutover": (('    if check in RETAIL_CHECKS and not live():',
+                                              '    if False:'), ["RK11"]),
+    "M13 tape mode unchecked": (('    if t.get("mode") != want_mode:', '    if False:'), ["RK3"]),
+    "M14 manual wording lost": (('(KITE_HOW_LIVE if live() else KITE_HOW_MANUAL)', 'KITE_HOW_LIVE'), ["W1"]),
+    "M15 raw value echoed": (('    return v if isinstance(v, str) and re.fullmatch(r"[a-z_]{1,24}", v) else',
+                              '    return v if isinstance(v, str) else'), ["RK10"]),
     "M6 heartbeat age unchecked": (('(now - upd).total_seconds() > HEARTBEAT_MAX_AGE_S', 'False'), ["T8"]),
 }
 

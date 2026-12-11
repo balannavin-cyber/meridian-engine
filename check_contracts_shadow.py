@@ -88,8 +88,15 @@ def is_daily(contract: Dict[str, Any]) -> bool:
 
 
 def session_open_at(as_of: datetime, is_trading_day) -> bool:
+    """Is the 5-minute cycle that as_of belongs to inside the session?
+
+    S110 E1b: the checker runs a few seconds AFTER each cycle mark, so the wall clock of the last cycle of the day
+    (15:45:0x from 7 Dec 2026) is already past the close and that cycle was read as CLOSED and never judged
+    (seen live 9 Dec). The test is made on the cycle mark (the time floored to 5 minutes), so a run at 15:45:20 or
+    15:49:59 judges the 15:45 cycle and a run at 15:50:00 is closed."""
     local = as_of.astimezone(IST)
-    return is_trading_day(local.date().isoformat()) and SESSION_OPEN <= local.time() <= session_close_on(local.date())
+    mark = local.replace(minute=local.minute - local.minute % 5, second=0, microsecond=0).time()
+    return is_trading_day(local.date().isoformat()) and SESSION_OPEN <= mark <= session_close_on(local.date())
 
 
 def own_status(contract: Dict[str, Any], newest: Optional[Any], at_newest: List[Dict[str, Any]],

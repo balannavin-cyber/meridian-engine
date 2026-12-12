@@ -251,13 +251,15 @@ def cells(P) -> dict:
                 and cd("NIFTY", 1, Decimal("0.051"), [])["reasons"] == ["leg far from spot"])
     # C17 Readout v2 (ruling S110-C2): the anchor comparison leads; the mechanical state comes after it, never first
     ev, mk = dirs[3], drift[1]                       # a CHANGED row (51.05 -> 50.55, anchor 50.05) and a MARK row
-    c["C17"] = (ev["readout"].index("since the anchor at 10:00 (50.05)") < ev["readout"].index("Mechanical state: opposite direction (DOWN)")
+    def before(text, first, second):                 # both present and in this order; a missing phrase is a failed cell, not a crash
+        return 0 <= text.find(first) < text.find(second)
+    c["C17"] = (before(ev["readout"], "since the anchor at 10:00 (50.05)", "Mechanical state: opposite direction (DOWN)")
                 and "net mid 50.55, +0.50 since the anchor" in ev["readout"] and "spot +0.0" in ev["readout"]
-                and ev["facts"]["anchor"] == {"cycle_ts": at(10, 0), "net_mid": Decimal("50.05")}
+                and ev["facts"].get("anchor") == {"cycle_ts": at(10, 0), "net_mid": Decimal("50.05")}
                 and "+0.05 since the anchor" in mk["readout"] and "Mechanical state: no resolvable change" in mk["readout"]
                 and not any(r["readout"].startswith(("Developing", "Changed", "Mechanical")) for r in dirs)
                 and "not a continuously observed move" in ag["readout"]
-                and ag["readout"].index("since the anchor") < ag["readout"].index("observed after a gap"))
+                and before(ag["readout"], "since the anchor", "observed after a gap"))
 
     # C18 resuming from stored rows is invisible: step(state_from_rows(rows[:n]), cycle n+1) == row n+1, for every n,
     #     after a JSON round trip (rows come back from the database as text)

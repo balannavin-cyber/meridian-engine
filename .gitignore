@@ -144,6 +144,8 @@ cron.log*
 !services/tape_db/__init__.py
 # tape scoring: same, for the scoring package marker
 !services/tape_scoring/__init__.py
+# S110 build 1: the situations package marker (ignored by the _*.py rule above)
+!merdian_compute/situations/__init__.py
 
 # Research records are tracked whatever their type (I-002 row 18, TD-PIN2-NEW-13).
 # Must stay below the *.log / *.csv / *.txt rules. Raw dumps over 40 KB stay out by PK Protocol P1.

@@ -81,6 +81,11 @@ SYMBOLS: List[str] = ["NIFTY", "SENSEX"]
 # A code constant, not a parameter: a parameter read can fail open (roadmap risk 14).
 ENH133_WRITER_ENABLED: bool = True
 
+# S110_SITUATIONS_WIRE (MERIDIAN TRADE build 1, stage 4; rulings S110-B1, S110-C5): SC-3 rows for the
+# instruments the operator named. OFF by default; switching on is the operator's word, on a Q1-R free day.
+# A code constant, not a parameter, for the same reason as above.
+SITUATIONS_EMITTER_ENABLED: bool = False
+
 # S98_CYCLE_WAIT (ruling S98-E): the runner waits for ITS OWN cycle's chain run.
 # Code constants, not parameters -- a parameter read can fail open (roadmap risk 14),
 # and failing open here restores exactly the behaviour this patch removes.
@@ -382,6 +387,16 @@ def execute_pipeline(run_ids: Dict[str, str]) -> bool:
                 ["python3", "write_gex_cycle_history_local.py", run_id],
                 f"write_gex_cycle_history {symbol}",
                 90,
+            ))
+
+    # S110_SITUATIONS_WIRE: after the chain and gamma steps of this cycle; reads the chain run by run_id.
+    # Non-fatal like every step; writes nothing when no instrument is named.
+    if SITUATIONS_EMITTER_ENABLED:
+        for symbol, run_id in run_ids.items():
+            steps.append((
+                ["python3", "emit_situations_local.py", run_id],
+                f"emit_situations {symbol}",
+                60,
             ))
 
     # --- symbol-keyed downstream steps: always both symbols ---

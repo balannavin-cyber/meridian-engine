@@ -40,8 +40,9 @@ EXCHANGE = {"NIFTY": "NSE", "SENSEX": "BSE"}
 # Q1-R reserved index-days, window to 2027-01-29 (claude/engine_q1r_reserved_days_and_tape_2026-12-11.md).
 # Any day from 2026-11-27 that is not in the free list below is refused, so a day reserved later cannot slip in.
 Q1R_FROM = date(2026, 11, 27)
-FREE_SINCE = {"NIFTY": {date(2026, 12, 2), date(2026, 12, 3), date(2026, 12, 9), date(2026, 12, 10)},
-              "SENSEX": {date(2026, 11, 27), date(2026, 11, 30), date(2026, 12, 4), date(2026, 12, 7), date(2026, 12, 11)}}
+FREE_SINCE = {"NIFTY": {date(2026, 12, 2), date(2026, 12, 3), date(2026, 12, 9), date(2026, 12, 10), date(2026, 12, 16)},
+              "SENSEX": {date(2026, 11, 27), date(2026, 11, 30), date(2026, 12, 4), date(2026, 12, 7), date(2026, 12, 11),
+                         date(2026, 12, 14)}}
 
 
 def psql_json(sql: str) -> list:

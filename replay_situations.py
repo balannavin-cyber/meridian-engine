@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -53,8 +54,23 @@ def psql_json(sql: str) -> list:
     return json.loads(lines[0])
 
 
+_TS = re.compile(r"^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})(?:\.(\d{1,6}))?(Z|[+-]\d{2}(?::?\d{2})?)$")
+
+
 def ts(s: str) -> datetime:
-    return datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(IST)
+    """A database timestamp to IST. Written out by hand: Python before 3.11 refuses a fraction that is not
+    3 or 6 digits (the box failed on '...:07.19349+00:00'), and the database prints 1 to 6."""
+    m = _TS.match(s)
+    if not m:
+        raise ValueError(f"not a timestamp with a zone: {s!r}")
+    d, hms, frac, zone = m.groups()
+    if zone == "Z":
+        off = timedelta(0)
+    else:
+        digits = zone[1:].replace(":", "").ljust(4, "0")
+        off = timedelta(hours=int(digits[:2]), minutes=int(digits[2:])) * (-1 if zone[0] == "-" else 1)
+    base = datetime.strptime(f"{d} {hms}", "%Y-%m-%d %H:%M:%S").replace(microsecond=int((frac or "").ljust(6, "0") or 0))
+    return base.replace(tzinfo=timezone(off)).astimezone(IST)
 
 
 def grid_point(t: datetime) -> datetime:

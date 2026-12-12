@@ -38,7 +38,8 @@ def fake(day=DAY, front=None, skip=("10:05",), dup=("10:10",), spot_at=None, str
             rid, tt = f"run{n}", t + timedelta(seconds=extra)
             spot = (spot_at or {}).get(hm, 24020.0)
             for exp in (front, "2099-01-01"):
-                runs.append({"expiry": exp, "run_id": rid + exp[:4], "ts": tt.isoformat(), "written_at": (tt + timedelta(seconds=14)).isoformat(),
+                runs.append({"expiry": exp, "run_id": rid + exp[:4], "ts": tt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.19349+00:00"),
+                             "written_at": (tt + timedelta(seconds=14)).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.5+00:00"),
                              "spot": spot, "n": 10})
                 for k in strikes:
                     b = 60.0 - (k - 24000) / 10 + (n % 3) * 0.5
@@ -71,7 +72,7 @@ def cells(M) -> dict:
     cyc = {x["cycle_ts"].strftime("%H:%M"): x for x in b["cycles"]}
     # R1 grid: 09:15..15:40 every 5 min = 78 points; a run at 10:00:06 belongs to 10:00; a missing point has run None
     c["R1"] = (b["grid_points"] == 78 and list(cyc)[0] == "09:15" and list(cyc)[-1] == "15:40"
-               and cyc["10:00"]["run"]["run_ts"].strftime("%H:%M:%S") == "10:00:06" and cyc["10:05"]["run"] is None
+               and cyc["10:00"]["run"]["run_ts"].strftime("%H:%M:%S.%f") == "10:00:06.193490" and cyc["10:05"]["run"] is None
                and cyc["15:30"]["run"] is None and b["grid_points_with_run"] == 74)
     # R2 two runs in one grid point: the earliest is used and the extra is counted
     c["R2"] = b["extra_runs_in_a_grid_point"] == 1 and cyc["10:10"]["run"]["run_ts"].strftime("%M:%S") == "10:06"
@@ -120,6 +121,16 @@ def cells(M) -> dict:
     low = SRC.lower()
     c["R10"] = all(q.lstrip().lower().startswith("select") for q in _calls(M)) \
         and not any(w in low for w in ("insert into", "update public", "delete from", "supabase", "requests", "dotenv"))
+    # R11 timestamps as the database prints them: 1 to 6 fraction digits, Z, +00, +00:00, +05:30, a space for T
+    u = lambda h, mi, sec, us: datetime(2026, 11, 19, h, mi, sec, us, tzinfo=IST)  # noqa: E731
+    try:
+        naive_refused = M.ts("2026-11-19T04:10:07") is None
+    except ValueError:
+        naive_refused = True
+    c["R11"] = (M.ts("2026-11-19T04:10:07.19349+00:00") == u(9, 40, 7, 193490) and M.ts("2026-11-19T04:10:07.1+00:00") == u(9, 40, 7, 100000)
+                and M.ts("2026-11-19T04:10:07Z") == u(9, 40, 7, 0) and M.ts("2026-11-19 04:10:07.123456+00") == u(9, 40, 7, 123456)
+                and M.ts("2026-11-19T09:40:07.5+05:30") == u(9, 40, 7, 500000) and M.ts("2026-11-18T23:10:07-05:00") == u(9, 40, 7, 0)
+                and naive_refused)
     return c
 
 
@@ -141,6 +152,8 @@ MUTANTS = {
                                    "    sel_point = next((g for g in points if g in by_point), None)"), ["R4", "R6"]),
     "M7 the stop applied on a non-expiry day": (("IST) if front == day.isoformat() else None", "IST) if True else None"), ["R6", "R8"]),
     "M11 the quote share is taken over all cycles": (("reasons[\"QUOTE_UNUSABLE\"] / (priced_or_not - reasons[\"RUN_MISSING\"]), 2))", "reasons[\"QUOTE_UNUSABLE\"] / priced_or_not, 2))"), ["R7"]),
+    "M12 fraction digits read as a whole number of microseconds": (("microsecond=int((frac or \"\").ljust(6, \"0\") or 0))", "microsecond=int(frac or 0))"), ["R11"]),
+    "M13 a negative zone read as positive": (("* (-1 if zone[0] == \"-\" else 1)", "* 1"), ["R11"]),
     "M8 reserved days not refused": (("    if day >= Q1R_FROM and day not in FREE_SINCE[symbol]:", "    if False:"), ["R9"]),
     "M9 an unlisted later day treated as free": (("    if day >= Q1R_FROM and day not in FREE_SINCE[symbol]:",
                                                   "    if date(2026, 12, 15) > day >= Q1R_FROM and day not in FREE_SINCE[symbol]:"), ["R9"]),

@@ -11,8 +11,8 @@ import types
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-SRC = (REPO / "deploy" / "nginx" / "install_kite_callback_location.py").read_text()
-SNIP = (REPO / "deploy" / "nginx" / "kite_callback.location.conf").read_text()
+SRC = (REPO / "deploy" / "nginx" / "install_kite_callback_location.py").read_text(encoding="utf-8")
+SNIP = (REPO / "deploy" / "nginx" / "kite_callback.location.conf").read_text(encoding="utf-8")
 A = "    auth_request_set $email $upstream_http_x_auth_request_email;"
 CONF = ("server {\n    listen 80 default_server;\n    location / { return 301 https://$host$request_uri; }\n}\n"
         "server {\n    server_name marketview.example;\n    location / {\n        try_files $uri /index.html;\n    }\n"

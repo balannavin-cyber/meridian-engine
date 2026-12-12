@@ -30,8 +30,8 @@ from zoneinfo import ZoneInfo
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
-SRV_SRC = (REPO / "services" / "kite_callback" / "server.py").read_text()
-DROP_SRC = (REPO / "kite_drop.py").read_text()
+SRV_SRC = (REPO / "services" / "kite_callback" / "server.py").read_text(encoding="utf-8")
+DROP_SRC = (REPO / "kite_drop.py").read_text(encoding="utf-8")
 IST = ZoneInfo("Asia/Kolkata")
 TOKEN = "Ab3dE5gH7jK9mN1pQ3sT5vW7yZ9bC1dE"          # 32 alnum, a fixture value
 SECRET = "fixtureapisecretvalue0001"

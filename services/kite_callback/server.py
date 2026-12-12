@@ -48,6 +48,9 @@ ACCESS_TOKEN_RE = re.compile(r"^[A-Za-z0-9]{32}$")
 TOKEN_KEYS = ("ZERODHA_ACCESS_TOKEN", "KITE_ACCESS_TOKEN")
 # The tape recorder runs to 15:55 IST from its 15:45 build (OFL plan, 10 Dec); 16:00 leaves a margin past its stop.
 GUARD_FROM, GUARD_TO = time(8, 45), time(16, 0)
+# Operator, 12 Dec 2026: once the token is in place show the result for 3 seconds, then open the Board's home page.
+# A path on the same host, so it follows whatever host served the callback (marketview.meridianalpha.in/home).
+HOME_URL, HOME_AFTER_S = "/home", 3
 
 
 def log(step: str, ok: bool, reason: str = "") -> None:
@@ -116,6 +119,7 @@ class Result:
     title: str
     steps: list = field(default_factory=list)                 # (name, "ok"|"fail"|"skip"|"amber", note)
     confirm_url: Optional[str] = None
+    go_home: bool = False                                     # token in place on both boxes: move on to the Board
 
 
 def handle(query: dict, email: str, deps: Deps) -> Result:
@@ -188,7 +192,7 @@ def handle(query: dict, email: str, deps: Deps) -> Result:
     steps.append(("telegram", "ok" if tg_ok else "fail", ""))
     log("telegram", tg_ok)
     return Result(200 if green else 207, "Kite token refreshed" if green else "Kite token refreshed, retail NOT",
-                  steps)
+                  steps, go_home=green)
 
 
 def render(r: Result) -> str:
@@ -196,8 +200,15 @@ def render(r: Result) -> str:
     rows = "".join(f"<li>{mark.get(s, '?')} {html.escape(n)}{(': ' + html.escape(note)) if note else ''}</li>"
                    for n, s, note in r.steps)
     btn = (f'<p><a href="{html.escape(r.confirm_url)}">Yes, refresh the token now</a></p>' if r.confirm_url else "")
-    return (f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>"
-            f"<title>{html.escape(r.title)}</title><h2>{html.escape(r.title)}</h2><ul>{rows}</ul>{btn}")
+    # The page moves on when the token is in place on both boxes (engine .env and retail drop). A failed Telegram
+    # send does not hold it (operator, 12 Dec 2026): it does not affect the day's start. Anything that does - a
+    # failed exchange, profile, .env write or retail drop, the confirm page, the test page - stays on the screen.
+    # Leaving also takes the login code out of the address bar.
+    move = r.go_home and not r.confirm_url
+    refresh = f"<meta http-equiv=refresh content='{HOME_AFTER_S};url={HOME_URL}'>" if move else ""
+    note = (f'<p>Opening the Board in {HOME_AFTER_S} seconds. <a href="{HOME_URL}">Open it now</a></p>' if move else "")
+    return (f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>{refresh}"
+            f"<title>{html.escape(r.title)}</title><h2>{html.escape(r.title)}</h2><ul>{rows}</ul>{btn}{note}")
 
 
 # ---------------------------------------------------------------------------------------------- live wiring

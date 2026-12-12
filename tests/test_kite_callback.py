@@ -67,7 +67,7 @@ class FakeKite:
 
 
 def scenario(srv, mode="ok", query=None, email="op@example.com", now=(2026, 12, 10, 6, 30), trading=True,
-             drop_ok=True):
+             drop_ok=True, tg_ok=True):
     d = tempfile.mkdtemp()
     envp = Path(d) / ".env"
     original = (b"SUPABASE_URL=https://x\nZERODHA_API_KEY=key123\nZERODHA_ACCESS_TOKEN=oldtokenoldtokenoldtokenoldtoken\r\n"
@@ -80,7 +80,7 @@ def scenario(srv, mode="ok", query=None, email="op@example.com", now=(2026, 12, 
     rec = {"stamp": [], "drop": [], "tg": []}
     deps = srv.Deps(env=lambda: env, make_kite=lambda k: kite, write_env=lambda t: srv.write_env_atomic(envp, t),
                     stamp=lambda n: rec["stamp"].append(n), send_drop=lambda *a: rec["drop"].append(a) or drop_ok,
-                    send_telegram=lambda text, lvl: rec["tg"].append((lvl, text)) or True,
+                    send_telegram=lambda text, lvl: rec["tg"].append((lvl, text)) or tg_ok,
                     is_trading_day=lambda dd: trading, now=lambda: datetime(*now, tzinfo=IST))
     q = query if query is not None else {"status": ["success"], "request_token": [REQ], "action": ["login"]}
     out = io.StringIO()
@@ -170,10 +170,24 @@ def cells(srv, drop) -> dict:
                     _os.environ[k] = v
     c["C12"] = ok11 is True and seen == {"MERIDIAN_RETAIL_DROP_KEY": "/k", "MERIDIAN_RETAIL_DROP_KNOWN_HOSTS": "/h",
                                          "MERIDIAN_RETAIL_DROP_HOST": "10.0.0.9"}
+    # C13: the page moves on to the Board after 3 seconds when the token is in place on both boxes, Telegram sent
+    # or not; a failed exchange, profile or retail drop, the confirm page and the test page stay on the screen.
+    REF = "<meta http-equiv=refresh content='3;url=/home'>"
+    ok_page = scenario(srv)["page"]
+    tg_page = scenario(srv, tg_ok=False)["page"]
+    stay = [scenario(srv, drop_ok=False)["page"], scenario(srv, "exchange_error")["page"],
+            scenario(srv, "wrong_user")["page"], scenario(srv, email="someone@else.com")["page"],
+            scenario(srv, now=(2026, 12, 10, 10, 0))["page"], scenario(srv, query={"test": ["1"]})["page"]]
+    c["C13"] = (REF in tg_page and "\u2717 telegram" in tg_page and REF in ok_page and 'href="/home"' in ok_page and TOKEN not in ok_page and REQ not in ok_page
+                and all("http-equiv" not in p for p in stay))
     return c
 
 
 SRV_MUTANTS = {
+    "M10 every page moves on, failures too": (("    move = r.go_home and not r.confirm_url\n", "    move = True\n"), ["C13"]),
+    "M12 a failed retail drop moves on": (("steps, go_home=green)", "steps, go_home=True)"), ["C13"]),
+    "M13 a failed Telegram send holds the page": (("steps, go_home=green)", "steps, go_home=green and tg_ok)"), ["C13"]),
+    "M11 no move to the Board": (("steps, go_home=green)", "steps)"), ["C13"]),
     "M1 write before profile": (("    steps.append((\"exchange\", \"ok\", \"\"))\n",
                                  "    steps.append((\"exchange\", \"ok\", \"\"))\n    deps.write_env(token)\n"), ["C3"]),
     "M2 no user check": (("    if user != want:", "    if False:"), ["C4"]),

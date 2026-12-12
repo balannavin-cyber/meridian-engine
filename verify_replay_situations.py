@@ -7,6 +7,11 @@ replay_situations.py wrote. It also answers the as-of question the replay cannot
 actually stored (created_at), against the grid point that used it.
 
     ( ulimit -v 700000; python3 verify_replay_situations.py --symbol NIFTY --day 2026-11-19 --shape SINGLE )
+    ( ulimit -v 700000; python3 verify_replay_situations.py --symbol NIFTY --day 2026-12-16 --live <instrument_id> )
+
+With --live the rows are read from situation_records (the emitter's LIVE rows) instead of a replay file, and two
+more as-of facts are reported: how long after its grid point each row was written, and whether any row was
+written before the chain rows it quotes were stored (which would mean the row could not have been made then).
 
 What this check cannot see: a fault shared by both the chain table and the replay's reading of it (for
 example a wrong bid stored by the capture); and days with a cycle that has no price, which it refuses
@@ -60,7 +65,7 @@ def verify(symbol: str, day: date, replay_rows: list, read=psql_json) -> dict:
     legs = priced[0]["facts"]["legs"]
     chain = chain_rows(symbol, day, legs[0]["expiry"], legs, read)
     bad = {"leg_row_missing": 0, "bid_ask": 0, "run_ts": 0, "usable": 0, "net_mid": 0, "spread": 0, "kind": 0, "reference": 0}
-    lags, late, before_ts = [], 0, 0
+    lags, late, before_ts, emit_lags, written_before_chain = [], 0, 0, [], 0
     ref, direction, ref_seq = None, None, None
     for r in priced:
         g = ts(r["cycle_ts"].replace(" ", "T"))
@@ -88,6 +93,10 @@ def verify(symbol: str, day: date, replay_rows: list, read=psql_json) -> dict:
         if not ok:
             continue
         lags.append((stored_last - g).total_seconds())
+        if r.get("written_at"):                       # LIVE rows only: when the emitter's row itself was stored
+            w = ts(r["written_at"].replace(" ", "T"))
+            emit_lags.append((w - g).total_seconds())
+            written_before_chain += w < stored_last
         late += stored_last >= g + timedelta(minutes=5)
         if net != dec(r["facts"]["net_mid"]):
             bad["net_mid"] += 1
@@ -115,22 +124,42 @@ def verify(symbol: str, day: date, replay_rows: list, read=psql_json) -> dict:
             "stored_after_grid_point_s": {"min": round(min(lags), 1), "median": round(statistics.median(lags), 1),
                                           "max": round(max(lags), 1)} if lags else None,
             "cycles_stored_at_or_after_the_next_grid_point": late,
-            "leg_rows_stored_before_their_own_ts": before_ts}
+            "leg_rows_stored_before_their_own_ts": before_ts,
+            "row_written_after_grid_point_s": {"min": round(min(emit_lags), 1), "median": round(statistics.median(emit_lags), 1),
+                                               "max": round(max(emit_lags), 1)} if emit_lags else None,
+            "rows_written_before_their_chain_rows": written_before_chain}
+
+
+def live_rows(symbol: str, day: date, instrument_id: str, read=psql_json) -> list:
+    refuse_reserved(symbol, day)
+    if not all(ch.isalnum() or ch in "_.-" for ch in instrument_id):
+        raise SystemExit("instrument id has a character the table does not allow")
+    return read("select situation_id, seq, kind, cycle_ts, reference_seq, facts, written_at from public.situation_records "
+                f"where situation_id = '{instrument_id}:{day}' and source = 'LIVE' order by seq")
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--symbol", required=True, choices=("NIFTY", "SENSEX"))
     ap.add_argument("--day", required=True, type=date.fromisoformat)
-    ap.add_argument("--shape", required=True, choices=("SINGLE", "SPREAD"))
+    ap.add_argument("--shape", choices=("SINGLE", "SPREAD"))
+    ap.add_argument("--live", metavar="INSTRUMENT_ID")
     ap.add_argument("--dir", default=os.path.join(ENGINE, "runtime", "situations_replay"))
     a = ap.parse_args()
-    path = os.path.join(a.dir, f"RP-{a.symbol}-{a.day}-{a.shape}.jsonl")
-    with open(path, encoding="utf-8") as f:
-        rows = [json.loads(line) for line in f if line.strip()]
+    if bool(a.shape) == bool(a.live):
+        raise SystemExit("give exactly one of --shape (a replay file) or --live (table rows)")
+    if a.live:
+        rows = live_rows(a.symbol, a.day, a.live)
+        if not rows:
+            raise SystemExit(f"no LIVE rows for {a.live}:{a.day}")
+    else:
+        path = os.path.join(a.dir, f"RP-{a.symbol}-{a.day}-{a.shape}.jsonl")
+        with open(path, encoding="utf-8") as f:
+            rows = [json.loads(line) for line in f if line.strip()]
     out = verify(a.symbol, a.day, rows)
-    print(a.symbol, a.day, a.shape, json.dumps(out))
-    return 0 if out["all_match"] and out["cycles_stored_at_or_after_the_next_grid_point"] == 0 else 1
+    print(a.symbol, a.day, a.live or a.shape, json.dumps(out))
+    return 0 if (out["all_match"] and out["cycles_stored_at_or_after_the_next_grid_point"] == 0
+                 and out["rows_written_before_their_chain_rows"] == 0) else 1
 
 
 if __name__ == "__main__":

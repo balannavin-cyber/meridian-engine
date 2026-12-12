@@ -91,6 +91,22 @@ def cells() -> dict:
         c["V8 reserved refused"] = False
     except SystemExit as e:
         c["V8 reserved refused"] = "REFUSED" in str(e)
+    # V10 LIVE rows: the same comparison, plus when the row itself was written. Chain rows are stored 20.2 s after the
+    #     grid point (V1); a row written 45 s after it is fine, one written 5 s after it predates its own inputs.
+    live = copy.deepcopy(rows)
+    for i, r in enumerate(live):
+        r["written_at"] = (RS.ts(r["cycle_ts"].replace(" ", "T")) + timedelta(seconds=45 if i != 7 else 5)).astimezone(UTC).isoformat()
+    r10 = V.verify("NIFTY", F.DAY, live, read=read)
+    c["V10 live rows: write time checked"] = (r10["all_match"] and r10["rows_written_before_their_chain_rows"] == 1
+                                              and r10["row_written_after_grid_point_s"] == {"min": 5.0, "median": 45.0, "max": 45.0}
+                                              and V.verify("NIFTY", F.DAY, rows, read=read)["row_written_after_grid_point_s"] is None)
+    asked = []
+    V.live_rows("NIFTY", F.DAY, "RP-1", read=lambda q: asked.append(q) or [])
+    try:
+        V.live_rows("NIFTY", F.DAY, "x' or '1'='1", read=boom)
+        c["V11 live read is scoped and safe"] = False
+    except SystemExit:
+        c["V11 live read is scoped and safe"] = "situation_id = 'RP-1:2026-11-19' and source = 'LIVE'" in asked[0]
     # V9 independence: the verifier does not use the module it checks
     src = (REPO / "verify_replay_situations.py").read_text(encoding="utf-8")
     c["V9 independent of the module"] = "merdian_compute" not in src.split('"""', 2)[2] and "premium" not in src.split('"""', 2)[2]

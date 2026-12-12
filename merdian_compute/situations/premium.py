@@ -201,6 +201,7 @@ def step(state: dict, inst: dict, cycle: dict) -> Optional[dict]:
     counts = abs(move) > threshold
     facts.update({"reference_net_mid": ref["net_mid"], "reference_cycle_ts": ref["cycle_ts"], "move": move,
                   "threshold": threshold,
+                  "anchor": {"cycle_ts": state["anchor"]["cycle_ts"], "net_mid": state["anchor"]["net_mid"]},
                   "change_since_anchor": {"net_mid": mark["net_mid"] - state["anchor"]["net_mid"],
                                           "spot": (mark["spot"] - state["anchor"]["spot"])
                                           if mark["spot"] is not None and state["anchor"]["spot"] is not None else None}})
@@ -232,6 +233,59 @@ def run_session(inst: dict, session_day, cycles: list) -> list:
         if r is not None:
             rows.append(r)
     return rows
+
+
+def to_stored(x):
+    """A row as it is stored and compared: decimals as exact strings, times as ISO strings. Nothing is rounded."""
+    if isinstance(x, Decimal):
+        return str(x)
+    if isinstance(x, datetime):
+        return x.isoformat()
+    if isinstance(x, dict):
+        return {k: to_stored(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [to_stored(v) for v in x]
+    return x
+
+
+def _dt(x) -> datetime:
+    return x if isinstance(x, datetime) else datetime.fromisoformat(x)
+
+
+def state_from_rows(inst: dict, session_day, stored_rows: list) -> dict:
+    """The state `step` would hold after writing `stored_rows` (rows of ONE situation, in stored form).
+
+    The live emitter is a new process every cycle, so it resumes from the stored rows and never from memory.
+    Resuming must be invisible: for every n, step(state_from_rows(rows[:n]), cycle n+1) equals row n+1 of an
+    unbroken fold (asserted by cell C18). Only rows are read; no chain data, no clock.
+    """
+    state = new_state(inst, session_day)
+    rows = sorted(stored_rows, key=lambda r: r["seq"])
+    if not rows:
+        return state
+    if [r["seq"] for r in rows] != list(range(1, len(rows) + 1)) or any(r["situation_id"] != state["situation_id"] for r in rows):
+        raise ValueError("stored rows are not one unbroken situation")
+    last = rows[-1]
+    state["seq"], state["last_cycle_ts"] = last["seq"], _dt(last["cycle_ts"])
+    suspended = [r for r in rows if r["kind"] == "SUSPENDED_NO_QUOTE"]
+    state["pending_no_price"] = sum(1 for r in suspended if r["facts"]["anchor_pending"])
+    events = [r for r in rows if _is_reference_kind(r["kind"])]
+    if events:
+        a, e = events[0], events[-1]
+        state["anchor"] = {"seq": a["seq"], "cycle_ts": _dt(a["cycle_ts"]), "net_mid": D(a["facts"]["net_mid"]),
+                           "spot": D(a["facts"]["spot"])}
+        state["ref"] = {"seq": e["seq"], "cycle_ts": _dt(e["cycle_ts"]), "net_mid": D(e["facts"]["net_mid"]),
+                        "spread": D(e["facts"]["spread"])}
+        state["direction"] = e["facts"].get("direction")
+    after = events[-1]["seq"] if events else 0
+    state["gap"] = [{"cycle_ts": _dt(r["cycle_ts"]), "reason": r["facts"]["reason"]} for r in suspended if r["seq"] > after]
+    if last["kind"] == "RESOLVED":
+        state["phase"] = "RESOLVED"
+    elif not events:
+        state["phase"] = "PENDING"
+    else:
+        state["phase"] = "SUSPENDED" if last["kind"] == "SUSPENDED_NO_QUOTE" else "ACTIVE"
+    return state
 
 
 def coverage_disclosure(symbol: str, expiry_rank: int, max_leg_distance: Decimal, cells: list) -> Optional[dict]:

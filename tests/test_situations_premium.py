@@ -230,7 +230,7 @@ def cells(P) -> dict:
     r0 = sp[0]
     c["C14"] = (r0["contract"] == "SC-3 v1" and r0["situation_id"] == "I1:2026-11-02" and r0["seq"] == 1
                 and r0["prev_seq"] is None and sp[1]["prev_seq"] == 1
-                and r0["rule_versions"] == {"usable_quote": "UQ-1", "movement": "MV-1", "readout": "SC3-READOUT-1"}
+                and r0["rule_versions"] == {"usable_quote": "UQ-1", "movement": "MV-1", "readout": "SC3-READOUT-2"}
                 and r0["facts"]["price_evidence"] == "INDICATIVE_QUOTE" and r0["facts"]["execution_status"] == "HYPOTHETICAL"
                 and r0["facts"]["costs"] == "not provided" and r0["facts"]["run_id"] == "r"
                 and "not an executable price" in r0["readout"] and str(r0["facts"]["net_mid"]) in r0["readout"]
@@ -249,6 +249,48 @@ def cells(P) -> dict:
                 and cd("SENSEX", 1, Decimal("0.031"), [cellrow])["text"] == "coverage unmeasured"      # no neighbouring cell offered
                 and cd("SENSEX", 1, Decimal("0.03"), [cellrow]) is None
                 and cd("NIFTY", 1, Decimal("0.051"), [])["reasons"] == ["leg far from spot"])
+    # C17 Readout v2 (ruling S110-C2): the anchor comparison leads; the mechanical state comes after it, never first
+    ev, mk = dirs[3], drift[1]                       # a CHANGED row (51.05 -> 50.55, anchor 50.05) and a MARK row
+    c["C17"] = (ev["readout"].index("since the anchor at 10:00 (50.05)") < ev["readout"].index("Mechanical state: opposite direction (DOWN)")
+                and "net mid 50.55, +0.50 since the anchor" in ev["readout"] and "spot +0.0" in ev["readout"]
+                and ev["facts"]["anchor"] == {"cycle_ts": at(10, 0), "net_mid": Decimal("50.05")}
+                and "+0.05 since the anchor" in mk["readout"] and "Mechanical state: no resolvable change" in mk["readout"]
+                and not any(r["readout"].startswith(("Developing", "Changed", "Mechanical")) for r in dirs)
+                and "not a continuously observed move" in ag["readout"]
+                and ag["readout"].index("since the anchor") < ag["readout"].index("observed after a gap"))
+
+    # C18 resuming from stored rows is invisible: step(state_from_rows(rows[:n]), cycle n+1) == row n+1, for every n,
+    #     after a JSON round trip (rows come back from the database as text)
+    import json
+    def resume_ok(inst, cycles):
+        cycles = sorted(cycles, key=lambda q: q["cycle_ts"])
+        unbroken = [P.to_stored(r) for r in P.run_session(inst, DAY, copy.deepcopy(cycles))]
+        folded, stored = 0, []
+        for cy in copy.deepcopy(cycles):
+            st = P.state_from_rows(inst, DAY, json.loads(json.dumps(stored)))
+            r = P.step(st, inst, cy)
+            if r is None:
+                continue
+            if folded >= len(unbroken) or P.to_stored(r) != unbroken[folded]:
+                return False
+            stored.append(P.to_stored(r))
+            folded += 1
+        return folded == len(unbroken) and folded > 0
+    mixed = [cyc(P, 9, 55, q1(50.0, 50.1)), cyc(P, 10, 0, q1(0, 50.1)), cyc(P, 10, 5, None)] + \
+        [cyc(P, 10 + (10 + 5 * i) // 60, (10 + 5 * i) % 60, None if q == "x" else q) for i, q in enumerate(
+            [q1(50.0, 50.1), q1(50.5, 50.6), q1(50.52, 50.62), "x", q1(0, 9), q1(50.5, 50.6), q1(51.0, 51.1), q1(50.2, 50.3),
+             "x", q1(49.0, 49.1), q1(49.02, 49.12), q1(48.0, 48.1)])] + [cyc(P, 15, 40, q1(48.0, 48.1)), cyc(P, 15, 45, q1(48.0, 48.1))]
+    spread_cycles = [cyc(P, 10, 5 * i, {(24250, "CE"): (50.0, 50.1), (24350, "CE"): b}) for i, b in enumerate(
+        [(20.0, 20.1), (20.2, 20.3), (20.3, 20.4), (20.3, 21.9), (20.0, 20.1), (19.5, 19.6)])]
+    kinds_mixed = set(kinds(P.run_session(SINGLE, DAY, copy.deepcopy(mixed))))
+    c["C18"] = (resume_ok(SINGLE, mixed) and resume_ok(SPREAD, spread_cycles) and resume_ok(SINGLE, full)
+                and kinds_mixed == {"SUSPENDED_NO_QUOTE", "DETECTED", "DEVELOPING", "MARK", "AFTER_GAP", "CHANGED", "RESOLVED"})
+    try:
+        P.state_from_rows(SINGLE, DAY, [P.to_stored(r) for r in dirs][1:])
+        c["C18"] = False                              # rows with a hole at the start must be refused
+    except ValueError:
+        pass
+
     # C16 purity: the package imports only these standard-library names and itself; no clock, no environment call
     allowed = {"__future__", "datetime", "decimal", "typing", "merdian_compute.situations"}
     seen, calls = set(), set()
@@ -313,6 +355,14 @@ MUTANTS = {
         "    measured = [c for c in cells if c[\"symbol\"] == symbol]"), ["C15"]),
     "M26 the module reads the clock": (("    t: datetime = cycle[\"cycle_ts\"]\n", "    t: datetime = cycle[\"cycle_ts\"] or datetime.now()\n"), ["C16"]),
     "M27 the module imports os": (("from datetime import datetime\n", "from datetime import datetime\nimport os\n"), ["C16"]),
+    "M28 resume forgets the direction": (("        state[\"direction\"] = e[\"facts\"].get(\"direction\")\n", ""), ["C18"]),
+    "M29 resume forgets the open gap": (("for r in suspended if r[\"seq\"] > after]", "for r in suspended if False]"), ["C18"]),
+    "M30 resume takes a MARK as the reference": (("    events = [r for r in rows if _is_reference_kind(r[\"kind\"])]",
+                                                 "    events = [r for r in rows if r[\"kind\"] in EVENT_KINDS + (\"MARK\",)]"), ["C18"]),
+    "M31 resume forgets the cycles before the anchor": (("sum(1 for r in suspended if r[\"facts\"][\"anchor_pending\"])", "0"), ["C18"]),
+    "M32 resume leaves a suspended situation active": (("        state[\"phase\"] = \"SUSPENDED\" if last[\"kind\"] == \"SUSPENDED_NO_QUOTE\" else \"ACTIVE\"",
+                                                       "        state[\"phase\"] = \"ACTIVE\""), ["C18"]),
+    "M33 the anchor is left out of the facts": (("                  \"anchor\": {\"cycle_ts\": state[\"anchor\"][\"cycle_ts\"], \"net_mid\": state[\"anchor\"][\"net_mid\"]},\n", ""), ["C17"]),
     "M24 SENSEX far-leg limit set to the NIFTY one": ((
         "    far = max_leg_distance > (Decimal(\"0.03\") if symbol == \"SENSEX\" else Decimal(\"0.05\"))",
         "    far = max_leg_distance > Decimal(\"0.05\")"), ["C15"]),

@@ -139,6 +139,23 @@ def cells(M) -> dict:
                                    {"side": "BUY", "price": Dec("50.55"), "lots": 1}, {"side": "SELL", "price": Dec("19.95"), "lots": 1}]
     # H11 worst case of the spread: width less credit
     c["H11"] = M.max_loss({"width": Dec(250)}, Dec("29.6")) == Dec("220.4") and M.max_loss({"width": Dec(250)}, Dec("59.2"), 2) == Dec("440.8")
+    # H12 signal exit (X3): seen on one cycle, acted on at the NEXT cycle with usable quotes; never on its own cycle; the risk exit
+    #     still comes first; without the policy flag the signal is ignored
+    def flagged(costs, at_index, **kw):
+        cy = path(costs, **kw)
+        cy[at_index]["exit_signal"] = True
+        return cy
+    sg = dict(POL, signal_exit=True)
+    n1 = M.simulate(LEGS, flagged([30.5, 28.0, 27.0, 26.0, 25.0], 2), sg)
+    skip = M.simulate(LEGS, flagged([30.5, 28.0, 27.0, None, 25.0], 2), sg)             # the next cycle has no run: act on the one after
+    risk_first = M.simulate(LEGS, flagged([30.5, 28.0, 27.0, 60.0, 25.0], 2), sg)
+    ignored = M.simulate(LEGS, flagged([30.5, 28.0, 27.0, 26.0, 25.0], 2) + path([9.0], day=17, start=(14, 30)), POL)
+    on_entry = M.simulate(LEGS, flagged([30.5, 28.0, 27.0], 0) + path([9.0], day=17, start=(14, 30)), sg)   # raised on the entry cycle: not held
+    c["H12"] = (n1["exit_reason"] == "SIGNAL_EXIT" and n1["exit_ts"] == at(11, 10, 15) and n1["signal_ts"] == at(11, 10, 10)
+                and n1["pnl"] == Dec("3.6") and skip["exit_ts"] == at(11, 10, 20) and skip["pnl"] == Dec("4.6")
+                and risk_first["exit_reason"] == "RISK_EXIT" and risk_first["exit_ts"] == at(11, 10, 15)
+                and ignored["exit_reason"] == "PLANNED_EXIT" and ignored["signal_ts"] is None
+                and on_entry["exit_reason"] == "PLANNED_EXIT" and on_entry["signal_ts"] is None)
     return c
 
 
@@ -163,6 +180,16 @@ MUTANTS = {
     "M16 STT charged on buys too": (("        if o[\"side\"] == \"SELL\":\n            out[\"stt\"]", "        if True:\n            out[\"stt\"]"), ["H10"]),
     "M17 GST leaves out the exchange charge": (("    out[\"gst\"] = (out[\"brokerage\"] + out[\"exchange\"] + out[\"sebi\"] + out[\"ipft\"]) * rate(\"GST\")",
                                                 "    out[\"gst\"] = (out[\"brokerage\"] + out[\"sebi\"] + out[\"ipft\"]) * rate(\"GST\")"), ["H10"]),
+    "M20 the signal is acted on in its own cycle": (("        armed = policy.get(\"signal_exit\") and out[\"signal_ts\"] is not None      # raised on an EARLIER cycle\n"
+                                                    "        if policy.get(\"signal_exit\") and out[\"signal_ts\"] is None and c.get(\"exit_signal\"):\n            out[\"signal_ts\"] = t\n",
+                                                    "        if policy.get(\"signal_exit\") and out[\"signal_ts\"] is None and c.get(\"exit_signal\"):\n            out[\"signal_ts\"] = t\n"
+                                                    "        armed = policy.get(\"signal_exit\") and out[\"signal_ts\"] is not None\n"), ["H12"]),
+    "M21 the signal is used without the policy flag": (("        armed = policy.get(\"signal_exit\") and out[\"signal_ts\"] is not None      # raised on an EARLIER cycle\n"
+                                                        "        if policy.get(\"signal_exit\") and out[\"signal_ts\"] is None and c.get(\"exit_signal\"):",
+                                                        "        armed = out[\"signal_ts\"] is not None      # raised on an EARLIER cycle\n"
+                                                        "        if out[\"signal_ts\"] is None and c.get(\"exit_signal\"):"), ["H12"]),
+    "M22 the signal exit beats the risk exit": (("        if cost >= D(policy[\"risk_at\"]) * credit:\n            reason = \"RISK_EXIT\"",
+                                                 "        if armed:\n            reason = \"SIGNAL_EXIT\"\n        elif cost >= D(policy[\"risk_at\"]) * credit:\n            reason = \"RISK_EXIT\""), ["H12"]),
     "M18 worst case ignores the credit": (("    return pick[\"width\"] * lots - credit", "    return pick[\"width\"] * lots"), ["H11"]),
 }
 
@@ -194,7 +221,7 @@ def main() -> int:
         caught += bool(hit)
     r = cells(hindsight_mutant())
     hit = [c for c in ("H8",) if not r[c]]
-    print(f"M19 harvest only at the best price of the whole path: named ['H8'] failing {hit} -> {'caught' if hit else 'NOT CAUGHT'}")
+    print(f"M23 harvest only at the best price of the whole path: named ['H8'] failing {hit} -> {'caught' if hit else 'NOT CAUGHT'}")
     caught += bool(hit)
     bad = [k for k, v in res.items() if not v]
     if bad or caught != total:

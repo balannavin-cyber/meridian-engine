@@ -80,12 +80,18 @@ def simulate(legs: list, cycles: list, policy: dict, slip=ZERO) -> dict:
     cycles: [{"cycle_ts", "run": None | run}]  (any number of sessions)
     policy: {"entry_from", "entry_until", "harvest_at": None | fraction of credit, "risk_at": multiple of credit,
              "exit_at", "last_exit"}   (all times are datetimes; exit_at is the planned close on expiry day)
-    Order of tests on a cycle with usable quotes, once open: risk exit, harvest, planned exit.
+    Order of tests on a cycle with usable quotes, once open: risk exit, harvest, signal exit, planned exit.
+
+    Signal exit (X3): a cycle may carry "exit_signal": True, set by the caller from information known at that
+    cycle. With policy["signal_exit"] true, the position is closed at the NEXT cycle that has usable quotes,
+    never on the cycle that raised the signal: a signal is seen, then acted on. Without the policy flag the
+    field is ignored, so one list of cycles serves both arms of a comparison.
     """
     out = {"rule": LEDGER_RULE, "status": "NO_ENTRY", "entry_ts": None, "exit_ts": None, "exit_reason": None,
            "credit_quoted": None, "credit": None, "cost_quoted": None, "cost": None, "pnl": None,
            "worst_cost": None, "worst_ts": None, "best_cost": None, "best_ts": None,
            "entry_quotes": None, "exit_quotes": None,
+           "signal_ts": None,
            "cycles_held": 0, "cycles_no_run": 0, "cycles_no_quote": 0, "exit_delayed_cycles": 0}
     for c in sorted(cycles, key=lambda c: c["cycle_ts"]):
         t: datetime = c["cycle_ts"]
@@ -106,6 +112,9 @@ def simulate(legs: list, cycles: list, policy: dict, slip=ZERO) -> dict:
             return out
         out["cycles_held"] += 1
         due = t >= policy["exit_at"]
+        armed = policy.get("signal_exit") and out["signal_ts"] is not None      # raised on an EARLIER cycle
+        if policy.get("signal_exit") and out["signal_ts"] is None and c.get("exit_signal"):
+            out["signal_ts"] = t
         if q is None:
             out["cycles_no_run" if c.get("run") is None else "cycles_no_quote"] += 1
             out["exit_delayed_cycles"] += 1 if due else 0
@@ -120,6 +129,8 @@ def simulate(legs: list, cycles: list, policy: dict, slip=ZERO) -> dict:
             reason = "RISK_EXIT"
         elif policy.get("harvest_at") is not None and cost <= D(policy["harvest_at"]) * credit:
             reason = "HARVEST"
+        elif armed:
+            reason = "SIGNAL_EXIT"
         elif due:
             reason = "PLANNED_EXIT"
         else:

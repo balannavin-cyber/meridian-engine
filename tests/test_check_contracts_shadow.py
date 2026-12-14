@@ -73,3 +73,49 @@ print('spot 8 Dec 15:44',r[0],r[2]); assert r[0]=='OK' and r[2].get('judged_at_s
 r=m.own_status(spot2,datetime(2026,12,8,9,50,tzinfo=U),[{}],{},datetime(2026,12,8,10,14,tzinfo=U),True,None)
 print('spot died 15:20',r[0]); assert r[0]=='MISSING'
 print('S110 E1 PASS')
+# S110 E2: a newest-run-only view. The checker starts at 09:25:01; the 09:25:05 run is stored at 09:25:27; the view is read
+# after that, at 09:25:31. Its only row (09:25:05) is newer than the start, so the as-of read finds nothing.
+# Live: read again up to the present -> newest 09:25:05, one row, one expiry -> OK. Replay (not live): still nothing.
+# A table with history (09:20:05 and 09:25:05) answers the first read with 09:20:05 and must NOT be moved to 09:25:05.
+class Fake:
+    def __init__(self, rows): self.rows, self.calls = rows, 0
+    def select(self, table, columns='*', filters=None, order=None, ascending=True, limit=None, offset=None):
+        self.calls += 1
+        out = [r for r in self.rows.get(table, [])]
+        for k, v in (filters or {}).items():
+            op, val = v.split('.', 1)
+            if op == 'eq': out = [r for r in out if str(r[k]) == val]
+            if op == 'lte': out = [r for r in out if m.parse_ts(r[k]) <= m.parse_ts(val)]
+            if op == 'gte': out = [r for r in out if m.parse_ts(r[k]) >= m.parse_ts(val)]
+        out = sorted(out, key=lambda r: m.parse_ts(r[order]), reverse=not ascending) if order else out
+        out = out[(offset or 0):]
+        return out[:limit] if limit else out
+T=lambda h,mi,sec: datetime(2026,12,14,h,mi,sec,tzinfo=U).isoformat()
+card={'product':'v_gex_pin_gross:SENSEX','relation_name':'v_gex_pin_gross','scope_symbol':'SENSEX','scope_col':'symbol','time_col':'ts',
+      'cadence_min':5,'freshness_sla_min':10,'expected_per_cycle':{'rows':[1,1],'expiries':[1,1]},'movement_cols':[]}
+tab={**card,'product':'gss:SENSEX','relation_name':'gss'}
+start=datetime(2026,12,14,3,55,1,tzinfo=U)
+def e2(mod):
+    mod._now=lambda: datetime(2026,12,14,3,55,31,tzinfo=U)
+    view={'v_gex_pin_gross':[{'symbol':'SENSEX','ts':T(3,55,5),'expiry_date':'2026-12-17'}],
+          'gss':[{'symbol':'SENSEX','ts':T(3,50,5),'expiry_date':'2026-12-17'},{'symbol':'SENSEX','ts':T(3,55,5),'expiry_date':'2026-12-17'}]}
+    live=mod.read_product(Fake(view),card,start,live=True)
+    st=mod.own_status(card,live[0],live[1],live[2],start,True,None)[0] if live[0] is not None else 'MISSING'
+    replay=mod.read_product(Fake(view),card,start,live=False)[0]
+    empty=mod.read_product(Fake({'v_gex_pin_gross':[]}),card,start,live=True)[0]
+    future=mod.read_product(Fake({'v_gex_pin_gross':[{'symbol':'SENSEX','ts':T(3,56,0),'expiry_date':'x'}]}),card,start,live=True)[0]
+    table=mod.read_product(Fake(view),tab,start,live=True)[0]
+    return {'live_newest':live[0]==datetime(2026,12,14,3,55,5,tzinfo=U) and len(live[1])==1,'live_status':st=='OK','replay_none':replay is None,
+            'empty_none':empty is None,'future_none':future is None,'table_unmoved':table==datetime(2026,12,14,3,50,5,tzinfo=U)}
+r=e2(m); print('E2',r); assert all(r.values()), r
+src=inspect.getsource(m)
+for name,(old_,new_,want) in {
+    'M-E2 no second read': ('    if not head and live and not is_daily(c):', '    if False:', 'live_newest'),
+    'M-E2 second read in replay too': ('    if not head and live and not is_daily(c):', '    if not head and not is_daily(c):', 'replay_none'),
+    'M-E2 always read up to the present': ("filters={**scope_filters(c), t: f\"lte.{bound}\"},\n                     order=t, ascending=False, limit=1)\n    if not head and live",
+                                           "filters={**scope_filters(c), t: f\"lte.{_now().isoformat()}\"},\n                     order=t, ascending=False, limit=1)\n    if not head and live", 'table_unmoved'),
+    'M-E2 the second read has no upper bound': ('t: f"lte.{_now().isoformat()}"},\n                         order=t', 't: "gte.2000-01-01T00:00:00+00:00"},\n                         order=t', 'future_none')}.items():
+    assert src.count(old_)==1, (name, src.count(old_))
+    mm=types.ModuleType('mut'); mm.__file__=m.__file__; exec(compile(src.replace(old_,new_),'mut','exec'),mm.__dict__)
+    got=e2(mm); print(name,'-> failing',[k for k,v in got.items() if not v]); assert not got[want], name+' NOT CAUGHT'
+print('S110 E2 PASS')

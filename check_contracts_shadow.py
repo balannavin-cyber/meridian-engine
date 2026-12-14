@@ -239,11 +239,23 @@ def count_exact(sb, table: str, filters: Dict[str, str]) -> int:
     return int(r.headers["Content-Range"].split("/")[-1])
 
 
-def read_product(sb, c: Dict[str, Any], as_of: datetime):
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def read_product(sb, c: Dict[str, Any], as_of: datetime, live: bool = False):
     t = c["time_col"]
     bound = as_of.isoformat() if (t == "ts" or not is_daily(c)) else as_of.astimezone(IST).date().isoformat()  # S109-TIMECOL
     head = sb.select(c["relation_name"], columns=t, filters={**scope_filters(c), t: f"lte.{bound}"},
                      order=t, ascending=False, limit=1)
+    if not head and live and not is_daily(c):
+        # S110 E2: a relation that shows only its NEWEST run (v_gex_pin_gross) has no row at or before as_of once a
+        # run newer than as_of has landed. as_of is the checker's start; the gamma run of the cycle is stored about
+        # 26 s after the mark and this product is read after that, so the bound above excluded the only row and the
+        # card read MISSING on every cycle (seen live 14 Dec 2026, 09:15 to 09:30). Live runs only: read again up to
+        # the present. A relation with history answered the first read and never reaches here.
+        head = sb.select(c["relation_name"], columns=t, filters={**scope_filters(c), t: f"lte.{_now().isoformat()}"},
+                         order=t, ascending=False, limit=1)
     if not head:
         return None, [], {}
     newest = parse_ts(head[0][t])
@@ -294,7 +306,7 @@ def evaluate(sb, contracts: List[Dict[str, Any]], edges: List[Tuple[str, str]], 
             detail[c["product"]] = {"calendar": "closed"}
             continue
         try:
-            newest, at_newest, window = read_product(sb, c, as_of)
+            newest, at_newest, window = read_product(sb, c, as_of, live=not historical)
             behind = None
             if is_daily(c) and newest is not None:
                 behind = trading_days_behind(str(newest)[:10], as_of, previous_trading_day)

@@ -86,6 +86,10 @@ def simulate(legs: list, cycles: list, policy: dict, slip=ZERO) -> dict:
     cycle. With policy["signal_exit"] true, the position is closed at the NEXT cycle that has usable quotes,
     never on the cycle that raised the signal: a signal is seen, then acted on. Without the policy flag the
     field is ignored, so one list of cycles serves both arms of a comparison.
+
+    Gated harvest (PA-1b): with policy["harvest_gate"] true, a harvest is taken only on a cycle that carries
+    "harvest_ok": True, set by the caller from information known at that cycle. Without the policy flag the
+    field is ignored.
     """
     out = {"rule": LEDGER_RULE, "status": "NO_ENTRY", "entry_ts": None, "exit_ts": None, "exit_reason": None,
            "credit_quoted": None, "credit": None, "cost_quoted": None, "cost": None, "pnl": None,
@@ -125,9 +129,10 @@ def simulate(legs: list, cycles: list, policy: dict, slip=ZERO) -> dict:
         if out["best_cost"] is None or cost < out["best_cost"]:
             out["best_cost"], out["best_ts"] = cost, t
         credit = out["credit_quoted"]
+        gate_open = not policy.get("harvest_gate") or bool(c.get("harvest_ok"))     # PA-1b: harvest only when the caller allows it
         if cost >= D(policy["risk_at"]) * credit:
             reason = "RISK_EXIT"
-        elif policy.get("harvest_at") is not None and cost <= D(policy["harvest_at"]) * credit:
+        elif policy.get("harvest_at") is not None and gate_open and cost <= D(policy["harvest_at"]) * credit:
             reason = "HARVEST"
         elif armed:
             reason = "SIGNAL_EXIT"

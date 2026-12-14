@@ -156,10 +156,26 @@ def cells(M) -> dict:
                 and risk_first["exit_reason"] == "RISK_EXIT" and risk_first["exit_ts"] == at(11, 10, 15)
                 and ignored["exit_reason"] == "PLANNED_EXIT" and ignored["signal_ts"] is None
                 and on_entry["exit_reason"] == "PLANNED_EXIT" and on_entry["signal_ts"] is None)
+    # H13 gated harvest (PA-1b). Credit 29.6, half is 14.8. Costs 30.5, 20.0, 14.0, 14.0, 5.0; only the 10:15 cycle carries
+    #     harvest_ok. With the gate: harvest at 10:15 (not 10:10), pnl 29.6 - 14.0 = 15.6. Without the policy flag: 10:10 as before.
+    #     Gate on and no cycle allowed: no harvest at all; the planned exit closes it.
+    def allowed(costs, ok_index, **kw):
+        cy = path(costs, **kw)
+        for i in ok_index:
+            cy[i]["harvest_ok"] = True
+        return cy
+    gp = dict(POL, harvest_at=Dec("0.5"), harvest_gate=True)
+    g1 = M.simulate(LEGS, allowed([30.5, 20.0, 14.0, 14.0, 5.0], [3]), gp)
+    g0 = M.simulate(LEGS, allowed([30.5, 20.0, 14.0, 14.0, 5.0], [3]), dict(POL, harvest_at=Dec("0.5")))
+    gn = M.simulate(LEGS, allowed([30.5, 20.0, 14.0, 14.0], []) + path([9.0], day=17, start=(14, 30)), gp)
+    c["H13"] = (g1["exit_reason"] == "HARVEST" and g1["exit_ts"] == at(11, 10, 15) and g1["pnl"] == Dec("15.6")
+                and g0["exit_ts"] == at(11, 10, 10) and gn["exit_reason"] == "PLANNED_EXIT")
     return c
 
 
 MUTANTS = {
+    "M24 the harvest gate is ignored": (("        gate_open = not policy.get(\"harvest_gate\") or bool(c.get(\"harvest_ok\"))", "        gate_open = True"), ["H13"]),
+    "M25 the gate applies without the policy flag": (("        gate_open = not policy.get(\"harvest_gate\") or bool(c.get(\"harvest_ok\"))", "        gate_open = bool(c.get(\"harvest_ok\"))"), ["H13", "H4"]),
     "M1 the short may sit on the wall": (("    shorts = [k for k in ks if (k < lim if strict else k <= lim)]", "    shorts = [k for k in ks if k <= lim]"), ["H1"]),
     "M2 a tie on the long goes to the higher strike": (("    long_ = min(longs, key=lambda k: (abs(k - target), k))", "    long_ = min(longs, key=lambda k: (abs(k - target), -k))"), ["H1"]),
     "M3 opened at the mid": (("    return sum((b - s) * leg[\"lots\"] if leg[\"side\"] == \"SHORT\" else -(a + s) * leg[\"lots\"] for leg, b, a in q)",

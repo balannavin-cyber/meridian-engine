@@ -45,7 +45,7 @@ from merdian_compute.situations import ladder as L  # noqa: E402
 from merdian_compute.situations import protect as P  # noqa: E402
 from merdian_compute.situations.premium import D  # noqa: E402
 
-VERSION = "PA1B-v1"
+VERSION = "PA1B-v2"
 SLIP = D("0.05")
 K_PRIMARY, K_SENS = 2, (1, 3)
 METHODS = ("WALL", "DELTA-0.30")
@@ -53,15 +53,27 @@ CASES = {("NIFTY", "2026-10-07"), ("NIFTY", "2026-10-08"), ("SENSEX", "2026-11-1
 POLICIES = ("BASE", "HARVEST", "DEF-EXIT", "DEF-HEDGE", "STATE-EXIT", "STATE-HEDGE", "DEF-EXIT-k1", "DEF-EXIT-k3")
 
 
+CALL_BAND = "0.01"          # calls are kept only within 1 % of spot: they are needed for the forward and nothing else
+_STRIKES: dict = {}          # one Decimal object per strike value
+
+
 def day_data(symbol: str, day: date, expiry: str, read) -> list:
-    """Every grid cycle of one day with ALL rows of the expiry: [{"cycle_ts", "run": None | run}] (rule G-1)."""
+    """Every grid cycle of one day: [{"cycle_ts", "run": None | run}] (rule G-1).
+
+    v2 (S110, 14 Dec): the first version kept every column of every row and ran out of the 700 MB cap on its first
+    cycle. Kept now, per run: EVERY put of the expiry (legs, wall OI, the W4 basket, the IV strike) and the calls
+    within 1 % of spot (the forward), each as bid, ask and oi only. Nothing the rule PROTECT-1 reads is dropped.
+    """
     lo, hi = X1.ist(day, time(9, 0)).isoformat(), X1.ist(day, time(16, 0)).isoformat()
-    rows = read("select run_id::text as run_id, ts, strike, option_type, bid, ask, oi, spot from public.option_chain_snapshots "
-                f"where symbol = '{symbol}' and expiry_date = '{expiry}' and ts >= '{lo}' and ts < '{hi}'")
-    runs = {}
+    scope = f"symbol = '{symbol}' and expiry_date = '{expiry}' and ts >= '{lo}' and ts < '{hi}'"
+    heads = read(f"select run_id::text as run_id, ts, max(spot) as spot from public.option_chain_snapshots where {scope} group by 1, 2")
+    runs = {h["run_id"]: {"run_id": h["run_id"], "run_ts": RS.ts(h["ts"]), "expiry": expiry, "spot": h["spot"], "rows": {}} for h in heads}
+    rows = read("select run_id::text as run_id, strike, option_type, bid, ask, oi from public.option_chain_snapshots "
+                f"where {scope} and (option_type = 'PE' or abs(strike - spot) <= spot * {CALL_BAND})")
     for r in rows:
-        x = runs.setdefault(r["run_id"], {"run_id": r["run_id"], "run_ts": RS.ts(r["ts"]), "expiry": expiry, "spot": r["spot"], "rows": {}})
-        x["rows"][(D(r["strike"]), r["option_type"])] = r
+        k = _STRIKES.setdefault(r["strike"], D(r["strike"]))
+        runs[r["run_id"]]["rows"][(k, "PE" if r["option_type"] == "PE" else "CE")] = {"bid": r["bid"], "ask": r["ask"], "oi": r["oi"]}
+    del rows
     by_point = {}
     for x in sorted(runs.values(), key=lambda x: x["run_ts"]):
         by_point.setdefault(RS.grid_point(x["run_ts"]), x)
@@ -243,7 +255,9 @@ def main() -> int:
     with open(path, "w", encoding="utf-8") as f:
         for p in positions:
             f.write(json.dumps(jsonable({"version": VERSION, "rule": P.RULE, **p, "timeline": timeline(p)})) + "\n")
-    print(f"{VERSION} {a.symbol}: {len(cycles)} cycles, {len(positions)} positions; closed days read: {closed_n}; file {path}")
+    import resource
+    print(f"{VERSION} {a.symbol}: {len(cycles)} cycles, {len(positions)} positions; closed days read: {closed_n}; file {path}; "
+          f"peak memory {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024} MB")
     print("not run:", dict(skipped))
     print("rupees per lot after charges, one tick. V2 gamma is historically reconstructed.")
     print(f"{'method':<11}{'policy':<13}{'n':>3} {'total':>8} {'wins':>4} {'worst':>7} {'fired':>5} {'onWin':>5} {'onLose':>6} {'lossAvoided':>11} {'profitGivenUp':>13}")

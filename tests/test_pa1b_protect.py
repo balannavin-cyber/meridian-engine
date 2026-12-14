@@ -111,13 +111,18 @@ def world(v2_negative_on=None, v2_ratio=0.5):
         if "gex_strike_v2" in sql:
             neg = (v2_negative_on is not None and day == v2_negative_on) or "in_band" not in sql     # out-of-band strikes carry a negative net
             return [{"run_id": t.strftime("r%d%H%M"), "net": (-100.0 if neg else 100.0) * v2_ratio, "absnet": 100.0} for t in stamps(day)]
-        if "group by 1, 2" in sql:
-            return [{"run_id": t.strftime("r%d%H%M"), "ts": iso(t), "spot": spot_at(t)} for t in stamps(day, time(10, 0), time(10, 35))]
+        lo_t = datetime.fromisoformat(sql.split("ts >= '")[1].split("'")[0]).astimezone(IST).time()
+        hi_t = datetime.fromisoformat(sql.split("ts < '")[1].split("'")[0]).astimezone(IST).time()
+        if "group by 1, 2" in sql:          # run heads, inside the window the query asked for
+            return [{"run_id": t.strftime("r%d%H%M"), "ts": iso(t), "spot": spot_at(t)} for t in stamps(day, max(lo_t, time(9, 15)), min(hi_t, time(15, 30)))]
         if "and run_id = '" in sql:
             rid = sql.split("run_id = '")[1].split("'")[0]
             t = next(x for x in stamps(day) if x.strftime("r%d%H%M") == rid)
             return chain_rows(t, with_oi=False)
-        return [{"run_id": t.strftime("r%d%H%M"), "ts": iso(t), **r} for t in stamps(day) for r in chain_rows(t)]
+        band, puts_all = "abs(strike - spot) <= spot * 0.01" in sql, "option_type = 'PE' or" in sql      # the fake applies the filter the SQL states
+        near = lambda t, r: abs(r["strike"] - spot_at(t)) <= spot_at(t) * 0.01
+        return [{"run_id": t.strftime("r%d%H%M"), **{k: v for k, v in r.items() if k != "spot"}} for t in stamps(day) for r in chain_rows(t)
+                if not band or near(t, r) or (puts_all and r["option_type"] == "PE")]
     read.asked = asked
     return read
 
@@ -245,6 +250,13 @@ def cells(P, M) -> dict:
     c["R7"] = (M.K_PRIMARY == 2 and M.K_SENS == (1, 3) and M.METHODS == ("WALL", "DELTA-0.30") and P.NEAR_ZERO_R == 0.05 and P.RULE == "PROTECT-1"
                and all(q.lstrip().lower().startswith(("select", "with")) for q in rd.asked)
                and not any(w in low for w in ("insert into", "update public", "delete from", "supabase", "requests")))
+    # R9 the slim load (v2): every put is kept, calls only within 1 % of spot (24060 -> 23819.4 .. 24300.6: 23850 .. 24300, 10 strikes),
+    #    and each row holds bid, ask and oi only. 21 puts + 10 calls = 31 rows per run; 75 runs from 09:15 to 15:25.
+    r915 = data[days[0]][0]["run"]
+    kinds = sorted({typ for _, typ in r915["rows"]})
+    c["R9"] = (len(data[days[0]]) == 78 and sum(1 for x in data[days[0]] if x["run"] is not None) == 75
+               and sum(1 for _, typ in r915["rows"] if typ == "PE") == 21 and sum(1 for _, typ in r915["rows"] if typ == "CE") == 10
+               and kinds == ["CE", "PE"] and set(r915["rows"][(Dec(24000), "PE")]) == {"bid", "ask", "oi"} and float(r915["spot"]) == 24060.0)
     # R8 the table and the timeline are produced from the position without error and carry the trigger
     tb = [r for r in M.table([pos]) if r["method"] == "WALL" and r["policy"] == "DEF-EXIT"][0]
     tl = M.timeline(pos)
@@ -269,6 +281,7 @@ RUNNER_MUTANTS = {
     "RM2 the hedge's orders are not charged": (("        orders += [{\"side\": \"BUY\", \"price\": hedge[\"buy\"], \"lots\": 1}, {\"side\": \"SELL\", \"price\": hedge[\"sell\"], \"lots\": 1}]\n", ""), ["R4"]),
     "RM3 the sensitivity arms use the primary trigger": (("res[f\"DEF-EXIT-k{k}\"] = (sim(flagged[k], harvest=False, signal=True), None)", "res[f\"DEF-EXIT-k{k}\"] = (sim(f2, harvest=False, signal=True), None)"), ["R3"]),
     "RM4 V2 is read outside the band too": (("and ts < '{hi}' and in_band group by 1", "and ts < '{hi}' group by 1"), ["R6"]),
+    "RM6 puts are cut to the call band too": (("and (option_type = 'PE' or abs(strike - spot) <= spot * {CALL_BAND})", "and abs(strike - spot) <= spot * {CALL_BAND}"), ["R9"]),
     "RM5 a closed day is taken as the previous session": (("if r[\"d\"] not in (closed or [])", "if True"), ["R1"]),
 }
 

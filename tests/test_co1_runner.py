@@ -14,6 +14,7 @@ from __future__ import annotations
 import contextlib
 import io
 import sys
+import tempfile
 import types
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal as Dec
@@ -141,7 +142,7 @@ def cells(m) -> dict:
     old_psql, RS.psql_json = RS.psql_json, W.world()
     buf, argv = io.StringIO(), sys.argv
     try:
-        sys.argv = ["x", "--symbol", "NIFTY", "--out", "/tmp/co1_test_out"]
+        sys.argv = ["x", "--symbol", "NIFTY", "--out", tempfile.mkdtemp(prefix="co1_test_")]
         with contextlib.redirect_stdout(buf):
             rc = m.main()
     finally:

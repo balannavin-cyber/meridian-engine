@@ -370,9 +370,13 @@ def main() -> int:
     with open(path, "w", encoding="utf-8") as f:
         for p in positions:
             f.write(json.dumps(jsonable({"version": VERSION, "rule": C.RULE, **p})) + "\n")
-    import resource
+    try:                                  # the resource module exists on the box (Linux), not on Windows
+        import resource
+        peak = f"{resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024} MB"
+    except ImportError:
+        peak = "not measured on this platform"
     print(f"{VERSION} {a.symbol}: {len(cycles)} cycles, {len(positions)} positions; closed days read: {closed_n}; file {path}; "
-          f"peak memory {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024} MB")
+          f"peak memory {peak}")
     print("not run:", dict(skipped))
     print("rupees per lot after charges, one tick. Exploratory: used weeks. Corridor and futures readings: NOT READ in this version.")
     margin = MARGIN_DEC_2026[a.symbol]

@@ -130,6 +130,65 @@ def select_by_delta(deltas: dict, target: float) -> Optional[Decimal]:
     return min(deltas, key=lambda k: (abs(deltas[k]["delta"] - target), k))
 
 
+# ---- call side (S110_CO1, CO-1 v1.1 section 5): the same model, forward and time; sigma from the call's own mid.
+def black_call(F: float, K: float, T: float, sigma: float) -> float:
+    """Undiscounted Black (1976) call."""
+    d1 = _d1(F, K, T, sigma)
+    d2 = d1 - sigma * math.sqrt(T)
+    return F * norm_cdf(d1) - K * norm_cdf(d2)
+
+
+def implied_vol_call(price: float, F: float, K: float, T: float) -> Optional[float]:
+    """Bisection on sigma. None when the price is at or below intrinsic, or above what the bracket can reach."""
+    if T is None or T <= 0 or F <= 0 or K <= 0:
+        return None
+    if price <= max(F - K, 0.0) or price >= F:
+        return None
+    lo, hi = SIGMA_LO, SIGMA_HI
+    if black_call(F, K, T, lo) > price or black_call(F, K, T, hi) < price:
+        return None
+    for _ in range(100):
+        m = 0.5 * (lo + hi)
+        if black_call(F, K, T, m) < price:
+            lo = m
+        else:
+            hi = m
+    return 0.5 * (lo + hi)
+
+
+def abs_call_delta(F: float, K: float, T: float, sigma: float) -> float:
+    return norm_cdf(_d1(F, K, T, sigma))
+
+
+def own_call_delta(call_row: Optional[dict], F, K, T: Optional[float]) -> Optional[dict]:
+    """{'iv', 'delta'} for one call from its own mid, or None."""
+    m = mid(call_row)
+    if m is None or F is None or T is None:
+        return None
+    iv = implied_vol_call(float(m), float(F), float(K), T)
+    if iv is None:
+        return None
+    return {"iv": iv, "delta": abs_call_delta(float(F), float(K), T, iv)}
+
+
+def call_deltas(rows: dict, F, T: Optional[float], above) -> dict:
+    """{strike: {'iv', 'delta'}} for every listed call strictly above `above` that has an own delta."""
+    out = {}
+    for (k, typ), row in rows.items():
+        if typ == "CE" and k > D(above):
+            d = own_call_delta(row, F, k, T)
+            if d is not None:
+                out[k] = d
+    return out
+
+
+def select_call_by_delta(deltas: dict, target: float) -> Optional[Decimal]:
+    """The strike whose absolute own call delta is nearest the target. A tie goes to the HIGHER strike."""
+    if not deltas:
+        return None
+    return min(deltas, key=lambda k: (abs(deltas[k]["delta"] - target), -k))
+
+
 def expected_move(rows: dict, F) -> Optional[Decimal]:
     """(call mid + put mid) / 0.798 at the listed strike nearest the forward with a usable quote on both legs."""
     if F is None:

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import sys
+import time
 import uuid
 from datetime import datetime, time as dtime, timezone
 from typing import Any
@@ -216,6 +217,62 @@ IST = ZoneInfo("Asia/Kolkata")
 
 def positive_or_none(value: float | None) -> float | None:
     return value if (value is not None and value > 0) else None
+
+
+# S110_OI_GUARD (operator go-ahead 2026-12-15 17:14 IST). On 16-19 Nov 2026 the vendor returned, on scattered SENSEX
+# calls, oi equal to previous_oi for nearly the whole book while volume and quotes were live. The ingest stored it
+# and every reader of open interest built on it (contamination row SENSEX-CHAIN-OI-PREV-2026-11-16).
+# The test: among the legs that have traded today (volume > 0), the share whose oi equals previous_oi.
+# Scale, measured 2026-12-15 on the stored vendor replies, 26 Aug-26 Nov 2026, both indices, runs from 09:20 IST
+# with at least 20 traded legs: the highest share on any good run was 0.444 (SENSEX 6 Nov; NIFTY 0.308) and all
+# 167 stale runs were at 0.8 or above. The limit sits between the two groups.
+# Not applied before 09:20 IST: at 09:15 a good reply has not yet moved off the previous close.
+OI_STALE_SHARE = 0.70
+OI_STALE_MIN_TRADED = 20
+OI_STALE_FROM_IST = dtime(9, 20)
+OI_STALE_REFETCHES = 2
+OI_STALE_REFETCH_WAIT_S = 4.0
+
+
+def oi_stale_share(rows: list[dict[str, Any]]) -> tuple[float | None, int, int]:
+    """(share, traded legs, traded legs with oi = previous_oi). share is None under OI_STALE_MIN_TRADED traded legs."""
+    traded = same = 0
+    for r in rows:
+        raw = r.get("raw") if isinstance(r.get("raw"), dict) else {}
+        vol = to_float(raw.get("volume"))
+        if vol is None or vol <= 0:
+            continue
+        traded += 1
+        oi, prev = to_float(raw.get("oi")), to_float(raw.get("previous_oi"))
+        if oi is not None and prev is not None and oi == prev:
+            same += 1
+    if traded < OI_STALE_MIN_TRADED:
+        return None, traded, same
+    return same / traded, traded, same
+
+
+def oi_guard(rows: list[dict[str, Any]], now_utc: datetime) -> tuple[bool, str]:
+    """(stale, what was measured). Never stale when the test cannot be made; the detail says why."""
+    if now_utc.astimezone(IST).time() < OI_STALE_FROM_IST:
+        return False, "not checked: before 09:20 IST"
+    share, traded, same = oi_stale_share(rows)
+    if share is None:
+        return False, f"not checked: {traded} traded legs (fewer than {OI_STALE_MIN_TRADED})"
+    return share >= OI_STALE_SHARE, (f"{same} of {traded} traded legs have oi = previous_oi "
+                                     f"(share {share:.3f}, limit {OI_STALE_SHARE})")
+
+
+def rows_with_fresh_oi(rows, refetch, now, sleep, label: str):
+    """(rows, stale, detail). While the reply looks stale it is fetched again, at most OI_STALE_REFETCHES times."""
+    stale, detail = oi_guard(rows, now())
+    n = 0
+    while stale and n < OI_STALE_REFETCHES:
+        n += 1
+        print(f"S110_OI_GUARD {label}: stale reply ({detail}); refetch {n} of {OI_STALE_REFETCHES}")
+        sleep(OI_STALE_REFETCH_WAIT_S)
+        rows = refetch()
+        stale, detail = oi_guard(rows, now())
+    return rows, stale, detail
 
 
 def fetch_last_spot_bar(symbol: str) -> tuple[datetime, float] | None:
@@ -622,6 +679,37 @@ def ingest_symbol(symbol: str, mode: str, log: ExecutionLog) -> int:
             error_message=f"No option rows extracted for {symbol} in mode={mode}",
         )
 
+    # S110_OI_GUARD: a reply whose open interest is the previous day's is fetched again; if it stays stale,
+    # nothing is written for this cycle (a gap, never a false book).
+    # A refetch is ONE plain call, with no retry ladder: the cycle must still fit the runner's wait, and a
+    # refetch that fails leaves a reply already judged stale, so the cycle is refused either way.
+    def _refetch_front() -> list[dict[str, Any]]:
+        _again = dhan.get_option_chain(
+            underlying_scrip=underlying["UnderlyingScrip"],
+            underlying_seg=underlying["UnderlyingSeg"],
+            expiry=expiry_date,
+        )
+        return extract_option_rows(symbol=symbol, expiry_date=expiry_date, snapshot_ts=snapshot_ts, run_id=run_id,
+                                   spot=spot, option_chain_response=_again, mode=mode)
+
+    try:
+        rows, _oi_stale, _oi_detail = rows_with_fresh_oi(
+            rows, _refetch_front, lambda: datetime.now(timezone.utc), time.sleep, f"{symbol} {expiry_date}")
+    except Exception as e:
+        return log.exit_with_reason(
+            "DATA_ERROR",
+            exit_code=1,
+            error_message=f"S110_OI_GUARD: refetch failed for {symbol} {expiry_date}; nothing written: {e}",
+        )
+    print(f"OI guard: {_oi_detail}")
+    if _oi_stale or not rows:
+        return log.exit_with_reason(
+            "DATA_ERROR",
+            exit_code=1,
+            error_message=(f"S110_OI_GUARD: stale open interest for {symbol} {expiry_date} after "
+                           f"{OI_STALE_REFETCHES} refetches; nothing written ({_oi_detail})"),
+        )
+
     print(f"Extracted rows: {len(rows)}")
     # ── STDOUT API CONTRACT ──────────────────────────────────────────────────
     # Both run_option_snapshot_intraday_runner.py and run_merdian_shadow_runner.py
@@ -705,6 +793,26 @@ def ingest_symbol(symbol: str, mode: str, log: ExecutionLog) -> int:
                     log_child_run("ingest_option_chain_local.py", symbol, _rid, "option_chain_snapshots", 0,
                                   notes=f"extra expiry {_ed}; parent {log.invocation_id}",
                                   error="0 rows extracted")  # S90_CHILD_RUN
+                    continue
+                # S110_OI_GUARD: the same test for each extra expiry; a stale leg is skipped, not stored.
+                _rows, _x_stale, _x_detail = rows_with_fresh_oi(
+                    _rows,
+                    lambda ed=_ed, rid=_rid: extract_option_rows(
+                        symbol=symbol, expiry_date=ed, snapshot_ts=snapshot_ts, run_id=rid, spot=spot,
+                        option_chain_response=dhan.get_option_chain(
+                            underlying_scrip=underlying["UnderlyingScrip"],
+                            underlying_seg=underlying["UnderlyingSeg"],
+                            expiry=ed,
+                        ),
+                        mode=mode),
+                    lambda: datetime.now(timezone.utc), time.sleep, f"{symbol} {_ed}")
+                print(f"  {_ed}: OI guard: {_x_detail}")
+                if _x_stale or not _rows:
+                    print(f"  {_ed}: S110_OI_GUARD stale open interest -- skipped")
+                    _failed.append(_ed)
+                    log_child_run("ingest_option_chain_local.py", symbol, _rid, "option_chain_snapshots", 0,
+                                  notes=f"extra expiry {_ed}; parent {log.invocation_id}",
+                                  error=f"S110_OI_GUARD: stale open interest ({_x_detail})")
                     continue
                 retry_call(
                     lambda r=_rows: sb.insert("option_chain_snapshots", r),

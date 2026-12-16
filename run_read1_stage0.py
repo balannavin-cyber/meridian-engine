@@ -16,6 +16,10 @@ Build readings (recorded in the register before the first run):
     V2 is a backfill, so its stored-at time is that of its input rows in gex_strike_snapshots (v1.4 A1.3).
   * official end-of-day futures OI of the last completed session is taken as known the next morning.
   * a wall older than 10 minutes at the base run is no wall.
+  * v2 (ruling S110-16-1, 2026-12-16): the official VIX closes stop on 2026-03-11 in india_vix_history and
+    india_vix_daily is empty. --vix stored (the default) takes the previous close to be the LAST VIX STORED IN THE
+    PREVIOUS SESSION (gamma_metrics.vix, runs stamped before 15:35). --vix official reads india_vix_history. Either way the
+    close must belong to the last completed session, or there is no unit. The two are compared wherever both exist.
 
 Usage:  python3 run_read1_stage0.py --symbol NIFTY --window explore|heldback
 """
@@ -40,12 +44,13 @@ from merdian_compute.situations import protect as P  # noqa: E402
 from merdian_compute.situations import readsheet as R  # noqa: E402
 from merdian_compute.situations.premium import D  # noqa: E402
 
-VERSION = "READ1-S0-v1"
+VERSION = "READ1-S0-v2"
 GRID = (time(10, 0), time(11, 30), time(13, 0), time(14, 30))
 WINDOWS = {"explore": ("2026-08-24", None), "heldback": ("2026-05-25", "2026-08-22")}   # [from, to); None = WINDOW_END
 SESSION = (time(9, 15), time(15, 30))
 CHAIN_FROM = date(2026, 8, 24)
 WALL_MAX_AGE = timedelta(minutes=10)
+VIX_LAST_BEFORE = time(15, 35)             # the run stamped just after 15:30 carries the closing value; later runs do not count
 OUR_TABLES = {"option_chain_snapshots", "gex_strike_snapshots", "gex_strike_v2", "gex_run_v2", "gamma_metrics",
               "gex_cycle_history", "market_spot_snapshots", "futures_oi_eod", "index_futures_snapshots"}
 HELD_BACK = {"H1": "potentially usable (reconstructed V2)", "H2": "potentially usable (reconstructed V2)",
@@ -106,8 +111,8 @@ def at_or_before(rows: list, t: datetime, key="ts"):
 class Data:
     """Everything stage 0 reads, loaded once per window. `read` is replay_situations.psql_json or a test fake."""
 
-    def __init__(self, symbol: str, lo: date, hi: date, read):
-        self.symbol, self.lo, self.hi, self.read = symbol, lo, hi, read
+    def __init__(self, symbol: str, lo: date, hi: date, read, vix: str = "stored"):
+        self.symbol, self.lo, self.hi, self.read, self.vix_source = symbol, lo, hi, read, vix
         s = f"symbol = '{symbol}'"
         back = lo - timedelta(days=16)
         self.closed = {r["d"] for r in read("select trade_date::text as d from public.trading_calendar where is_open = false "
@@ -127,12 +132,17 @@ class Data:
                 f"select ts, spot from public.market_spot_snapshots where {s} and {rng('ts', a, b)} and spot is not null "
                 "and extract(minute from ts)::int % 5 = 0")]
         self.spot = sessions_of(pts)
-        self.vix_close = sorted((date.fromisoformat(r["d"]), float(r["v"])) for r in read(
-            f"select trade_date::text as d, vix_close as v from public.india_vix_daily where trade_date >= date '{back}' and trade_date < date '{hi}' and vix_close is not null"))
-        self.vix_run = {}
-        for a, b in chunks(lo, hi, 31):
-            for r in read(f"select run_id::text as run_id, vix, created_at from public.gamma_metrics where {s} and {rng('ts', a, b)} and vix is not null and run_id is not null"):
+        self.vix_official = {date.fromisoformat(r["d"]): float(r["v"]) for r in read(
+            f"select trade_date::text as d, vix_value as v from public.india_vix_history where trade_date >= date '{back}' and trade_date < date '{hi}' and vix_value is not null")}
+        self.vix_run, last = {}, {}
+        for a, b in chunks(back, hi, 31):
+            for r in read(f"select run_id::text as run_id, ts, vix, created_at from public.gamma_metrics where {s} and {rng('ts', a, b)} and vix is not null and run_id is not null"):
+                t = RS.ts(r["ts"])
                 self.vix_run[r["run_id"]] = (float(r["vix"]), RS.ts(r["created_at"]))
+                if SESSION[0] <= t.time() < VIX_LAST_BEFORE and (t.date() not in last or t > last[t.date()][0]):
+                    last[t.date()] = (t, float(r["vix"]))
+        self.vix_stored = {d: v for d, (_, v) in last.items()}
+        self.vix_close = self.vix_official if vix == "official" else self.vix_stored
         self.walls = {}
         for r in read("select ts, created_at, expiry_date::text as expiry, put_wall_strike as pw, call_wall_strike as cw from public.gex_cycle_history "
                       f"where {s} and session_gate_state = 'OPEN' and {rng('ts', lo, hi)}"):
@@ -228,8 +238,8 @@ def observe(data: Data, day: date, prev: date, grid: time, expiry: str, with_cha
     o.update({"run_id": run["run_id"], "run_ts": run["ts"].isoformat()})
     past = [d for d in sorted(data.spot) if d < day and d.isoformat() not in data.closed and len(data.spot[d]) > 1]
     closes = [data.spot[d][-1][1] for d in past]
-    vc = [v for d, v in data.vix_close if d < day]
-    u = R.unit(spot, vc[-1] if vc else None)
+    vix_prev = data.vix_close.get(past[-1]) if past else None        # the close of the LAST COMPLETED session, or none
+    u = R.unit(spot, vix_prev)
     pull = R.is_pullback(spot, closes[-1] if closes else None, u)
 
     v = data.v2.get(run["run_id"])
@@ -315,7 +325,7 @@ def observe(data: Data, day: date, prev: date, grid: time, expiry: str, with_cha
     elif not R.known(vr[1], g):
         st["H11"] = R.UNKNOWN
     else:
-        st["H11"] = R.vix_change(vr[0], vc[-1] if vc else None)
+        st["H11"] = R.vix_change(vr[0], vix_prev)
         stored.append(vr[1])
 
     st["B_RET5"] = R.up_down(closes[-1], closes[-6]) if len(closes) >= 6 else R.UNKNOWN
@@ -340,6 +350,12 @@ def finish(obs: list) -> dict:
     return {"r_cut": cut_r, "rv_cut": cut_v}
 
 
+def vix_parity(official: dict, stored: dict) -> dict:
+    """The stored last VIX of a session against the official close of the same day, where both exist. Per cent of the official."""
+    d = sorted(abs(stored[k] - official[k]) / official[k] * 100 for k in official if k in stored and official[k] > 0)
+    return {"days_both": len(d), "median_pct": R.median(d), "p90_pct": d[int(len(d) * 0.9)] if d else None, "max_pct": d[-1] if d else None}
+
+
 def jsonable(x):
     if isinstance(x, dict):
         return {str(k): jsonable(v) for k, v in x.items()}
@@ -350,14 +366,14 @@ def jsonable(x):
     return x.isoformat() if hasattr(x, "isoformat") else x
 
 
-def build(symbol: str, window: str, read, span=None) -> tuple:
+def build(symbol: str, window: str, read, span=None, vix: str = "stored") -> tuple:
     lo = date.fromisoformat(WINDOWS[window][0])
     hi = date.fromisoformat(WINDOWS[window][1] or X1.WINDOW_END[symbol])
     if span is not None:                                   # tests only: a shorter window
         lo, hi = span
     for d in (lo, hi - timedelta(days=1)):
         RS.refuse_reserved(symbol, d)
-    data = Data(symbol, lo, hi, read)
+    data = Data(symbol, lo, hi, read, vix)
     bad, days = data.bad_days(), data.days()
     use = [d for d in days if d not in bad]
     obs = []
@@ -387,7 +403,10 @@ def build(symbol: str, window: str, read, span=None) -> tuple:
     cuts = finish(obs)
     meta = {"version": VERSION, "symbol": symbol, "window": window, "from": lo, "to_exclusive": hi, "sessions": len(days),
             "sessions_used": len(use), "left_out_contaminated": {d.isoformat(): v for d, v in sorted(bad.items()) if d in days}, **cuts,
-            "spans": {"vix_close": [data.vix_close[0][0], data.vix_close[-1][0]] if data.vix_close else None,
+            "vix_source": vix, "vix_parity": vix_parity(data.vix_official, data.vix_stored),
+            "spans": {"vix_close": [min(data.vix_close), max(data.vix_close)] if data.vix_close else None,
+                      "vix_official": [min(data.vix_official), max(data.vix_official)] if data.vix_official else None,
+                      "vix_stored": [min(data.vix_stored), max(data.vix_stored)] if data.vix_stored else None,
                       "walls": [min(k[0] for k in data.walls), max(k[0] for k in data.walls)] if data.walls else None,
                       "futures_eod": [min(data.fut), max(data.fut)] if data.fut else None,
                       "basis": [min(k[0] for k in data.basis), max(k[0] for k in data.basis)] if data.basis else None,
@@ -401,6 +420,7 @@ def report(obs: list, meta: dict) -> list:
            f"observations {len(obs)} ({len(obs) - len(base)} on expiry day, reported apart and not counted below); index-weeks {len({o['week'] for o in base})}",
            f"left out as contaminated: {meta['left_out_contaminated'] or 'none'}",
            f"retrospective cuts (medians over this window): R {meta['r_cut']}, 5-session realised volatility {meta['rv_cut']}",
+           f"previous VIX close taken from: {meta['vix_source']}; stored against official where both exist: {meta['vix_parity']}",
            "spans: " + "; ".join(f"{k} {v[0]}..{v[1]}" if v else f"{k} NONE" for k, v in jsonable(meta["spans"]).items()),
            "", "reading | states | observations: first / second / UNKNOWN / MISSING | weeks with first / second / both / thin | stage-1 comparison | held-back standing"]
     for name in R.STATES:
@@ -420,11 +440,12 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--symbol", default="NIFTY", choices=("NIFTY", "SENSEX"))
     ap.add_argument("--window", default="explore", choices=tuple(WINDOWS))
+    ap.add_argument("--vix", default="stored", choices=("stored", "official"))
     ap.add_argument("--out", default=os.path.join(ENGINE, "runtime", "x1_put_wall"))
     a = ap.parse_args()
-    obs, meta = build(a.symbol, a.window, RS.psql_json)
+    obs, meta = build(a.symbol, a.window, RS.psql_json, vix=a.vix)
     os.makedirs(a.out, exist_ok=True)
-    path = os.path.join(a.out, f"READ1-S0-{a.symbol}-{a.window}.jsonl")
+    path = os.path.join(a.out, f"READ1-S0-{a.symbol}-{a.window}-vix{a.vix}.jsonl")
     with open(path, "w", encoding="utf-8") as f:
         f.write(json.dumps(jsonable({"meta": meta})) + "\n")
         for o in obs:

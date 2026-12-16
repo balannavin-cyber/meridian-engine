@@ -10,6 +10,8 @@ Rule 0 -- what each cell would catch:
   T3  PREFIX PROPERTY (rule 0a): changing every stored value AFTER an observation changes that observation
   T4  H12 is counted outside 14:30, H3 outside a pullback, or an expiry-day observation enters the tallies
   T5  a query reaches past the end of the window
+  T6  the unit is not built on the last completed session's VIX (stored, or official when asked), or the two sources
+      are compared on days where only one exists
 """
 from __future__ import annotations
 
@@ -88,8 +90,8 @@ class World:
             return []
         if "expiry_contract_stop" in sql:
             return [{"stop": "15:30:00"}]
-        if "india_vix_daily" in sql:
-            return [{"d": d.isoformat(), "v": 14 + (DAYS.index(d) % 3)} for d in DAYS if d < HI]
+        if "india_vix_history" in sql:
+            return [{"d": d.isoformat(), "v": 20.0} for d in DAYS if d < date(2026, 9, 3)]
         if "futures_oi_eod" in sql:
             return [{"d": d.isoformat(), "e": "2026-09-29", "px": 23000 + 20 * DAYS.index(d) * (-1) ** DAYS.index(d), "oi": 1000 + 10 * DAYS.index(d)}
                     for d in DAYS if d < HI]
@@ -106,8 +108,10 @@ class World:
                      "pw": 22500 if not self.alt(t) else 23600, "cw": 23500 if not self.alt(t) else 23700}
                     for d in days for t in self.times(d) for e in EXPIRIES if date.fromisoformat(e) >= d]
         if "from public.gamma_metrics" in sql:
-            return [{"run_id": f"R{d}-{t:%H%M}-{e}", "vix": 15.0 + (3 if self.alt(t) else 0), "created_at": iso(t + timedelta(seconds=30))}
-                    for d in days for t in self.times(d) for e in EXPIRIES if date.fromisoformat(e) >= d]
+            return [{"run_id": f"R{d}-{t:%H%M}-{e}", "ts": iso(t + timedelta(seconds=6)), "created_at": iso(t + timedelta(seconds=30)),
+                     "vix": 15.0 + 0.01 * (t.hour * 60 + t.minute) + 0.1 * DAYS.index(d) + (3 if self.alt(t) else 0)}
+                    for d in days for t in self.times(d) for e in EXPIRIES if date.fromisoformat(e) >= d] + [
+                {"run_id": f"X{d}", "ts": iso(datetime.combine(d, time(15, 40), IST)), "created_at": iso(datetime.combine(d, time(15, 41), IST)), "vix": 99.0} for d in days]
         out = []
         for rid in sorted(ids):
             d, hm, e = date.fromisoformat(rid[1:11]), rid[12:16], rid[17:]
@@ -136,10 +140,10 @@ class World:
         return out
 
 
-def run(r_src=None, s_src=None, after=None):
+def run(r_src=None, s_src=None, after=None, vix="stored"):
     R, S = load(r_src or SRC["R"], s_src or SRC["S"])
     w = World(after)
-    obs, meta = S.build("NIFTY", "explore", w.read, span=(LO, HI))
+    obs, meta = S.build("NIFTY", "explore", w.read, span=(LO, HI), vix=vix)
     return R, S, w, obs, meta
 
 
@@ -195,7 +199,7 @@ def cells(r_src=None, s_src=None) -> list:
     strip = lambda o: {k: v for k, v in o["states"].items() if k not in ("H2", "B_VOL")}
     before = [(a, b) for a, b in zip(obs, obs2) if (a["day"], a["grid"]) <= ("2026-09-09", "13:00")]
     later = [(a, b) for a, b in zip(obs, obs2) if (a["day"], a["grid"]) > ("2026-09-09", "13:00")]
-    t3 = [len(obs) == len(obs2), len(before) > 20, all(strip(a) == strip(b) and a["decision_ts"] == b["decision_ts"] and a["spot"] == b["spot"] for a, b in before),
+    t3 = [len(obs) == len(obs2), len(before) > 20, all(strip(a) == strip(b) and a["decision_ts"] == b["decision_ts"] and a["spot"] == b["spot"] and a["unit"] == b["unit"] for a, b in before),
           any(strip(a) != strip(b) for a, b in later)]
     out.append(("T3", all(t3), f"{sum(t3)}/{len(t3)}; {len(before)} before"))
     base = [o for o in obs if not o["expiry_day"]]
@@ -207,6 +211,17 @@ def cells(r_src=None, s_src=None) -> list:
     seen = [date.fromisoformat(d) for q in w.asked for d in re.findall(r"(?:timestamptz|date) '(\d{4}-\d{2}-\d{2})", q)]
     t5 = [len(w.asked) > 10, max(seen) <= HI]
     out.append(("T5", all(t5), f"{sum(t5)}/{len(t5)}; latest date asked {max(seen)}"))
+    _, _, _, obs3, meta3 = run(r_src, s_src, vix="official")
+    off = {(o["day"], o["grid"]): o for o in obs3}
+    o2, i2 = by[("2026-09-02", "13:00")], DAYS.index(date(2026, 9, 1))
+    last_stored = 15.0 + 0.01 * (15 * 60 + 30) + 0.1 * i2                    # the 15:30 reading of 1 Sep
+    p = meta["vix_parity"]
+    t6 = [abs(o2["unit"] - o2["spot"] * last_stored / 100 / math.sqrt(252)) < 1e-6,
+          abs(off[("2026-09-02", "13:00")]["unit"] - o2["spot"] * 20.0 / 100 / math.sqrt(252)) < 1e-6,
+          off[("2026-09-04", "13:00")]["unit"] is None and off[("2026-09-04", "13:00")]["pullback"] is None,   # official stops on 2 Sep
+          off[("2026-09-04", "13:00")]["states"]["H11"] == R.UNKNOWN, o2["states"]["H11"] in ("LOWER", "HIGHER"),
+          p["days_both"] == sum(1 for d in DAYS if date(2026, 8, 16) <= d < date(2026, 9, 3)), p["max_pct"] is not None and 0 < p["max_pct"] < 30]
+    out.append(("T6", all(t6), f"{sum(t6)}/{len(t6)}; parity days {p['days_both']}"))
     return out
 
 
@@ -227,6 +242,10 @@ MUTANTS = [
     ("M13 basis read after the run", "S", 'now = at_or_before(data.basis[(day, e)], run["ts"])', 'now = max(data.basis[(day, e)], key=lambda r: r["ts"])', "T2"),
     ("M14 H12 at every grid time", "S", "if grid == GRID[-1]:\n        st[\"H12\"] = st[\"H1\"]", "if True:\n        st[\"H12\"] = st[\"H1\"]", "T4"),
     ("M15 H3 without a pullback", "S", "if pull:\n        st[\"H3\"] = st[\"H1\"]", "if True:\n        st[\"H3\"] = st[\"H1\"]", "T4"),
+    ("M17 today's own last VIX as the previous close", "S", "vix_prev = data.vix_close.get(past[-1]) if past else None", "vix_prev = data.vix_close.get(day)", "T3"),
+    ("M18 any older close used when the last session has none", "S", "vix_prev = data.vix_close.get(past[-1]) if past else None",
+     "vix_prev = ([v for d, v in sorted(data.vix_close.items()) if d < day] or [None])[-1]", "T6"),
+    ("M19 stored VIX taken after the session", "S", "if SESSION[0] <= t.time() < VIX_LAST_BEFORE and (t.date() not in last", "if (t.date() not in last", "T6"),
     ("M16 V2 stored-at time ignored", "S", 'elif not R.known(v["stored"], g):\n        st["H1"] = R.UNKNOWN', 'elif False:\n        st["H1"] = R.UNKNOWN', "T2"),
 ]
 

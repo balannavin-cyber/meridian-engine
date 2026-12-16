@@ -44,7 +44,7 @@ from merdian_compute.situations import protect as P  # noqa: E402
 from merdian_compute.situations import readsheet as R  # noqa: E402
 from merdian_compute.situations.premium import D  # noqa: E402
 
-VERSION = "READ1-S0-v2"
+VERSION = "READ1-S0-v3"
 GRID = (time(10, 0), time(11, 30), time(13, 0), time(14, 30))
 WINDOWS = {"explore": ("2026-08-24", None), "heldback": ("2026-05-25", "2026-08-22")}   # [from, to); None = WINDOW_END
 SESSION = (time(9, 15), time(15, 30))
@@ -228,7 +228,8 @@ def observe(data: Data, day: date, prev: date, grid: time, expiry: str, with_cha
     g = X1.ist(day, grid)
     run = pick_run(data.runs.get((day, expiry), []), g)
     o = {"symbol": data.symbol, "day": day.isoformat(), "grid": grid.strftime("%H:%M"), "week": expiry,
-         "expiry_day": day.isoformat() == expiry, "run_id": None, "run_ts": None, "states": {}, "decision_ts": None, "r": None, "rv": None}
+         "expiry_day": day.isoformat() == expiry, "run_id": None, "run_ts": None, "states": {}, "decision_ts": None, "r": None, "rv": None,
+         "em": None}                                    # v3: the chain-implied move to expiry at the base run, for H10's matched horizon
     names = (["H1", "H2", "H5", "H6", "H7", "H9", "H11"] + (["H4", "H8", "H10"] if with_chain else [])
              + (["H12"] if grid == GRID[-1] else []))
     if run is None:
@@ -275,7 +276,9 @@ def observe(data: Data, day: date, prev: date, grid: time, expiry: str, with_cha
             st["H4"] = R.put_oi_iv(f["oi_now"], f["oi_prev"], f["iv_now"], f["iv_prev"])
             fw = L.forward(cur["rows"], cur["spot"])
             F = fw["forward"] if fw else None
-            iv = R.implied_vol(L.expected_move(cur["rows"], F), F, L.years_to(cur["run_ts"], data.stop(expiry)))
+            em = L.expected_move(cur["rows"], F)
+            o["em"] = float(em) if em is not None else None
+            iv = R.implied_vol(em, F, L.years_to(cur["run_ts"], data.stop(expiry)))
             st["H10"] = R.iv_against_rv(iv, rv)
 
     done = sorted(d for d in data.fut if d < day)

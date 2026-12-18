@@ -167,7 +167,7 @@ def report(symbol: str, store: dict, arms: list, nights: list) -> dict:
               + f" | close now better on {t['better']}; sum (now - carried) {float(t['sum']):+,.0f}")
 
     print("\n3. Every stop taken at the next session's first checkpoint, as the spread stood at the close before it")
-    print("   week   group            left | L/C  net at close  sold leg  bought leg  cover | to earn  at risk | to short  to long  day move | gap   L/C open  overrun | close now   carried   now - carried")
+    print("   night  group            left | L/C  net at close  sold leg  bought leg  cover | to earn  at risk | to short  to long  day move | gap   L/C open  overrun | close now   carried   now - carried")
     for x in sorted((x for x in ok_n if x["outcome"] == "STOP AT NEXT OPEN"), key=lambda x: (x["method"], x["side"], x["day"])):
         print(f"   {x['day'].isoformat()[5:]}  {x['method'] + ' ' + x['side']:<16} {x['left']:>4} | {x['ratio']:>4.2f} {R.r(x['net'], 12)} {R.r(x['sold_leg'], 9)} {R.r(x['bought_leg'], 11)} {R.f(x['cover'], 6)}"
               f" | {R.r(x['to_earn'], 7)} {R.r(x['at_risk'], 8)} | {x['dist_short']:>7.2f}% {x['dist_long']:>7.2f}% {x['day_move']:>+8.2f}%"

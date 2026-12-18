@@ -91,4 +91,39 @@ None. STREAMS §1: the margin row, if written, should read **dormant**, 18 Dec 2
 
 ## 7. PK delta (PK Protocol v1, P4)
 
-Filled in after the git check and the operator's approval of the deletes. See section 7 of this file as updated at that step.
+knowledge_size at close: 1,727,120 / 2,000,000 (86.4 %); it was 1,767,636 before the deletes. Step reached: 7 of 7.
+Commits on `meridian-engine` `main`:
+- `a7df229` (PR #66): Stage 4 tables in `docs/research/margin/stage4/`, never in PK
+- `71bfd4e` (PR #67): the 23 files below, squash-merged
+
+P4 step 4 was run on Local PowerShell, `C:\GammaEnginePython`, on `main` after `git fetch`: `git ls-files --error-unmatch` printed all 23 paths, with no error. Before the commit the files were checked against the lane's sha256 list: 23 checked, 0 mismatches. The operator approved the deletes on 18 Dec 10:36 IST.
+
+| PK path | Action | Mirror path | In git (P4 step 4) | Note |
+|---|---|---|---|---|
+| claude/margin/MR_MG1_close_inputs.md | ADDED, KEPT | meridian-engine:docs/research/margin/MR_MG1_close_inputs.md | yes | dormant lane: the last close inputs. Re-committed with this section. |
+| claude/margin/MR_MG2_session_prompt.md | ADDED, KEPT | meridian-engine:docs/research/margin/MR_MG2_session_prompt.md | yes | dormant lane: the next session prompt |
+| claude/margin/margin_probe_bse.py | DELETED | meridian-engine:docs/research/margin/margin_probe_bse.py | yes | superseded (NSE file for both, 17 Dec) |
+| claude/margin/margin_bse_console_fetch.js | DELETED | meridian-engine:docs/research/margin/margin_bse_console_fetch.js | yes | superseded (NSE file for both, 17 Dec) |
+| claude/margin/margin_bse_refetch.py | DELETED | meridian-engine:docs/research/margin/margin_bse_refetch.py | yes | superseded (NSE file for both, 17 Dec) |
+| claude/margin/margin_probe_nse.py | DELETED | meridian-engine:docs/research/margin/margin_probe_nse.py | yes | one-off (Stage 0) |
+| claude/margin/margin_inventory.py | DELETED | meridian-engine:docs/research/margin/margin_inventory.py | yes | one-off (Stage 1) |
+| claude/margin/margin_try.py | DELETED | meridian-engine:docs/research/margin/margin_try.py | yes | one-off runner; `margin_case.py` imports `load`, `LOTS` from it, so run them together from git |
+| claude/margin/margin_to_engine_stage3_2026-12-17.md | DELETED | meridian-engine:docs/research/margin/margin_to_engine_stage3_2026-12-17.md | yes | answered by the engine 17 Dec |
+| claude/margin/margin_feasibility_2026-12-16.md | DELETED | meridian-engine:docs/research/margin/margin_feasibility_2026-12-16.md | yes | record or code finished; git is the copy |
+| claude/margin/margin_build_plan_v0.1_2026-12-16.md | DELETED | meridian-engine:docs/research/margin/margin_build_plan_v0.1_2026-12-16.md | yes | record or code finished; git is the copy |
+| claude/margin/margin_brief_addendum1_2026-12-16.md | DELETED | meridian-engine:docs/research/margin/margin_brief_addendum1_2026-12-16.md | yes | record or code finished; git is the copy |
+| claude/margin/margin_stage1_2_record_2026-12-16.md | DELETED | meridian-engine:docs/research/margin/margin_stage1_2_record_2026-12-16.md | yes | record or code finished; git is the copy |
+| claude/margin/margin_stage3_record_2026-12-16.md | DELETED | meridian-engine:docs/research/margin/margin_stage3_record_2026-12-16.md | yes | record or code finished; git is the copy |
+| claude/margin/margin_stage4_result_2026-12-18.md | DELETED | meridian-engine:docs/research/margin/margin_stage4_result_2026-12-18.md | yes | record or code finished; git is the copy |
+| claude/margin/margin_calc.py | DELETED | meridian-engine:docs/research/margin/margin_calc.py | yes | record or code finished; git is the copy |
+| claude/margin/margin_parse.py | DELETED | meridian-engine:docs/research/margin/margin_parse.py | yes | record or code finished; git is the copy |
+| claude/margin/margin_case.py | DELETED | meridian-engine:docs/research/margin/margin_case.py | yes | record or code finished; git is the copy |
+| claude/margin/margin_fetch_nse.py | DELETED | meridian-engine:docs/research/margin/margin_fetch_nse.py | yes | record or code finished; git is the copy |
+| claude/margin/margin_stage4.py | DELETED | meridian-engine:docs/research/margin/margin_stage4.py | yes | record or code finished; git is the copy |
+| claude/margin/margin_selftest.py | DELETED | meridian-engine:docs/research/margin/margin_selftest.py | yes | record or code finished; git is the copy |
+| claude/margin/test_margin_calc.py | DELETED | meridian-engine:docs/research/margin/test_margin_calc.py | yes | record or code finished; git is the copy |
+| claude/margin/test_margin_stage4.py | DELETED | meridian-engine:docs/research/margin/test_margin_stage4.py | yes | record or code finished; git is the copy |
+
+Carried (not in git, still in PK): 0.
+Never in PK or git, by Q1-R: `margin_stage3_record_FULL_LOCAL_ONLY_2026-12-17.md`, on Local in `C:\GammaEnginePython\margin_data\` only.
+Requests to other lanes: the engine sets the margin row in STREAMS §1 to **dormant** (18 Dec 2026), and takes TD-MG1-NEW-1…6 at intake (§5).

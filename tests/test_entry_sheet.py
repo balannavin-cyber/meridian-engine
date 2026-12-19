@@ -7,6 +7,7 @@ Rule 0 -- what each cell would catch:
   S3  a reading stored after the entry time is shown (rule 0a); a defect day's reading is shown
   S4  the sheet carries an outcome column, or a row carries a key the sheet does not list
   S5  two positions of one entry make two entries; entries are not in time order
+  S6  a futures case is named wrongly (longs leaving read as fresh shorts), or its raw changes are lost
 """
 from __future__ import annotations
 
@@ -84,6 +85,15 @@ def cells(mod=None) -> list:
         return ok, f"{len(M.SHEET)} columns, none an outcome; a late read blanks the readings and keeps the quotes and the completed-session facts"
     cell("S4", s4)
 
+    def s6():
+        q = M.futures_quadrant
+        ok = (q(101, 100, 11, 10)["fut_state"] == "LONG_BUILD" and q(99, 100, 11, 10)["fut_state"] == "SHORT_BUILD"
+              and q(99, 100, 9, 10)["fut_state"] == "LONG_UNWIND" and q(101, 100, 9, 10)["fut_state"] == "SHORT_COVER"
+              and q(100, 100, 11, 10)["fut_state"] == "FLAT" and q(None, 100, 11, 10)["fut_state"] == "UNKNOWN"
+              and abs(q(99, 100, 11, 10)["fut_px_chg_pct"] + 1.0) < 1e-9 and abs(q(99, 100, 11, 10)["fut_oi_chg_pct"] - 10.0) < 1e-9)
+        return ok, "price and OI: long build, short build, long unwinding, short covering; the raw changes are kept"
+    cell("S6", s6)
+
     def s5():
         pos = [{"week": "2026-09-08", "cohort": 4, "entry_ts": "2026-09-02T10:00:00+05:30"}, {"week": "2026-09-01", "cohort": 1, "entry_ts": "2026-08-31T10:00:00+05:30"},
                {"week": "2026-09-08", "cohort": "4", "entry_ts": "2026-09-02T10:00:00+05:30"}]
@@ -94,6 +104,7 @@ def cells(mod=None) -> list:
 
 
 MUTANTS = [
+    ("longs leaving is named a short build", 'else "LONG_UNWIND" if dp < 0 else "SHORT_COVER")', 'else "SHORT_BUILD" if dp < 0 else "SHORT_COVER")', "S6"),
     ("the gap is measured from the session before last", '"gap_pct": (spot_now / closes[-1] - 1) * 100 if closes else None,', '"gap_pct": (spot_now / closes[-2] - 1) * 100 if closes else None,', "S1"),
     ("a reading stored after the entry is shown", '    if datetime.fromisoformat(decision_ts) > datetime.fromisoformat(entry_ts):\n        return "LATE"\n', "", "S3"),
     ("the call's distance has the put's sign", 'sign = 1 if p["side"] == "PUT" else -1\n    return {"credit": credit', 'sign = 1\n    return {"credit": credit', "S2"),

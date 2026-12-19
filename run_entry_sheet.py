@@ -7,6 +7,9 @@ S110_ENTRY_SHEET. Registered in register addendum 39 (18 Dec 2026) before its fi
   read    reads the database once (not in market hours). For every entry of the stored positions (index, expiry
           week, sessions left), the READ-1 readings formed at 09:50 on the entry day from rows stored by then,
           the price facts, and breadth. Stores them. No position result is read.
+          v2 (19 Dec): the futures reading in all four cases of price and open interest with its raw changes and
+          contract; spot since the day's open; VIX change in per cent; the first breadth reading of the morning.
+          v2 writes new files; the v1 sheets hashed in register addendum 40 are not touched.
   sheet   reads the stored files only. Writes one row an entry: the readings, the price and volatility facts, and
           what each side's spread offered at the entry (credit, width, distance of the sold strike). Prints the
           coverage of every reading and the sheet's sha256.
@@ -39,7 +42,7 @@ sys.path.insert(0, ENGINE)
 import run_s1 as R  # noqa: E402
 from merdian_compute.situations.premium import D, usable_quote  # noqa: E402
 
-VERSION = "ENTRY-SHEET-v1"
+VERSION = "ENTRY-SHEET-v2"
 READ_GRID = time(9, 50)                  # READ-1's base run: the first at or after 09:50, within 10 minutes
 BREADTH_FROM, BREADTH_UNTIL = time(9, 20), time(9, 55)
 READINGS = ("H1", "H4", "H5", "H6", "H7", "H9", "H10", "H11", "B_PREV", "B_RET5")
@@ -48,8 +51,9 @@ READING_NAMES = {"H1": "net gamma sign (V2)", "H4": "put OI with IV", "H5": "fut
                  "B_PREV": "against previous close", "B_RET5": "five-session return"}
 NO_STATE = ("MISSING", "UNKNOWN", "LATE", "LEFT OUT")
 SHEET = ("symbol", "week", "entry_day", "entry_ts", "sessions_left", "read_ts", "known_by") + READINGS + (
-    "gamma_r", "ret_5d_pct", "ret_1d_pct", "gap_pct", "range_pos_10d", "realised_vol_5d", "expected_move_pct", "vix", "vix_prev_close",
-    "breadth_ts", "breadth_score", "breadth_regime", "advances", "declines", "breadth_prev_score",
+    "gamma_r", "ret_5d_pct", "ret_1d_pct", "gap_pct", "since_open_pct", "range_pos_10d", "realised_vol_5d", "expected_move_pct",
+    "vix", "vix_prev_close", "vix_chg_pct", "fut_state", "fut_px_chg_pct", "fut_oi_chg_pct", "fut_contract", "fut_reading_day",
+    "breadth_ts", "breadth_score", "breadth_regime", "advances", "declines", "breadth_first_score", "breadth_prev_score",
     "put_credit", "put_width", "put_credit_pct_width", "put_dist_pct", "put_dist_in_moves",
     "call_credit", "call_width", "call_credit_pct_width", "call_dist_pct", "call_dist_in_moves", "wall_put", "wall_put_dist_pct")
 FORBIDDEN = ("rupees", "exit", "pnl", "result", "outcome", "stopped", "won", "carried")
@@ -65,6 +69,21 @@ def price_facts(spot_now: float, past_paths: list) -> dict:
             "ret_1d_pct": (closes[-1] / closes[-2] - 1) * 100 if len(closes) >= 2 else None,
             "gap_pct": (spot_now / closes[-1] - 1) * 100 if closes else None,
             "range_pos_10d": (spot_now - lo) / (hi - lo) if last10 and len(past_paths) >= 10 and hi > lo else None}
+
+
+FUT_STATES = ("LONG_BUILD", "SHORT_BUILD", "LONG_UNWIND", "SHORT_COVER")
+
+
+def futures_quadrant(px_now, px_prev, oi_now, oi_prev) -> dict:
+    """The four conventional cases of price and open interest, same contract, last completed session against the one
+    before. No size threshold: the raw changes are kept beside the state. A conventional reading of price with OI,
+    not evidence of who traded."""
+    if None in (px_now, px_prev, oi_now, oi_prev) or not float(px_prev) or not float(oi_prev):
+        return {"fut_state": "UNKNOWN", "fut_px_chg_pct": None, "fut_oi_chg_pct": None}
+    dp, do = (float(px_now) / float(px_prev) - 1) * 100, (float(oi_now) / float(oi_prev) - 1) * 100
+    state = ("FLAT" if dp == 0 or do == 0 else "LONG_BUILD" if dp > 0 and do > 0 else "SHORT_BUILD" if dp < 0 and do > 0
+             else "LONG_UNWIND" if dp < 0 else "SHORT_COVER")
+    return {"fut_state": state, "fut_px_chg_pct": dp, "fut_oi_chg_pct": do}
 
 
 def entries_of(positions: list) -> list:
@@ -104,11 +123,14 @@ def row_of(symbol: str, e: dict, obs: dict, positions: list) -> dict:
            "read_ts": o.get("run_ts"), "known_by": o.get("decision_ts")}
     for r in READINGS:
         row[r] = reading(o, r, o.get("decision_ts"), e["entry_ts"])
-    for k in ("gamma_r", "ret_5d_pct", "ret_1d_pct", "gap_pct", "range_pos_10d", "realised_vol_5d", "expected_move_pct", "vix", "vix_prev_close"):
-        row[k] = o.get(k) if usable or k in ("ret_5d_pct", "ret_1d_pct", "realised_vol_5d", "vix_prev_close") and "left_out" not in o else None
+    done = ("ret_5d_pct", "ret_1d_pct", "realised_vol_5d", "vix_prev_close", "fut_px_chg_pct", "fut_oi_chg_pct", "fut_contract", "fut_reading_day")
+    for k in ("gamma_r", "ret_5d_pct", "ret_1d_pct", "gap_pct", "since_open_pct", "range_pos_10d", "realised_vol_5d", "expected_move_pct", "vix",
+              "vix_prev_close", "vix_chg_pct", "fut_px_chg_pct", "fut_oi_chg_pct", "fut_contract", "fut_reading_day"):
+        row[k] = o.get(k) if usable or k in done and "left_out" not in o else None       # completed-session facts do not depend on the morning read
+    row["fut_state"] = "LEFT OUT" if "left_out" in o else o.get("fut_state", "MISSING")
     b = o.get("breadth") or {}
     for k, src in (("breadth_ts", "ts"), ("breadth_score", "score"), ("breadth_regime", "regime"), ("advances", "adv"), ("declines", "dec"),
-                   ("breadth_prev_score", "prev_score")):
+                   ("breadth_first_score", "first_score"), ("breadth_prev_score", "prev_score")):
         row[k] = b.get(src)
     em_pts = o.get("em") if usable else None
     mine = [p for p in positions if p["week"] == e["week"] and int(p["cohort"]) == e["left"]]
@@ -134,8 +156,10 @@ def read_breadth(read, lo: date, hi: date, ist) -> dict:
     out = {}
     for r in rows:
         t = ist(r["ts"])
-        d = out.setdefault(t.date(), {"am": None, "close": None})
+        d = out.setdefault(t.date(), {"am": None, "first": None, "close": None})
         x = dict(r, ts=t)
+        if BREADTH_FROM <= t.time() <= BREADTH_UNTIL and (d["first"] is None or t < d["first"]["ts"]):
+            d["first"] = x
         if BREADTH_FROM <= t.time() <= BREADTH_UNTIL and (d["am"] is None or t > d["am"]["ts"]):
             d["am"] = x
         if t.time() <= time(15, 30) and (d["close"] is None or t > d["close"]["ts"]):
@@ -186,13 +210,27 @@ def build(symbol: str, positions: list) -> dict:
         vr = data.vix_run.get(o.get("run_id"))
         rec["vix"] = vr[0] if vr else None
         rec["vix_prev_close"] = data.vix_close.get(past[-1]) if past else None
+        rec["vix_chg_pct"] = (rec["vix"] / rec["vix_prev_close"] - 1) * 100 if rec["vix"] and rec["vix_prev_close"] else None
+        today = [x for t, x in data.spot.get(d, []) if o.get("run_ts") and t <= datetime.fromisoformat(o["run_ts"])]
+        rec["since_open_pct"] = (spot / today[0] - 1) * 100 if spot and today else None        # the session's first 5-minute point to the read
+        done = sorted(x for x in data.fut if x < d)
+        rec.update({"fut_state": "MISSING" if not data.fut else "UNKNOWN", "fut_contract": None, "fut_reading_day": None})
+        if len(done) >= 2:
+            t1, t0 = done[-1], done[-2]
+            es = sorted(x for x in data.fut[t1] if date.fromisoformat(x) >= t1)
+            if es and es[0] in data.fut[t0]:                              # the same contract on both days, so a roll is not read as liquidation
+                a, b = data.fut[t1][es[0]], data.fut[t0][es[0]]
+                rec.update(futures_quadrant(a["px"], b["px"], a["oi"], b["oi"]))
+                rec.update({"fut_contract": es[0], "fut_reading_day": t1.isoformat()})
         if "error" in breadth:
             rec["breadth"] = {"regime": "UNREADABLE: " + breadth["error"]}
         else:
             am = (breadth["days"].get(d) or {}).get("am")
             pc = (breadth["days"].get(prev) or {}).get("close") if prev else None
+            fs = (breadth["days"].get(d) or {}).get("first")
             rec["breadth"] = {"ts": am["ts"].isoformat() if am else None, "score": am["score"] if am else None, "regime": am["regime"] if am else "MISSING",
-                              "adv": am["adv"] if am else None, "dec": am["dec"] if am else None, "prev_score": pc["score"] if pc else None}
+                              "adv": am["adv"] if am else None, "dec": am["dec"] if am else None, "first_score": fs["score"] if fs else None,
+                              "prev_score": pc["score"] if pc else None}
         obs[key] = rec
         data.chain = {}
     return {"version": VERSION, "symbol": symbol, "obs": obs, "breadth_rows": breadth.get("rows"), "breadth_error": breadth.get("error")}
@@ -207,7 +245,17 @@ def coverage(rows: list) -> None:
         states = ", ".join(f"{k} {v}" for k, v in sorted(c.items()) if k not in NO_STATE)
         print(f"   {READING_NAMES[r]:<28} {len(have):>12} of {len(rows):<3} | {c['MISSING']:>7} {c['UNKNOWN']:>7} {c['LATE']:>4} {c['LEFT OUT']:>8}"
               f" | {(have[0]['entry_day'] if have else '-'):>24} | {states}")
-    for label, key in (("breadth (by timestamp)", "breadth_score"), ("VIX at the read", "vix"), ("expected move", "expected_move_pct"),
+    c = Counter(x["fut_state"] for x in rows)
+    have = [x for x in rows if x["fut_state"] in FUT_STATES]
+    print(f"   {'futures, four cases':<28} {len(have):>12} of {len(rows):<3} | {c['MISSING']:>7} {c['UNKNOWN'] + c['FLAT']:>7} {0:>4} {c['LEFT OUT']:>8}"
+          f" | {(have[0]['entry_day'] if have else '-'):>24} | " + ", ".join(f"{k} {c[k]}" for k in FUT_STATES if c[k]))
+    b = Counter(str(x["breadth_regime"]) for x in rows if x["breadth_regime"] not in (None, "", "MISSING", "LEFT OUT"))
+    print(f"   {'breadth regime':<28} {sum(b.values()):>12} of {len(rows):<3} | {'':30} | {'':>24} | " + ", ".join(f"{k} {v}" for k, v in sorted(b.items())))
+    rp = [x["range_pos_10d"] for x in rows if x["range_pos_10d"] not in (None, "")]
+    print(f"   {'10-session range, thirds':<28} {len(rp):>12} of {len(rows):<3} | {'':30} | {'':>24} | "
+          f"bottom {sum(float(v) < 1 / 3 for v in rp)}, middle {sum(1 / 3 <= float(v) <= 2 / 3 for v in rp)}, top {sum(float(v) > 2 / 3 for v in rp)}")
+    for label, key in (("place in 10-session range", "range_pos_10d"), ("spot since today's open", "since_open_pct"),
+                       ("breadth (by timestamp)", "breadth_score"), ("VIX at the read", "vix"), ("expected move", "expected_move_pct"),
                        ("put spread quoted", "put_credit"), ("call spread quoted", "call_credit")):
         have = [x for x in rows if x[key] is not None]
         print(f"   {label:<28} {len(have):>12} of {len(rows):<3} | {'':>30} | {(have[0]['entry_day'] if have else '-'):>24} |")
@@ -220,7 +268,7 @@ def main() -> int:
     ap.add_argument("--symbol", required=True, choices=("NIFTY", "SENSEX"))
     a = ap.parse_args()
     s1 = os.path.join(R.OUT_DIR, f"S1-paths-{a.symbol}.json")
-    ob = os.path.join(R.OUT_DIR, f"ENTRY-OBS-{a.symbol}.json")
+    ob = os.path.join(R.OUT_DIR, f"ENTRY-OBS-v2-{a.symbol}.json")
     if not os.path.exists(s1):
         raise SystemExit(f"STOP: {s1} not found; run `run_s1.py --stage paths` first.")
     with open(s1, encoding="utf-8") as fh:
@@ -239,7 +287,7 @@ def main() -> int:
     ents = entries_of(positions)
     rows = [row_of(a.symbol, e, store["obs"], positions) for e in ents]
     assert not [c for c in SHEET if any(w in c for w in FORBIDDEN)], "the sheet must hold no outcome"
-    path = os.path.join(R.OUT_DIR, f"ENTRY-SHEET-{a.symbol}.csv")
+    path = os.path.join(R.OUT_DIR, f"ENTRY-SHEET-v2-{a.symbol}.csv")          # v1 sheets are left as they were hashed
     with open(path, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh, lineterminator="\n")
         w.writerow(SHEET)

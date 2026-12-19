@@ -10,6 +10,7 @@ Rule 0 -- what each cell would catch:
   X6  the break-even win rate is wrong; a position at exactly zero is counted as a loss
   X7  a lean is judged against the wrong direction
   X8  a label that holds only because of one week is not flagged
+  X9  the totals check fails on a rupee of rounding between two recorded sides, or passes when a side is wrong
 """
 from __future__ import annotations
 
@@ -140,10 +141,19 @@ def cells(mod=None) -> list:
         ok = loo["full"]["L3"] == "differs" and ("SENSEX", "z", "no clear difference") in ch and all(w == "z" for s, w, l in ch)
         return ok, "the difference in win-rate gap is all in week z, and leaving z out shows it"
     cell("X8", x8)
+
+    def x9():
+        F = [fake("a", "-0.6"), dict(fake("a", "-0.6"), side="CALL")]
+        ok = (M.totals_match(F, {"PUT": -1, "CALL": -1}) and not M.totals_match(F, {"PUT": -1, "CALL": -2})
+              and not M.totals_match(F, {"PUT": -2, "CALL": 0}))
+        return ok, "-0.6 and -0.6 are recorded as -1 and -1 (sum -2) though together they round to -1; a wrong side still fails"
+    cell("X9", x9)
     return res
 
 
 MUTANTS = [
+    ("the totals check compares the sum of the sides", "    return all(int(round(ssum(f[\"rupees\"] for f in F if f[\"side\"] == side))) == want for side, want in recorded.items())",
+     "    return int(round(ssum(f[\"rupees\"] for f in F))) == sum(recorded.values())", "X9"),
     ("the crossing is taken off inside the reconciliation", '"recon": sold + bought - allowance - ch["total"] - rupees,', '"recon": mid - allowance - ch["total"] - rupees,', "X1"),
     ("the allowance is two ticks", "    allowance = 4 * Decimal(R.SLIP) * lot", "    allowance = 2 * Decimal(R.SLIP) * lot", "X1"),
     ("the best value looks past the exit", "for i, t, q, s in rows if i_in < i <= i_out and q is not None]\n    credit_r", "for i, t, q, s in rows if i_in < i and q is not None]\n    credit_r", "X2"),

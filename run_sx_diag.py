@@ -33,7 +33,7 @@ from merdian_compute.situations import carry as K  # noqa: E402
 from merdian_compute.situations import harvest as H  # noqa: E402
 from merdian_compute.situations import stops as ST  # noqa: E402
 
-VERSION = "SX-DIAG-v1 (definition v0.2)"
+VERSION = "SX-DIAG-v1.1 (definition v0.2)"
 DEFINITION_SHA256 = "09dae96b99ab183b997b517c0d7f7d99ac706ed49b2a3d1ee72cc3f4bcd5ec01"
 MIN_N = 8                         # section 4: fewer positions behind a figure in either index -> insufficient evidence
 MAX_UNDEFINED = 0.25              # ... or the figure undefined for more than a quarter of what it should cover
@@ -286,7 +286,8 @@ def report_index(sym: str, d: dict) -> None:
     bad = [f for f in d["all"] if not f["ok"]]
     print(f"\n================ {sym}: {len(F)} baseline positions; the read took {len(taken)}; positions with no result: {len(bad)}")
     e = econ(F)
-    print(f"0. Check: booked total {n0(e['rupees']).strip()} (recorded for S2a: {sum(S2B.get(sym, {}).values()):,}); "
+    print(f"0. Check: booked total {n0(e['rupees']).strip()}; by side " + ", ".join(
+        f"{k} {int(round(ssum(f['rupees'] for f in F if f['side'] == k))):,} (recorded {v:,})" for k, v in S2B.get(sym, {}).items()) + "; "
           f"largest reconciliation error {max((abs(f['recon']) for f in F), default=ZERO):.6f}; positions at exactly zero: {e['zero']}")
     print("\n1. Direction: did the index move the lean's way, entry to planned exit")
     for name, rows in (("standing leans", [r for r in d["leans"] if r["standing"] and r["lean"] in ("UP", "DOWN")]),
@@ -427,6 +428,12 @@ def build(sym: str, allf: list, cls: list, sheet: list) -> dict:
     return {"all": allf, "F": F, "by": by, "taken": taken, "cls": cls, "sheet": sheet, "leans": leans, "m": metrics(F, leans, cls)}
 
 
+def totals_match(F: list, recorded: dict) -> bool:
+    """Each side's booked total, rounded, equals that side's recorded total. Compared side by side, as the record was
+    written: the two recorded figures are each rounded, so their sum can differ by a rupee from the rounded sum."""
+    return all(int(round(ssum(f["rupees"] for f in F if f["side"] == side))) == want for side, want in recorded.items())
+
+
 def report_labels(data: dict) -> int:
     loo = leave_one_out(data)
     print("\n================ LABELS (section 4 of the frozen definition). 'Differs' does not mean 'causes'.")
@@ -446,8 +453,7 @@ def report_labels(data: dict) -> int:
                      ("charges", lambda F: ssum(f["charges"] for f in F)), ("sold leg", lambda F: ssum(f["sold"] for f in F)), ("bought leg", lambda F: ssum(f["bought"] for f in F)),
                      ("stopping against not stopping, stopped positions", lambda F: ssum(f["rupees"] - f["hold_rupees"] for f in F if f["stopped"] and f["hold_rupees"] is not None))):
         print(f"   {name:<50} {n0(fn(data['NIFTY']['F']))} / {n0(fn(data['SENSEX']['F']))}")
-    ok = all(abs(f["recon"]) < Decimal("0.000001") for s in data for f in data[s]["F"]) and all(
-        int(round(econ(data[s]["F"])["rupees"])) == sum(S2B[s].values()) for s in data)
+    ok = all(abs(f["recon"]) < Decimal("0.000001") for s in data for f in data[s]["F"]) and all(totals_match(data[s]["F"], S2B[s]) for s in data)
     print(f"\n   checks: every position reconciles to the rupee and the totals equal the record: {'YES' if ok else 'NO - the tables above are not to be used'}")
     return 0 if ok else 1
 

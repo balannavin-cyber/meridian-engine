@@ -66,8 +66,13 @@ def cells(mod=None) -> list:
     def b2():
         T = at(11, 0)
         ok_row = M.sheet_row("X", "w", 2, T, rec(at(11, 4, 59)))
-        late_row = M.sheet_row("X", "w", 2, T, rec(at(11, 5, 1)))
-        ok = (M.status_of(rec(at(11, 5)), T) == "OK" and M.status_of(rec(at(11, 5, 1)), T) == "LATE" and M.status_of(rec(None), T) == "MISSING"
+        late_row = M.sheet_row("X", "w", 2, T, rec(at(11, 5, 5)))
+        tail = at(11, 4, 30).isoformat()                          # a run late in its window, stored a minute and a half after its own stamp
+        ok = (M.status_of(rec(at(11, 5, 4)), T) == "OK" and M.status_of(rec(at(11, 5, 5)), T) == "LATE" and M.status_of(rec(None), T) == "MISSING"
+              and M.status_of(rec(at(11, 6), run_ts=tail), T) == "OK" and M.sheet_row("X", "w", 2, T, rec(at(11, 6), run_ts=tail))["H10"] == "ABOVE"
+              and M.status_of(rec(at(11, 9, 31), run_ts=tail), T) == "LATE"
+              and M.status_of(rec(at(11, 5, 30), run_ts=at(11, 5, 2).isoformat()), T) == "MISSING"
+              and M.sheet_row("X", "w", 2, T, rec(at(11, 5, 30), run_ts=at(11, 5, 2).isoformat()))["H10"] == "MISSING"
               and M.status_of({"left_out": "x"}, T) == "LEFT OUT" and ok_row["H10"] == "ABOVE" and ok_row["gap_pct"] == -0.2
               and late_row["H10"] == "LATE" and late_row["gap_pct"] is None and late_row["ret_5d_pct"] == -1.0
               and M.lean_stage(late_row)["answer"] == "NO TRADE" and M.lean_stage(ok_row)["answer"] == "CALL"
@@ -151,8 +156,10 @@ MUTANTS = [
      '    ok = [r for r in rows if r["ts"].date() == T.date() and r["ts"].time() >= ES.BREADTH_FROM]', "B1"),
     ("a stale breadth row is used", '    return r if T - r["ts"] <= BREADTH_MAX_AGE else None', "    return r", "B1"),
     ("pre-open breadth is used", ' and r["ts"].time() >= ES.BREADTH_FROM and r["ts"] <= T + FIVE]', ' and r["ts"] <= T + FIVE]', "B1"),
-    ("a reading stored after the checkpoint's end is used", '    return "LATE" if datetime.fromisoformat(rec["decision_ts"]) > T + FIVE else "OK"', '    return "OK"', "B2"),
-    ("the sheet row accepts a reading stored fifteen minutes on", '"entry_ts": (T + FIVE).isoformat()}', '"entry_ts": (T + timedelta(minutes=15)).isoformat()}', "B2"),
+    ("a reading stored long after its run is used", '    return "LATE" if datetime.fromisoformat(rec["decision_ts"]) > known_by_limit(rec, T) else "OK"', '    return "OK"', "B2"),
+    ("the clock is the checkpoint, not the run", '    return (datetime.fromisoformat(rec["run_ts"]) if rec.get("run_ts") else T) + FIVE', "    return T + FIVE", "B2"),
+    ("a run of the next window is taken as the valuation run", ' or datetime.fromisoformat(rec["run_ts"]) >= T + FIVE:', ":", "B2"),
+    ("the sheet row accepts a reading stored fifteen minutes on", '"entry_ts": known_by_limit(rec, T).isoformat()}', '"entry_ts": (T + timedelta(minutes=15)).isoformat()}', "B2"),
     ("implied below realised still trades", '    if row["H10"] == "BELOW":', '    if row["H10"] == "NEVER":', "B3"),
     ("a contested lean trades", '    if out["lean"] == "CONTESTED":', '    if out["lean"] == "NEVER":', "B3"),
     ("an overturned lean trades", '    if out["standing"] == "OVERTURNED":', '    if out["standing"] == "NEVER":', "B3"),

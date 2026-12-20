@@ -133,6 +133,7 @@ def cells(mod=None) -> list:
         hi = T1.D3 + timedelta(days=1)
         spots = [{"ts": (datetime.combine(d, time(9, 15), IST) + timedelta(minutes=k)).isoformat(), "spot": T1.TC.base_spot(datetime.combine(d, time(9, 15), IST) + timedelta(minutes=k))}
                  for d in days + [hi] for k in range(376)]
+        spots += [{"ts": datetime.combine(d, t, IST).isoformat(), "spot": 19000.0} for d in days for t in (time(2, 0), time(9, 8), time(16, 10))]   # off-hours strays
         board = [{"ts": (datetime.combine(d, time(9, 15), IST) + timedelta(minutes=5 * k, seconds=4)).isoformat(),
                   "created_at": (datetime.combine(d, time(9, 15), IST) + timedelta(minutes=5 * k, seconds=30)).isoformat(), "e": T1.TC.EXP.isoformat() if hasattr(T1.TC.EXP, "isoformat") else T1.TC.EXP,
                   "spot": 20000, "flip": 19900, "peak": 20000, "conc": 0.2, "pw": 19800, "cw": 20200, "net": 5} for d in T1.TC.DAYS for k in range(75)]
@@ -187,6 +188,7 @@ MUTANTS = [
     ("the call wall is the put wall", "    wall = walls[0] if put else walls[1]", "    wall = walls[0]", "A5"),
     ("the lean comparison is reversed", '("AGREE" if (lean == "UP") == (col == "G") else "OPPOSE")', '("OPPOSE" if (lean == "UP") == (col == "G") else "AGREE")', "A5"),
     ("an outcome is kept with the moment", '"moment": {k: m[k] for k in MOMENT_KEYS}', '"moment": dict(m, final="WON")', "A6"),
+    ("off-hours points reach the bars", "        if not (S.FIRST_BAR <= t.time() < SLOT_END[-1]):", "        if False:", "A6"),
     ("the window end is read", "    pts = [(t, v) for t, v in pts if t.date() < hi]", "    pass", "A6"),
 ]
 

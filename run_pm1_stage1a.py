@@ -16,10 +16,10 @@ implied volatility at the wall, skew, section 4 D, and the expected-move scaling
 NO OUTCOME IS READ, PRINTED OR STORED: the moments come from the stage 0 code, and only their kind, time, week,
 sessions left, side and strikes are kept.
 
-The rule for time (text section 2), as built from v1.3 (operator, 20 Dec 18:28 IST: "yes"): the paths took, for the
-checkpoint at T, the earliest run stamped in [T, T + 5 min), and the position was valued on that run. A Board row counts
-for T if its own five-minute point is T, T - 5, T - 10 or T - 15 minutes (nearest first) AND it was stored within five
-minutes of ITS OWN stamp, that is, before the next run exists. Rows exist but none stored in time: LATE. A candle counts only if its
+The rule for time (text section 2), as built: the paths took, for the checkpoint at T, the earliest run stamped in
+[T, T + 5 min). A Board row therefore counts for T if its own five-minute point is T, T - 5, T - 10 or T - 15 minutes
+(nearest first) AND it was stored by T + 5 min. Rows exist but none stored in time: LATE. (v1.3 measured the clock from
+each row's own stamp instead; the measurement of register addendum 75 showed that to be wrong, and v1.4 is v1.2's rule.) A candle counts only if its
 last bar ends at or before T.
 
   python3 -u run_pm1_stage1a.py
@@ -39,7 +39,7 @@ sys.path.insert(0, ENGINE)
 import run_pm1_stage0 as PM  # noqa: E402
 import run_spot1 as S  # noqa: E402
 
-VERSION = "PM1-STAGE1A-v1.3 (definition v0.5; candles to 15:15; same-run clock)"
+VERSION = "PM1-STAGE1A-v1.4 (definition v0.5; candles to 15:15; the frozen clock)"
 DEFINITION_SHA256 = "37d1c49f346dab78d889ef6f436286a45a09151b09eba4d2fc5e9384ecf5caf4"
 FROM = date(2026, 8, 24)
 BACK_DAYS = 16
@@ -79,15 +79,16 @@ def by_point(rows: list) -> dict:
     return out
 
 
-def pick(points: dict, T: datetime) -> tuple:
-    """(row, age in minutes) or (None, reason). Nearest of T, T-5, T-10, T-15 that was stored within 5 minutes of its own stamp."""
+def pick(points: dict, T: datetime, known_by: datetime = None) -> tuple:
+    """(row, age in minutes) or (None, reason). Nearest of T, T-5, T-10, T-15 that was stored by known_by (T + 5 min)."""
+    known_by = known_by or T + FIVE
     seen = False
     for back in range(STEPS_BACK + 1):
         r = points.get(T - back * FIVE)
         if r is None:
             continue
         seen = True
-        if r["stored"] <= r["ts"] + FIVE:
+        if r["stored"] <= known_by:
             return r, back * 5
     return None, ("LATE" if seen else "MISSING")
 
@@ -139,8 +140,8 @@ def board_reading(m: dict, pts: dict, first_day_points: dict) -> dict:
     # the other three views
     side_wall = "pw" if m["side"] == "PUT" else "cw"
     ent, _ = pick(pts, PM.key5(m["entry_ts"]))
-    day_first = next((r for t, r in sorted(pts.items()) if t.date() == T.date() and t <= T and r["stored"] <= r["ts"] + FIVE), None)
-    ago, _ = pick(pts, T - timedelta(minutes=30))
+    day_first = next((r for t, r in sorted(pts.items()) if t.date() == T.date() and t <= T and r["stored"] <= T + FIVE), None)
+    ago, _ = pick(pts, T - timedelta(minutes=30), T + FIVE)
     for name, ref in (("entry", ent), ("session", day_first), ("m30", ago)):
         out[f"view_{name}"] = ref is not None
         if ref is not None:
@@ -151,7 +152,7 @@ def board_reading(m: dict, pts: dict, first_day_points: dict) -> dict:
     # the net peak as the week's centre
     closes = {}
     for t, r in sorted(pts.items()):
-        if t.date() < T.date():
+        if t.date() < T.date() and r["stored"] <= T + FIVE:
             closes[t.date()] = r["peak"]
     last3 = [closes[d] for d in sorted(closes)[-3:]]
     out["peak_same_3_closes"] = None if len(last3) < 3 or now["peak"] is None else all(x == now["peak"] for x in last3)

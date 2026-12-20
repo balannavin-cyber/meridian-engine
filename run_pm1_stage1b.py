@@ -15,10 +15,11 @@ What this part builds, for every distinct moment of stage 0:
 
 NO OUTCOME IS READ, PRINTED OR STORED. Moments are identified by index, week and time only.
 
-The rule for time, from v1.1 (operator, 20 Dec 18:28 IST: "yes"): the reading is the one the ENTRY-1 code forms on the
-run the position was valued on (the first run stamped in [T, T + 5 min)). It counts if everything it used was stored
-within five minutes of THAT RUN'S OWN STAMP; otherwise LATE. A first run stamped at or after T + 5 min is not the
-valuation run: MISSING. No step back is taken in this part.
+The rule for time, v1.2 (the frozen text's own rule; register addendum 75): option quotes are stored within a minute of
+their stamp, so the position's value at checkpoint T is known at once, but the gamma figures of the same run are
+stored about five minutes later. The reading is therefore the newest one whose every input was stored by T + 5 min:
+the ENTRY-1 code is pointed at T, then T - 5, T - 10 and T - 15 minutes, and the first that qualifies is taken, with
+its age. None qualifies: LATE if a reading existed, else MISSING.
 
   python3 -u run_pm1_stage1b.py
 """
@@ -37,7 +38,7 @@ import run_entry_apply as AP  # noqa: E402
 import run_entry_sheet as ES  # noqa: E402
 import run_pm1_stage1a as A1  # noqa: E402
 
-VERSION = "PM1-STAGE1B-v1.1 (definition v0.5; part 2a; same-run clock)"
+VERSION = "PM1-STAGE1B-v1.2 (definition v0.5; part 2a; the frozen clock, with step back)"
 DEFINITION_SHA256 = A1.DEFINITION_SHA256
 FIVE = A1.FIVE
 BREADTH_MAX_AGE = timedelta(minutes=30)
@@ -91,16 +92,9 @@ def read_at(data, d: date, prev, grid: time, expiry: str, chain: bool, breadth: 
     return rec
 
 
-def known_by_limit(rec: dict, T: datetime) -> datetime:
-    """Five minutes after the stamp of the run the reading was formed on; T + 5 min when there is no run."""
-    return (datetime.fromisoformat(rec["run_ts"]) if rec.get("run_ts") else T) + FIVE
-
-
 def sheet_row(symbol: str, week: str, left: int, T: datetime, rec: dict) -> dict:
-    """The ENTRY-1 sheet row for a moment. 'Stored by the entry time' becomes 'stored within 5 min of the run's stamp'. No spread is quoted here."""
-    if status_of(rec, T) == "MISSING":
-        rec = {}
-    return ES.row_of(symbol, {"week": week, "left": left, "entry_ts": known_by_limit(rec, T).isoformat()}, {f"{week}|{left}": rec}, [])
+    """The ENTRY-1 sheet row for a moment. 'Stored by the entry time' becomes 'stored by T + 5 min'. No spread is quoted here."""
+    return ES.row_of(symbol, {"week": week, "left": left, "entry_ts": (T + FIVE).isoformat()}, {f"{week}|{left}": rec}, [])
 
 
 def lean_stage(row: dict) -> dict:
@@ -125,12 +119,29 @@ def lean_stage(row: dict) -> dict:
     return done("CALL" if out["lean"] == "DOWN" else "PUT", "premium not yet tested")
 
 
-def status_of(rec: dict, T: datetime) -> str:
+def status_of(rec: dict, T: datetime, g: datetime = None) -> str:
+    """rec: the reading formed at grid g (T itself, or a step back). OK only if all of it was stored by T + 5 min."""
+    g = g or T
     if "left_out" in rec:
         return "LEFT OUT"
-    if rec.get("decision_ts") is None or not rec.get("run_ts") or datetime.fromisoformat(rec["run_ts"]) >= T + FIVE:
-        return "MISSING"                                          # no run, or the first run is not the one the position was valued on
-    return "LATE" if datetime.fromisoformat(rec["decision_ts"]) > known_by_limit(rec, T) else "OK"
+    if rec.get("decision_ts") is None or not rec.get("run_ts") or datetime.fromisoformat(rec["run_ts"]) >= g + FIVE:
+        return "MISSING"                                          # no run in that five-minute window
+    return "LATE" if datetime.fromisoformat(rec["decision_ts"]) > T + FIVE else "OK"
+
+
+def newest_known(T: datetime, form) -> tuple:
+    """(rec, status, age in minutes). form(g) makes the reading at grid g. The first of T, T-5, T-10, T-15 that is OK."""
+    seen = set()
+    for back in range(A1.STEPS_BACK + 1):
+        g = T - back * FIVE
+        if g.time() < time(9, 15):
+            break
+        rec = form(g)
+        st = status_of(rec, T, g)
+        if st in ("OK", "LEFT OUT"):
+            return rec, st, back * 5
+        seen.add(st)
+    return {}, ("LATE" if "LATE" in seen else "MISSING"), None
 
 
 # ------------------------------------------------------------------ build
@@ -161,7 +172,8 @@ def build(symbol: str, store: dict, part1: dict, read=None) -> dict:
     for week, T in distinct:
         by_day.setdefault((T.date(), week), []).append(T)
     for a, b in RD.chunks(lo, hi, 7):
-        ids = [r["run_id"] for (d, week), Ts in by_day.items() if a <= d < b for T in Ts for r in [RD.pick_run(data.runs.get((d, week), []), T)] if r]
+        ids = [r["run_id"] for (d, week), Ts in by_day.items() if a <= d < b for T in Ts for k in range(A1.STEPS_BACK + 1)
+               for r in [RD.pick_run(data.runs.get((d, week), []), T - k * FIVE)] if r]
         if ids:
             data.load_v2(ids, a, b)
     left_of = {}
@@ -172,21 +184,26 @@ def build(symbol: str, store: dict, part1: dict, read=None) -> dict:
         earlier = [x for x in sessions if x < d]
         prev = earlier[-1] if earlier else None
         chain = d >= RD.CHAIN_FROM
-        if chain and d not in bad:
-            need = [RD.pick_run(data.runs.get((d, week), []), T) for T in Ts]
-            if prev and prev >= RD.CHAIN_FROM:
-                pr = data.runs.get((prev, week), [])
-                need += [RD.pick_run(pr, X1.ist(prev, T.time())) for T in Ts] + [RD.last_run(pr, prev)]
-            data.load_chain(week, need, prev if prev and prev >= RD.CHAIN_FROM else d, d + timedelta(days=1))
+        pr = data.runs.get((prev, week), []) if prev and prev >= RD.CHAIN_FROM else []
+        span = (prev if pr else d, d + timedelta(days=1))
+
+        def runs_at(g):
+            return [RD.pick_run(data.runs.get((d, week), []), g)] + ([RD.pick_run(pr, X1.ist(prev, g.time()))] if pr else [])
+        if chain and d not in bad:                                 # the checkpoint and one step back up front; further steps only if needed
+            need = [r for T in Ts for k in (0, 1) for r in runs_at(T - k * FIVE)] + ([RD.last_run(pr, prev)] if pr else [])
+            data.load_chain(week, need, *span)
         for T in Ts:
-            rec = read_at(data, d, prev, T.time(), week, chain, breadth, bad)
-            st = status_of(rec, T)
+            def form(g):
+                if chain and d not in bad:
+                    data.load_chain(week, runs_at(g), *span)
+                return read_at(data, d, prev, g.time(), week, chain, breadth, bad)
+            rec, st, age = newest_known(T, form)
             row = sheet_row(symbol, week, min(left_of[(week, T)]), T, rec)
             ans = lean_stage(row) if d.isoformat() != week else None
-            out[(week, T)] = {"week": week, "ts": T, "status": st, "expiry_day": d.isoformat() == week,
+            out[(week, T)] = {"week": week, "ts": T, "status": st, "age_min": age, "expiry_day": d.isoformat() == week,
                               "states": {k: row[k] for k in ES.READINGS}, "fut_state": row["fut_state"], "breadth_regime": row["breadth_regime"],
-                              "v2_net_sign": rec.get("v2_net_sign") if st == "OK" else None, "gamma_r": row.get("gamma_r"),
-                              "expected_move_pct": row.get("expected_move_pct"), "expected_move_pts": rec.get("em") if st == "OK" else None,
+                              "v2_net_sign": rec.get("v2_net_sign"), "gamma_r": row.get("gamma_r"),
+                              "expected_move_pct": row.get("expected_move_pct"), "expected_move_pts": rec.get("em"),
                               "since_open_pct": row.get("since_open_pct"), "gap_pct": row.get("gap_pct"), "vix_chg_pct": row.get("vix_chg_pct"),
                               "known_by": rec.get("decision_ts"), "run_ts": rec.get("run_ts"), "answer": ans}
         data.chain = {}
@@ -209,6 +226,7 @@ def report(res: dict) -> list:
     L.append(f"left out as defect days: {len(res['left_out'])}")
     L.append(f"status: {mix(x['status'] for x in M.values())}")
     ok = [x for x in M.values() if x["status"] == "OK"]
+    L.append(f"age of the reading in minutes: {mix(x['age_min'] for x in ok)}")
     for name in ES.READINGS:
         L.append(f"  {ES.READING_NAMES.get(name, name):<28} {mix(x['states'][name] for x in M.values())}")
     L.append(f"  {'futures, four cases':<28} {mix(x['fut_state'] for x in M.values())}")
@@ -259,9 +277,10 @@ def checks(res: dict, expect_moments: int, par: tuple) -> list:
     M = res["moments"]
     return [("every distinct moment has a reading row", len(M) == expect_moments and expect_moments > 0),
             ("no moment on or after the window end", all(t.date() < res["hi"] for _, t in M)),
-            ("every reading is on the valuation run and was stored within 5 minutes of its stamp", all(
-                x["status"] != "OK" or (x["ts"] <= datetime.fromisoformat(x["run_ts"]) < x["ts"] + FIVE
-                                        and datetime.fromisoformat(x["known_by"]) <= datetime.fromisoformat(x["run_ts"]) + FIVE) for x in M.values())),
+            ("every reading was stored by the checkpoint's end and is at most three runs old", all(
+                x["status"] != "OK" or (x["age_min"] in (0, 5, 10, 15) and datetime.fromisoformat(x["known_by"]) <= x["ts"] + FIVE
+                                        and 0 <= (datetime.fromisoformat(x["run_ts"]) - (x["ts"] - timedelta(minutes=x["age_min"]))).total_seconds() < 300)
+                for x in M.values())),
             ("a reading that is not OK carries no state", all(
                 x["status"] == "OK" or all(v in ES.NO_STATE for v in x["states"].values()) for x in M.values())),
             ("no answer on the expiry day", all(x["answer"] is None for x in M.values() if x["expiry_day"])),

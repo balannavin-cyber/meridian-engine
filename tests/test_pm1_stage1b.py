@@ -66,13 +66,16 @@ def cells(mod=None) -> list:
     def b2():
         T = at(11, 0)
         ok_row = M.sheet_row("X", "w", 2, T, rec(at(11, 4, 59)))
-        late_row = M.sheet_row("X", "w", 2, T, rec(at(11, 5, 5)))
-        tail = at(11, 4, 30).isoformat()                          # a run late in its window, stored a minute and a half after its own stamp
-        ok = (M.status_of(rec(at(11, 5, 4)), T) == "OK" and M.status_of(rec(at(11, 5, 5)), T) == "LATE" and M.status_of(rec(None), T) == "MISSING"
-              and M.status_of(rec(at(11, 6), run_ts=tail), T) == "OK" and M.sheet_row("X", "w", 2, T, rec(at(11, 6), run_ts=tail))["H10"] == "ABOVE"
-              and M.status_of(rec(at(11, 9, 31), run_ts=tail), T) == "LATE"
-              and M.status_of(rec(at(11, 5, 30), run_ts=at(11, 5, 2).isoformat()), T) == "MISSING"
-              and M.sheet_row("X", "w", 2, T, rec(at(11, 5, 30), run_ts=at(11, 5, 2).isoformat()))["H10"] == "MISSING"
+        late_row = M.sheet_row("X", "w", 2, T, rec(at(11, 5, 1)))
+        older = rec(at(10, 56), run_ts=at(10, 55, 4).isoformat())  # the run before, stored well before the checkpoint
+        made = {at(11, 0): rec(at(11, 5, 30)), at(10, 55): older}  # gamma of the 11:00 run is stored half a minute too late
+        ok = (M.status_of(rec(at(11, 5)), T) == "OK" and M.status_of(rec(at(11, 5, 1)), T) == "LATE" and M.status_of(rec(None), T) == "MISSING"
+              and M.status_of(rec(at(11, 6), run_ts=at(11, 4, 30).isoformat()), T) == "LATE" and M.status_of(older, T, at(10, 55)) == "OK"
+              and M.status_of(rec(at(11, 4), run_ts=at(11, 5, 2).isoformat()), T) == "MISSING"
+              and M.newest_known(T, lambda g: made.get(g, {})) == (older, "OK", 5)
+              and M.newest_known(T, lambda g: rec(g + timedelta(minutes=30), run_ts=(g + timedelta(seconds=4)).isoformat()))[1:] == ("LATE", None)
+              and M.newest_known(T, lambda g: {})[1:] == ("MISSING", None) and M.newest_known(at(9, 20), lambda g: {})[1] == "MISSING"
+              and M.newest_known(T, lambda g: rec(at(11, 9), run_ts=(g + timedelta(seconds=4)).isoformat()) if g > at(10, 45) else rec(at(10, 46), run_ts=at(10, 45, 4).isoformat()))[2] == 15
               and M.status_of({"left_out": "x"}, T) == "LEFT OUT" and ok_row["H10"] == "ABOVE" and ok_row["gap_pct"] == -0.2
               and late_row["H10"] == "LATE" and late_row["gap_pct"] is None and late_row["ret_5d_pct"] == -1.0
               and M.lean_stage(late_row)["answer"] == "NO TRADE" and M.lean_stage(ok_row)["answer"] == "CALL"
@@ -103,7 +106,8 @@ def cells(mod=None) -> list:
         moms = A1.moments_of("NIFTY", store["positions"], rates)
         week, hi = store["positions"][0]["week"], T1.D3 + timedelta(days=1)
         part1 = {"rows": [{"moment": {"week": m["week"], "ts": m["ts"].isoformat()}, "board": {"net_v1_sign": "NEG"}} for m in moms]}
-        late_T = sorted({m["ts"] for m in moms})[0]
+        late_T, once_T = sorted({m["ts"] for m in moms})[0], sorted({m["ts"] for m in moms})[2]
+        late_set = {late_T - timedelta(minutes=5 * k) for k in range(4)} | {once_T}
 
         class Data:
             def __init__(self, symbol, lo, hi_, read, vix):
@@ -124,7 +128,7 @@ def cells(mod=None) -> list:
         def observe(data, d, prev, grid, expiry, chain):
             T = datetime.combine(d, grid, IST)
             run = RDs.pick_run(data.runs.get((d, expiry), []), T)
-            stored = T + timedelta(minutes=20 if T == late_T else 1)
+            stored = T + timedelta(minutes=30 if T in late_set else 1)
             return {"states": {n: "POS" if n == "H1" else "ABOVE" if n == "H10" else "UNKNOWN" for n in ES.READINGS}, "decision_ts": stored.isoformat(),
                     "run_ts": run["ts"].isoformat(), "run_id": run["run_id"], "em": 150.0, "spot": 20000.0, "r": 0.5, "rv": 0.1}
         import run_read1_stage0 as RD
@@ -142,6 +146,7 @@ def cells(mod=None) -> list:
         exp = [x for x in Mm.values() if x["expiry_day"]]
         ok = (n > 4 and all(g for _, g in M.checks(res, n, (1, 0))) and not all(g for _, g in M.checks(res, n + 1, (1, 0))) and not all(g for _, g in M.checks(res, n, (1, 1)))
               and Mm[(week, late_T)]["status"] == "LATE" and Mm[(week, late_T)]["v2_net_sign"] is None and sum(x["status"] == "OK" for x in Mm.values()) == n - 1
+              and Mm[(week, once_T)]["status"] == "OK" and Mm[(week, once_T)]["age_min"] == 5 and Mm[(week, late_T)]["age_min"] is None
               and exp and all(x["answer"] is None for x in exp) and all(x["answer"] is not None for x in Mm.values() if not x["expiry_day"])
               and all(x["v1_net_sign"] == "NEG" for x in Mm.values()) and all(x["v2_net_sign"] == "POS" for x in Mm.values() if x["status"] == "OK")
               and not any(w in text.lower() for w in ("ihv", "final", "rupees", "stopped", "worse")) and json.loads(text)["moments"]
@@ -156,17 +161,20 @@ MUTANTS = [
      '    ok = [r for r in rows if r["ts"].date() == T.date() and r["ts"].time() >= ES.BREADTH_FROM]', "B1"),
     ("a stale breadth row is used", '    return r if T - r["ts"] <= BREADTH_MAX_AGE else None', "    return r", "B1"),
     ("pre-open breadth is used", ' and r["ts"].time() >= ES.BREADTH_FROM and r["ts"] <= T + FIVE]', ' and r["ts"] <= T + FIVE]', "B1"),
-    ("a reading stored long after its run is used", '    return "LATE" if datetime.fromisoformat(rec["decision_ts"]) > known_by_limit(rec, T) else "OK"', '    return "OK"', "B2"),
-    ("the clock is the checkpoint, not the run", '    return (datetime.fromisoformat(rec["run_ts"]) if rec.get("run_ts") else T) + FIVE', "    return T + FIVE", "B2"),
-    ("a run of the next window is taken as the valuation run", ' or datetime.fromisoformat(rec["run_ts"]) >= T + FIVE:', ":", "B2"),
-    ("the sheet row accepts a reading stored fifteen minutes on", '"entry_ts": known_by_limit(rec, T).isoformat()}', '"entry_ts": (T + timedelta(minutes=15)).isoformat()}', "B2"),
+    ("a reading stored after the checkpoint's end is used", '    return "LATE" if datetime.fromisoformat(rec["decision_ts"]) > T + FIVE else "OK"', '    return "OK"', "B2"),
+    ("the clock runs from the reading's own stamp", '    return "LATE" if datetime.fromisoformat(rec["decision_ts"]) > T + FIVE else "OK"',
+     '    return "LATE" if datetime.fromisoformat(rec["decision_ts"]) > datetime.fromisoformat(rec["run_ts"]) + FIVE else "OK"', "B2"),
+    ("a run of the next window is accepted", ' or datetime.fromisoformat(rec["run_ts"]) >= g + FIVE:', ":", "B2"),
+    ("no step back is taken", "    for back in range(A1.STEPS_BACK + 1):\n        g = T - back * FIVE", "    for back in range(1):\n        g = T - back * FIVE", "B2"),
+    ("the read steps back four runs", "    for back in range(A1.STEPS_BACK + 1):\n        g = T - back * FIVE", "    for back in range(A1.STEPS_BACK + 2):\n        g = T - back * FIVE", "B4"),
+    ("the sheet row accepts a reading stored fifteen minutes on", '"entry_ts": (T + FIVE).isoformat()}', '"entry_ts": (T + timedelta(minutes=15)).isoformat()}', "B2"),
     ("implied below realised still trades", '    if row["H10"] == "BELOW":', '    if row["H10"] == "NEVER":', "B3"),
     ("a contested lean trades", '    if out["lean"] == "CONTESTED":', '    if out["lean"] == "NEVER":', "B3"),
     ("an overturned lean trades", '    if out["standing"] == "OVERTURNED":', '    if out["standing"] == "NEVER":', "B3"),
     ("a down lean sells puts", '    return done("CALL" if out["lean"] == "DOWN" else "PUT", "premium not yet tested")', '    return done("PUT" if out["lean"] == "DOWN" else "CALL", "premium not yet tested")', "B3"),
     ("an unreadable entry gets an answer", ' or row.get("H10") not in ("ABOVE", "BELOW"):', ":", "B3"),
     ("the expiry day gets an answer", "            ans = lean_stage(row) if d.isoformat() != week else None", "            ans = lean_stage(row)", "B4"),
-    ("a late reading keeps its gamma sign", '"v2_net_sign": rec.get("v2_net_sign") if st == "OK" else None,', '"v2_net_sign": rec.get("v2_net_sign"),', "B4"),
+    ("a late reading keeps its content", '    return {}, ("LATE" if "LATE" in seen else "MISSING"), None', '    return rec, ("LATE" if "LATE" in seen else "MISSING"), None', "B4"),
     ("the earlier gamma sign is joined by week only", '    v1 = {(r["moment"]["week"], r["moment"]["ts"]): r["board"].get("net_v1_sign") for r in part1["rows"]}',
      '    v1 = {(r["moment"]["week"], "x"): r["board"].get("net_v1_sign") for r in part1["rows"]}', "B4"),
 ]

@@ -36,7 +36,7 @@ sys.path.insert(0, ENGINE)
 import run_pm1_stage0 as PM  # noqa: E402
 import run_spot1 as S  # noqa: E402
 
-VERSION = "PM1-STAGE1A-v1 (definition v0.5)"
+VERSION = "PM1-STAGE1A-v1.1 (definition v0.5)"
 DEFINITION_SHA256 = "37d1c49f346dab78d889ef6f436286a45a09151b09eba4d2fc5e9384ecf5caf4"
 FROM = date(2026, 8, 24)
 BACK_DAYS = 16
@@ -161,6 +161,8 @@ def bars_from(points: list) -> list:
     """One-minute (ts IST, spot) -> five-minute rows (label, o, h, l, c) for run_spot1.sessions_of."""
     out = {}
     for t, s in sorted(points):
+        if not (S.FIRST_BAR <= t.time() < SLOT_END[-1]):                          # off-hours points would mislead the stored-clock test
+            continue
         k = t.replace(minute=t.minute - t.minute % 5, second=0, microsecond=0, tzinfo=None)
         b = out.get(k)
         out[k] = [s, s, s, s] if b is None else [b[0], max(b[1], s), min(b[2], s), s]
@@ -305,7 +307,7 @@ def report(res: dict) -> list:
     sym = res["symbol"]
     L.append(f"\n===== {sym} =====")
     L.append(f"observations {len(rows)}; distinct moments {len({(r['moment']['week'], r['moment']['ts']) for r in rows})}; on defect days {sum(r['defect_day'] for r in rows)}")
-    L.append(f"Board rows read {res['board_rows']}, first on {res['board_from']}; spot points {res['spot_points']}; sessions with candles {res['sessions']}; sessions dropped {len(res['dropped'])}")
+    L.append(f"Board rows read {res['board_rows']}, first on {res['board_from']}; spot points {res['spot_points']}; sessions with candles {res['sessions']}; sessions dropped {len(res['dropped'])}: {mix(res['dropped'].values())}")
     for kind in KINDS:
         g = [r for r in rows if r["moment"]["kind"] == kind]
         if not g:
@@ -356,6 +358,7 @@ def checks(res: dict, expect_obs: int) -> list:
             ("no moment on or after the window end", all(r["moment"]["ts"].date() < res["hi"] for r in rows)),
             ("no Board row younger than the moment or stored after it", all(
                 r["board"]["status"] != "OK" or 0 <= r["board"]["age_min"] <= 5 * STEPS_BACK for r in rows)),
+            ("candles were formed for at least nine sessions in ten", res["sessions"] >= 9 * len(res["dropped"])),
             ("gross pin absent everywhere", all(r["board"]["gross_pin"] == "ABSENT" for r in rows))]
 
 

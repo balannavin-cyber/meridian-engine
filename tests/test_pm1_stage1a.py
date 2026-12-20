@@ -64,9 +64,7 @@ def cells(mod=None) -> list:
         edge = M.pick(M.by_point([row(at(D1, 10, 45, 1))]), T)
         two = M.by_point([row(at(D1, 11, 0, 30), spot=1.0), row(at(D1, 11, 0, 5), spot=2.0)])
         ok = (r["ts"] == at(D1, 10, 50, 7) and age == 10 and late == (None, "LATE") and far == (None, "MISSING") and edge[1] == 15
-              and two[T]["spot"] == 2.0 and M.pick(M.by_point([row(at(D1, 11, 0, 8), stored_after=290)]), T)[1] == 0
-              and M.pick(M.by_point([row(at(D1, 11, 4, 30), stored_after=90)]), T)[1] == 0          # stored 11:06, a minute and a half after its own stamp
-              and M.pick(M.by_point([row(at(D1, 11, 4, 30), stored_after=301)]), T) == (None, "LATE"))
+              and two[T]["spot"] == 2.0 and M.pick(M.by_point([row(at(D1, 11, 0, 8), stored_after=290)]), T)[1] == 0)
         return ok, "nearest of four points stored by the checkpoint's end; later rows never; LATE is not MISSING"
     cell("A1", a1)
 
@@ -174,17 +172,16 @@ def cells(mod=None) -> list:
 
 
 MUTANTS = [
-    ("a row stored long after its stamp is used", '        if r["stored"] <= r["ts"] + FIVE:', "        if True:", "A1"),
-    ("the clock is the checkpoint, not the run", '        if r["stored"] <= r["ts"] + FIVE:', '        if r["stored"] <= T + FIVE:', "A1"),
+    ("a row stored after the checkpoint is used", '        if r["stored"] <= known_by:', "        if True:", "A1"),
     ("the read steps back four points", "STEPS_BACK = 3", "STEPS_BACK = 4", "A1"),
     ("late is called missing", '    return None, ("LATE" if seen else "MISSING")', '    return None, "MISSING"', "A1"),
     ("the latest row of a point is taken", "        out.setdefault(PM.key5(r[\"ts\"]), r)", "        out[PM.key5(r[\"ts\"])] = r", "A1"),
     ("a call spread is covered like a put spread", '    gap = (wall - short if side == "PUT" else short - wall) / spot * 100', "    gap = (wall - short) / spot * 100", "A2"),
     ("the edge is half the corridor", "EDGE_SHARE = 0.2 ", "EDGE_SHARE = 0.5 ", "A2"),
     ("a wall moving up is toward a call spread", '    return "TOWARD" if (now > then) == (side == "PUT") else "AWAY"', '    return "TOWARD" if now > then else "AWAY"', "A2"),
-    ("the session view takes a row not yet stored", '    day_first = next((r for t, r in sorted(pts.items()) if t.date() == T.date() and t <= T and r["stored"] <= r["ts"] + FIVE), None)',
+    ("the session view takes a row not yet stored", '    day_first = next((r for t, r in sorted(pts.items()) if t.date() == T.date() and t <= T and r["stored"] <= T + FIVE), None)',
      '    day_first = next((r for t, r in sorted(pts.items()) if t.date() == T.date()), None)', "A3"),
-    ("today counts among the three closes", "        if t.date() < T.date():", "        if t.date() <= T.date():", "A3"),
+    ("today counts among the three closes", "        if t.date() < T.date() and r[\"stored\"] <= T + FIVE:", "        if t.date() <= T.date():", "A3"),
     ("the first 45 minutes is read before 10:00", "        if day not in span or day > d or (day == d and T.time() < F45_END):       # not complete at the moment", "        if day not in span or day > d:", "A4"),
     ("an unfinished 75-minute candle is read", "(day < d or cuts[k + 1] <= done) and (day < d or datetime.combine(d, SLOT_END[k]) <= T)", "True", "A4"),
     ("a break before the level formed is counted", '        through = any((stream[j][3] < level) if put else (stream[j][2] > level) for j in range(c["b"], done))',

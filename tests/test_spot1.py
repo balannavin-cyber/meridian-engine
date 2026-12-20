@@ -9,6 +9,7 @@ Rule 0 -- what each cell would catch:
   C4  body bands or size groups cut at the wrong edge; size uses the candle itself or later candles
   C5  a look-ahead runs past held data or across a hole and is still counted
   C6  a week cut by the window, or holding a dropped session, is used; closed-through reads a candle that ended earlier
+  C8  a column aliased "t" collides with the query wrapper's row alias and the read returns strings
   C7  the counts do not add up end to end on a built month; a day on or after the window end is read
 """
 from __future__ import annotations
@@ -152,7 +153,7 @@ def cells(mod=None) -> list:
             def read(sql):
                 if "data_contamination_ranges" in sql:
                     return []
-                return [{"t": t.strftime("%Y-%m-%d %H:%M"), "o": o, "h": h, "l": l, "c": c} for t, o, h, l, c in rows if f"'{t.date()} 00:00+00'" <= sql.split("bar_ts < timestamptz ")[1][:18] and sql.split("bar_ts >= timestamptz ")[1][:18] <= f"'{t.date()} 00:00+00'"]
+                return [{M.LABEL: t.strftime("%Y-%m-%d %H:%M"), "o": o, "h": h, "l": l, "c": c} for t, o, h, l, c in rows if f"'{t.date()} 00:00+00'" <= sql.split("bar_ts < timestamptz ")[1][:18] and sql.split("bar_ts >= timestamptz ")[1][:18] <= f"'{t.date()} 00:00+00'"]
             res = M.build("NIFTY", read)
         finally:
             for k, v in old.items():
@@ -165,10 +166,24 @@ def cells(mod=None) -> list:
               and sum(v["n"] for k, v in res["cells"].items() if k[0] == "D" and k[1] == "1 session" and k[2] == "all" and k[5] == "B") == len(ds) - 2)
         return ok, "a built two months: every check YES, the window end is not read, each day's candle is counted once"
     cell("C7", c7)
+
+    def c8():
+        seen = []
+
+        def read(sql):
+            seen.append(sql)
+            return [{M.LABEL: "2026-09-07 09:15", "o": 1, "h": 2, "l": 1, "c": 2}] if len(seen) == 1 else []
+        rows = M.read_rows("NIFTY", MON, MON + timedelta(days=40), read)
+        wrapped = [f"SELECT jsonb_agg(t) FROM ({q}) t" for q in seen]
+        ok = (len(rows) == 1 and rows[0][0] == datetime(2026, 9, 7, 9, 15) and len(seen) == 2
+              and not any(" as t," in q or " as t " in q for q in seen) and all("jsonb_agg(t)" in w for w in wrapped))
+        return ok, "no column is named t, so the wrapper returns rows and not one column (the box failure of 20 Dec)"
+    cell("C8", c8)
     return res
 
 
 MUTANTS = [
+    ("the time column is named t again", 'LABEL = "label" ', 'LABEL = "t" ', "C8"),
     ("a UTC-stored session is left where it is", '            bars, era = [(b[0] + SHIFT,) + b[1:] for b in bars], "UTC"', '            bars, era = bars, "UTC"', "C1"),
     ("71 bars are enough", "MIN_BARS = 72 ", "MIN_BARS = 60 ", "C1"),
     ("a candle takes the next slot's first bar", '            out["75m"].append(candle(stream, cuts[k], cuts[k + 1], "75m", d, slot=k))', '            out["75m"].append(candle(stream, cuts[k], min(cuts[k + 1] + 1, b), "75m", d, slot=k))', "C2"),

@@ -28,7 +28,7 @@ from statistics import median
 ENGINE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ENGINE)
 
-VERSION = "SPOT1-v1 (definition v0.1)"
+VERSION = "SPOT1-v1.1 (definition v0.1)"
 DEFINITION_SHA256 = "32597d9cdcaebd2200d8c38e23627fe15f91497819014a3916dbf1eab62990db"
 INSTRUMENT = {"NIFTY": "9992f600-51b3-4009-b487-f878692a0bc5", "SENSEX": "73a1390a-30c9-46d6-9d3f-5f03c3f5ad71"}
 READ_FROM = date(2025, 1, 1)
@@ -41,6 +41,7 @@ BAND_EDGES = (25.0, 50.0, 75.0, 85.0, 95.0)
 BANDS = ("<25", "25-50", "50-75", "75-85", "85-95", ">=95")
 SIZE_EDGES, SIZES, SIZE_BACK = (0.75, 1.25), ("small", "usual", "large"), 20
 MIN_N = 20
+LABEL = "label"                                 # never "t": psql_json wraps the query as "... ) t" and jsonb_agg(t) would take the column
 MAX_GAP_DAYS = 5                                # a longer hole between two sessions is not looked across
 OUTCOMES = ("TAKEN_OUT", "CONTINUED", "NEITHER", "SAME_BAR")
 LOOKS = {"75m": ("same session", "to next session end"), "F45": ("same session", "to next session end"),
@@ -268,11 +269,11 @@ def read_rows(symbol: str, lo: date, hi: date, read) -> list:
     rows, a = [], lo
     while a < hi:
         b = min(a + timedelta(days=31), hi)
-        for r in read("select to_char(bar_ts at time zone 'UTC', 'YYYY-MM-DD HH24:MI') as t, open as o, high as h, low as l, close as c "
+        for r in read(f"select to_char(bar_ts at time zone 'UTC', 'YYYY-MM-DD HH24:MI') as {LABEL}, open as o, high as h, low as l, close as c "
                       f"from public.hist_spot_bars_5m where instrument_id = '{INSTRUMENT[symbol]}' "
                       f"and bar_ts >= timestamptz '{a} 00:00+00' and bar_ts < timestamptz '{b} 00:00+00' order by bar_ts"):
             if None not in (r["o"], r["h"], r["l"], r["c"]):
-                rows.append((parse_label(r["t"]), r["o"], r["h"], r["l"], r["c"]))
+                rows.append((parse_label(r[LABEL]), r["o"], r["h"], r["l"], r["c"]))
         a = b
     return rows
 
@@ -285,7 +286,7 @@ def contaminated(symbol: str, days: list, read, to_ist) -> dict:
     for r in rng:
         if "hist_spot_bars_5m" not in (r["tables"] or "") or (r["symbols"] and symbol not in r["symbols"]):
             continue
-        a, b = to_ist(r["a"]).date(), to_ist(r["b"]).date()
+        a, b = to_ist(r["a"]).date() if r["a"] else date.min, to_ist(r["b"]).date() if r["b"] else date.max    # an open end stays open
         for d in days:
             if a <= d <= b:
                 out[d] = r["id"]

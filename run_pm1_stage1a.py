@@ -8,6 +8,8 @@ operator 2026-12-20 07:43 IST: "Freeze. Go ahead", which also authorises the rea
 Part 1 builds the readings that need no option chain: section 4 B from the per-cycle history (flip distance, net-peak
 strike and the net peak as centre, walls, corridor; gross pin reported absent), section 4 C wall cover and the wall's
 move since entry, section 4 E (the continuous index and the calendar-matched comparison), section 4 F (spot candles).
+Candles are built to 15:15, where the one-minute snapshots stop: the day's candle is 09:15 to 15:15 and the last
+"75-minute" candle is 14:15 to 15:15 (register addendum 71). A high or low of the last fifteen minutes is not seen.
 Part 2 (run_pm1_stage1b.py, not yet written) adds what needs the chain: section 4 A, V2 gamma, open interest and
 implied volatility at the wall, skew, section 4 D, and the expected-move scaling of the distances recorded here.
 
@@ -36,7 +38,7 @@ sys.path.insert(0, ENGINE)
 import run_pm1_stage0 as PM  # noqa: E402
 import run_spot1 as S  # noqa: E402
 
-VERSION = "PM1-STAGE1A-v1.1 (definition v0.5)"
+VERSION = "PM1-STAGE1A-v1.2 (definition v0.5; candles to 15:15)"
 DEFINITION_SHA256 = "37d1c49f346dab78d889ef6f436286a45a09151b09eba4d2fc5e9384ecf5caf4"
 FROM = date(2026, 8, 24)
 BACK_DAYS = 16
@@ -46,7 +48,9 @@ EDGE_SHARE = 0.2                                 # corridor: within a fifth of t
 STRIKE_STEP = {"NIFTY": 50.0, "SENSEX": 100.0}
 KINDS = PM.KINDS
 MOMENT_KEYS = ("symbol", "pos", "kind", "ts", "week", "left", "side", "short", "long", "entry_ts")   # nothing that followed
-SLOT_END = [time(10, 30), time(11, 45), time(13, 0), time(14, 15), time(15, 30)]
+DAY_END = time(15, 15)                           # the one-minute snapshots stop at 15:15 (operator, 20 Dec 17:42 IST: "yes")
+LAST_BAR, DAY_BARS, MIN_BARS = time(15, 10), 72, 69
+SLOT_END = [time(10, 30), time(11, 45), time(13, 0), time(14, 15), DAY_END]   # the last candle is 14:15 to 15:15, 60 minutes
 F45_END = time(10, 0)
 
 
@@ -161,12 +165,29 @@ def bars_from(points: list) -> list:
     """One-minute (ts IST, spot) -> five-minute rows (label, o, h, l, c) for run_spot1.sessions_of."""
     out = {}
     for t, s in sorted(points):
-        if not (S.FIRST_BAR <= t.time() < SLOT_END[-1]):                          # off-hours points would mislead the stored-clock test
-            continue
         k = t.replace(minute=t.minute - t.minute % 5, second=0, microsecond=0, tzinfo=None)
         b = out.get(k)
         out[k] = [s, s, s, s] if b is None else [b[0], max(b[1], s), min(b[2], s), s]
     return [(k, v[0], v[1], v[2], v[3]) for k, v in sorted(out.items())]
+
+
+def sessions(rows: list) -> tuple:
+    """({day: [bar]}, {day: reason}). A session is 09:15 to 15:15: its 09:15 and 15:10 bars and at least 69 of its 72 bars."""
+    by_day = {}
+    for t, o, h, l, c in rows:
+        if S.FIRST_BAR <= t.time() < DAY_END:
+            by_day.setdefault(t.date(), []).append((t, float(o), float(h), float(l), float(c)))
+    good, dropped = {}, {}
+    for d, bars in sorted(by_day.items()):
+        bars.sort()
+        times = {b[0].time() for b in bars}
+        if S.FIRST_BAR not in times or LAST_BAR not in times:
+            dropped[d] = "no 09:15 or no 15:10 bar"
+        elif len(times) < MIN_BARS or len(times) != len(bars):
+            dropped[d] = f"{len(times)} bars of {DAY_BARS}"
+        else:
+            good[d] = bars
+    return good, dropped
 
 
 def candle_reading(m: dict, stream: list, span: dict, days: list, lean, walls: tuple, step: float) -> dict:
@@ -181,7 +202,7 @@ def candle_reading(m: dict, stream: list, span: dict, days: list, lean, walls: t
         return {"status": "NO_BARS"}
     put = m["side"] == "PUT"
     spot = stream[done - 1][4] if done > 0 else None
-    out = {"status": "OK", "spot": spot}
+    out = {"status": "OK", "spot": spot, "day_ends": "15:15"}
 
     def shape(c):
         share = S.body_share(c)
@@ -258,7 +279,7 @@ def build(symbol: str, store: dict, cls: list, read=None) -> dict:
     for a, b in RD.chunks(FROM - timedelta(days=BACK_DAYS), hi, 7):
         pts += [(RS.ts(r["ts"]), float(r["spot"])) for r in read(f"select ts, spot from public.market_spot_snapshots where {s} and {RD.rng('ts', a, b)} and spot is not null")]
     pts = [(t, v) for t, v in pts if t.date() < hi]
-    good, dropped, _ = S.sessions_of(bars_from(pts))
+    good, dropped = sessions(bars_from(pts))
     stream, span, days = S.stream_of(good)
     series = {}
     for t, v in sorted(pts):

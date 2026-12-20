@@ -96,9 +96,9 @@ def cells(mod=None) -> list:
     cell("A3", a3)
 
     def world():
-        rows = TS.day_rows(D0, {0: (100, 101, 99, 100), 74: (100, 100.5, 97.0, 100)})       # previous day: low 97, last candle low 97
+        rows = TS.day_rows(D0, {0: (100, 101, 99, 100), 70: (100, 100.5, 97.0, 100), 73: (100, 100, 90.0, 100)})   # low 97 by 15:15; 90 after it is not seen
         rows += TS.day_rows(D1, {0: (100, 103, 100, 103), 8: (103, 103, 103, 103), 9: (103, 103, 96.0, 103), 14: (103, 103, 98.0, 103), 16: (103, 103, 97.5, 103), 31: (103, 103, 97.0, 103)})
-        good, dropped, _ = S.sessions_of(rows)
+        good, dropped = A.sessions(rows) if mod is None else mod.sessions(rows)
         return S.stream_of(good)
 
     def a4():
@@ -110,6 +110,9 @@ def cells(mod=None) -> list:
               and later["c75_level"] == 96.0 and later["c75_through"] is False and c(11, 40)["c75_level"] == 96.0
               and c(11, 45)["c75_level"] == 97.5 and c(11, 45)["c75_through"] is False and c(12, 0)["c75_through"] is True
               and mid["pday_level"] == 97.0 and ten["pday_through"] is False and mid["pday_through"] is True
+              and len(M.sessions(TS.day_rows(D0, skip=range(71, 75)))[0]) == 0 and len(M.sessions(TS.day_rows(D0, skip=(5, 6, 7)))[0]) == 1
+              and len(M.sessions(TS.day_rows(D0, skip=(5, 6, 7, 8)))[0]) == 0
+              and M.sessions([(datetime(D0.year, D0.month, D0.day, 9, 5), 1.0, 1.0, 1.0, 1.0)] + TS.day_rows(D0))[0][D0][0][0].time() == time(9, 15)
               and c(10, 0, side="CALL")["f45_today"] == "AGAINST" and M.candle_reading(mom(at(D2, 11, 0)), stream, span, days, "UP", (None, None), 1.0)["status"] == "NO_SESSION")
         return ok, "a candle is read only once its last bar has ended; a level's break is counted only after it formed"
     cell("A4", a4)
@@ -188,7 +191,9 @@ MUTANTS = [
     ("the call wall is the put wall", "    wall = walls[0] if put else walls[1]", "    wall = walls[0]", "A5"),
     ("the lean comparison is reversed", '("AGREE" if (lean == "UP") == (col == "G") else "OPPOSE")', '("OPPOSE" if (lean == "UP") == (col == "G") else "AGREE")', "A5"),
     ("an outcome is kept with the moment", '"moment": {k: m[k] for k in MOMENT_KEYS}', '"moment": dict(m, final="WON")', "A6"),
-    ("off-hours points reach the bars", "        if not (S.FIRST_BAR <= t.time() < SLOT_END[-1]):", "        if False:", "A6"),
+    ("pre-open points are kept in the day", "        if S.FIRST_BAR <= t.time() < DAY_END:", "        if t.time() < DAY_END:", "A4"),
+    ("bars after 15:15 are kept in the day", "        if S.FIRST_BAR <= t.time() < DAY_END:", "        if S.FIRST_BAR <= t.time():", "A4"),
+    ("a session without its 15:10 bar is used", "        if S.FIRST_BAR not in times or LAST_BAR not in times:", "        if S.FIRST_BAR not in times:", "A4"),
     ("the window end is read", "    pts = [(t, v) for t, v in pts if t.date() < hi]", "    pass", "A6"),
 ]
 

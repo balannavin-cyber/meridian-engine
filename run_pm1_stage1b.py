@@ -15,9 +15,10 @@ What this part builds, for every distinct moment of stage 0:
 
 NO OUTCOME IS READ, PRINTED OR STORED. Moments are identified by index, week and time only.
 
-The rule for time, as built: the reading is the one the ENTRY-1 code forms at the moment's checkpoint (the first run at
-or after it, within 10 minutes: the same run the position was valued on). It counts only if everything it used was
-stored by the checkpoint's end, T + 5 minutes; otherwise LATE. No step back is taken in this part.
+The rule for time, from v1.1 (operator, 20 Dec 18:28 IST: "yes"): the reading is the one the ENTRY-1 code forms on the
+run the position was valued on (the first run stamped in [T, T + 5 min)). It counts if everything it used was stored
+within five minutes of THAT RUN'S OWN STAMP; otherwise LATE. A first run stamped at or after T + 5 min is not the
+valuation run: MISSING. No step back is taken in this part.
 
   python3 -u run_pm1_stage1b.py
 """
@@ -36,10 +37,8 @@ import run_entry_apply as AP  # noqa: E402
 import run_entry_sheet as ES  # noqa: E402
 import run_pm1_stage1a as A1  # noqa: E402
 
-VERSION = "PM1-STAGE1B-v1 (definition v0.5; part 2a)"
+VERSION = "PM1-STAGE1B-v1.1 (definition v0.5; part 2a; same-run clock)"
 DEFINITION_SHA256 = A1.DEFINITION_SHA256
-PART1 = {"NIFTY": "9e5cd37b22ef8320aa270025169302ee7d612bea569cb78e2871e9a4112be980",
-         "SENSEX": "42a4544473eb6a77e8e17f13e373b79a0060f327667204a167463587ac761e36"}
 FIVE = A1.FIVE
 BREADTH_MAX_AGE = timedelta(minutes=30)
 ANSWER_KINDS = ("P25", "P50", "P75", "EOS", "GB", "Z")           # none on the expiry day; GB and Z are reported apart
@@ -92,9 +91,16 @@ def read_at(data, d: date, prev, grid: time, expiry: str, chain: bool, breadth: 
     return rec
 
 
+def known_by_limit(rec: dict, T: datetime) -> datetime:
+    """Five minutes after the stamp of the run the reading was formed on; T + 5 min when there is no run."""
+    return (datetime.fromisoformat(rec["run_ts"]) if rec.get("run_ts") else T) + FIVE
+
+
 def sheet_row(symbol: str, week: str, left: int, T: datetime, rec: dict) -> dict:
-    """The ENTRY-1 sheet row for a moment. 'Stored by the entry time' becomes 'stored by T + 5 min'. No spread is quoted here."""
-    return ES.row_of(symbol, {"week": week, "left": left, "entry_ts": (T + FIVE).isoformat()}, {f"{week}|{left}": rec}, [])
+    """The ENTRY-1 sheet row for a moment. 'Stored by the entry time' becomes 'stored within 5 min of the run's stamp'. No spread is quoted here."""
+    if status_of(rec, T) == "MISSING":
+        rec = {}
+    return ES.row_of(symbol, {"week": week, "left": left, "entry_ts": known_by_limit(rec, T).isoformat()}, {f"{week}|{left}": rec}, [])
 
 
 def lean_stage(row: dict) -> dict:
@@ -122,9 +128,9 @@ def lean_stage(row: dict) -> dict:
 def status_of(rec: dict, T: datetime) -> str:
     if "left_out" in rec:
         return "LEFT OUT"
-    if rec.get("decision_ts") is None:
-        return "MISSING"
-    return "LATE" if datetime.fromisoformat(rec["decision_ts"]) > T + FIVE else "OK"
+    if rec.get("decision_ts") is None or not rec.get("run_ts") or datetime.fromisoformat(rec["run_ts"]) >= T + FIVE:
+        return "MISSING"                                          # no run, or the first run is not the one the position was valued on
+    return "LATE" if datetime.fromisoformat(rec["decision_ts"]) > known_by_limit(rec, T) else "OK"
 
 
 # ------------------------------------------------------------------ build
@@ -182,7 +188,7 @@ def build(symbol: str, store: dict, part1: dict, read=None) -> dict:
                               "v2_net_sign": rec.get("v2_net_sign") if st == "OK" else None, "gamma_r": row.get("gamma_r"),
                               "expected_move_pct": row.get("expected_move_pct"), "expected_move_pts": rec.get("em") if st == "OK" else None,
                               "since_open_pct": row.get("since_open_pct"), "gap_pct": row.get("gap_pct"), "vix_chg_pct": row.get("vix_chg_pct"),
-                              "known_by": rec.get("decision_ts"), "answer": ans}
+                              "known_by": rec.get("decision_ts"), "run_ts": rec.get("run_ts"), "answer": ans}
         data.chain = {}
     v1 = {(r["moment"]["week"], r["moment"]["ts"]): r["board"].get("net_v1_sign") for r in part1["rows"]}
     for (week, T), x in out.items():
@@ -253,8 +259,9 @@ def checks(res: dict, expect_moments: int, par: tuple) -> list:
     M = res["moments"]
     return [("every distinct moment has a reading row", len(M) == expect_moments and expect_moments > 0),
             ("no moment on or after the window end", all(t.date() < res["hi"] for _, t in M)),
-            ("no reading used that was stored after the checkpoint's end", all(
-                x["status"] != "OK" or datetime.fromisoformat(x["known_by"]) <= x["ts"] + FIVE for x in M.values())),
+            ("every reading is on the valuation run and was stored within 5 minutes of its stamp", all(
+                x["status"] != "OK" or (x["ts"] <= datetime.fromisoformat(x["run_ts"]) < x["ts"] + FIVE
+                                        and datetime.fromisoformat(x["known_by"]) <= datetime.fromisoformat(x["run_ts"]) + FIVE) for x in M.values())),
             ("a reading that is not OK carries no state", all(
                 x["status"] == "OK" or all(v in ES.NO_STATE for v in x["states"].values()) for x in M.values())),
             ("no answer on the expiry day", all(x["answer"] is None for x in M.values() if x["expiry_day"])),
@@ -272,14 +279,16 @@ def main() -> int:
     for sym in ("NIFTY", "SENSEX"):
         s1 = os.path.join(ENGINE, "runtime", "s1")
         raw = open(os.path.join(s1, f"PM1-S1A-{sym}.json"), "rb").read()
-        if hashlib.sha256(raw).hexdigest() != PART1[sym]:
-            print(f"STOP: runtime/s1/PM1-S1A-{sym}.json is not the registered part 1 file")
+        p1 = json.loads(raw)
+        if p1.get("version") != A1.VERSION:
+            print(f"STOP: runtime/s1/PM1-S1A-{sym}.json was written by {p1.get('version')}, not {A1.VERSION}; run part 1 first")
             return 1
+        print(f"part 1 file for {sym}: sha256 {hashlib.sha256(raw).hexdigest()}")
         with open(os.path.join(s1, f"S1-paths-{sym}.json"), encoding="utf-8") as fh:
             store = json.load(fh)
         with open(os.path.join(s1, f"ENTRY-SHEET-v2-{sym}.csv"), newline="", encoding="utf-8") as fh:
             sheet = list(csv.DictReader(fh))
-        res = build(sym, store, json.loads(raw))
+        res = build(sym, store, p1)
         print("\n".join(report(res)))
         rates = {(i, e): v for i, e, v in store["rates"]}
         n = len({(m["week"], m["ts"]) for m in A1.moments_of(sym, store["positions"], rates)})

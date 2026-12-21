@@ -91,6 +91,8 @@ def cells(mod=None) -> list:
         put, call, flat = {"answer": "PUT", "reason": "premium not yet tested"}, {"answer": "CALL", "reason": "x"}, {"answer": "NO TRADE", "reason": "no lean"}
         a = M.final_answer(put, 2, T, fr(22.0), sheet)
         ok = (a["answer"] == "PUT" and a["premium_test"] == "RICH" and a["earlier"] == 3
+              and M.final_answer(put, 2, T, fr(21.99996), sheet)["answer"] == "PUT" and M.final_answer(put, 2, T, fr(21.99994), sheet)["answer"] == "NO TRADE"
+              and M.as_sheet(16.80626) == 16.8063 and M.as_sheet(16.80624) == 16.8062 and M.as_sheet(None) is None
               and M.final_answer(put, 2, T, fr(21.9), sheet)["reason"] == "premium thin" and M.final_answer(put, 2, T, fr(21.9), sheet)["answer"] == "NO TRADE"
               and M.final_answer(call, 2, T, fr(99.0, 11.9), sheet)["reason"] == "premium thin" and M.final_answer(call, 2, T, fr(1.0, 12.0), sheet)["answer"] == "CALL"
               and M.final_answer(call, 2, T, fr(99.0), sheet)["reason"] == "cannot read" and M.final_answer(put, 2, T, None, sheet)["reason"] == "cannot read"
@@ -119,8 +121,8 @@ def cells(mod=None) -> list:
                                "answer": None if T.date() == TC.D3 else {"answer": "PUT", "reason": "premium not yet tested"}} for T in Ts]}
         F, Ty = TC.ft(entry_run)
         f0 = S.fresh_spreads(entry_run["rows"], entry_run["spot"], F, Ty)
-        sheet = [{"week": TC.EXP, "sessions_left": "2", "entry_ts": T1.ENTRY.isoformat(), "put_credit_pct_width": str(f0["put"]["credit_pct_width"] + shift_sheet),
-                  "call_credit_pct_width": str(f0["call"]["credit_pct_width"])}]
+        sheet = [{"week": TC.EXP, "sessions_left": "2", "entry_ts": T1.ENTRY.isoformat(), "put_credit_pct_width": f"{f0['put']['credit_pct_width'] + shift_sheet:.4f}",
+                  "call_credit_pct_width": f"{f0['call']['credit_pct_width']:.4f}"}]
 
         def stored(run):
             g = PM.key5(run["run_ts"])
@@ -170,7 +172,7 @@ def cells(mod=None) -> list:
         r, moms, (late_T, back_T, ref_T) = c4()
         Mm, rows = r["moments"], r["rows"]
         chk = dict(M.checks(r, len(moms)))
-        r_shift, _, _ = c4(shift_sheet=0.5)
+        r_shift, _, _ = c4(shift_sheet=0.0001)
         r_late, _, _ = c4(late_ref=True)
         by = {(x["moment"]["pos"], x["moment"]["kind"], x["moment"]["ts"]): x for x in rows}
         rl = {(x["moment"]["pos"], x["moment"]["kind"], x["moment"]["ts"]): x for x in r_late["rows"]}
@@ -219,6 +221,9 @@ MUTANTS = [
     ("sessions left counts the day itself", "        return sum(1 for s in sessions if day < s <= date.fromisoformat(week))", "        return sum(1 for s in sessions if day <= s <= date.fromisoformat(week))", "C4"),
     ("the expiry share is next over both", 'fs = float(front["gross"]) / (float(front["gross"]) + float(n["gross"]))', 'fs = float(n["gross"]) / (float(front["gross"]) + float(n["gross"]))', "C4"),
     ("the credit parity cannot fail", '            par["credit_diff"] += not (', '            par["credit_diff"] += 0 and not (', "C4"),
+    ("the credit parity allows a difference", '            par["credit_diff"] += not (as_sheet(q.get("credit_pct_width")) == want_pct)',
+     '            par["credit_diff"] += not (q.get("credit_pct_width") is not None and abs(q["credit_pct_width"] - want_pct) <= 1e-3)', "C4"),
+    ("the fresh credit meets the sheet's numbers unrounded", 'f"{side}_credit_pct_width": as_sheet(q.get("credit_pct_width"))}', 'f"{side}_credit_pct_width": q.get("credit_pct_width")}', "C3"),
     ("a late moment keeps its fresh quote", '"fresh": now.get("fresh") if now else None, "answer": ans,', '"fresh": (now or facts.get((day, week, T)) or {}).get("fresh"), "answer": ans,', "C4"),
 ]
 

@@ -38,7 +38,7 @@ from merdian_compute.situations import harvest as H  # noqa: E402
 from merdian_compute.situations import ladder as L  # noqa: E402
 from merdian_compute.situations.premium import D, SPREAD_ABS_MAX, SPREAD_REL_MAX  # noqa: E402
 
-VERSION = "OPEN1X-v1 (definition v0.1)"
+VERSION = "OPEN1X-v1.1 (definition v0.1)"
 DEFINITION_SHA256 = "436191081834888a20a648bc29715f62f9625c0c28e0e2d050ca7334fc989495"
 FROM, UNTIL = date(2025, 4, 1), date(2026, 3, 31)                # UNTIL is exclusive: the last day read is 30 Mar 2026
 INSTRUMENT = {"NIFTY": "9992f600-51b3-4009-b487-f878692a0bc5", "SENSEX": "73a1390a-30c9-46d6-9d3f-5f03c3f5ad71"}
@@ -189,7 +189,7 @@ def build(symbol: str, store: dict, a: Decimal, read=None) -> dict:
         E = ist(day, ENTRY_AT)
         lo, hi = (E - timedelta(minutes=BACK)).strftime("%Y-%m-%d %H:%M:59+00"), E.strftime("%Y-%m-%d %H:%M:59+00")
         # /*B*/ every strike of every expiry in the six minutes to the 10:00 bar
-        rows = read("/*B*/ select expiry_date::text as e, strike, option_type, close, to_char(bar_ts at time zone 'UTC', 'YYYY-MM-DD HH24:MI') as t from public.hist_option_bars_1m "
+        rows = read("/*B*/ select expiry_date::text as e, strike, option_type, close, to_char(bar_ts at time zone 'UTC', 'YYYY-MM-DD HH24:MI') as minute_label from public.hist_option_bars_1m "
                     f"where instrument_id = '{iid}' and trade_date = date '{day}' and bar_ts >= timestamptz '{lo}' and bar_ts <= timestamptz '{hi}'")
         exps = sorted({r["e"] for r in rows if date.fromisoformat(r["e"]) >= day})
         if not exps:
@@ -203,7 +203,7 @@ def build(symbol: str, store: dict, a: Decimal, read=None) -> dict:
         mins = {}
         for r in rows:
             if r["e"] == week and r["close"] is not None:
-                mins.setdefault((D(r["strike"]), typ_of(r["option_type"])), {})[label(r["t"])] = r["close"]
+                mins.setdefault((D(r["strike"]), typ_of(r["option_type"])), {})[label(r["minute_label"])] = r["close"]
         chain = {}
         for key, m in mins.items():
             q = synth(price_at(m, E), a)
@@ -223,10 +223,10 @@ def build(symbol: str, store: dict, a: Decimal, read=None) -> dict:
                                for side, p in want for k in ("short", "long"))
             # /*C*/ the four legs, every minute, from the entry day to expiry
             legs_min = {}
-            for r in read("/*C*/ select strike, option_type, close, to_char(bar_ts at time zone 'UTC', 'YYYY-MM-DD HH24:MI') as t from public.hist_option_bars_1m "
+            for r in read("/*C*/ select strike, option_type, close, to_char(bar_ts at time zone 'UTC', 'YYYY-MM-DD HH24:MI') as minute_label from public.hist_option_bars_1m "
                           f"where instrument_id = '{iid}' and expiry_date = date '{week}' and trade_date >= date '{day}' and trade_date <= date '{week}' and ({cond})"):
                 if r["close"] is not None:
-                    legs_min.setdefault((D(r["strike"]), typ_of(r["option_type"])), {})[label(r["t"])] = r["close"]
+                    legs_min.setdefault((D(r["strike"]), typ_of(r["option_type"])), {})[label(r["minute_label"])] = r["close"]
             for side, p in want:
                 pos = {"symbol": symbol, "week": week, "method": "DELTA-0.30", "side": side, "cohort": left, "short": str(p["short"]), "long": str(p["long"]),
                        "width": str(abs(p["short"] - p["long"])), "lot": LOT[symbol], "exchange": RS.EXCHANGE[symbol], "entry_ts": E.isoformat(), "expiry_day": week,

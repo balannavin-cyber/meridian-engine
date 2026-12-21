@@ -122,11 +122,11 @@ def cells(mod=None) -> list:
             day = date.fromisoformat(re.search(r"trade_date (?:=|>=) date '([0-9-]+)'", sql).group(1))
             if sql.startswith("/*B*/"):
                 run = next(c["run"] for c in world[day] if c["cycle_ts"].time() == time(10, 0))
-                out = [{"e": e, "strike": str(k), "option_type": typ, "close": str(mid(q) + (0 if e == TC.EXP else 7)), "t": f"{day} 10:00"}
+                out = [{"e": e, "strike": str(k), "option_type": typ, "close": str(mid(q) + (0 if e == TC.EXP else 7)), "minute_label": f"{day} 10:00"}
                        for (k, typ), q in run["rows"].items() for e in (TC.EXP, "2026-09-10", "2026-08-27")]
                 return out
             want = {(Dec(a), b) for a, b in re.findall(r"strike = ([0-9.]+) and option_type = '(\w+)'", sql)}
-            return [{"strike": str(k), "option_type": typ, "close": str(mid(c["run"]["rows"][(k, typ)])), "t": c["cycle_ts"].strftime("%Y-%m-%d %H:%M")}
+            return [{"strike": str(k), "option_type": typ, "close": str(mid(c["run"]["rows"][(k, typ)])), "minute_label": c["cycle_ts"].strftime("%Y-%m-%d %H:%M")}
                     for d in TC.DAYS if d >= day for c in world[d] for (k, typ) in want]
         r = M.build("NIFTY", store, Dec("0.05"), read=read)
         return r, asked, store
@@ -144,7 +144,7 @@ def cells(mod=None) -> list:
               and [p["side"] for p in r["arms"]["OPEN-SIDE"]] == ["PUT", "CALL"] and [p["side"] for p in r["arms"]["MIRROR"]] == ["CALL", "PUT"]
               and r["skipped"].get("sessions left 0") == 1 and r["days"] == 3
               and [e["day"] for e in rb["entries"]] == [TC.D2] and rb["skipped"].get("day in the contamination register") == 1
-              and all("<= '10:00'" in q for q in asked if q.startswith("/*A*/")) and sum(q.startswith("/*C*/") for q in asked) == 2
+              and all("<= '10:00'" in q for q in asked if q.startswith("/*A*/")) and not any(re.search(r"\bas t\b", q) for q in asked) and sum(q.startswith("/*C*/") for q in asked) == 2
               and all(f"'{TC.EXP}'" in q for q in asked if q.startswith("/*C*/"))
               and any("VERDICT" in x for x in lines) and "20000" not in "\n".join(lines) and '"spot"' not in M.evidence({"NIFTY": r}, {"NIFTY": Dec("0.05")}, v)
               and dict(M.checks({"NIFTY": r}, rnd))["NIFTY: OPEN-SIDE and MIRROR together are every position at an entry with a colour"]
@@ -175,6 +175,8 @@ MUTANTS = [
     ("a contamination day is traded", "        if day in bad:\n            skipped[\"day in the contamination register\"] += 1\n            continue\n", "", "X4"),
     ("the allowance is doubled in the path", "            s = synth(price_at(legs_min.get((short, typ), {}), T), a)", "            s = synth(price_at(legs_min.get((short, typ), {}), T), 3 * a)", "X4"),
     ("the entry is priced a bar early", "        at10 = next((b[4] for b in spot[day] if b[0] == ENTRY_AT), None)", "        at10 = next((b[4] for b in spot[day] if b[0] == time(9, 30)), None)", "X4"),
+    ("a column is named t, which the reader's own wrapper uses", "'YYYY-MM-DD HH24:MI') as minute_label from public.hist_option_bars_1m \"\n                    f\"where instrument_id = '{iid}' and trade_date = date",
+     "'YYYY-MM-DD HH24:MI') as t from public.hist_option_bars_1m \"\n                    f\"where instrument_id = '{iid}' and trade_date = date", "X4"),
     ("the lot is not the index's", 'LOT = {"NIFTY": 75, "SENSEX": 20}', 'LOT = {"NIFTY": 50, "SENSEX": 20}', "X4"),
 ]
 

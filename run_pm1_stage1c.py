@@ -46,13 +46,18 @@ from merdian_compute.situations import harvest as H  # noqa: E402
 from merdian_compute.situations import ladder as L  # noqa: E402
 from merdian_compute.situations.premium import D, usable_quote  # noqa: E402
 
-VERSION = "PM1-STAGE1C-v1 (definition v0.5; part 2b)"
+VERSION = "PM1-STAGE1C-v1.1 (definition v0.5; part 2b; credit at the sheet's four decimals)"
 DEFINITION_SHA256 = A1.DEFINITION_SHA256
 FIVE = A1.FIVE
 FIRST = "FIRST"                                                  # the session's first run from 09:15
 TYP = {"PUT": "PE", "CALL": "CE"}
 VIEWS = ("entry", "session", "m30")
-TOL = 1e-6
+
+
+def as_sheet(x):
+    """A credit as the entry sheet stores it: four decimals (run_entry_sheet writes floats as %.4f). The frozen premium
+    test works on the sheet's numbers, so a fresh credit is put on the same footing before it is compared with them."""
+    return None if x is None else float(f"{x:.4f}")
 
 
 # ------------------------------------------------------------------ one run
@@ -145,7 +150,7 @@ def final_answer(candidate, left: int, T: datetime, fresh, sheet: list) -> dict:
         return {"answer": "NO TRADE", "reason": candidate["reason"], "premium_test": "", "earlier": None}
     side = candidate["answer"].lower()
     q = (fresh or {}).get(side) or {}
-    row = {"sessions_left": str(left), f"{side}_credit_pct_width": q.get("credit_pct_width")}
+    row = {"sessions_left": str(left), f"{side}_credit_pct_width": as_sheet(q.get("credit_pct_width"))}
     earlier = [x for x in sheet if datetime.fromisoformat(x["entry_ts"]) < T]
     test, n = AP.premium_test(row, side, earlier)
     if test == "NO_QUOTE":
@@ -323,7 +328,7 @@ def build(symbol: str, store: dict, part1: dict, part2a: dict, sheet: list, read
         want_pct = AP.num((by_sheet.get((m["week"], str(m["left"]))) or {}).get(f"{side}_credit_pct_width"))
         if want_pct is not None:
             par["credit_n"] += 1
-            par["credit_diff"] += not (q.get("credit_pct_width") is not None and abs(q["credit_pct_width"] - want_pct) <= TOL * max(1.0, abs(want_pct)))
+            par["credit_diff"] += not (as_sheet(q.get("credit_pct_width")) == want_pct)      # equal at the sheet's own precision, no tolerance
     return {"symbol": symbol, "rows": rows, "moments": moments, "observations": len(moms), "hi": hi, "parity": par,
             "kinds": {(m["week"], m["ts"], m["kind"]) for m in moms}, "candidates": {k: (v.get("answer") or {}).get("answer") for k, v in m2a.items()}}
 
@@ -397,7 +402,7 @@ def checks(res: dict, expect_obs: int) -> list:
             ("no answer on the expiry day", all(x["answer"] is None for (w, t), x in M.items() if t.date().isoformat() == w)),
             (f"sessions left by the calendar equals the baseline's on every entry ({p['left_n']})", p["left_n"] > 0 and p["left_diff"] == 0),
             (f"this code picks the baseline's own strikes on its entry runs ({p['n']})", p["n"] > 0 and p["strike_diff"] == 0),
-            (f"and quotes the baseline's own credit ({p['credit_n']})", p["credit_n"] > 0 and p["credit_diff"] == 0)]
+            (f"and quotes the baseline's own credit, to the sheet's four decimals ({p['credit_n']})", p["credit_n"] > 0 and p["credit_diff"] == 0)]
 
 
 def main() -> int:

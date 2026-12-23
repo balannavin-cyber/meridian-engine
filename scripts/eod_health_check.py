@@ -102,6 +102,12 @@ LAST_CYCLE_OK_UTC = "09:45"    # last derived cycle should land no earlier than 
 #     market_breadth_intraday  observed 379 pre-CAS / 390 post-CAS     -> floor 350
 #     option_chain_snapshots   observed 68738                          -> floor 50000
 #     index_futures_snapshots  observed 302                            -> floor 250
+#       FIX1 (2026-12-23, FX-11): the writer is now a 5-minute cron, not ~1/min.
+#       Box crontab lines 9-10 `*/5 04-09` UTC and 44-45 `0,5,10,15 10` UTC give 76
+#       points 09:30-15:45 IST; capture_postmarket_1600.py adds the 16:00 close row:
+#       77 per symbol, 154 in all (SENSEX 2026-12-21: 77, read 2026-12-23). The old
+#       floor of 250 warned on every normal day, and the cron alert then said FAILED.
+#       Floor now 2 x (77 - 2) = 150: two missing points per symbol pass, a third warns.
 #   The old breadth floor of 60 is why 302 and 297 both passed. A floor must sit just
 #   under the observed norm, not at a value any partial session clears.
 #
@@ -113,12 +119,16 @@ LAST_CYCLE_OK_UTC = "09:45"    # last derived cycle should land no earlier than 
 #
 #   sym_col -- column to split on for the PRIMARY parity check, or None for tables
 #     that are market-wide by construction (breadth is not per-index).
+INDEX_FUTURES_ROWS_PER_SYMBOL = 77     # FIX1 FX-11: 76 five-minute points + 16:00 close
+INDEX_FUTURES_FLOOR = 2 * (INDEX_FUTURES_ROWS_PER_SYMBOL - 2)   # 150
+
 PRIMARY = [
     # (table, ts_col, min_rows, tail_utc, sym_col, cadence_note)
     ("market_spot_snapshots",   "ts",   600, "10:20", "symbol", "~1/min capture"),
     ("market_breadth_intraday", "ts",   350, "09:55", None,     "~5-min cycle; ALSO the tick-health proxy"),
     ("option_chain_snapshots",  "ts", 50000, "10:00", "symbol", "per-strike rows, high volume"),
-    ("index_futures_snapshots", "ts",   250, "10:20", "symbol", "~1/min capture"),
+    ("index_futures_snapshots", "ts", INDEX_FUTURES_FLOOR, "10:20", "symbol",
+     "5-min 09:30-15:45 IST + 16:00 close"),
 ]
 # Compute universe -- checked PER SYMBOL with parity.
 COMPUTE = [
@@ -173,6 +183,21 @@ MARK = {OK: "[ OK ]", WARN: "[WARN]", FAIL: "[FAIL]", NA: "[ -- ]"}
 # NA means "this check cannot speak", NOT "this check passed". It is ranked least
 # severe only so worse() is total; never combine NA with a real verdict as if equal.
 RANK = [NA, OK, WARN, FAIL]
+
+# FIX1 (2026-12-23, FX-11): distinct exit codes so the caller can say WARN or FAILED.
+# Before this, WARN and FAIL both exited 1 and the cron alert called every WARN "FAILED".
+# WARN is 3, not 2: argparse exits 2 on a bad argument, and an uncaught exception or
+# sys.exit("...") exits 1, so 2 would let a broken invocation read as a mere warning.
+EXIT_OK, EXIT_FAIL, EXIT_WARN = 0, 1, 3
+
+
+def exit_code_for(results):
+    """1 if any FAIL, else 3 if any WARN, else 0 (NOT AUDITABLE alone is 0)."""
+    if FAIL in results:
+        return EXIT_FAIL
+    if WARN in results:
+        return EXIT_WARN
+    return EXIT_OK
 
 
 def worse(*verdicts):
@@ -652,6 +677,7 @@ def main():
     results.append(mv)
 
     # ---- VERDICT ------------------------------------------------------------
+    code = exit_code_for(results)
     print("\n" + "=" * 74)
     nfail = results.count(FAIL)
     nwarn = results.count(WARN)
@@ -659,17 +685,13 @@ def main():
     na_note = f", {nna} NOT AUDITABLE" if nna else ""
     if nfail:
         overall = f"{MARK[FAIL]} {nfail} FAIL, {nwarn} WARN{na_note} -- investigate above"
-        code = 1
     elif nwarn:
         overall = f"{MARK[WARN]} {nwarn} WARN{na_note} -- review above (often benign: low-volume / boundary)"
-        code = 1
     elif nna:
         overall = (f"{MARK[OK]} no failures, but {nna} check(s) NOT AUDITABLE -- "
                    f"back-dated run over an upsert table; re-run same-day for a full verdict")
-        code = 0
     else:
         overall = f"{MARK[OK]} clean session -- capture + compute complete and symmetric"
-        code = 0
     print(" VERDICT: " + overall)
     print("=" * 74)
     print(" NOTE: this checks the DATABASE. Dashboard cards can lag independently")

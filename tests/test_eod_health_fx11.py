@@ -17,6 +17,8 @@ What each cell would catch (CLAUDE.md rule 0):
   W4 wrapper, rc 2: "FAILED (rc=2)" (a bad invocation is a failure, not a warning)
   W5 wrapper exits 0 in every case (cron must not mail on its own)
 Run: python3 tests/test_eod_health_fx11.py   (exit 0 PASS, 1 FAIL). No network, no database.
+W1-W5 need a POSIX bash and run only on Linux (the box). On Windows they print SKIP and the
+final line says so: a Windows PASS is not a full PASS; the box run is the one that counts.
 """
 from __future__ import annotations
 
@@ -90,7 +92,10 @@ def main() -> int:
 
     wrapper = REPO / "bin" / "eod_health_run.sh"
     check("W0 wrapper exists", wrapper.exists())
-    if wrapper.exists():
+    skipped = os.name == "nt"
+    if skipped:
+        print("SKIP W1-W5: no POSIX bash on Windows; run this test on the box")
+    if wrapper.exists() and not skipped:
         rc0, a0 = run_wrapper(0)
         rc3, a3 = run_wrapper(3)
         rc1, a1 = run_wrapper(1)
@@ -103,7 +108,12 @@ def main() -> int:
 
     for x in fails:
         print("FAIL", x)
-    print("EOD FX-11 PASS" if not fails else f"EOD FX-11 FAIL ({len(fails)})")
+    if fails:
+        print(f"EOD FX-11 FAIL ({len(fails)})")
+    elif skipped:
+        print("EOD FX-11 PASS (W1-W5 SKIPPED on Windows; not a full pass)")
+    else:
+        print("EOD FX-11 PASS")
     return 1 if fails else 0
 
 

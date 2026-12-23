@@ -107,6 +107,18 @@ def own_status(contract: Dict[str, Any], newest: Optional[Any], at_newest: List[
     daily = is_daily(contract)
     if not daily and not open_now:
         return "CLOSED", "outside session or closed day", {"calendar": "closed"}
+    # FIX1 FX-12 (2026-12-23): a product whose first grid point is after the market open says so in
+    # data_contracts.session_start_ist (futures OI and the tape products). Cycles before it read CLOSED, not MISSING,
+    # so the 09:15 (and, for tape, 09:20) false MISSING stops. Judged on the 5-minute cycle mark, like the open.
+    # From the start on, a product with no row today still reads MISSING: a dead feed is not hidden.
+    start = contract.get("session_start_ist")
+    if not daily and start:
+        sh, sm = (int(x) for x in str(start)[:5].split(":"))
+        local_now = as_of.astimezone(IST)
+        mark_min = (local_now.hour * 60 + local_now.minute) // 5 * 5
+        if mark_min < sh * 60 + sm:
+            return "CLOSED", f"before the product's session start {str(start)[:5]}", {
+                "calendar": "before_product_start", "session_start": str(start)[:5]}
     if newest is None:
         return "MISSING", "no row for scope", {"presence": False}
     checks["presence"] = True

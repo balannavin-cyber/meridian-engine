@@ -36,7 +36,8 @@ IST_OFFSET = timedelta(hours=5, minutes=30)
 
 def expand_exp(text: str) -> str:
     """Replace the single exp(ARG) with CASE WHEN (ARG) < -700.0 THEN 0 ELSE exp(ARG) END. Refuses unless exp( occurs
-    exactly once and its parentheses close."""
+    exactly once and its parentheses close. Quoted literals and identifiers inside ARG are kept whole (FX-23c: the
+    live view's argument holds a '...' literal, which the first version refused)."""
     n = text.count("exp(")
     if n != 1:
         raise RuntimeError(f"exp( found {n} times, expected 1; refusing")
@@ -46,8 +47,17 @@ def expand_exp(text: str) -> str:
     j, depth = i + 4, 1
     while j < len(text) and depth:
         c = text[j]
-        if c == "'":
-            raise RuntimeError("string literal inside exp(); refusing")
+        if c in ("'", '"'):
+            # a quoted literal ('...') or identifier ("..."): skip it whole, so a parenthesis inside it is not
+            # counted (a doubled quote inside reads as two adjacent quoted runs, which skips the same characters).
+            # An E'...' string (backslash escapes) is refused.
+            if c == "'" and j > 0 and text[j - 1] in "eE" and (j < 2 or not (text[j - 2].isalnum() or text[j - 2] == "_")):
+                raise RuntimeError("E'...' string inside exp(); refusing")
+            k = text.find(c, j + 1)
+            if k < 0:
+                raise RuntimeError("unterminated quote inside exp(; refusing")
+            j = k + 1
+            continue
         depth += (c == "(") - (c == ")")
         j += 1
     if depth:

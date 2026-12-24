@@ -6,6 +6,9 @@
   P4 refuses when exp( is the tail of another name (e.g. my_exp()
   P5 refuses on unbalanced parentheses
   P6 the reserved-day guard: 2026-11-26 allowed, 2026-11-27 refused, 2026-12-23 allowed, 2026-12-24 refused
+  P8 a '...' literal inside ARG, holding ")" and a doubled quote, is kept whole (FX-23c)
+  P9 a "..." identifier inside ARG, holding ")", is kept whole (FX-23c)
+  P10 refuses on an unterminated quote and on an E'...' string inside ARG
   P7 if a scratch PostgreSQL is given (FX23_PG="psql args"), the expanded text equals exp_or_zero on a value grid
 Run: python3 tests/test_fx23b_parity_tool.py   (exit 0 PASS, 1 FAIL)
 """
@@ -43,6 +46,24 @@ if not refuses("SELECT my_exp(1)"):
     fails.append("P4")
 if not refuses("SELECT exp((1)"):
     fails.append("P5")
+arg8 = "(- '0.5)''x'::text::double precision) * power(x, 2::double precision)"
+t8 = f"SELECT exp({arg8}) / b"
+w8 = (f"SELECT (CASE WHEN ({arg8}) < -700.0::double precision THEN 0::double precision ELSE exp({arg8}) END) / b")
+try:
+    if m.expand_exp(t8) != w8:
+        fails.append(f"P8 got {m.expand_exp(t8)!r}")
+except RuntimeError as e:
+    fails.append(f"P8 refused: {e}")
+arg9 = 'x."we)ird" * 2'
+t9 = f"SELECT exp({arg9}) FROM t"
+try:
+    if m.expand_exp(t9) != (f"SELECT (CASE WHEN ({arg9}) < -700.0::double precision THEN 0::double precision "
+                            f"ELSE exp({arg9}) END) FROM t"):
+        fails.append(f"P9 got {m.expand_exp(t9)!r}")
+except RuntimeError as e:
+    fails.append(f"P9 refused: {e}")
+if not (refuses("SELECT exp('abc) FROM t") and refuses("SELECT exp(E'a\\)b'::text::float8) FROM t")):
+    fails.append("P10")
 g = m.day_allowed
 if not (g(date(2026, 11, 26)) and not g(date(2026, 11, 27)) and g(date(2026, 12, 23)) and not g(date(2026, 12, 24))):
     fails.append("P6")

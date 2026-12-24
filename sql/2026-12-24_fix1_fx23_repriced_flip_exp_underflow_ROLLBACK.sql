@@ -1,4 +1,5 @@
 -- pk: lane=fix; git=meridian-engine:sql/2026-12-24_fix1_fx23_repriced_flip_exp_underflow_ROLLBACK.sql
+-- SUPERSEDED with its forward file (never applied); see sql/2026-12-24_fix1_fx23b_repriced_flip_exp_cutoff700_ROLLBACK.sql.
 -- FIX1 FX-23 rollback: the view back to exp(, then the function dropped. As postgres, out of hours.
 DO $rb$
 DECLARE

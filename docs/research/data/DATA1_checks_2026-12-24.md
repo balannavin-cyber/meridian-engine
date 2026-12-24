@@ -252,3 +252,63 @@ df -h ~ | tail -1; free -m | head -2; uptime; pgrep -af 'python3.*run_[a-z0-9_]+
 ```bash
 du -sh ~/meridian-engine/runtime ~/expiry_data 2>/dev/null; ls ~/meridian-engine/runtime/chain_store | wc -l; python3 -c "import sys, numpy; print(sys.version.split()[0], numpy.__version__)"
 ```
+
+## Added the same evening
+
+**S17.** Depth of the next expiry in the older year, on the third session of each month at 11:00. About 24 days read. Free days only.
+
+```sql
+with days as (
+  select symbol, id, trade_date from (
+    select i.symbol, i.id, s.trade_date,
+           row_number() over (partition by i.id, date_trunc('month', s.trade_date) order by s.trade_date) as n
+    from public.instruments i
+    join lateral (select distinct trade_date from public.hist_spot_bars_1m
+                  where instrument_id = i.id and trade_date between date '2025-04-01' and date '2026-03-30') s on true
+    where i.symbol in ('NIFTY','SENSEX')) x
+  where n = 3
+), legs as (
+  select d.symbol, d.trade_date, b.expiry_date, b.strike, b.option_type, max(b.bar_ts) as last_ts,
+         (array_agg(b.close order by b.bar_ts desc))[1] as px
+  from days d
+  join public.hist_option_bars_1m b
+    on b.instrument_id = d.id and b.trade_date = d.trade_date and b.expiry_date >= d.trade_date
+   and b.bar_ts >= ((d.trade_date + time '09:15:00') at time zone 'UTC')
+   and b.bar_ts <= ((d.trade_date + time '11:00:59') at time zone 'UTC')
+  group by 1, 2, 3, 4, 5
+), pairs as (
+  select symbol, trade_date, expiry_date, strike, min(last_ts) as older_ts, max(px) - min(px) as gap,
+         dense_rank() over (partition by symbol, trade_date order by expiry_date) as rk
+  from legs group by 1, 2, 3, 4 having count(*) = 2
+), atm as (
+  select distinct on (symbol, trade_date) symbol, trade_date, strike as k
+  from pairs where rk = 1 order by symbol, trade_date, gap, strike
+)
+select p.symbol, p.trade_date, p.rk as expiry_rank, p.expiry_date,
+       count(*) as pairs_since_open,
+       count(*) filter (where abs(p.strike / a.k - 1) <= 0.02) as pairs_within_2pct,
+       count(*) filter (where abs(p.strike / a.k - 1) <= 0.02
+                          and p.older_ts >= ((p.trade_date + time '10:45:00') at time zone 'UTC')) as of_these_traded_in_last_15_min
+from pairs p join atm a using (symbol, trade_date)
+where p.rk <= 2
+group by 1, 2, 3, 4 order by 1, 2, 3;
+```
+
+**L6.** Local PC. Lists the contracts the overlap pull would ask for; pulls no prices. Saved as `C:\fyers_test\data1_plan_only.py`.
+
+```python
+"""MR-DATA DATA1: lists the contracts of the overlap pull. Pulls no prices. Reuses fyers_pull_chain_1m unchanged."""
+import fyers_pull_chain_1m as m
+
+WINDOWS = [("A", "2026-10-05", "2026-10-30"), ("B1", "2025-06-16", "2025-06-20"), ("B2", "2025-09-15", "2025-09-19"),
+           ("B3", "2025-12-15", "2025-12-19"), ("B4", "2026-03-09", "2026-03-13"), ("C", "2026-08-31", "2026-09-22")]
+m.OUT = "data1_plan_only_out"
+fy = m.login()
+for tag, a, b in WINDOWS:
+    m.START, m.END = a, b
+    print("\n##### part", tag, a, b)
+    try:
+        m.run(fy, plan_only=True)
+    except SystemExit as e:
+        print("part", tag, "stopped:", e)
+```

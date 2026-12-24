@@ -321,6 +321,24 @@ def held_for_cycles_provisional(symbol: str, expiry_date: str, ts_iso: str,
 
 
 # ---------------------------------------------------------------- row assembly
+class SourceReadError(RuntimeError):
+    """FIX1 FX-23 (2026-12-23 incident): a source read failed inside build_row.
+
+    The message names the relation and the leg, then carries the original error text
+    unchanged, so the 57014 retry test in main() still sees the code. Before this, a
+    failure read only "build_row failed after N attempt(s): {...}" and did not say
+    which of the eight reads raised it."""
+
+
+def _read(source: str, symbol: str, expiry_date: Any, fn, *args):
+    try:
+        return fn(*args)
+    except SourceReadError:
+        raise
+    except Exception as e:
+        raise SourceReadError(f"{source} [{symbol} {expiry_date}]: {e}") from e
+
+
 def build_row(leg: dict[str, Any], calendar_healthy: bool) -> dict[str, Any]:
     symbol = leg["symbol"]
     expiry_date = leg["expiry_date"]
@@ -328,21 +346,25 @@ def build_row(leg: dict[str, Any], calendar_healthy: bool) -> dict[str, Any]:
     ts_iso = leg["ts"]
     ist_day = _ist_date(ts_iso)
 
-    rank_rows = fetch_rank_rows(run_id, symbol, expiry_date)
-    derived = derive_rank_fields(rank_rows)
-    conc = fetch_concentration(run_id, symbol, expiry_date) or {}
-    mp = fetch_max_pain(run_id, symbol, expiry_date) or {}
-    pmp = fetch_pin_maxpain(run_id, symbol, expiry_date) or {}
-    walls = fetch_walls(run_id, symbol, expiry_date) or {}
-    flip3 = clock_match_repriced_flip(symbol, ist_day, expiry_date)
-    state, ticks = session_gate(symbol, ist_day, ts_iso)
+    def r(source, fn, *args):
+        return _read(source, symbol, expiry_date, fn, *args)
 
-    t_days = trading_days_to_expiry(ist_day, date.fromisoformat(str(expiry_date)))
+    rank_rows = r("v_gex_strike_rank", fetch_rank_rows, run_id, symbol, expiry_date)
+    derived = derive_rank_fields(rank_rows)
+    conc = r("v_gex_concentration", fetch_concentration, run_id, symbol, expiry_date) or {}
+    mp = r("v_gex_max_pain", fetch_max_pain, run_id, symbol, expiry_date) or {}
+    pmp = r("v_gex_pin_maxpain", fetch_pin_maxpain, run_id, symbol, expiry_date) or {}
+    walls = r("v_gex_strike_walls", fetch_walls, run_id, symbol, expiry_date) or {}
+    flip3 = r("v_gex_repriced_flip", clock_match_repriced_flip, symbol, ist_day, expiry_date)
+    state, ticks = r("market_spot_snapshots (session_gate)", session_gate, symbol, ist_day, ts_iso)
+
+    t_days = r("trading_calendar (trading_days_to_expiry)", trading_days_to_expiry,
+               ist_day, date.fromisoformat(str(expiry_date)))
     conviction, conviction_reason = conviction_for(
         derived["runnerup_share_ratio"], t_days, calendar_healthy)
 
-    held_for = held_for_cycles_provisional(symbol, expiry_date, ts_iso,
-                                           derived["pin_leader_strike"], state)
+    held_for = r("gex_cycle_history (held_for_cycles)", held_for_cycles_provisional,
+                 symbol, expiry_date, ts_iso, derived["pin_leader_strike"], state)
     pin_state, pin_state_reason = derive_pin_state(
         symbol, held_for, derived["runnerup_share_ratio"], conc.get("hhi_net"),
     )
@@ -370,10 +392,10 @@ def build_row(leg: dict[str, Any], calendar_healthy: bool) -> dict[str, Any]:
         "run_id": run_id,
         "session_gate_state": state,
         "session_gate_ticks": ticks,
-        "chain_ts": fetch_chain_ts(run_id, symbol),
+        "chain_ts": r("option_chain_snapshots (chain_ts)", fetch_chain_ts, run_id, symbol),
         "dte": leg.get("dte"),
         "spot": leg.get("spot"),
-        "atm_iv": fetch_atm_iv(run_id, symbol, expiry_date),
+        "atm_iv": r("volatility_snapshots (atm_iv)", fetch_atm_iv, run_id, symbol, expiry_date),
         "net_gex": leg.get("net_gex"),
         "gamma_regime": leg.get("regime"),
         "flip_level": leg.get("flip_level"),

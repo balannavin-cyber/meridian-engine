@@ -2,7 +2,7 @@
 
 # Data lane (MR-DATA): register DX
 
-Session DATA1, Thu 24 Dec 2026, written from 17:19 IST (clock). First cut from documents and code (`main` `353e0ce`). **Second cut the same evening, after the operator ran S01 to S16 and L1 to L5** (read-only; no reserved index-day). **Nothing is built.** Updated in place. Plan: `DATA_plan_v0.1_2026-12-24.md`. "Check Snn" is a statement in `DATA1_checks_2026-12-24.md` (git).
+Session DATA1, Thu 24 Dec 2026, written from 17:19 IST (clock). First cut from documents and code (`main` `353e0ce`). **Second cut the same evening, after the operator ran S01 to S16 and L1 to L5** (read-only; no reserved index-day). **Third cut, the engine's rulings of the same day.** **Nothing is built.** Updated in place. Plan: `DATA_plan_v0.1_2026-12-24.md`. "Check Snn" is a statement in `DATA1_checks_2026-12-24.md` (git).
 
 **States:** HELD (we have it) · TO BUILD · RULING (waits for a word) · CLOSED.
 
@@ -16,13 +16,13 @@ Session DATA1, Thu 24 Dec 2026, written from 17:19 IST (clock). First cut from d
 | DX-04 | OI change, walls, corridor, max pain | Stored each cycle in `gex_cycle_history` from 5 Oct 2026 | S10: walls and max pain on all but 1 to 2 rows a month, 18 days in October, 17 in November (to the 26th) | TO BUILD |
 | DX-05 | DEX book and flow | Not stored; the Board's views show the latest session only | None | TO BUILD |
 | DX-06 | Gamma per strike, net, gross, sign, pin, lead, concentration | `gex_strike_v2`, `gex_run_v2`: 25 May to 26 Nov 2026 (19,224 runs), live from 1 Dec, **on the vendor's gamma**. `hist_gamma_metrics`: Apr 2025 to Mar 2026, net and flip, not divided by 1e7. `hist_option_greeks_1m`: per strike for the older year, with the faults in section 2 | None that a count settles | TO BUILD on our own solve |
-| DX-07 | Flip | `hist_gamma_metrics` (old method); `gex_cycle_history` from 5 Oct (two kinds; the repriced one is empty on 36 % of October and 39 % of November rows, S10). The V2 method has no flip by rule (ADR-033) | Which flip the engine wants | RULING |
+| DX-07 | Flip | `hist_gamma_metrics` (old method); `gex_cycle_history` from 5 Oct (two kinds; the repriced one is empty on 36 % of October and 39 % of November rows, S10). The V2 method has no flip by rule (ADR-033) | None | RULED (R3). TO BUILD, last |
 | DX-08 | ATM IV, skew, front against next, expected move | From quotes, 26 Aug 2026 on. `hist_option_greeks_1m` cannot supply it (section 2) | None | TO BUILD, same solve as DX-06 |
 | DX-09 | Futures price, basis, OI | `fyers_futures_bars_1m`, 1 min, 31 Jan 2025 to 8 Dec 2026 10:17, near, next and far. `futures_oi_1m` live from 30 Nov | None on the count | **CLOSED on S09, 24 Dec.** 30 Oct to 26 Nov: 19 sessions on DEC and SENSEX NOV, 17 on NIFTY NOV, no empty OI. That is the expected 18 and 16 plus Muhurat. The basis half of G7 is still to run |
 | DX-10 | Breadth, daily (share above 10, 20, 40-day average) | `equity_eod`: full from **1 Aug 2025** (about 1,310 names a day; 17 to 31 Jul only about 260). A 40-day average from it starts about 1 Oct 2025. `breadth_indicators_daily`: complete only in Oct and Nov 2026 (S13: 3 days in June, about 755 names a day in September) | None | TO BUILD. Fyers daily candles from Jan 2025 needed for Apr to Sep 2025 |
 | DX-11 | Breadth inside the day (advances, declines) | `market_breadth_intraday` from 22 Feb 2026; stale 27 Mar to 23 Apr. The averages are not in it since 19 Apr, so the June to July freeze does not touch it. S11: 14 to 16 days a month in Apr to June, 17 to 22 after; some rows on as few as 207 names (Aug) | None | TO BUILD. Fyers documents enough history |
 | DX-12 | Tape | Labels from about 23 Nov 2026; raw recordings from 2 Nov | None | HELD. Not recoverable |
-| DX-13 | Overlap pull from Fyers (the proof material for DX-02 to DX-08) | Nothing | Prime still active: the operator thinks so (24 Dec); the plan-only run L6 shows it | TO BUILD, before any gate. Also fills DX-16 |
+| DX-13 | Overlap pull from Fyers (the proof material for DX-02 to DX-08) | Nothing | None. L6 (24 Dec 18:17 IST): the service answered for all 49 expiries, 22,670 contracts | **CLEARED to pull**, `data1_pull.py`; the step after it, `data1_cut.py`, is ready (26 Dec). Also fills DX-16 |
 | DX-14 | Expiry days in the older year | Option bars are held. No per-strike gamma on **53 NIFTY and 52 SENSEX** expiry days to 30 Mar 2026 (S05, S06; corrected from 52 and 51) | None | **APPROVED by the operator, 24 Dec 18:07 IST** ("Yes go ahead"), on the terms in R2. TO BUILD |
 | DX-15 | Days left out of every gate | SENSEX 25, 28, 29 Sep and 16 to 19 Nov (open interest); 2 Oct (holiday rows); 21 Oct (no capture); 16 Apr and SENSEX 3 Jun (another source) | None: S14 holds the same ranges | HELD |
 | DX-16 | Next expiry, 31 Aug to 22 Sep 2026 | Nothing. The Fyers table ends 28 Aug; our own capture took one expiry until 22 Sep | None | TO BUILD: part C of the overlap pull |
@@ -38,13 +38,14 @@ Session DATA1, Thu 24 Dec 2026, written from 17:19 IST (clock). First cut from d
 | TD-DATA1-NEW-5 | **The first cut's "no gap in the chain" was wrong for the next expiry** (DX-16). S08 showed it | About 4,500 more Fyers calls. Front-expiry series are not touched |
 | TD-DATA1-NEW-6 | **SENSEX's next expiry is thin in the older year.** On the thinnest day of each month (June and October aside, for the two empty days) it had 1 to 21 legs at 11:00, against 53 to 81 for NIFTY; the front had 104 or more | Front-less-next volatility for SENSEX may be missing on many days before April 2026. S17 measures it; plan section 2 has the rule. Bars exist only where a trade took place, so Fyers may not add much |
 
-## 3. Rulings wanted (each with the lane's recommendation)
+## 3. Rulings (all given 24 Dec 2026; the engine's wording is in plan section 8)
 
-| # | Question | Recommendation |
+| # | Question | Outcome |
 |---|---|---|
-| R1 | READ-2's frozen design keeps **25 May to 21 Aug 2026 as hold-out**, "its inputs are built last", and 30 Mar to 24 May in reserve | Prove on October 2026, build the older year first, and build the hold-out stretch last, on the engine's word |
+| R1 | READ-2's frozen design keeps **25 May to 21 Aug 2026 as hold-out**, "its inputs are built last", and 30 Mar to 24 May in reserve | **YES.** Hold-out last on a separate word; the reserve also on a separate word |
 | R2 | **GIVEN, 24 Dec 18:07 IST.** Expiry-day history (his rulings R1-24 and R1-28 of 3 Dec asked for explicit approval) | As approved: this lane's own tables; solved to the contract's stop, the last 30 minutes marked `LATE_EXPIRY`, no figure from them used |
-| R3 | Which flip | The repriced flip, recomputed on our own volatility, as its own column. If not, leave the flip out |
-| R4 | The box's read-only role cannot read `fyers_chain_bars_1m` | A temporary read grant, removed after the extraction, as on 2 Dec |
-| R5 | Plan and gates | Plan v0.2 |
-| R6 | How the pulled bars reach the box | A new table of the lane's own, about 1.1 GB, dropped when the gates are done (plan section 4) |
+| R3 | Which flip | **YES**, built last, after FX-23b, marked "not externally checked" |
+| R4 | The box's read-only role cannot read `fyers_chain_bars_1m` | **YES.** Files ready, tested on a scratch database. **Not applied**: to be run on the day the extraction starts, since no build may start on the box yet |
+| R5 | Plan and gates | **ACCEPTED** with four changes, plan v0.3 |
+| R6 | How the pulled bars reach the box | **YES.** DDL with the engine for review (`DATA1_R6_tables_PROPOSED.sql`). Two tables, so that the proof bars drop whole and part C stays |
+| Disk | Room on the box | **56 % full, 13 GB free on 25 Dec** (was 88 %). Waits only for the engine's word that room is found |

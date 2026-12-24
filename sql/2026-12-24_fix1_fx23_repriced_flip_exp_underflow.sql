@@ -1,4 +1,7 @@
 -- pk: lane=fix; git=meridian-engine:sql/2026-12-24_fix1_fx23_repriced_flip_exp_underflow.sql
+-- SUPERSEDED, DO NOT APPLY (engine review 2026-12-24, claude/engine_review_FX23_repriced_flip_underflow_2026-12-24.md):
+-- a cut-off at -745 leaves a band (about -739 to -745) where the division after exp() underflows to exactly 0 and
+-- raises 22003. Replaced by sql/2026-12-24_fix1_fx23b_repriced_flip_exp_cutoff700.sql.
 -- FIX1 FX-23 (fix lane, drafted 2026-12-24). NOT APPLIED. Engine files the decision note; operator applies OUT OF HOURS,
 -- as postgres, in the SQL editor, one numbered statement per run.
 --

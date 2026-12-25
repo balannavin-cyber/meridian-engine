@@ -1637,6 +1637,70 @@ def g_verdict_hb_expected():
                   "counters) == rows_written == %d" % want)
 
 
+# ------------------------------------------------------------------------------------------- verdict-hb-no-response
+
+def g_verdict_hb_no_response():
+    """verdict-hb-no-response (MR-FOI5 engine ruling 3, 2026-12-25): the FINAL "verdict" heartbeat
+    names the grid points Dhan did not answer -- no_response_n is their count and no_response_ist
+    their IST clock times in grid order. Stated before measuring (rule 0): with every point
+    attempted and no-response bits planted at grid indices 0, 120 and 391, the times are 09:15
+    (index 0), 11:15 (09:15 + 120 minutes) and 15:55 (the post-close point, the last index), the
+    count is 3, the day still passes (3 <= MAX_DHAN_SKIPPED_GRID_POINTS), and rows_expected is
+    4 x (392 - 3) = 1556. A clean day (no bits) must read 0 and []. What would make it fail: the
+    count back at the old literal 0 (VERDICT-HB-NR-COUNT-ZERO), the times not passed
+    (VERDICT-HB-NR-TIMES-DROPPED), or bit i named as grid point i+1 (VERDICT-HB-NR-TIMES-OFF-BY-ONE)."""
+    from services.futoi import runner
+
+    bad = []
+    planted = (0, 120, 391)
+    want_times = ["09:15", "11:15", "15:55"]
+    want_expected = 4 * (392 - 3)
+    day_iso = "2026-11-29"
+    width = runner._hex_width(runner.G_GRID_POINTS)
+    full_attempted = "%0*x" % (width, (1 << runner.G_GRID_POINTS) - 1)
+    nr_bits = 0
+    for i in planted:
+        nr_bits |= 1 << i
+
+    def run(no_response_hex):
+        with tmp_out_dir() as out:
+            day_dir = os.path.join(out, day_iso)
+            os.makedirs(day_dir, exist_ok=True)
+            _write_text(os.path.join(day_dir, "counters.json"), json.dumps(
+                {"day": day_iso, "G": runner.G_GRID_POINTS, "C": 4, "verdict_written": False,
+                 "instances": [{"instance_id": str(uuid.uuid4()), "attempted": full_attempted,
+                                 "no_response": no_response_hex, "b": 0, "l": 0}]}))
+            rc = runner.run_day(day_iso, dhan=_CountingDhan(), out=out, clock="sim")
+            hb = _runner_read_json(os.path.join(day_dir, "heartbeat.json")) or {}
+        return rc, hb
+
+    rc, hb = run("%0*x" % (width, nr_bits))
+    if rc != 0 or hb.get("state") != "verdict" or hb.get("reason") != "pass":
+        bad.append("test setup error: planted day rc=%r state=%r reason=%r, want 0/'verdict'/'pass'"
+                   % (rc, hb.get("state"), hb.get("reason")))
+    if hb.get("rows_expected_so_far") != want_expected:
+        bad.append("test setup error: rows_expected_so_far=%r, want the stated %d"
+                   % (hb.get("rows_expected_so_far"), want_expected))
+    if hb.get("no_response_n") != len(planted):
+        bad.append("verdict heartbeat no_response_n=%r, want %d (VERDICT-HB-NR-COUNT-ZERO)"
+                   % (hb.get("no_response_n"), len(planted)))
+    if hb.get("no_response_ist") != want_times:
+        bad.append("verdict heartbeat no_response_ist=%r, want %r (VERDICT-HB-NR-TIMES-DROPPED / "
+                   "-OFF-BY-ONE)" % (hb.get("no_response_ist"), want_times))
+
+    rc0, hb0 = run("%0*x" % (width, 0))
+    if rc0 != 0 or hb0.get("reason") != "pass":
+        bad.append("test setup error: clean day rc=%r reason=%r" % (rc0, hb0.get("reason")))
+    if hb0.get("no_response_n") != 0 or hb0.get("no_response_ist") != []:
+        bad.append("clean day: no_response_n=%r no_response_ist=%r, want 0 and []"
+                   % (hb0.get("no_response_n"), hb0.get("no_response_ist")))
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, ("verdict heartbeat names the planted no-response points: n=3, %r; clean day 0, []"
+                  % want_times)
+
+
 # ------------------------------------------------------------------------------------------- main
 
 GUARDS = [
@@ -1665,6 +1729,7 @@ GUARDS = [
     ("live-heartbeat-rss", g_live_heartbeat_rss),
     ("live-grid-schedule", g_live_grid_schedule),
     ("verdict-hb-expected", g_verdict_hb_expected),
+    ("verdict-hb-no-response", g_verdict_hb_no_response),
 ]
 
 

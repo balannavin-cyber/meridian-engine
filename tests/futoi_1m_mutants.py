@@ -103,6 +103,8 @@ GUARD_MODULE = {
     "eod-ledger-partial": "tests.test_futoi_eod", "eod-ledger-dryrun": "tests.test_futoi_eod",
     "eod-ledger-final-partial": "tests.test_futoi_eod",
     "verdict-hb-expected": "tests.test_futoi_1m_live",
+    # MR-FOI5 engine ruling 3: Dhan no-response count and IST times in the verdict heartbeat.
+    "verdict-hb-no-response": "tests.test_futoi_1m_live",
 }
 
 # guards needing a monkeypatched module global beyond the always-on FUTOI_PKG_DIR redirect, because
@@ -610,11 +612,13 @@ MUTANTS = [
     ("HB-NOT-WRITTEN", "futoi-heartbeat", RUNNER,
      'def _write_heartbeat(day_dir, day_iso, state, grid_point, contracts_resolved, attempted_n,\n'
      '                      no_response_n, reason=None, rows_written=0, write_state="none",\n'
-     '                      rows_read_error=None, exit_code=None, rows_expected_so_far=None):\n'
+     '                      rows_read_error=None, exit_code=None, rows_expected_so_far=None,\n'
+     '                      no_response_ist=None):\n'
      '    path = os.path.join(day_dir, "heartbeat.json")\n',
      'def _write_heartbeat(day_dir, day_iso, state, grid_point, contracts_resolved, attempted_n,\n'
      '                      no_response_n, reason=None, rows_written=0, write_state="none",\n'
-     '                      rows_read_error=None, exit_code=None, rows_expected_so_far=None):\n'
+     '                      rows_read_error=None, exit_code=None, rows_expected_so_far=None,\n'
+     '                      no_response_ist=None):\n'
      '    return\n    path = os.path.join(day_dir, "heartbeat.json")\n'),
     # persist() writes the heartbeat only at the first grid point (operator ruling, g4_survivors.md
     # #10 -- freezing two fields left attempted_n/no_response_n still varying, so the overall JSON
@@ -1095,9 +1099,10 @@ MUTANTS = [
 
     # ---------------------------------------------------------------------------- G2e item 1/2/3 (runner.py)
     ("VERDICT-NOT-IN-HEARTBEAT", "live-verdict-in-heartbeat", RUNNER,
-     '    _write_heartbeat(day_dir, counters.get("day", ""), "verdict", None, contracts_resolved, 0, 0,\n'
+     '    _write_heartbeat(day_dir, counters.get("day", ""), "verdict", None, contracts_resolved, 0, nr_n,\n'
      '                      reason=(reason if reason is not None else "pass"), rows_written=rows_written,\n'
-     '                      exit_code=code, rows_expected_so_far=rows_expected_final(counters))\n',
+     '                      exit_code=code, rows_expected_so_far=rows_expected_final(counters),\n'
+     '                      no_response_ist=nr_ist)\n',
      '    pass\n'),
     ("REFUSAL-NO-LEDGER", "live-refusal-ledger", RUNNER,
      '        _close_ledger(ledger_factory(expected_writes=None), "DEPENDENCY_MISSING", 2,\n'
@@ -1141,8 +1146,19 @@ MUTANTS = [
 
     # ---------------------------------------------------------------------------- R5-B item 8 (verdict heartbeat, runner.py), 1
     ("VERDICT-HB-EXPECTED-NONE", "verdict-hb-expected", RUNNER,
-     '                      exit_code=code, rows_expected_so_far=rows_expected_final(counters))\n',
-     '                      exit_code=code)\n'),
+     '                      exit_code=code, rows_expected_so_far=rows_expected_final(counters),\n',
+     '                      exit_code=code,\n'),
+
+    # ---------------------------------------------------------------------------- MR-FOI5 engine ruling 3 (no-response in verdict heartbeat), 3
+    ("VERDICT-HB-NR-COUNT-ZERO", "verdict-hb-no-response", RUNNER,
+     '    _write_heartbeat(day_dir, counters.get("day", ""), "verdict", None, contracts_resolved, 0, nr_n,\n',
+     '    _write_heartbeat(day_dir, counters.get("day", ""), "verdict", None, contracts_resolved, 0, 0,\n'),
+    ("VERDICT-HB-NR-TIMES-DROPPED", "verdict-hb-no-response", RUNNER,
+     '                      no_response_ist=nr_ist)\n',
+     '                      no_response_ist=None)\n'),
+    ("VERDICT-HB-NR-TIMES-OFF-BY-ONE", "verdict-hb-no-response", RUNNER,
+     '    times = [grid[i][0] for i in range(min(g, len(grid))) if (bits >> i) & 1]\n',
+     '    times = [grid[i + 1][0] for i in range(min(g, len(grid)) - 1) if (bits >> i) & 1]\n'),
 ]
 
 # Isolation-proof sentinel (not counted in MUTANTS): a deliberate syntax error in the copy, run

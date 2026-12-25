@@ -14,8 +14,13 @@
 # are 19:15, 19:30, 19:45 IST TODAY (Tue 2026-12-08 13:45:00 / 14:00:00 / 14:15:00 UTC) -- the
 # three lines whose time-of-day had not yet passed when this was checked.
 
+# MR-FOI5 engine ruling 2 (2026-12-25): window extended from 20:00 to 21:00 -- four more lines,
+# 20:15, 20:30, 20:45, 21:00, 16 in all -- because NSE loaded on the 20:00 slot itself on
+# 2026-12-24 (first_loaded 20:00:12 IST). The service's --final-after moves to 21:00 with it.
+# Installed only outside market hours (engine ruling).
+
 [Unit]
-Description=FOI E4 capture_futures_oi_eod timer (Mon-Fri 17:15..20:00 IST, every 15 min)
+Description=FOI E4 capture_futures_oi_eod timer (Mon-Fri 17:15..21:00 IST, every 15 min)
 
 [Timer]
 OnCalendar=Mon..Fri *-*-* 17:15:00 Asia/Kolkata
@@ -30,6 +35,10 @@ OnCalendar=Mon..Fri *-*-* 19:15:00 Asia/Kolkata
 OnCalendar=Mon..Fri *-*-* 19:30:00 Asia/Kolkata
 OnCalendar=Mon..Fri *-*-* 19:45:00 Asia/Kolkata
 OnCalendar=Mon..Fri *-*-* 20:00:00 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 20:15:00 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 20:30:00 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 20:45:00 Asia/Kolkata
+OnCalendar=Mon..Fri *-*-* 21:00:00 Asia/Kolkata
 Persistent=false
 Unit=futoi-eod.service
 

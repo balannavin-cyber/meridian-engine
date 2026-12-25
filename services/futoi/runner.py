@@ -107,6 +107,18 @@ def rows_expected_final(counters):
     return total - excluded - u["B"] - u["L"]
 
 
+def no_response_points(counters):
+    """(count, ["HH:MM", ...]) -- the grid points no instance got a Dhan response at, as IST clock
+    times in grid order. Read from the same union bitmap clause 2 counts (union_counters'
+    no_response_bits), and named through rows_mod.compute_grid, the one source of the grid, so
+    bit i is the i-th grid point and never an offset computed here."""
+    g = counters.get("G", G_GRID_POINTS)
+    bits = union_counters(counters)["no_response_bits"]
+    grid = rows_mod.compute_grid(counters.get("day") or "2026-01-01")
+    times = [grid[i][0] for i in range(min(g, len(grid))) if (bits >> i) & 1]
+    return len(times), times
+
+
 def check_invariants(counters):
     """Three surviving invariants (plan section 10.1): (1) attempted bitmaps pairwise disjoint;
     (2) no_response subset of attempted, per instance; (3) at most one instance has l != 0."""
@@ -213,7 +225,8 @@ def _peak_rss_kb():
 
 def _write_heartbeat(day_dir, day_iso, state, grid_point, contracts_resolved, attempted_n,
                       no_response_n, reason=None, rows_written=0, write_state="none",
-                      rows_read_error=None, exit_code=None, rows_expected_so_far=None):
+                      rows_read_error=None, exit_code=None, rows_expected_so_far=None,
+                      no_response_ist=None):
     path = os.path.join(day_dir, "heartbeat.json")
     payload = {
         "state": state, "reason": reason, "pid": os.getpid(), "day": day_iso,
@@ -222,6 +235,7 @@ def _write_heartbeat(day_dir, day_iso, state, grid_point, contracts_resolved, at
         "no_response_n": no_response_n, "rows_written": rows_written,
         "rows_read_error": rows_read_error, "exit_code": exit_code,
         "peak_rss_kb": _peak_rss_kb(), "rows_expected_so_far": rows_expected_so_far,
+        "no_response_ist": no_response_ist,
         "write": {"state": write_state},
     }
     _atomic_write_json(path, payload)
@@ -763,9 +777,15 @@ def _finalize_verdict(out, day_dir, counters_path, counters, contracts_resolved,
     # carried rows_written with nothing to read it against -- the cycling heartbeat (persist()) has
     # carried the partial figure since G2f item 5. The verdict's own denominator is the FINAL one,
     # rows_expected_final(counters), i.e. exactly what compute_verdict's clause 1 compared against.
-    _write_heartbeat(day_dir, counters.get("day", ""), "verdict", None, contracts_resolved, 0, 0,
+    # MR-FOI5 engine ruling 3 (2026-12-25): the verdict heartbeat names the grid points Dhan did
+    # not answer -- their count in no_response_n (previously a literal 0 here) and their IST
+    # clock times in no_response_ist. Clause 2 allows up to MAX_DHAN_SKIPPED_GRID_POINTS such
+    # points, so a day can read "pass" with minutes missing; this is where that becomes visible.
+    nr_n, nr_ist = no_response_points(counters)
+    _write_heartbeat(day_dir, counters.get("day", ""), "verdict", None, contracts_resolved, 0, nr_n,
                       reason=(reason if reason is not None else "pass"), rows_written=rows_written,
-                      exit_code=code, rows_expected_so_far=rows_expected_final(counters))
+                      exit_code=code, rows_expected_so_far=rows_expected_final(counters),
+                      no_response_ist=nr_ist)
     if passed:
         _close_ledger(ledger, "SUCCESS", 0)
     else:

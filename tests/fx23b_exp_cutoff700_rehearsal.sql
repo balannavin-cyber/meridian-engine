@@ -11,7 +11,7 @@ CREATE FUNCTION public.exp_or_zero_745(x double precision) RETURNS double precis
   AS $$ SELECT CASE WHEN x < -745.0 THEN 0::double precision ELSE exp(x) END $$;
 -- the view's per-leg expression with the exp argument given directly:
 --   (G(x) / sqrt(2 pi)) / (s * sigma * sqrt(t)) * oi * s^2 / 1e7
-\echo == E1: every integer argument -700..-760, full expression, engine's leg (s 85000, sigma 0.10, t 1/365, oi 100000)
+\echo == E1: every integer argument -700..-760, full expression, the engine leg (s 85000, sigma 0.10, t 1/365, oi 100000)
 SELECT 'E1', count(*) AS n, count(v) AS returned FROM (
   SELECT (public.exp_or_zero(x::float8) / sqrt(2.0 * pi())) / (85000::float8 * 0.10::float8 * sqrt((1/365.0)::float8))
          * 100000::float8 * power(85000::float8, 2) / 1e7 AS v

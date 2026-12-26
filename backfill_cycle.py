@@ -238,11 +238,28 @@ def same(col: str, built, stored) -> bool:
 
 
 # ------------------------------------------------------------------ the stage
-def proof_rows(hist: list[dict[str, Any]], stride: int, from_hhmm: Optional[str]) -> list[dict[str, Any]]:
-    """The existing rows the proof compares: those at or after from_hhmm (IST, "HH:MM"; None = all), then every
+LOW_TICKS = 1  # the writer's gate: 0 ticks -> PRE_TICK, 1 tick -> one distinct spot -> FROZEN (session_gate)
+
+
+def low_tick(h: dict[str, Any]) -> bool:
+    """True when the writer stamped the row with one spot tick or none (stored session_gate_ticks <= 1). Such a
+    row's gate state, and the held-cycle and pin-state columns derived from it, are provisional at write time and
+    rewritten by the end-of-day session reconciler, so a rebuild cannot reproduce them as stored."""
+    t = h.get("session_gate_ticks")
+    if t is None:
+        raise ValueError(f"row {h.get('ts')} has no stored session_gate_ticks; cannot decide whether to compare it")
+    return int(t) <= LOW_TICKS
+
+
+def proof_rows(hist: list[dict[str, Any]], stride: int, from_hhmm: Optional[str],
+               skip_low_ticks: bool = False) -> list[dict[str, Any]]:
+    """The existing rows the proof compares: those at or after from_hhmm (IST, "HH:MM"; None = all), less the
+    low-tick rows when skip_low_ticks (decided per row from the stored tick count, never by a clock), then every
     stride-th of them. FIX1 (26 Dec): rows written before a later change to their inputs (the end-of-day session
-    reconciler's verdicts; a calendar row corrected during the day) cannot be rebuilt as stored, so the operator
-    may start the proof after them; the rows left out are counted in the output."""
+    reconciler's verdicts; a calendar row corrected during the day) cannot be rebuilt as stored; the rows left out
+    are counted in the output."""
+    if skip_low_ticks:
+        hist = [h for h in hist if not low_tick(h)]
     if from_hhmm is not None:
         if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", from_hhmm):
             raise ValueError(f"--proof-from must be HH:MM, got {from_hhmm!r}")
@@ -329,7 +346,15 @@ def stage_history(args) -> int:
     cols_bad: dict[str, int] = {}
     n_rows = n_bad_rows = 0
     by_key = {(h["symbol"], str(h["expiry_date"]), _ts(h["ts"])): h for h in hist}
-    chosen = proof_rows(hist, args.proof_stride, args.proof_from)
+    chosen = proof_rows(hist, args.proof_stride, args.proof_from, args.proof_skip_low_ticks)
+    if args.proof_skip_low_ticks:
+        low = [h for h in hist if low_tick(h)]
+        span = ""
+        if low:
+            t0, t1 = ((_ts(x["ts"]).astimezone(timezone.utc) + IST_OFFSET).strftime("%H:%M") for x in (low[0], low[-1]))
+            span = f", {t0} to {t1} IST"
+        print(f"proof leaves out {len(low)} existing row(s) the writer stamped with one tick or none "
+              f"(stored session_gate_ticks <= {LOW_TICKS}){span}")
     if args.proof_from is not None:
         n_before = len(proof_rows(hist, 1, None)) - len(proof_rows(hist, 1, args.proof_from))
         print(f"proof starts at {args.proof_from} IST: {n_before} existing row(s) before it not compared")
@@ -407,6 +432,10 @@ def main() -> int:
     h.add_argument("--proof-from", default=None, metavar="HH:MM",
                    help="compare only existing rows at or after this IST time (default: all); the rows before it "
                         "are counted in the output")
+    h.add_argument("--proof-skip-low-ticks", action="store_true",
+                   help="leave out of the proof every existing row whose stored session_gate_ticks is 0 or 1 (the "
+                        "writer's provisional gate, rewritten by the end-of-day reconciler); decided per row, counted "
+                        "in the output; refuses a row with no stored tick count")
     h.add_argument("--age-tolerance", type=float, default=AGE_TOL,
                    help="allowed snapshot_age_min difference in the proof (default 0.11; S110 ruling: 0.21, "
                         "because the writer reads its views up to ~12 s before it writes the row)")

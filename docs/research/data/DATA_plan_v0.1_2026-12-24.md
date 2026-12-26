@@ -85,7 +85,7 @@ Compared at each stored run's own time, on October 2026, 09:20 to 15:10, NIFTY f
 | 1 | Overlap pull A, B and C; stock probe | **DONE 26 Dec**, 06:05 to 07:46 IST: 49 expiries, 22,670 contracts, 16,590,064 bars, no failed call, no empty OI. Manifest sha256 `99041e43c60b745562934fa470a85ad92c8a1802ffe58cbf0bdf38ab007aeaef` |
 | 1b | Cut the bars to load-ready files on the Local PC, `data1_cut.py` | **DONE 26 Dec** |
 | 2 | G1a and G1b | Tables applied and loaded 26 Dec. **G1a, 26 Dec: NIFTY front and next PASS, SENSEX front PASS, SENSEX next FAIL** (`DATA1_G1a_verdict_2026-12-26.md`). **Accepted by the engine 26 Dec, SENSEX next recorded as failed.** G1b after the second cut is loaded |
-| 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | **G2, 26 Dec: max pain PASS; walls PASS on expiry days, INCONCLUSIVE on ordinary days, not tested for the next expiry; OI change FAIL; G2b FAIL** (`DATA1_G2_verdict_2026-12-26.md`). Conditions A and B accepted. What follows waits for the engine |
+| 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | **G2, 26 Dec: max pain PASS; walls PASS on expiry days, INCONCLUSIVE on ordinary days, not tested for the next expiry; OI change FAIL; G2b FAIL** (`DATA1_G2_verdict_2026-12-26.md`). Accepted as recorded, 26 Dec. **G2c** follows (section 10); G3, G5 and the DEX book may go on, each with its verdict before and from 10:00 |
 | 4 | The same for SENSEX | Step 3 accepted |
 | 5 | NIFTY June 2025, one month, then the older year, both indices | G1b (R2 is given) |
 | 6 | 24 Aug to 26 Nov 2026 | Step 5; part C; read grant (R4) |
@@ -137,18 +137,34 @@ On the box: one month at a time, finished files moved off, **stop at 80 % disk**
 
 **SENSEX, first session of a new front:** the change from the previous session stays blank. G2b tests that reading as its own line in step 4; it is used only if that passes and the engine accepts it.
 
-## 10. Gate G2c, PROPOSED 26 Dec 2026: a new gate for what G2 left open
+## 10. Gate G2c: a new gate for what G2 left open. ACCEPTED by the engine, 26 Dec 2026, with four additions
 
-Not run, not accepted. It loosens no line of G2: it tests a different quantity, on days this lane has not compared.
-
-**Days:** NIFTY, 2 to 13 November 2026, front and next; free days. It needs a new Fyers pull that keeps bars up to the contract's stop (15:40 in that period).
+It loosens no line of G2: it tests a different quantity, on days this lane has not compared. Everything below was written before the November pull. The exact definitions are the head of `DATA1_G2c_compare.sql`.
 
 | Line | Definition | Pass |
 |---|---|---|
-| Closing reading | Side total OI of the bars' last reading at the contract's stop, against our own last stored run of that session | Within 0.6 % on every day and side |
-| **OI change since the previous close** | OI at the mark less the closing reading of the previous session. Bars against the same change from our own stored chain. Judged from 10:00 to 15:10 | At most 0.6 % of the side's OI on 95 % of run-sides |
-| Walls, near-ties included | As G2, but on a near-tie run the bars' wall may be either of the two tied strikes. All runs count, so none are left out | 98 % of runs |
-| Walls, next expiry | As above. The window for both sides uses the stored vendor ATM volatility of that expiry | 98 % of runs |
+| Closing reading | Side total OI of the bars at 15:40, the contract's stop, against our own 15:40 run | Within 0.6 % on every day and side, 30 October included |
+| **OI change since the previous close** | OI at the mark less the closing reading of the previous session; stored against stored, bars against bars. 10:00 to 15:10 | At most 0.6 % of the side's OI on 95 % of run-sides |
+| Walls, near-ties included | As G2, but on a near-tie the bars' wall may be either of the two tied strikes. All runs count | 98 % of runs |
+| Walls, next expiry | As above. The window for both sides comes from the stored vendor volatility at the strike nearest spot | 98 % of runs |
 | Control | The same marks against the next session's bars | Must miss each line |
 
-**What changes in the series:** it is "since the previous close", not the Board's "since the pre-open chain". The two are the same except where the exchange revises OI overnight (up to 2.3 % of a side in October). **Rows before 10:00 are marked `OPENING`;** the OI change is left blank there.
+**(a)** The side gap is reported at every mark from 09:20 to 10:30 (`DATA1_G2c_opening.sql`), shown and not judged. The 10:00 cut may move later on it, never earlier.
+
+**(b)** The pull starts on 30 October and keeps bars to the contract's stop, 15:40. 30 October gives only its closing reading, the anchor for 2 November. The shared puller drops bars from 15:30 on; `data1_g2c.py` moves that one limit in memory and leaves the file unchanged.
+
+**(c) Sessions, listed before the pull** (`DATA1_G2c_sessions.sql`, run 26 Dec): 2, 3, 4, 5, 6, 9, 11, 12 and 13 November, nine sessions; anchor 30 October. Each has 71 runs from 09:20 to 15:10, two runs after 15:35, no empty OI and vendor volatility on every row. Expiry days: **3 and 9 November**. Expiries: 3, 9, 17 and 23 November. 10 November is not in our capture. Muhurat is left out: our capture holds no session on another day, and a day outside this list is dropped by the cut and named.
+
+The next expiry of 4 and of 11 November was not in our chain the session before, so its change has no stored start: blank, not judged.
+
+**(d) How late the October bars were** (`data1_open_lag.py`, run 26 Dec): on the 20 failing day-sides the bars reach our 09:20 total **1 to 5 minutes later, 1 minute on 13 of them**. OI grows so fast after the open that one minute is enough to fail. Table in `DATA1_G2_verdict_2026-12-26.md`, section 6. Why only some days lag is still not known.
+
+**The series is "since the previous close"**, not the Board's "since the pre-open chain". The two are the same except where the exchange revises OI overnight (up to 2.3 % of a side in October).
+
+**`OPENING`:** every rebuilt row before 10:00 carries this label, on every rebuilt day, the older year included, where it cannot be tested. The OI change is blank there.
+
+**G3, G5 and the DEX book go on** while G2c is open, on the engine's condition: each reports its verdict twice, before 10:00 and from 10:00. DEX flow waits for G2c.
+
+**If G2c passes:** a top-up pull of the last ten minutes for 24 and 25 August 2026 only. 3 to 21 August waits for the engine's separate word.
+
+The proof table takes the November rows only after `DATA1_G2c_table_window_PROPOSED.sql` is accepted.

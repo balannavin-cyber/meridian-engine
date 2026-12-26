@@ -120,7 +120,7 @@ On the box: one month at a time, finished files moved off, **stop at 80 % disk**
 
 **G1b, minute test: legs used and the smallest cell.** A cell is one index, day and expiry, at the twelve half-hour marks. A leg is used at a mark only if both vendors have a trade in that very minute. The number of leg readings is shown for each cell. **A cell counts as tested with at least 100 leg readings, spread over at least 8 of the 12 marks.** A smaller cell is shown as "not tested": it neither passes nor fails. An index and rank with fewer than half of its cells tested is "not proven", which is not a pass.
 
-**Condition B: which legs feed the solve** (for the engine's word; written before any comparison of G3 to G5). `expiry_solver.py` stays unchanged: an old price is handed to it as empty. For the older vendor `trade_ts` is its bar time.
+**Condition B: which legs feed the solve** (accepted by the engine as written, 26 Dec, before any comparison of G3 to G5). `expiry_solver.py` stays unchanged: an old price is handed to it as empty. For the older vendor `trade_ts` is its bar time.
 
 | Quantity | Legs that feed it | If they are missing |
 |---|---|---|
@@ -133,6 +133,6 @@ On the box: one month at a time, finished files moved off, **stop at 80 % disk**
 
 **A strike with a stale price keeps its full open interest and gets a filled volatility:** the straight line, in strike, between the nearest fresh solved strikes on its two sides; beyond the outermost one, that one's value. Gamma and delta come from the filled value by the solver's own formulas, on the same forward. If one leg of a strike is fresh, the strike uses that leg. A fresh price that cannot be solved (at or below its intrinsic value plus one tick) is treated as stale.
 
-**Every run stores** the number of filled strikes and their share of gross gamma, and the gates report them beside the verdict. No pass line is attached to that share, and none of section 5 changes.
+**Every run stores** the number of filled strikes and their share of gross gamma, and the gates report them beside the verdict. No pass line is attached to that share, and none of section 5 changes. **Label, fixed 26 Dec before G3 runs:** a row where filled strikes hold more than **20 %** of gross gamma is marked `FILLED_HIGH`. It is a label, not a gate. Why 20 %: if the filled strikes' gamma were wrong by a quarter, a 20 % share would move gross by 5 %, which is G3's median line.
 
 **SENSEX, first session of a new front:** the change from the previous session stays blank. G2b tests that reading as its own line in step 4; it is used only if that passes and the engine accepts it.

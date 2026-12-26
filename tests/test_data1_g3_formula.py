@@ -23,13 +23,13 @@ def world():
             for k in range(23000, 27001, 200):
                 for o in ("CE", "PE"):
                     g = None if (k, o) == (25000, "PE") else "%.8f" % (0.0009 / (1 + abs(k - 25100 - 40 * n) / 300.0) + m * 1e-9)
-                    rows.append({"run_id": rid, "expiry_date": exp, "t": midnight + m * 60 + 7, "strike": str(k), "option_type": o,
+                    rows.append({"run_id": rid, "expiry_date": exp, "at_s": midnight + m * 60 + 7, "strike": str(k), "option_type": o,
                                  "oi": str(1000 + (k // 50) * (3 if o == "CE" else 2) + 37 * n + m), "gamma": g, "spot": "25081.35"})
             chain += rows
             s = V.build_v2_strike_rows(rows, "25081.35")
             strikes += [dict(run_id=rid, strike=str(r["strike"]), in_band=r["in_band"], **{f: None if r[f] is None else repr(r[f]) for f in ("gamma_strike", "net_cr", "gross_cr")}) for r in s]
             z = V.summarise_v2_run(s)
-            runs.append(dict({k: (v if k in ("n_map", "n_zero") else repr(v)) for k, v in z.items()}, run_id=rid, expiry_date=exp, rule_version="v2-1.2-gss", t=midnight + m * 60))
+            runs.append(dict({k: (v if k in ("n_map", "n_zero") else repr(v)) for k, v in z.items()}, run_id=rid, expiry_date=exp, rule_version="v2-1.2-gss", at_s=midnight + m * 60))
     return {"chain": chain, "runs": runs, "strikes": strikes}
 
 
@@ -78,8 +78,13 @@ def control(g, tmp):
     w = world()
     for x in ("chain", "runs", "strikes"):                          # the second session repeats the first: the control cannot tell them apart
         w[x] = [r for r in w[x] if not r["run_id"].startswith("r1_")]
-        w[x] += [dict(r, run_id="r1_" + r["run_id"][3:], **({"t": r["t"] + 86400} if "t" in r else {})) for r in w[x] if r["run_id"].startswith("r0_")]
+        w[x] += [dict(r, run_id="r1_" + r["run_id"][3:], **({"at_s": r["at_s"] + 86400} if "at_s" in r else {})) for r in w[x] if r["run_id"].startswith("r0_")]
     o = go(g, w); assert "NOT PASSED" in o and "control: gross differs on 0" in o, o
+
+def no_column_t(g, tmp):
+    """The box's reader aggregates 't', the row: a column of that name would hide it (26 Dec, first box run)."""
+    import re
+    for q in (g.CHAIN, g.RUNS, g.STRIKES): assert not re.search(r"\bas t\b", q), q
 
 HEAD = ["underlying", "expiry", "strike", "opt", "ts_utc", "close", "volume", "oi"]
 def topup(g, days=("2026-08-24", "2026-08-25"), clock="10:09"):
@@ -98,7 +103,7 @@ A, B = "data1_g3_formula.py", "data1_topup.py"
 CELLS = [(A, clean, 'else 910', 'else 900'), (A, off("net_cr", lambda v: repr(float(v) * 1.00001)), "TOL = 1e-6", "TOL = 1e-3"), (A, off("n_zero", lambda v: v + 1), 'COUNTS = ("n_map", "n_zero")', 'COUNTS = ("n_map",)'),
          (A, off("gross_hhi", lambda v: repr(float(v) * 1.01)), ', "gross_hhi")\n', ")\n"), (A, strike_off, '"net_cr", "gross_cr")):', '"net_cr")):'), (A, strike_gone, 'bad.append("strikes")', "pass"),
          (A, input_error, 'part["error"] += rid in stored', 'part["error"] += 0'), (A, not_stored, 'if rid not in stored:\n                n["none"] += 1\n                continue', 'if rid not in stored:\n                part["judged"] += 1\n                continue'),
-         (A, control, 'ctl["differs"] == ctl["runs"]', "True"), (B, top_ok, '"2026-08-24", "2026-08-25", "data1', '"2026-08-03", "2026-08-25", "data1'),
+         (A, control, 'ctl["differs"] == ctl["runs"]', "True"), (A, no_column_t, "as at_s,", "as t,"), (B, top_ok, '"2026-08-24", "2026-08-25", "data1', '"2026-08-03", "2026-08-25", "data1'),
          (B, top_early, "if m >= 15 * 60 + 35]", "]"), (B, top_holdout, "seen == set(DAYS) and ", "")]
 
 

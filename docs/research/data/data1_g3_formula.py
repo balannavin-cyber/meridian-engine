@@ -24,9 +24,10 @@ from merdian_compute import gamma_v2 as V  # noqa: E402
 
 SYMBOL, FROM, TO, SKIP = "NIFTY", date(2026, 10, 5), date(2026, 10, 30), {date(2026, 10, 21)}
 TOL = 1e-6
+# no column may be called t: the box's reader names the whole row t (replay_situations.psql_json)
 FIGURES = ("net_cr", "net_top_share", "gross_band_cr", "gross_top_share", "gross_hhi")
 COUNTS = ("n_map", "n_zero")
-CHAIN = ("select run_id::text as run_id, expiry_date::text as expiry_date, extract(epoch from ts)::bigint as t, strike::text as strike, option_type, "
+CHAIN = ("select run_id::text as run_id, expiry_date::text as expiry_date, extract(epoch from ts)::bigint as at_s, strike::text as strike, option_type, "
          "oi::text as oi, gamma::text as gamma, spot::text as spot from public.option_chain_snapshots where {w}")
 RUNS = ("select run_id::text as run_id, expiry_date::text as expiry_date, rule_version, n_map, n_zero, net_cr::text as net_cr, net_top_share::text as net_top_share, "
         "gross_band_cr::text as gross_band_cr, gross_top_share::text as gross_top_share, gross_hhi::text as gross_hhi from public.gex_run_v2 where {w}")
@@ -68,7 +69,7 @@ def day_chain(read, day, expiries):
     """{(expiry, mark): (run_id, strike rows, run figures) or an error text}"""
     runs = defaultdict(list)
     for r in read(CHAIN.format(w=scope(day) + " and expiry_date in (%s)" % ", ".join("date '%s'" % e for e in sorted(expiries)))):
-        m = minute(r["t"])
+        m = minute(r["at_s"])
         if m is not None and 560 <= m <= (900 if r["expiry_date"] == day.isoformat() else 910):
             runs[(r["expiry_date"], m, r["run_id"])].append(r)
     out = {}

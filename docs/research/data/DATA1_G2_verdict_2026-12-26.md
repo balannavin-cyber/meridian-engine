@@ -29,7 +29,7 @@ No line is changed. By the plan's own rule for G2b, the previous-session anchor 
 - **At 09:20 they do not:** the side total is more than 0.6 % off on 19 of 72 day-sides, up to 3.83 %. **All 19 fail the line**; the other 53 have a gap of at most 0.59 % and all but one (92.9 %) reach 95 %. The bars are the lower one on every failing day-side.
 - One wrong starting value shifts the whole day. The day's later readings are not at fault.
 - On 16 of the 20 failing day-sides the gap is mainly on legs that HAD traded; on 7 and 28 October, next, mainly on legs not yet traded.
-- It differs by day: on 12, 13, 15, 16, 19, 26 and 27 October the front has almost no gap. **Why some days lag is not known.**
+- It differs by day: on 12, 13, 15, 16, 19, 26 and 27 October the front has almost no gap. **Why some days lag is not known.** The delay itself is 1 to 5 minutes (section 6).
 - **A later start does not cure it.** Day-sides more than 0.6 % off: 12 at 09:25, 14 at 09:30, 5 at 09:45.
 
 **This also limits the levels.** G1a's daily figures are medians and sums, so they do not show it: on some days a side's total OI before 10:00 is 1 to 4 % low.
@@ -44,7 +44,7 @@ No line is changed. By the plan's own rule for G2b, the previous-session anchor 
 
 ## 4. Proposed next test
 
-Plan, section 10: a new gate, on days not yet looked at, written before any comparison. For the engine's word.
+Plan, section 10: gate G2c, on days not yet looked at, written before any comparison. **Engine, 26 Dec:** this verdict accepted as recorded; max pain accepted for NIFTY front and next, walls for the front on expiry days; front walls on ordinary days stay inconclusive; G2c accepted with four additions.
 
 ## 5. All days
 
@@ -88,3 +88,30 @@ E = expiry day. "Gap" = (bars less stored) / stored, side total. "Prev. close" =
 | 28 | next | 71 | - | - | 100.00 | 70.71 | -0.879 / -0.877 | -0.034 / -0.045 | - / - | - / 2.82 / 0.00 |
 | 29 | next | 71 | - | - | 100.00 | 100.00 | -0.577 / -0.220 | -0.003 / -0.008 | 2.444 / 3.698 | - / 0.00 / 3.57 |
 | 30 | next | 71 | - | - | 100.00 | 51.43 | -0.502 / -1.062 | 0.001 / -0.007 | 3.467 / 4.404 | - / - / - |
+
+## 6. Added 26 Dec: how late the bars were at 09:20
+
+`data1_open_lag.py`, on the pulled files. "Reached" = the first minute at which the bars' side total is at or above our own 09:20 total. The last columns are the bars against that total, in %, so many minutes later. Limits: the total runs over every pulled leg, and our total is worked out from the gap, known to 0.001 %.
+
+| Day | Rank | Side | Gap 09:20 % | Reached | Minutes late | +1 | +2 | +3 | +5 | +10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-10-05 | front | PE | -1.272 | 09:21 | 1 | 0.619 | 2.130 | 2.754 | 5.553 | 13.045 |
+| 2026-10-06 | front | CE | -0.697 | 09:21 | 1 | 1.653 | 3.313 | 5.152 | 6.524 | 9.631 |
+| 2026-10-06 | front | PE | -1.309 | 09:21 | 1 | 1.900 | 3.705 | 6.170 | 8.611 | 18.831 |
+| 2026-10-07 | front | PE | -0.046 | 09:21 | 1 | 1.770 | 2.986 | 4.296 | 6.037 | 9.273 |
+| 2026-10-14 | front | CE | -3.480 | 09:21 | 1 | 0.014 | 2.225 | 4.089 | 7.554 | 14.494 |
+| 2026-10-14 | front | PE | -1.537 | 09:22 | 2 | -0.007 | 1.366 | 3.589 | 4.629 | 8.927 |
+| 2026-10-22 | front | PE | -0.830 | 09:21 | 1 | 0.237 | 1.160 | 1.537 | 2.703 | 4.190 |
+| 2026-10-23 | front | CE | -0.813 | 09:21 | 1 | 0.256 | 1.142 | 2.645 | 3.711 | 5.444 |
+| 2026-10-23 | front | PE | -0.978 | 09:21 | 1 | 0.417 | 1.432 | 2.458 | 4.290 | 6.924 |
+| 2026-10-29 | front | CE | -1.276 | 09:21 | 1 | 0.020 | 0.555 | 1.586 | 2.955 | 3.800 |
+| 2026-10-30 | front | PE | -0.847 | 09:21 | 1 | 0.466 | 1.813 | 2.752 | 4.463 | 8.931 |
+| 2026-10-05 | next | PE | -2.276 | 09:22 | 2 | -0.219 | 0.733 | 1.410 | 3.082 | 7.154 |
+| 2026-10-07 | next | CE | -1.136 | 09:22 | 2 | -0.410 | 0.129 | 0.357 | 1.280 | 4.857 |
+| 2026-10-07 | next | PE | -3.830 | 09:25 | 5 | -3.242 | -1.688 | -1.225 | 1.266 | 6.623 |
+| 2026-10-12 | next | CE | -1.127 | 09:21 | 1 | 0.277 | 1.148 | 1.645 | 2.750 | 7.147 |
+| 2026-10-23 | next | CE | -0.780 | 09:23 | 3 | -0.059 | -0.228 | 0.349 | 0.500 | 1.819 |
+| 2026-10-23 | next | PE | -1.077 | 09:21 | 1 | 0.004 | 0.330 | 0.877 | 2.347 | 3.463 |
+| 2026-10-28 | next | CE | -0.879 | 09:21 | 1 | 0.267 | 1.712 | 2.519 | 4.239 | 7.306 |
+| 2026-10-28 | next | PE | -0.877 | 09:22 | 2 | -0.067 | 0.624 | 1.331 | 3.090 | 6.474 |
+| 2026-10-30 | next | PE | -1.062 | 09:23 | 3 | -0.492 | -0.022 | 0.544 | 1.470 | 2.997 |

@@ -40,7 +40,8 @@ def files():
     return out
 
 
-def load(conn, todo):
+def load(conn, todo, scope=""):
+    """scope: a where-clause for the closing count, when the table already holds other rows (gate G2c)."""
     c, cols = conn.cursor(), ",".join(COLS)
     c.execute(STAGE)
     for path, table, n in todo:
@@ -73,7 +74,7 @@ def load(conn, todo):
     ok = True
     for t in sorted(set(x[1] for x in todo)):
         want = sum(x[2] for x in todo if x[1] == t)
-        c.execute("select count(*) from public.%s" % t)
+        c.execute("select count(*) from public.%s%s" % (t, scope))
         have = c.fetchone()[0]
         ok &= have == want
         print("%-24s in the table %d  in the files %d  %s" % (t, have, want, "OK" if have == want else "DIFFERENT"))

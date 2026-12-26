@@ -1,0 +1,12 @@
+# Rulings — MR-OFL2 (Tue 2026-11-03)
+
+| # | Ruling | Where it binds |
+|---|---|---|
+| R-1 | The Mon–Fri 08:30–15:45 IST test refusal is a retail-box rule (shared box, live recorder). On Local the tape harnesses run at any hour via `TAPE_RULE23_OVERRIDE_R1=1`, which exists only in the new suites (`test_tape_t1b.py`, `test_tape_t1db.py`, `test_tape_scoring.py`); no T1a/T0 guard was edited. | tests |
+| R-2 | Pre-reg v0.2 merge anchor = the first **counted** event of (kind, K); merged events do not extend the window. The word "counted" in v0.2 settles it; the chained reading is rejected. As built in `chain_events.py` D-12. | T1b, scoring |
+| R-3 | T3 WALL_THIN passive side = **ask on both legs** (wall = written OI; the lead tested is decay = writers buying back = offers consumed). The CE-ask/PE-bid reading is recorded as rejected. A literal inside the scoring hash; changing it is pre-reg v0.3. | scoring |
+| R-4 | `/tape` page: **option 3** — no page through the anon key. Superseded in shape by the engine stream's S104 result: the page is built on its own `tape_ro` role + token + email-gated nginx location, after the engine's revoke/rotate step. `marketview_ro` is never widened. | Marketview |
+| R-5 | `contract_seed.py` may read `C:\tape_data` (read-only, no `.env`, no network) to compute contract ceilings; the generated SQL is committed with input sha256s. | T1-db |
+| R-6 | Scoring: `scoring_extract.sql`, `run_extract.sh`, `score.py`, `wilcoxon.py` are the hashed artefacts (four, not one); null seeded from `sha256(score.py)`; quarantine completeness = distinct session minutes with a `tape_minute` row ÷ 375 (DEF-2, first definition); unverifiable rule ⇒ quarantine (DEF-3); token restart = `restarts[].prev_state == "TOKEN_FAIL"` in session (DEF-4); null keeps leg/side, drops role (DEF-6); pin = largest positive `gex_cr` at 14:15 (DEF-7, descriptive only); clock rules apply to the 5-min grid point G (DEF-1). All inside the hash. | scoring |
+| R-7 | Extract CSVs move box → Local via `s3://meridian-engine-deploy/tape_scoring/<d0>_<d1>/` (fallback: tar through SSM). `run_extract.sh` pre-checks `count(*)` per relation and refuses on 0 or a refused read. | scoring ops |
+| R-8 | T1-db and scoring code live in their own packages (`services/tape_db/`, `services/tape_scoring/`), never in `services/tape_offline/` (T1a guards hold it stdlib-only with no chain/database identifiers). Precedent: `services/tape_chain/`. | layout |

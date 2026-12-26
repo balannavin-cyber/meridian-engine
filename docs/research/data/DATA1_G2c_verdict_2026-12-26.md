@@ -62,3 +62,15 @@ E = expiry day. Closing in %, CE / PE. The control is walls / change / closing.
 | 11-11 | next | 71 | 0.0 | 100.00 | - | - | 0.001 / 0.000 | 100.00 / - / 6.362 |
 | 11-12 | next | 71 | 0.0 | 100.00 | 100.00 | 100.00 | 0.000 / 0.008 | 100.00 / 0.00 / 11.357 |
 | 11-13 | next | 71 | 0.0 | 100.00 | 100.00 | 100.00 | 0.000 / 0.001 | - / - / - |
+
+## 5. Added 26 Dec: how many runs the near-tie rule decided
+
+Asked for by the engine, not blocking (`DATA1_G2c_ties.sql`).
+
+| | Runs | Near-tie runs | Decided by the rule | Walls without the rule |
+|---|---|---|---|---|
+| Front, ordinary days | 497 | 75 | 0 | 100.00 % |
+| Front, expiry days | 138 | 16 | 0 | 100.00 % |
+| Next | 639 | 71 | 2, both on the call side | 99.69 % |
+
+**The wall line (98 %) passes without the rule too.**

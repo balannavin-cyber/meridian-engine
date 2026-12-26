@@ -134,6 +134,11 @@ def d_oi(m): r, o = g3(m, "data1_g3_sign", oi_up=1.1); assert col(r, "OI") > 2 a
 def d_gamma(m): r, o = g3(m, "data1_g3_sign", g_up=1.1); assert col(r, "gamma in") > 0.5 and col(r, "OI") < 0.1, o
 def d_hide(m): r, o = g3(m, "data1_g3_sign", hide=True, wide=2500); assert col(r, "no vendor") > 1e-9 and col(r, "gamma out") == 0, o
 def d_wrong(m): r, o = g3(m, "data1_g3_sign", flip=True); assert o.count("   expiry day") == 8 and "0 / 0 of 18" not in o, o
+def d_views(m):
+    r, o = g3(m, "data1_g3_sign", flip=True); assert "expiry             -/" not in o and "expiry             3/3" in o and "2026-10-13 E" in o and "ordinary days, from 10:00    WRONG     12" in o and "right      0       -" in o, o
+def d_filled(m):                                           # far strikes cannot be solved (price at one tick): they are filled, outside the band, and must be counted there
+    r, o = g3(m, "data1_g3_sign", wide=3000); assert max(abs(x["fo"]) for v in r.values() for x in v) > 1e-12, [x["fo"] for v in r.values() for x in v][:5]
+    r, o = g3(m, "data1_g3_sign", wide=1100); assert max(abs(x["fo"]) for v in r.values() for x in v) == 0
 
 # --- gate G1b --------------------------------------------------------------------------------------------------------------
 MON = date(2025, 6, 16)
@@ -193,6 +198,7 @@ CELLS = [
     (g_control, G, 'if c != "MISSES":', "if False:"),
     (d_none, N, "if d <= first or m is None", "if m is None"), (d_oi, N, 'out["OI"] += b', 'out["gamma in"] += b'), (d_gamma, N, "(go - (gs or 0.0)) * ds", "0.0 * ds"),
     (d_hide, N, '"no vendor" if gs is None else ', ''), (d_wrong, N, '(r["b"] > 0) != (r["a"] > 0):', 'False:'),
+    (d_views, N, '"wrong": abs(a) >= 5.0 and', '"wrong": abs(a) >= 500.0 and'), (d_filled, N, "if k in filled and not band", "if k in filled and band is None"),
     (b_pass, B, "f[m][2] != m - 1", "f[m][2] != m"), (b_leg, B, '"front": 1.0', '"front": 1.3'), (b_rank, B, '"front": 1.0, "next": 1.5', '"front": 9.0, "next": 9.5'), (b_side, B, '{"front": 1.0, "next": 1.5}, 0.3', '{"front": 1.0, "next": 1.5}, 0.5'),
     (b_clock, B, '+ 1 <= m', '+ 2 <= m'), (b_few, B, "= 100, 8, {", "= 1, 1, {"), (b_control, B, "and k and missed == len(k)", ""),
     (b_extra, B, "if extra:", "if False:"), (b_last, B, "all(c[\"ok\"] for c in j)", "any(c[\"ok\"] for c in j)"), (b_done, B, '+ 1 <= m', '<= m'),

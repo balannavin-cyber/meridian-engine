@@ -55,6 +55,12 @@ Question: does our stored chain, with the vendor's gamma, give the stored V2 row
 - No blank on any run: the three `THIN` rules were not tried by this data. The older year will try them.
 - 20 October has no bars and no stored row on either side: most likely not a trading day, not a hole. The front contract expired on the 19th.
 
+**The engine, 26 Dec, ~20:30 IST:** accepted as recorded; no line changes.
+- **Accepted as methods now**, NIFTY front, Fyers bars, stored spot: gross gamma in the band, pin (with the `NEAR_TIE` label), top share.
+- **Not accepted yet: net gamma and its sign, on any day type**, until the diagnosis is read.
+- If the cause is the 5 % floor, the failed line stays failed. A new line is a new gate, written first, on days not yet compared. The NIFTY bars of 2 to 13 November are loaded.
+- G1b NIFTY may run. G5: definitions to the engine first. G4 waits for the cause.
+
 ## 3. Why the sign is wrong: diagnosis
 
-`data1_g3_sign.py` splits ours less stored net, run by run, into gamma inside the band, gamma outside it, strikes where the vendor has no gamma, and open interest. It judges nothing. Not run yet.
+`data1_g3_sign.py` splits ours less stored net, run by run, into gamma inside the band, gamma outside it, strikes where the vendor has no gamma, and open interest. It judges nothing. Added before its first run, at the engine's request: the stored net on wrong and right runs, wrong runs by day and hour, and the net from filled strikes outside the band. Not run yet.

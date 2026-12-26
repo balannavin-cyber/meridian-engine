@@ -12,6 +12,8 @@ START = END = OUT = None
 UNDERLYINGS = {"NIFTY": 1, "SENSEX": 2}
 SKIP = ()
 RAN = []
+SENT = []
+LOOK = "2026-12-28"
 def call(fn, p): raise RuntimeError("the puller's own call was used")
 def login(): return FY
 def flush_summary(): pass
@@ -20,6 +22,7 @@ def keep(hm):
         return False
     return True
 def run(fy, plan_only=False, test=False, only=None):
+    SENT.append(call(lambda p: dict(p, s="ok"), {"range_from": "2026-10-30", "range_to": LOOK})["range_to"])
     for name in UNDERLYINGS:
         if only and name != only: continue
         RAN.append((name, START, END, plan_only))
@@ -89,6 +92,15 @@ def nifty_only(g, tmp):
 def plan_pulls_nothing(g, tmp):
     rc, o = run(g, "plan"); assert g.M.RAN == [("NIFTY", "2026-10-30", "2026-11-13", True)] and "PLAN LISTED" in o
 
+def today_capped(g, tmp):
+    run(g, "plan"); assert g.M.SENT == ["2026-12-25"], g.M.SENT
+    import datetime as t
+    day = t.date(2026, 12, 26); c = lambda v: g.capped({"range_to": v}, day)["range_to"]
+    assert c("2026-12-25") == "2026-12-25" and c("2026-12-26") == "2026-12-25" and c("2026-11-13") == "2026-11-13"
+    mid = int(t.datetime(2026, 12, 26, tzinfo=g.d.IST).timestamp())
+    assert c(mid + 5) == mid - 1 and c(str(mid + 5)) == str(mid - 1) and c(mid - 9) == mid - 9
+    assert g.capped({"symbol": "x"}, day) == {"symbol": "x"}
+
 def missing(g, tmp):
     real = g.patched_puller
     def skip():
@@ -125,7 +137,7 @@ def day_missing(g, tmp):
 
 CELLS = [(stop_1540, "'if hm >= \"15:40\":'", "'if hm >= \"15:30\":'"), (line_gone, "src.count(OLD) != 1", "False"),
          (nifty_only, 'bad = m.run(fy, only="NIFTY")', "bad = m.run(fy)"), (plan_pulls_nothing, "plan_only=True, ", ""),
-         (missing, "good = not bad and not miss", "good = not bad"), (hours, "    p.check_hours()\n", ""),
+         (today_capped, "p.guarded_call(fn, capped(params, p.now_ist().date()))", "p.guarded_call(fn, params)"), (missing, "good = not bad and not miss", "good = not bad"), (hours, "    p.check_hours()\n", ""),
          (anchor_only, "if day == ANCHOR and minute != 15 * 60 + 40:", "if False:"), (muhurat_out, "if day != ANCHOR and day not in SESSIONS:", "if False:"),
          (last_minutes, "if absent or early:", "if absent:"), (day_missing, "if absent or early:", "if early:")]
 

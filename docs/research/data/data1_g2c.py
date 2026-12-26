@@ -9,6 +9,8 @@ Run on the Local PC FROM C:\\fyers_test, where fyers_pull_chain_1m.py, data1_pul
 
 The shared puller drops every bar from 15:30 on; contracts traded to 15:40 in this window. Its file is NOT changed: this script
 reads it, moves that one limit to 15:40 in memory, and stops if the line is not there exactly once.
+Fyers refuses a range that ends today or later. The puller looks for expiries some weeks past END, so that one date is capped at yesterday
+(26 Dec 2026: 13 Nov plus the look-ahead passes today). Every wanted expiry is long past, so nothing is lost.
 The engine's pull limits are those of data1_pull.py: outside market hours, at most 300 calls a minute, stop at the first rate-limit error.
 30 October gives only its 15:40 reading: it is the anchor for 2 November. A day not in SESSIONS (Muhurat, for one) is left out and named.
 """
@@ -46,13 +48,27 @@ def patched_puller():
     return m
 
 
+def capped(params, today):
+    """The same request, with a range_to of today or later moved to yesterday. Text dates and epoch seconds are both understood."""
+    if not isinstance(params, dict) or "range_to" not in params:
+        return params
+    old = str(params["range_to"])
+    last = today - d.timedelta(days=1)
+    if len(old) == 10 and old[4] == "-":
+        return dict(params, range_to=last.isoformat()) if old >= today.isoformat() else params
+    if old.isdigit():
+        midnight = int(d.datetime(today.year, today.month, today.day, tzinfo=d.IST).timestamp())
+        return dict(params, range_to=type(params["range_to"])(midnight - 1)) if int(old) >= midnight else params
+    raise SystemExit("STOPPED: range_to is written in a way this script does not know: %s" % old[:20])
+
+
 def pull(plan_only):
     m = patched_puller()
     import data1_pull as p
     p.check_hours()
     if shutil.disk_usage(".").free < p.MIN_FREE:
         raise SystemExit("STOPPED: less than 1 GB free on this disk")
-    m.call = p.guarded_call
+    m.call = lambda fn, params: p.guarded_call(fn, capped(params, p.now_ist().date()))
     m.START, m.END, m.OUT = START, END, ROOT
     os.makedirs(ROOT, exist_ok=True)
     fy = m.login()

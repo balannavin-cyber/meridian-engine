@@ -30,11 +30,15 @@ SENSEX next breaks the 0.3 % side line on **8 of 14** judged days: 6, 7, 12, 13,
 - 30 October has no control: the pull holds no later session. The query prints "true" there; it is counted here as not tested.
 - The SENSEX next cells shown but not judged (5, 9, 23 and 30 October) are worse than the judged ones, up to 5.2 % on legs. They are the days with no earlier reading to carry.
 
-## 4. SENSEX next: the cause is not known yet
+## 4. SENSEX next: the cause
+
+**Added 26 Dec, after the diagnosis and the volume check.** Legs with no bar yet that day hold 1.0 % of the OI and make 24 % of the gap; legs with a bar in the last 5 minutes hold 99.0 % and make 68 %. Many of those bars are copies of an older one (`DATA1_D_copied_bars_2026-12-26.md`), so old readings may explain more than the 24 %. As first written:
 
 The pattern: the error is largest when an expiry is far off and shrinks as it nears (expiry 15 Oct: 1.30, 0.59, 0.27 % on 6, 7 and 8 October); puts are worse on most days. **A guess, not a finding:** a thin leg's last bar holds the open interest from before that trade was counted, and nothing corrects it until the leg trades again. `DATA1_G1a_diagnosis.sql` (read-only) splits the error by the age of the bar and settles it.
 
-## 5. Proposed, for the engine's word
+## 5. Proposed; all accepted by the engine on 26 Dec 2026
+
+*The engine adds: SENSEX series that lose their next-expiry part are marked `front only`; a later attempt is a new gate, registered first; prices in part C wait for question D.*
 
 1. **NIFTY:** accept, and let step 3 (NIFTY, October 2026) start.
 2. **SENSEX front:** accept. Step 4 follows step 3 as planned.

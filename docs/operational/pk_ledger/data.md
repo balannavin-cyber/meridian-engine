@@ -1,0 +1,19 @@
+<!-- pk: lane=data; git=meridian-engine:docs/operational/pk_ledger/data.md -->
+
+# Data lane (MR-DATA): project-knowledge ledger
+
+Appended at each sweep (PK Protocol v1.2, H5 item 4). Lives in git only.
+
+## Sweep 1: Sat 26 Dec 2026, checked against `origin/main` `e165061`
+
+Git path of every row: `docs/research/data/`, same file name.
+
+| Project path | Bytes | Action | Note |
+|---|---|---|---|
+| `claude/data/DATA1_report_to_engine_2026-12-24.md` | 5081 | LEFT | on `main`; answered 24 Dec; findings in the register, open hand-overs in register section 4 |
+| `claude/data/DATA_register.md` | 11723 | KEPT | the lane's digest |
+| `claude/data/DATA_plan_v0.1_2026-12-24.md` | 16007 | KEPT | gates and order |
+| `claude/data/DATA1_G1a_verdict_2026-12-26.md` | 10274 | KEPT | branch `data/data1-g1a` |
+| `claude/data/PK_INDEX_data.md` | 1846 | ADDED | pointer |
+
+Project files of the data lane after this sweep: 4. Only in project knowledge: none once this patch is on `origin`.

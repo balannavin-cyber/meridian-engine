@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MR-DATA DATA1: loads data1_cut_out\\ into the two R6 tables, as role data1_w.
+"""MR-DATA DATA1: loads data1_cut2_out\\ into the two R6 tables, as role data1_w.
 
 Run on the Local PC FROM C:\\fyers_test, after the engine has accepted the R6 tables and the operator has applied them.
 Not between 08:30 and 15:45 IST on trading days. The password is typed at a hidden prompt and never stored.
@@ -21,7 +21,7 @@ from data1_cut import COLS, OUT, TABLE  # noqa: E402
 
 PIECE = 100_000
 STAGE = ("create temp table if not exists stage (underlying text, asof_ts timestamptz, expiry_date date, strike numeric, option_type text, "
-         "bar_ts timestamptz, close numeric, oi bigint, source text)")
+         "bar_ts timestamptz, close numeric, oi bigint, source text, trade_ts timestamptz)")
 
 
 def files():

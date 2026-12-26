@@ -16,14 +16,16 @@ Take the 1-minute bars we hold for 1 Apr 2025 to 28 Aug 2026 and the stored snap
 
 | Series | Source | Method |
 |---|---|---|
-| Chain (DX-02) | `hist_option_bars_1m` to 30 Mar 2026; `fyers_chain_bars_1m` to 25 Aug; `option_chain_snapshots` from 26 Aug | Last finished bar at each 5-minute mark, 09:20 to 15:10. A leg with no trade yet keeps its last known OI, with its age stored. Source on every row, and **the time of the latest bar used, never later than the 5-minute mark** |
+| Chain (DX-02) | `hist_option_bars_1m` to 30 Mar 2026; `fyers_chain_bars_1m` to 25 Aug; `option_chain_snapshots` from 26 Aug | Last finished bar at each 5-minute mark, 09:20 to 15:10. A leg with no trade yet keeps its last known OI, with its age stored. Source on every row, and **the time of the latest bar used, never later than the 5-minute mark**; proposed 26 Dec, also the time of the last bar with volume (`trade_ts`), which is the row's age |
 | OI change, walls, corridor, max pain (DX-04) | DX-02 | Board's formulas: largest put and call OI within 1.5 daily moves. OI change from two anchors, kept apart: the previous session's last OI, and 09:20. Expiry days follow ADR-034, with last trades in place of quotes for the straddle |
 | Gamma family (DX-06) | DX-02 and the solve | Aggregation by the V2 rule v1.2, imported unchanged; only the gamma's source differs. Same method on every day from 1 Apr 2025, including the days V2 already covers |
 | DEX (DX-05) | DX-02 and the solve | Call delta x OI x spot / 1e7; put delta = call delta - 1 |
-| Volatility (DX-08) | DX-02 and the solve, both expiries | ATM IV, skew at 2 % each side, front less next, expected move. **Thin chain:** an expiry is solved only where at least five strikes within 2 % of the forward have a call and a put both traded in the last 15 minutes; otherwise the reading is blank and marked `THIN`. Clock: exact seconds to the contract's stop in force that day |
+| Volatility (DX-08) | DX-02 and the solve, both expiries | ATM IV, skew at 2 % each side, front less next, expected move. **Thin chain:** an expiry is solved only where at least five strikes within 2 % of the forward have a call and a put both traded in the last 15 minutes (**a bar with volume**; a copied bar is not a trade, 26 Dec); otherwise the reading is blank and marked `THIN`. Clock: exact seconds to the contract's stop in force that day |
 | Futures (DX-09) | Held | Count done (S09); basis = near contract less spot |
 | Breadth, daily (DX-10) | `equity_eod`; Fyers daily candles from January 2025 to 30 Sep 2025, and for any missing name after it (`equity_eod` is full only from 1 Aug 2025) | 10, 20, 40-day averages recomputed for every day |
 | Breadth in the day (DX-11) | Fyers 5-minute stock candles, kept as files | Advance or decline against the previous close, with the live 0.05 % band |
+
+**SENSEX before 23 Sep 2026 is `front only`** for OI change, walls, corridor, max pain, DEX, gamma and flip (engine, 26 Dec, after G1a). List and one consequence: `DATA1_D_copied_bars_2026-12-26.md`, section 3.
 
 ## 3. What Fyers allows (its documentation, read 24 Dec)
 
@@ -54,7 +56,7 @@ Compared at each stored run's own time, on October 2026, 09:20 to 15:10, NIFTY f
 | Gate | Pass lines, all needed | Where the figure comes from |
 |---|---|---|
 | **G1a** Fyers bars against stored snapshots (Part A) | Sum of leg OI differences / total OI: at most 1.0 % front and 1.5 % next, every day. Total OI a side: median difference at most 0.3 %. Error at the right minute below the error three minutes earlier, every day (at the twelve half-hour marks). **Exact definitions: the head of `DATA1_G1a_compare.sql`, fixed 26 Dec before any comparison.** A leg not traded that day carries its last earlier reading; a leg Fyers does not hold counts in full as a difference; an expiry's first pulled day is shown but not judged | 15 Dec: 0.18 to 0.70 % over 8 groups. 17 Nov: medians 0.14 and 0.005 % |
-| **G1b** Older vendor against Fyers (Part B) | The same lines; and at the same minute, error in price and OI below that of the minute before and after, every day (at the twelve half-hour marks) | Futures OI from the same two vendors was equal at the same minute on 98 % or more of cells |
+| **G1b** Older vendor against Fyers (Part B) | The same lines; and at the same minute, error in price and OI below that of the minute before and after, every day (at the twelve half-hour marks). **Proposed 26 Dec, before any comparison:** the minute test uses only legs whose Fyers bar at that minute has volume | Futures OI from the same two vendors was equal at the same minute on 98 % or more of cells |
 | **G2** OI and walls | Formula: stored chain through our code gives the Board's wall on 100 % of runs. Bars: same put wall and same call wall on 98 % of runs that are not near-ties. OI change a side: error at most 0.6 % of that side's OI on 95 % of runs. Max pain: same strike on 95 %, never more than one strike away | 17 Nov: largest strikes the same on 8 of 8 snapshots. The 0.6 % is two OI readings, each within 0.3 % |
 | **G2b** Pre-open anchor | Previous session's last OI a side within 1 % of the stored pre-open figure. If it fails, only the "since 09:20" change is kept | Same basis; one test, one consequence |
 | **G3** Gamma | Formula: stored vendor gamma through our code gives the stored V2 row to 1e-6. Own solve: same gross pin on 95 % of runs that are not near-ties; gross in the 5 % band within 5 % (median) and 10 % (nine runs in ten); same net sign on 95 % of runs where net is 5 % or more of gross; top share within 1 point (median) | 3 Dec: own pin equals the vendor pin on 98 to 100 % of ordinary runs; bars against quotes, gamma 0.8 to 3.0 % apart in 17 of 18 cells |
@@ -82,8 +84,8 @@ Compared at each stored run's own time, on October 2026, 09:20 to 15:10, NIFTY f
 | 0 | The read-only checks | Done, except S17 |
 | 1 | Overlap pull A, B and C; stock probe | **DONE 26 Dec**, 06:05 to 07:46 IST: 49 expiries, 22,670 contracts, 16,590,064 bars, no failed call, no empty OI. Manifest sha256 `99041e43c60b745562934fa470a85ad92c8a1802ffe58cbf0bdf38ab007aeaef` |
 | 1b | Cut the bars to load-ready files on the Local PC, `data1_cut.py` | **DONE 26 Dec** |
-| 2 | G1a and G1b | Tables applied and loaded 26 Dec. **G1a, 26 Dec: NIFTY front and next PASS, SENSEX front PASS, SENSEX next FAIL** (`DATA1_G1a_verdict_2026-12-26.md`). G1b to come |
-| 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | G1a verdict seen by the engine |
+| 2 | G1a and G1b | Tables applied and loaded 26 Dec. **G1a, 26 Dec: NIFTY front and next PASS, SENSEX front PASS, SENSEX next FAIL** (`DATA1_G1a_verdict_2026-12-26.md`). **Accepted by the engine 26 Dec, SENSEX next recorded as failed.** G1b after the second cut is loaded |
+| 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | **Open since 26 Dec** for G2 and the formula half of G3; the solved halves of G3, G4 and G5 wait for question D |
 | 4 | The same for SENSEX | Step 3 accepted |
 | 5 | NIFTY June 2025, one month, then the older year, both indices | G1b (R2 is given) |
 | 6 | 24 Aug to 26 Nov 2026 | Step 5; part C; read grant (R4) |

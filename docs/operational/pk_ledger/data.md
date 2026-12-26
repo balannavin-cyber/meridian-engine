@@ -34,3 +34,11 @@ Project files of the data lane: 5.
 | `claude/data/DATA1_G2c_verdict_2026-12-26.md` | ADDED | git `docs/research/data/`, in the same patch as this line |
 
 Project files of the data lane: 5.
+
+## Addition, Sat 26 Dec 2026, evening, checked against `origin/main` `12d8c44`
+
+| Project path | Action | Note |
+|---|---|---|
+| `claude/data/DATA1_G2_verdict_2026-12-26.md` | LEFT | on `main`; ruled on; causes in the register (NEW-10, NEW-11); G2c accepted |
+
+Project files of the data lane: 4.

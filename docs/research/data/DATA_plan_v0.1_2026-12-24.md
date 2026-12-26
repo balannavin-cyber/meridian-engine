@@ -85,7 +85,7 @@ Compared at each stored run's own time, on October 2026, 09:20 to 15:10, NIFTY f
 | 1 | Overlap pull A, B and C; stock probe | **DONE 26 Dec**, 06:05 to 07:46 IST: 49 expiries, 22,670 contracts, 16,590,064 bars, no failed call, no empty OI. Manifest sha256 `99041e43c60b745562934fa470a85ad92c8a1802ffe58cbf0bdf38ab007aeaef` |
 | 1b | Cut the bars to load-ready files on the Local PC, `data1_cut.py` | **DONE 26 Dec** |
 | 2 | G1a and G1b | Tables applied and loaded 26 Dec. **G1a, 26 Dec: NIFTY front and next PASS, SENSEX front PASS, SENSEX next FAIL** (`DATA1_G1a_verdict_2026-12-26.md`). **Accepted by the engine 26 Dec, SENSEX next recorded as failed.** G1b after the second cut is loaded |
-| 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | **G2:** `DATA1_G2_compare.sql`, written before any comparison; run after condition A holds (section 9). The solved halves of G3, G4 and G5 wait for conditions A and B |
+| 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | **G2, 26 Dec: max pain PASS; walls PASS on expiry days, INCONCLUSIVE on ordinary days, not tested for the next expiry; OI change FAIL; G2b FAIL** (`DATA1_G2_verdict_2026-12-26.md`). Conditions A and B accepted. What follows waits for the engine |
 | 4 | The same for SENSEX | Step 3 accepted |
 | 5 | NIFTY June 2025, one month, then the older year, both indices | G1b (R2 is given) |
 | 6 | 24 Aug to 26 Nov 2026 | Step 5; part C; read grant (R4) |
@@ -136,3 +136,19 @@ On the box: one month at a time, finished files moved off, **stop at 80 % disk**
 **Every run stores** the number of filled strikes and their share of gross gamma, and the gates report them beside the verdict. No pass line is attached to that share, and none of section 5 changes. **Label, fixed 26 Dec before G3 runs:** a row where filled strikes hold more than **20 %** of gross gamma is marked `FILLED_HIGH`. It is a label, not a gate. Why 20 %: if the filled strikes' gamma were wrong by a quarter, a 20 % share would move gross by 5 %, which is G3's median line.
 
 **SENSEX, first session of a new front:** the change from the previous session stays blank. G2b tests that reading as its own line in step 4; it is used only if that passes and the engine accepts it.
+
+## 10. Gate G2c, PROPOSED 26 Dec 2026: a new gate for what G2 left open
+
+Not run, not accepted. It loosens no line of G2: it tests a different quantity, on days this lane has not compared.
+
+**Days:** NIFTY, 2 to 13 November 2026, front and next; free days. It needs a new Fyers pull that keeps bars up to the contract's stop (15:40 in that period).
+
+| Line | Definition | Pass |
+|---|---|---|
+| Closing reading | Side total OI of the bars' last reading at the contract's stop, against our own last stored run of that session | Within 0.6 % on every day and side |
+| **OI change since the previous close** | OI at the mark less the closing reading of the previous session. Bars against the same change from our own stored chain. Judged from 10:00 to 15:10 | At most 0.6 % of the side's OI on 95 % of run-sides |
+| Walls, near-ties included | As G2, but on a near-tie run the bars' wall may be either of the two tied strikes. All runs count, so none are left out | 98 % of runs |
+| Walls, next expiry | As above. The window for both sides uses the stored vendor ATM volatility of that expiry | 98 % of runs |
+| Control | The same marks against the next session's bars | Must miss each line |
+
+**What changes in the series:** it is "since the previous close", not the Board's "since the pre-open chain". The two are the same except where the exchange revises OI overnight (up to 2.3 % of a side in October). **Rows before 10:00 are marked `OPENING`;** the OI change is left blank there.

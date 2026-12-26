@@ -26,5 +26,6 @@ Never in project knowledge, git only: the checks and their SQL, the pull, cut an
 |---|---|---|
 | `DATA_register.md` | Items, findings, rulings: the lane's digest (H2) | Never while the lane runs; replaced in place |
 | `DATA_plan_v0.1_2026-12-24.md` | Gates, pass lines, order, the engine's rulings | Replaced in place; leaves when the last gate is ruled on |
-| `DATA1_G1a_verdict_2026-12-26.md` | First gate; its 72 cells are cited by the next ones | G2's verdict is accepted (the result stays in the register) |
+| `DATA1_G1a_verdict_2026-12-26.md` | First gate; its 72 cells are cited by the next ones | The next PK sweep after the engine has read G2's verdict (the result stays in the register) |
+| `DATA1_G2_verdict_2026-12-26.md` | Second gate; not passed, its follow-up waits for the engine | G2c is ruled on and its verdict recorded |
 | `PK_INDEX_data.md` (this file) | The pointer | Never; replaced in place |

@@ -17,3 +17,11 @@ Git path of every row: `docs/research/data/`, same file name.
 | `claude/data/PK_INDEX_data.md` | 1846 | ADDED | pointer |
 
 Project files of the data lane after this sweep: 4. Only in project knowledge: none once this patch is on `origin`.
+
+## Addition, Sat 26 Dec 2026, checked against `origin/main` `b6e0527`
+
+| Project path | Action | Note |
+|---|---|---|
+| `claude/data/DATA1_G2_verdict_2026-12-26.md` | ADDED | git `docs/research/data/`, in the same patch as this line |
+
+Project files of the data lane: 5.

@@ -15,7 +15,7 @@ EXP = {0: ("2026-10-13", "2026-10-19"), 1: ("2026-10-13", "2026-10-19"), 2: ("20
 def iv(n, e, K, F, tilt=0.0):                              # true volatility, per cent: differs by day and expiry, with a slope
     return 30 + 3 * n + (1.0 if e == "2026-10-19" else 0) + (0.05 + tilt) * (F - K) / 100
 
-def world(es, up=1.0, tilt=0.0, wide=1.0, thin=(), same=False, nextup=1.0, noq=(), lone=False):
+def world(es, up=1.0, tilt=0.0, wide=1.0, thin=(), same=False, nextup=1.0, noq=(), lone=False, fwd=0.0, nexttilt=0.0):
     """Quotes on the true volatility; trades on volatility x up, with an extra slope `tilt`."""
     bars, quotes = [], []
     for n, day in enumerate(DAYS):
@@ -27,7 +27,7 @@ def world(es, up=1.0, tilt=0.0, wide=1.0, thin=(), same=False, nextup=1.0, noq=(
                 nn = 0 if same else n; q = []
                 for o, call in (("CE", True), ("PE", False)):
                     true = es.b76(F, K, iv(nn, e, K, F) / 100 * root, call)
-                    mine = es.b76(F, K, iv(nn, e, K, F, tilt) * up * (nextup if rank else 1) / 100 * root, call)
+                    mine = es.b76(F + fwd, K, iv(nn, e, K, F, tilt + (nexttilt if rank and n == 1 else 0)) * up * (nextup if rank else 1) / 100 * root, call)
                     for k, t, p in zip(K, true, mine):
                         if t > 0.2 and (n, m) not in noq: q.append("%d|%s|%.6f|%.6f" % (k, o, t - 0.05 * wide, t + 0.05 * wide))
                         if p > 0.05: leg.setdefault((k, o), []).append("%d|%.6f|0|%d" % (m, p, m - (40 if (n, m) in thin or (lone and k == 25100 and o == "PE") else 2)))
@@ -61,6 +61,11 @@ def noref(m): r, o = run(m, noq=[(1, 600)]); assert of(r, "ATM IV", G[3]) == {"I
 def wide(m): r, o = run(m, wide=60.0); assert "PASS" not in of(r, "ATM IV", *G[2:4]) and "no reference 2" in o, o
 def control(m): r, o = run(m, same=True); assert of(r, "ATM IV", G[2]) == {"NO VERDICT"} and "DOES NOT MISS" in o, o
 def weak(m): r, o = run(m); assert any(l.startswith("   skew put    PASS") and l.endswith("WEAK CONTROL") for l in o.split("\n")) and not any("ATM IV" in l and "WEAK" in l for l in o.split("\n")), o
+def forward(m):                                            # (b) our prices on a forward 3 points higher: shown for each group, in points, with its sign
+    r, o = run(m, fwd=3.0); x = [l for l in o.split("\n") if "     +3.00       3.00       3.00" in l]; assert len(x) == 6 and "Shown, not judged" in o, o
+def nextskew(m):                                           # (a) a wrong skew of the NEXT contract on the expiry day alone is compared, not set aside
+    r, o = run(m, nexttilt=.4); i = o.index("next, from 10:00"); assert "skew put    PASS         median gap  0.000 pt (line 0.5)   compared 15" in o[i:] and of(r, "skew put", *G[2:4]) == {"NOT JUDGED"}, o[i:]
+    bars, quotes = world(m.expiry_solver, nexttilt=.4); e = m.data1_g5.score([(dict(ATM=0, **{n: 1.0 for n in N}), {n: 9.0 for n in N})], "next"); assert e["skew put"][0] == "FAIL", e
 def straddle(m): r, o = run(m, lone=True); assert of(r, "exp. move") == {"INCONCLUSIVE"} and of(r, "ATM IV") == {"PASS"}, o
 def quote(m): assert m.data1_g5.mids("1|CE|10|10.5 2|CE|1|1.2 3|CE|1|1.25 4|CE|100|106 5|PE|0|0.05") == {(1., "CE"): 10.25, (2., "CE"): 1.1}, m.data1_g5.mids("1|CE|10|10.5 2|CE|1|1.2 3|CE|1|1.25 4|CE|100|106 5|PE|0|0.05")
 def sql(m):
@@ -68,7 +73,7 @@ def sql(m):
     q = m.data1_g5.QUOTES.format(sym="NIFTY", day="2026-10-05"); assert not re.search(r"\bas t\b|[{}]|\biv\b|gamma|delta", q), q
 CELLS = [(known, "(1 - SIDE)", "(1 + SIDE)"), (ok, "m > 900", "m > 905"), (far, "med > line", "med > 9"), (five, "five < 95.0", "five < -1"), (skew, "if rel else 0.5, []", "if rel else 5.0, []"),
          (fln, 'a["ATM IV"] - b["ATM IV"]', '0.0 * a["ATM IV"]'), (blank, "blank > MAX_BLANK * len(have)", "False"), (noref, "none > MAX_BLANK * len(pairs)", "False"),
-         (wide, "a - b <= 0.05 * (a + b) / 2 + 1e-12", "True"), (control, "if not misses:", "if False:"), (weak, '"" if other[name][0] == "FAIL"', '"" if True'), (straddle, "if fresh else None", ""),
+         (wide, "a - b <= 0.05 * (a + b) / 2 + 1e-12", "True"), (control, "if not misses:", "if False:"), (weak, '"" if other[name][0] == "FAIL"', '"" if True'), (forward, 'b["forward"] - a["forward"]', 'a["forward"] - b["forward"]'), (nextskew, 'if g[0] == "front, expiry days" and', 'if g[0] != "front, ordinary days" and'), (straddle, "if fresh else None", ""),
          (quote, "4 * TICK", "6 * TICK"), (sql, "extract(epoch from ts)::bigint as at_s", "extract(epoch from ts)::bigint as t, iv")]
 
 class M: pass

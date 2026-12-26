@@ -8,9 +8,11 @@ Engine conditions, 24 Dec 2026 (ruling on R5), enforced here in the one function
   - outside market hours: no call Mon-Fri 08:30 to 15:45 IST, except on a listed closed day;
   - at most 300 calls in any minute (paced at 0.21 s, and counted);
   - the first rate-limit answer stops the run. Nothing is retried after it.
+Every contract refused for a reason other than "no data" is written by name to data1_refused.csv (engine, 26 Dec 2026).
 A finished expiry is skipped on a re-run, so a stopped run is resumed by running it again.
 """
 import collections
+import csv
 import glob
 import hashlib
 import json
@@ -62,7 +64,30 @@ def is_rate_limit(r):
     return "429" in str(r) or "too many" in str(r).lower()
 
 
+REFUSED = "data1_refused.csv"
+
+
+def note_refused(params, r):
+    """One line for each contract whose bars were refused: any answer that is neither 'ok' nor plain 'no_data'."""
+    if not isinstance(params, dict) or "symbol" not in params or "range_from" not in params:
+        return
+    if r.get("s") == "ok" or (r.get("s") == "no_data" and r.get("code") in (None, 200)):
+        return
+    new = not os.path.exists(REFUSED)
+    with open(REFUSED, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        if new:
+            w.writerow(["asked_ist", "symbol", "range_from", "range_to", "status", "code", "message"])
+        w.writerow([now_ist().strftime("%Y-%m-%d %H:%M:%S"), params["symbol"], params["range_from"], params.get("range_to"), r.get("s"), r.get("code"), str(r.get("message", ""))[:120]])
+
+
 def guarded_call(fn, params):
+    r = one_call(fn, params)
+    note_refused(params, r)
+    return r
+
+
+def one_call(fn, params):
     """Takes the place of the puller's call(): same answers, but no retry after a rate-limit error."""
     last = {"s": "exception", "message": "not called"}
     for k in range(RETRIES):

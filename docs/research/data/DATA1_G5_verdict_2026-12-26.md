@@ -2,6 +2,8 @@
 
 # Gate G5, volatility, NIFTY, October 2026. Verdict (Sat 26 Dec 2026): PASS on every judged line
 
+**Accepted by the engine, 26 Dec, ~22:25 IST**, with four limits: plan, section 13.
+
 **Scope: NIFTY, front and next expiry, Fyers bars, stored spot and quotes.** Our solve on the bars' last trades against the same solve on the mids of our own stored quotes. Run by the operator on the production box, read-only, finished 22:12 IST, with `data1_g5.py` at `3de7165` (sha256 `99dffbef...`). Definitions: plan section 12, confirmed by the engine before the run. 18 sessions, 2,548 readings, no blank on either side. Full output: `DATA1_G5_output_2026-12-26.txt`.
 
 ## 1. Result

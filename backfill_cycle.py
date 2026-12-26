@@ -188,8 +188,48 @@ class Scoped:
         return r[0] if r else None
 
 
+class _SpotAsOf:
+    """The writer's Supabase client, except that every read of market_spot_snapshots also requires
+    created_at <= the row's read time (sc.ctx["now"]: an existing row's own created_at; for a missing row its ts
+    plus the day's median write lag). FIX1 (26 Dec, engine ruling): a spot row inserted after the cycle was written
+    (the 08:50 IST CAS-close reconciler stamps the previous session's 15:29 bar) must not count toward that
+    cycle's session_gate_ticks, so the rebuild sees the count the writer saw. Every other table passes through."""
+
+    TABLE = "market_spot_snapshots"
+
+    def __init__(self, client, asof):
+        self._c, self._asof = client, asof
+
+    def table(self, name: str):
+        t = self._c.table(name)
+        if name != self.TABLE:
+            return t
+        asof = self._asof()
+        if not asof:
+            raise RuntimeError("point-in-time spot read without a read time; refusing")
+
+        class _T:
+            def select(_self, *a, **k):
+                return t.select(*a, **k).lte("created_at", asof)
+        return _T()
+
+    def __getattr__(self, name):
+        return getattr(self._c, name)
+
+
 def install(w, sc: Scoped) -> None:
-    """Point the writer's six view reads at the run-scoped SQL. Everything else in the writer is unchanged."""
+    """Point the writer's six view reads at the run-scoped SQL, and its spot reads at the row's read time.
+    Everything else in the writer is unchanged."""
+    if not isinstance(w.SUPABASE, _SpotAsOf):
+        w.SUPABASE = _SpotAsOf(w.SUPABASE, lambda: sc.ctx.get("now"))
+    _gate = getattr(w, "_fix1_session_gate", None) or w.session_gate
+    w._fix1_session_gate = _gate
+
+    def session_gate_asof(symbol, ist_day, ts_iso):
+        # the writer caches by (symbol, ts) only; the same ts read at two read times must not share an answer
+        w._GATE_CACHE.pop((symbol, ts_iso), None)
+        return _gate(symbol, ist_day, ts_iso)
+    w.session_gate = session_gate_asof
     w.fetch_rank_rows = lambda run_id, symbol, exp: sc.rows(
         "v_gex_strike_rank", "strike_rank,strike,gex_cr,share_of_abs,cum_share_of_abs,n_ranked,n_strikes",
         run_id, symbol, exp, order="strike_rank")

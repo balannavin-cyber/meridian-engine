@@ -84,8 +84,8 @@ Compared at each stored run's own time, on October 2026, 09:20 to 15:10, NIFTY f
 | 0 | The read-only checks | Done, except S17 |
 | 1 | Overlap pull A, B and C; stock probe | **DONE 26 Dec**, 06:05 to 07:46 IST: 49 expiries, 22,670 contracts, 16,590,064 bars, no failed call, no empty OI. Manifest sha256 `99041e43c60b745562934fa470a85ad92c8a1802ffe58cbf0bdf38ab007aeaef` |
 | 1b | Cut the bars to load-ready files on the Local PC, `data1_cut.py` | **DONE 26 Dec** |
-| 2 | G1a and G1b | Tables applied and loaded 26 Dec. **G1a, 26 Dec: NIFTY front and next PASS, SENSEX front PASS, SENSEX next FAIL** (`DATA1_G1a_verdict_2026-12-26.md`). **Accepted by the engine 26 Dec, SENSEX next recorded as failed.** G1b after the second cut is loaded |
-| 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | **G2, 26 Dec: max pain PASS; walls PASS on expiry days, INCONCLUSIVE on ordinary days, not tested for the next expiry; OI change FAIL; G2b FAIL** (`DATA1_G2_verdict_2026-12-26.md`). Accepted as recorded, 26 Dec. **G2c PASSED, 26 Dec** (section 10); G3, G5 and the DEX book may go on, each with its verdict before and from 10:00. **Formula half of G3: PASS, 26 Dec**, 1,270 of 1,270 runs (`DATA1_G3_verdict_2026-12-26.md`). Next: its own solve |
+| 2 | G1a and G1b | Tables applied and loaded 26 Dec. **G1a, 26 Dec: NIFTY front and next PASS, SENSEX front PASS, SENSEX next FAIL** (`DATA1_G1a_verdict_2026-12-26.md`). **Accepted by the engine 26 Dec, SENSEX next recorded as failed.** **G1b: definitions written 26 Dec (section 11), wait for the engine; not run** |
+| 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | **G2, 26 Dec: max pain PASS; walls PASS on expiry days, INCONCLUSIVE on ordinary days, not tested for the next expiry; OI change FAIL; G2b FAIL** (`DATA1_G2_verdict_2026-12-26.md`). Accepted as recorded, 26 Dec. **G2c PASSED, 26 Dec** (section 10); G3, G5 and the DEX book may go on, each with its verdict before and from 10:00. **Formula half of G3: PASS, 26 Dec**, 1,270 of 1,270 runs (`DATA1_G3_verdict_2026-12-26.md`), accepted by the engine 26 Dec. **Its own solve: definitions written 26 Dec (section 11), wait for the engine; not run** |
 | 4 | The same for SENSEX | Step 3 accepted |
 | 5 | NIFTY June 2025, one month, then the older year, both indices | G1b (R2 is given) |
 | 6 | 24 Aug to 26 Nov 2026 | Step 5; part C; read grant (R4). The top-up pull for 24 and 25 August, NIFTY, is allowed (engine, 26 Dec): `data1_topup.py`, files only. **Pulled 26 Dec** |
@@ -178,3 +178,26 @@ The next expiry of 4 and of 11 November was not in our chain the session before,
 **If G2c passes:** a top-up pull of the last ten minutes for 24 and 25 August 2026 only. 3 to 21 August waits for the engine's separate word.
 
 The proof table takes the November rows only after `DATA1_G2c_table_window_PROPOSED.sql` is accepted.
+
+## 11. Definitions of G3's own solve and of G1b, written 26 Dec 2026 before either was run. WAIT FOR THE ENGINE'S WORD
+
+The engine allowed both on 26 Dec, ~19:45 IST, definitions first. No line of section 5 and no rule of section 9 is changed. The exact text is the head of each script: `data1_g3_own.py`, `data1_g1b.py`. The solve itself is `data1_solve.py`, one module for G3, G4, G5 and the rebuild. `expiry_solver.py` here is an unchanged copy of the expiry lane's file (branch `expiry/q1q2`, sha256 `620c4756...`), checked each time it is loaded.
+
+**What sections 5 and 9 left open, and how it is settled:**
+
+| # | Gate | Point | Definition |
+|---|---|---|---|
+| 1 | G3 | Order of the blanks | `THIN_FWD` is tested first, because `THIN` and `THIN_ATM` need a forward. A blank run has no gamma row at all, also for `THIN_ATM` |
+| 2 | G3 | How blanks count | Never a match, in no median, counted by kind. **New:** more than 10 % blanks in a group makes the group INCONCLUSIVE (the engine's own coverage line, 90 % of runs) |
+| 3 | G3 | Groups | Ordinary and expiry days, each before 10:00 and from 10:00: four verdicts |
+| 4 | G3 | Near-tie | Read from the stored rows only. Over 15 % = INCONCLUSIVE, as in section 5. Shown beside it: the pin over all runs, where on a near-tie either tied strike counts (as in G2c) |
+| 5 | G3 | `FILLED_HIGH` | Every line on all rows, which is the verdict, and again without those rows. The share is of gross in the 5 % band |
+| 6 | G3 | Open interest and spot | Open interest from the bars, as G1a. Spot is the stored run's on both sides: it sets the bands and the scale only |
+| 7 | G3 | Days | 5 October is shown, not judged: no earlier session to carry open interest from. 20 October has no stored row |
+| 8 | G3 | Control | The next session's solve, same contract and clock; on the expiry day the session before, since the contract has no next one. It must miss at least one line |
+| 9 | G1b | Which vendor is the base | Fyers: differences are a share of its open interest. A leg only one vendor holds counts in full |
+| 10 | G1b | Carried readings | Both vendors carry from earlier sessions of the same week only, because Fyers was pulled for those weeks. An expiry's first pulled day is not judged on open interest; the minute test needs no carry and counts on every day |
+| 11 | G1b | Verdict | One for each index and rank. FAIL if any judged cell misses a line, any tested cell misses the minute test, or any control does not miss; NOT PROVEN under half tested; else PASS |
+| 12 | G1b | Shown, not judged | Leg differences before and from 10:00; share of same-minute readings with equal price and equal open interest; share of open interest on legs the older vendor never shows |
+
+**Tests:** `tests/test_data1_own_solve.py`, 31 of 31: an artificial market with a known answer, and each rule broken on purpose. Both scripts also ran on a scratch PostgreSQL 16 through the box reader's own wrapper and gave the known answer. No real price was read.

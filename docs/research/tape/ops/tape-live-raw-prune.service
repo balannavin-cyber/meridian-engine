@@ -1,0 +1,7 @@
+[Unit]
+Description=Tape live: delete downloaded raw/ copies after the S3 check (R10-C)
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tape-live-raw-prune.sh --go
+Nice=10

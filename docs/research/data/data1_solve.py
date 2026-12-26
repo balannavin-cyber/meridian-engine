@@ -23,6 +23,7 @@ FRESH_MIN, FORWARD_MIN = 15, 5        # minutes before the mark in which the tra
 FORWARD_STRIKES = 2                   # strikes the forward needs, within ES.FWD_BAND (0.4 %) of spot
 THIN_BAND, THIN_STRIKES = 0.02, 5     # call and put both fresh, within 2 % of the forward
 ATM_BAND = 0.01                       # nearest solved strike on each side, within 1 % of the forward
+NEAR_TIE = 0.95                       # label only: the row's own runner-up holds this much of its own leader, or more
 FILLED_HIGH = 0.20                    # label only: filled strikes' share of gross in the 5 % band
 
 
@@ -66,7 +67,8 @@ def solve_mark(spot, legs, mark):
     fig = V.summarise_v2_run(rows)
     gross, filled = fig["gross_band_cr"], set(K[~ok])
     share = sum(r["gross_cr"] for r in rows if r["in_band"] and r["strike"] in filled) / gross if gross > 0 else 0.0
-    return dict(fig, blank=None, pin=pin(rows)[0], forward=F, w_atm=atm, n_filled=len(filled), filled_share=share, filled_high=share > FILLED_HIGH,
+    top, _, tie = pin(rows)
+    return dict(fig, blank=None, pin=top, near_tie=tie >= NEAR_TIE, forward=F, w_atm=atm, n_filled=len(filled), filled_share=share, filled_high=share > FILLED_HIGH,
                 K=K, wc=wc, wp=wp, solved=ok)
 
 

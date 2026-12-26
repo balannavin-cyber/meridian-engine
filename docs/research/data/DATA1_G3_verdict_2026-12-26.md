@@ -25,4 +25,4 @@ Question: does our stored chain, with the vendor's gamma, give the stored V2 row
 
 ## 2. Own solve
 
-The engine accepted the formula half on 26 Dec and allowed this one, definitions first. They are in plan section 11 and at the head of `data1_g3_own.py`. Not run: it waits for the engine's word on them.
+The engine accepted the formula half on 26 Dec and allowed this one, definitions first. They are in plan section 11 and at the head of `data1_g3_own.py`. The engine confirmed them the same evening, with two additions and an amended pin line. Not run yet.

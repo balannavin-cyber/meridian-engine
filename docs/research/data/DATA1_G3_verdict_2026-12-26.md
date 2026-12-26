@@ -88,6 +88,29 @@ Gamma outside the band adds at most 0.31 (95th percentile), strikes without a ve
 
 **Which of the two is right is not shown.** The stored net rests on the vendor's gamma. The engine's note of 18 November found that the vendor works from spot plus about 10 % a year, not from the forward that option prices imply.
 
-## 4. Second diagnosis: our prices, or the vendor's forward?
+## 4. Second diagnosis: the vendor's forward is the cause (Sat 26 Dec 2026)
 
-`data1_g3_forward.py` solves the same prices on the vendor's supposed forward (10 % a year, fixed from that note, nothing fitted). If that brings our net onto the stored one, the prices are not the cause. Not run yet.
+`data1_g3_forward.py` at `37c29cf`, 20:56 to 21:02 IST, box, read-only. The same prices, legs and runs, solved on spot plus 10 % a year instead of the forward of put-call parity. The 10 % was fixed beforehand from the engine's note of 18 November; nothing is fitted. Full output: `DATA1_G3_forward_output_2026-12-26.txt`.
+
+| | Net, difference from the stored net in % of gross, median / 95th percentile: ours | at 0 % | at 6.5 % | **at 10 %** | Wrong signs: ours / at 10 % |
+|---|---|---|---|---|---|
+| Ordinary, before 10:00 | 4.38 / 7.25 | 3.42 / 5.48 | 1.21 / 2.53 | **0.47 / 1.56** | 3 / 0 of 63 |
+| Ordinary, from 10:00 | 4.20 / 7.05 | 3.59 / 6.08 | 1.24 / 3.44 | **0.43 / 1.34** | 20 / 0 of 430 |
+| Expiry, before 10:00 | 2.68 / 5.82 | 1.03 / 4.94 | 0.93 / 4.56 | **0.96 / 4.28** | 0 / 0 of 18 |
+| Expiry, from 10:00 | 3.96 / 8.41 | 0.95 / 3.92 | 0.88 / 3.45 | **0.78 / 3.23** | 9 / 0 of 132 |
+
+**On the vendor's forward all 32 wrong signs go, and our net lands on the stored net.** So our prices, open interest and solver reproduce the vendor. On expiry days the rate hardly matters (0.9 points of forward); there the vendor's forward is simply spot, and the parity forward is not.
+
+## 5. Which forward is right: the future says ours (Sat 26 Dec 2026)
+
+From 22 to 27 October the front option and the October future expire on the same day, so the future's price is the forward. `DATA1_G3_futures_referee.sql`, run by the operator in the SQL editor, by 21:26 IST. What each answer would mean was written down before the run. Medians, points above spot, 71 runs a day:
+
+| | 22 Oct | **23 Oct** | **26 Oct** | 27 Oct |
+|---|---|---|---|---|
+| Our parity forward | 27.2 | **55.9** | **55.4** | 0.8 |
+| Vendor, 10 % a year | 31.9 | **25.5** | **7.1** | 0.9 |
+| **The future** (10th to 90th percentile) | 27.6 (8.1 to 43.7) | **59.0** (49.6 to 69.5) | **60.9** (46.8 to 74.4) | 3.3 (-3.2 to 14.2) |
+
+On the two days that tell them apart, ours is 3.1 and 5.5 points from the future; the vendor's is 33.5 and 53.8.
+
+**So on these days the stored net is the one that is off, not ours.** Limits: two days that separate the two, one index, one contract, medians. For the other October days the future expires later than the option and cannot judge. The verdict of section 2 stays as it is: the gate measured agreement with the stored net, and one group missed it.

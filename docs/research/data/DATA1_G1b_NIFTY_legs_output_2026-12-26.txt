@@ -1,0 +1,49 @@
+DIAGNOSIS of G1b, NIFTY. It judges nothing. The gate itself said: front FAIL, next FAIL
+2025-09-17  next  2025-09-30  gap 0.095 %, CE 0.052, PE 0.008  |  without legs only one vendor holds (4): gap 0.079 %, CE 0.019, PE 0.006
+        18000 PE   16.9 % of the gap   mean open interest: older      35497  Fyers      53603
+        20000 CE   11.5 % of the gap   mean open interest: older      83282  Fyers      95554
+        22000 CE   10.5 % of the gap   mean open interest: older     252151  Fyers     263376
+        23600 CE    6.3 % of the gap   mean open interest: older       3183  Fyers       9876
+        23400 CE    5.9 % of the gap   mean open interest: older          0  Fyers       6300   older never
+2025-12-15  front 2025-12-16  gap 0.336 %, CE 0.709, PE 0.000  |  without legs only one vendor holds (3): gap 0.000 %, CE 0.000, PE 0.000
+        27400 CE   73.5 % of the gap   mean open interest: older    1151571  Fyers          0   Fyers never
+        27450 CE   26.4 % of the gap   mean open interest: older     412917  Fyers          0   Fyers never
+        24400 PE    0.0 % of the gap   mean open interest: older     633805  Fyers     633650
+        24050 PE    0.0 % of the gap   mean open interest: older     331505  Fyers     331311
+        25100 PE    0.0 % of the gap   mean open interest: older    3792823  Fyers    3792988
+2025-12-16  front 2025-12-16  gap 0.307 %, CE 0.556, PE 0.000  |  without legs only one vendor holds (4): gap 0.000 %, CE 0.000, PE 0.000
+        27400 CE   90.2 % of the gap   mean open interest: older    1527391  Fyers          0   Fyers never
+        27450 CE    9.8 % of the gap   mean open interest: older     165975  Fyers          0   Fyers never
+        27400 PE    0.0 % of the gap   mean open interest: older        182  Fyers          0   Fyers never
+        27600 CE    0.0 % of the gap   mean open interest: older    1334064  Fyers    1334145
+        24350 PE    0.0 % of the gap   mean open interest: older     132718  Fyers     132671
+2025-12-17  next  2025-12-30  gap 0.431 %, CE 0.093, PE 0.176  |  without legs only one vendor holds (18): gap 0.310 %, CE 0.041, PE 0.098
+        17000 CE   14.9 % of the gap   mean open interest: older      83681  Fyers          0   Fyers never
+        22950 PE    6.2 % of the gap   mean open interest: older      38487  Fyers      73468
+        13000 PE    4.9 % of the gap   mean open interest: older          0  Fyers      27275   older never
+        26650 PE    4.5 % of the gap   mean open interest: older      12922  Fyers      38302
+        21000 CE    4.5 % of the gap   mean open interest: older     334426  Fyers     359805
+2025-12-18  next  2025-12-30  gap 0.101 %, CE 0.155, PE 0.010  |  without legs only one vendor holds (4): gap 0.017 %, CE 0.014, PE 0.010
+        17000 CE   82.3 % of the gap   mean open interest: older     109950  Fyers          0   Fyers never
+        19000 CE    6.3 % of the gap   mean open interest: older        642  Fyers       8996
+        16500 PE    4.0 % of the gap   mean open interest: older       1199  Fyers       6550
+        13000 PE    2.9 % of the gap   mean open interest: older      23433  Fyers      27275
+        15000 PE    2.7 % of the gap   mean open interest: older      13313  Fyers      16883
+2025-12-19  next  2025-12-30  gap 0.083 %, CE 0.166, PE 0.000  |  without legs only one vendor holds (4): gap 0.001 %, CE 0.000, PE 0.000
+        17000 CE   97.7 % of the gap   mean open interest: older     109875  Fyers          0   Fyers never
+        22850 CE    0.7 % of the gap   mean open interest: older          0  Fyers        825   older never
+        23450 CE    0.6 % of the gap   mean open interest: older          0  Fyers        675   older never
+        23800 PE    0.2 % of the gap   mean open interest: older     395818  Fyers     395657
+        25200 PE    0.1 % of the gap   mean open interest: older    1468340  Fyers    1468244
+2026-03-12  next  2026-03-24  MISSES THE MINUTE TEST: 10 of 1068 readings differ at the same minute; the largest:
+      13:00   23500 CE   older     254605   Fyers minute before     315250  same     315250  after     254605
+      12:00   25200 CE   older     254215   Fyers minute before     258375  same     258375  after     254215
+      15:00   25100 CE   older     172835   Fyers minute before     171015  same     171015  after     172835
+      10:30   25150 CE   older      25545   Fyers minute before      24180  same      24180  after      25545
+      15:00   24750 CE   older      72020   Fyers minute before      71370  same      71370  after      72020
+      11:30   24300 PE   older     198185   Fyers minute before     198835  same     198835  after     198835
+      14:30   23850 CE   older      36205   Fyers minute before      36075  same      36075  after      36205
+      15:00   24150 CE   older      73710   Fyers minute before      73775  same      73775  after      73710
+      14:30   25100 PE   older       8905   Fyers minute before       8970  same       8970  after       8970
+      14:30   23400 CE   older      26780   Fyers minute before      26845  same      26845  after      26780
+Sat Dec 26 15:40:01 UTC 2026

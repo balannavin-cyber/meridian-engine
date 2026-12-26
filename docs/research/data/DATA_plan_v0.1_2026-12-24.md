@@ -82,7 +82,7 @@ Compared at each stored run's own time, on October 2026, 09:20 to 15:10, NIFTY f
 | 0 | The read-only checks | Done, except S17 |
 | 1 | Overlap pull A, B and C; stock probe | **DONE 26 Dec**, 06:05 to 07:46 IST: 49 expiries, 22,670 contracts, 16,590,064 bars, no failed call, no empty OI. Manifest sha256 `99041e43c60b745562934fa470a85ad92c8a1802ffe58cbf0bdf38ab007aeaef` |
 | 1b | Cut the bars to load-ready files on the Local PC, `data1_cut.py` | **DONE 26 Dec** |
-| 2 | G1a and G1b | Step 1b; the tables (R6, accepted 26 Dec) applied; then `data1_load.py`, then `DATA1_G1a_compare.sql` |
+| 2 | G1a and G1b | Tables applied and loaded 26 Dec. **G1a, 26 Dec: NIFTY front and next PASS, SENSEX front PASS, SENSEX next FAIL** (`DATA1_G1a_verdict_2026-12-26.md`). G1b to come |
 | 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | G1a verdict seen by the engine |
 | 4 | The same for SENSEX | Step 3 accepted |
 | 5 | NIFTY June 2025, one month, then the older year, both indices | G1b (R2 is given) |

@@ -238,6 +238,20 @@ def same(col: str, built, stored) -> bool:
 
 
 # ------------------------------------------------------------------ the stage
+def proof_rows(hist: list[dict[str, Any]], stride: int, from_hhmm: Optional[str]) -> list[dict[str, Any]]:
+    """The existing rows the proof compares: those at or after from_hhmm (IST, "HH:MM"; None = all), then every
+    stride-th of them. FIX1 (26 Dec): rows written before a later change to their inputs (the end-of-day session
+    reconciler's verdicts; a calendar row corrected during the day) cannot be rebuilt as stored, so the operator
+    may start the proof after them; the rows left out are counted in the output."""
+    if from_hhmm is not None:
+        if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", from_hhmm):
+            raise ValueError(f"--proof-from must be HH:MM, got {from_hhmm!r}")
+        hh, mm = int(from_hhmm[:2]), int(from_hhmm[3:])
+        hist = [h for h in hist
+                if ((t := _ts(h["ts"]).astimezone(timezone.utc) + IST_OFFSET).hour, t.minute) >= (hh, mm)]
+    return hist[::max(1, stride)]
+
+
 def _day_bounds(day: date) -> tuple[str, str]:
     lo = datetime(day.year, day.month, day.day, tzinfo=timezone.utc) - IST_OFFSET
     return lo.isoformat(), (lo + timedelta(days=1)).isoformat()
@@ -315,7 +329,11 @@ def stage_history(args) -> int:
     cols_bad: dict[str, int] = {}
     n_rows = n_bad_rows = 0
     by_key = {(h["symbol"], str(h["expiry_date"]), _ts(h["ts"])): h for h in hist}
-    for h in hist[::max(1, args.proof_stride)]:
+    chosen = proof_rows(hist, args.proof_stride, args.proof_from)
+    if args.proof_from is not None:
+        n_before = len(proof_rows(hist, 1, None)) - len(proof_rows(hist, 1, args.proof_from))
+        print(f"proof starts at {args.proof_from} IST: {n_before} existing row(s) before it not compared")
+    for h in chosen:
         if not h.get("created_at"):
             raise RuntimeError("gex_cycle_history row without created_at; cannot set the read time")
         built = [b for b in build(h["run_id"], h["created_at"]) if str(b["expiry_date"]) == str(h["expiry_date"])]
@@ -328,6 +346,9 @@ def stage_history(args) -> int:
         bad = [c for c, v in built[0].items() if not same(c, v, stored.get(c))]
         if bad:
             n_bad_rows += 1
+            # time and column names only (no value): safe to paste on a reserved day
+            t_ist = (_ts(h["ts"]).astimezone(timezone.utc) + IST_OFFSET).strftime("%H:%M:%S")
+            print(f"  row ts_ist={t_ist} differs: {','.join(sorted(bad))}")
             for c in bad:
                 cols_bad[c] = cols_bad.get(c, 0) + 1
     print(f"proof: rows_compared={n_rows} of {len(hist)} rows_with_difference={n_bad_rows} "
@@ -383,6 +404,9 @@ def main() -> int:
     g.add_argument("--prove", dest="mode", action="store_const", const="prove")
     g.add_argument("--apply", dest="mode", action="store_const", const="apply")
     h.add_argument("--proof-stride", type=int, default=1, help="compare every Nth existing row (default 1: all)")
+    h.add_argument("--proof-from", default=None, metavar="HH:MM",
+                   help="compare only existing rows at or after this IST time (default: all); the rows before it "
+                        "are counted in the output")
     h.add_argument("--age-tolerance", type=float, default=AGE_TOL,
                    help="allowed snapshot_age_min difference in the proof (default 0.11; S110 ruling: 0.21, "
                         "because the writer reads its views up to ~12 s before it writes the row)")

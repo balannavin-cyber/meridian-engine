@@ -16,7 +16,7 @@ Take the 1-minute bars we hold for 1 Apr 2025 to 28 Aug 2026 and the stored snap
 
 | Series | Source | Method |
 |---|---|---|
-| Chain (DX-02) | `hist_option_bars_1m` to 30 Mar 2026; `fyers_chain_bars_1m` to 25 Aug; `option_chain_snapshots` from 26 Aug | Last finished bar at each 5-minute mark, 09:20 to 15:10. A leg with no trade yet keeps its last known OI, with its age stored. Source on every row, and **the time of the latest bar used, never later than the 5-minute mark**; proposed 26 Dec, also the time of the last bar with volume (`trade_ts`), which is the row's age |
+| Chain (DX-02) | `hist_option_bars_1m` to 30 Mar 2026; `fyers_chain_bars_1m` to 25 Aug; `option_chain_snapshots` from 26 Aug | Last finished bar at each 5-minute mark, 09:20 to 15:10. A leg with no trade yet keeps its last known OI, with its age stored. Source on every row, and **the time of the latest bar used, never later than the 5-minute mark**; also the time of the last bar with volume (`trade_ts`), which is the row's age (accepted 26 Dec) |
 | OI change, walls, corridor, max pain (DX-04) | DX-02 | Board's formulas: largest put and call OI within 1.5 daily moves. OI change from two anchors, kept apart: the previous session's last OI, and 09:20. Expiry days follow ADR-034, with last trades in place of quotes for the straddle |
 | Gamma family (DX-06) | DX-02 and the solve | Aggregation by the V2 rule v1.2, imported unchanged; only the gamma's source differs. Same method on every day from 1 Apr 2025, including the days V2 already covers |
 | DEX (DX-05) | DX-02 and the solve | Call delta x OI x spot / 1e7; put delta = call delta - 1 |
@@ -56,7 +56,7 @@ Compared at each stored run's own time, on October 2026, 09:20 to 15:10, NIFTY f
 | Gate | Pass lines, all needed | Where the figure comes from |
 |---|---|---|
 | **G1a** Fyers bars against stored snapshots (Part A) | Sum of leg OI differences / total OI: at most 1.0 % front and 1.5 % next, every day. Total OI a side: median difference at most 0.3 %. Error at the right minute below the error three minutes earlier, every day (at the twelve half-hour marks). **Exact definitions: the head of `DATA1_G1a_compare.sql`, fixed 26 Dec before any comparison.** A leg not traded that day carries its last earlier reading; a leg Fyers does not hold counts in full as a difference; an expiry's first pulled day is shown but not judged | 15 Dec: 0.18 to 0.70 % over 8 groups. 17 Nov: medians 0.14 and 0.005 % |
-| **G1b** Older vendor against Fyers (Part B) | The same lines; and at the same minute, error in price and OI below that of the minute before and after, every day (at the twelve half-hour marks). **Proposed 26 Dec, before any comparison:** the minute test uses only legs whose Fyers bar at that minute has volume | Futures OI from the same two vendors was equal at the same minute on 98 % or more of cells |
+| **G1b** Older vendor against Fyers (Part B) | The same lines; and at the same minute, error in price and OI below that of the minute before and after, every day (at the twelve half-hour marks). **Fixed 26 Dec, before any comparison:** the minute test uses only legs with a trade in that minute at both vendors, and its smallest cell is in section 9 | Futures OI from the same two vendors was equal at the same minute on 98 % or more of cells |
 | **G2** OI and walls | Formula: stored chain through our code gives the Board's wall on 100 % of runs. Bars: same put wall and same call wall on 98 % of runs that are not near-ties. OI change a side: error at most 0.6 % of that side's OI on 95 % of runs. Max pain: same strike on 95 %, never more than one strike away | 17 Nov: largest strikes the same on 8 of 8 snapshots. The 0.6 % is two OI readings, each within 0.3 % |
 | **G2b** Pre-open anchor | Previous session's last OI a side within 1 % of the stored pre-open figure. If it fails, only the "since 09:20" change is kept | Same basis; one test, one consequence |
 | **G3** Gamma | Formula: stored vendor gamma through our code gives the stored V2 row to 1e-6. Own solve: same gross pin on 95 % of runs that are not near-ties; gross in the 5 % band within 5 % (median) and 10 % (nine runs in ten); same net sign on 95 % of runs where net is 5 % or more of gross; top share within 1 point (median) | 3 Dec: own pin equals the vendor pin on 98 to 100 % of ordinary runs; bars against quotes, gamma 0.8 to 3.0 % apart in 17 of 18 cells |
@@ -85,7 +85,7 @@ Compared at each stored run's own time, on October 2026, 09:20 to 15:10, NIFTY f
 | 1 | Overlap pull A, B and C; stock probe | **DONE 26 Dec**, 06:05 to 07:46 IST: 49 expiries, 22,670 contracts, 16,590,064 bars, no failed call, no empty OI. Manifest sha256 `99041e43c60b745562934fa470a85ad92c8a1802ffe58cbf0bdf38ab007aeaef` |
 | 1b | Cut the bars to load-ready files on the Local PC, `data1_cut.py` | **DONE 26 Dec** |
 | 2 | G1a and G1b | Tables applied and loaded 26 Dec. **G1a, 26 Dec: NIFTY front and next PASS, SENSEX front PASS, SENSEX next FAIL** (`DATA1_G1a_verdict_2026-12-26.md`). **Accepted by the engine 26 Dec, SENSEX next recorded as failed.** G1b after the second cut is loaded |
-| 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | **Open since 26 Dec** for G2 and the formula half of G3; the solved halves of G3, G4 and G5 wait for question D |
+| 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | **G2:** `DATA1_G2_compare.sql`, written before any comparison; run after condition A holds (section 9). The solved halves of G3, G4 and G5 wait for conditions A and B |
 | 4 | The same for SENSEX | Step 3 accepted |
 | 5 | NIFTY June 2025, one month, then the older year, both indices | G1b (R2 is given) |
 | 6 | 24 Aug to 26 Nov 2026 | Step 5; part C; read grant (R4) |
@@ -113,3 +113,26 @@ Nothing is built after 26 Nov 2026 (NIFTY) or 30 Nov (SENSEX) before the Q1-R lo
 On the box: one month at a time, finished files moved off, **stop at 80 % disk** (engine, 26 Dec; was 89 %). The market-hours rule and `ulimit -v 700000` hold.
 
 **Added 26 Dec by the engine:** the proof table accepts only the five pulled windows; G1a's definitions are confirmed; in its control a leg with no bar takes the same earlier reading as the main comparison; the verdict table also reports runs against 71 expected, the cells not judged, and the database size before and after the load; if the loader hits its 120-second limit it stops and reports.
+
+## 9. Question D: the engine's conditions, 26 Dec 2026, and the rules they ask for
+
+**Condition A, after the reload:** 3,498,357 and 850,596 rows again, and G1a rerun equal to the 72 cells of its verdict (`DATA1_G1a_recheck_NIFTY.sql`, `DATA1_G1a_recheck_SENSEX.sql`: the database does the comparing).
+
+**G1b, minute test: legs used and the smallest cell.** A cell is one index, day and expiry, at the twelve half-hour marks. A leg is used at a mark only if both vendors have a trade in that very minute. The number of leg readings is shown for each cell. **A cell counts as tested with at least 100 leg readings, spread over at least 8 of the 12 marks.** A smaller cell is shown as "not tested": it neither passes nor fails. An index and rank with fewer than half of its cells tested is "not proven", which is not a pass.
+
+**Condition B: which legs feed the solve** (for the engine's word; written before any comparison of G3 to G5). `expiry_solver.py` stays unchanged: an old price is handed to it as empty. For the older vendor `trade_ts` is its bar time.
+
+| Quantity | Legs that feed it | If they are missing |
+|---|---|---|
+| Any price | **Fresh** = `trade_ts` within the 15 minutes before the mark. Everything else is **stale** and its price is not used anywhere | - |
+| Whole expiry | At least 5 strikes within 2 % of the forward with call and put both fresh (the `THIN` rule) | Blank, `THIN` |
+| Forward | Strikes within 0.4 % of spot (the solver's own band) with call and put both traded in the last **5** minutes, because a call and a put from different moments bend the forward; median of strike + call - put; at least 2 such strikes | Blank, `THIN_FWD` |
+| ATM volatility | The nearest fresh, solved strike on each side of the forward, each within 1 % of it; straight line between them; a strike's volatility is the mean of its fresh legs | Blank, `THIN_ATM` |
+| Skew at 2 % a side | The same, around the strike 2 % away | That side blank |
+| Front less next | Both expiries' ATM volatility | Blank |
+
+**A strike with a stale price keeps its full open interest and gets a filled volatility:** the straight line, in strike, between the nearest fresh solved strikes on its two sides; beyond the outermost one, that one's value. Gamma and delta come from the filled value by the solver's own formulas, on the same forward. If one leg of a strike is fresh, the strike uses that leg. A fresh price that cannot be solved (at or below its intrinsic value plus one tick) is treated as stale.
+
+**Every run stores** the number of filled strikes and their share of gross gamma, and the gates report them beside the verdict. No pass line is attached to that share, and none of section 5 changes.
+
+**SENSEX, first session of a new front:** the change from the previous session stays blank. G2b tests that reading as its own line in step 4; it is used only if that passes and the engine accepts it.

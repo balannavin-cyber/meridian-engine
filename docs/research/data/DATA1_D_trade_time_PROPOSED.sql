@@ -1,4 +1,4 @@
--- MR-DATA DATA1, question D (26 Dec 2026). PROPOSED: for the engine's review. NOT to be applied before its word.
+-- MR-DATA DATA1, question D (26 Dec 2026). ACCEPTED by the engine the same day (review of 263cebd). Applied by the operator.
 -- Supabase SQL editor, as postgres, one execution. Touches only this lane's two tables.
 -- Why: Fyers fills a minute without a trade with a copy of the bar before it. bar_ts proves a row holds nothing later than its
 -- mark; it does not say how old the reading is. trade_ts does: the start of the last bar WITH VOLUME that day, or empty.

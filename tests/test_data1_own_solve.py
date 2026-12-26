@@ -9,7 +9,7 @@ HERE = ROOT / "docs/research/data"
 sys.path.insert(0, str(ROOT))
 import numpy as np
 from merdian_compute import gamma_v2 as V
-NAMES = ("expiry_solver", "data1_solve", "data1_g3_formula", "data1_g3_own", "data1_g1b", "data1_g3_sign")
+NAMES = ("expiry_solver", "data1_solve", "data1_g3_formula", "data1_g3_own", "data1_g1b", "data1_g3_sign", "data1_g3_forward", "data1_g1b_legs")
 sys.dont_write_bytecode = True
 
 
@@ -74,7 +74,7 @@ def s_future(m):                                           # a trade that starts
 DAYS = [date(2026, 10, 5), date(2026, 10, 12), date(2026, 10, 13), date(2026, 10, 14)]
 MARKS3 = (560, 575, 590, 600, 660, 700, 720, 760, 905)
 
-def g3_world(m, gross=1.0, thin=(), pinned=None, flip=False, same_days=False, tie=False, top=1.0, third=False, ctl_gross=False, oi_up=1.0, g_up=1.0, hide=False, wide=1500):
+def g3_world(m, gross=1.0, thin=(), pinned=None, flip=False, same_days=False, tie=False, top=1.0, third=False, ctl_gross=False, oi_up=1.0, g_up=1.0, hide=False, wide=1500, rate=None):
     bars, runs, strikes = [], [], []
     for n, day in enumerate(DAYS):
         exp, mid = "2026-10-13" if n < 3 else "2026-10-19", (day.toordinal() - 719163) * 86400 - 19800
@@ -85,6 +85,10 @@ def g3_world(m, gross=1.0, thin=(), pinned=None, flip=False, same_days=False, ti
             for k, (p, q, _) in l.items():
                 tr = mk - 2 if (n, mk) not in thin else mk - 40
                 leg.setdefault(k, []).append("%d|%.6f|%d|%d" % (mk, p, q, tr))
+            if rate is not None:                         # the stored side as a vendor on spot x exp(rate x T) would make it, from the same prices
+                es, mins = m.expiry_solver, (date.fromisoformat(exp) - day).days * 1440 + 940 - mk; up = math.exp(rate * mins / 525600.0); Fv = 25080.0 * up
+                g = {(k, o): float(es.leg_gamma(25080.0, Fv, np.array([k]), es.solve_w(np.array([v[0] * up]), Fv, np.array([k]), o == "CE"))[0]) for (k, o), v in l.items()}
+                g = {k: (v if math.isfinite(v) else None) for k, v in g.items()}
             rows = V.build_v2_strike_rows([{"strike": str(int(k)), "option_type": o, "oi": v[1], "gamma": g[(k, o)], "spot": "25080.0"} for (k, o), v in l.items()], "25080.0")
             f, rid = V.summarise_v2_run(rows), "r%d_%d" % (n, mk)
             runs.append({"run_id": rid, "expiry_date": exp, "at_s": mid + mk * 60 + 7, "spot": "25080.0", "net_cr": repr(-f["net_cr"] if flip else f["net_cr"]),
@@ -95,7 +99,7 @@ def g3_world(m, gross=1.0, thin=(), pinned=None, flip=False, same_days=False, ti
                 if r["strike"] == best["strike"] - 100: x = best["gross_cr"] * (1.5 if moved else 1.02 if tie else 0.5)
                 if third and r["strike"] == best["strike"] - 200: x = best["gross_cr"] * 1.03
                 strikes.append({"run_id": rid, "strike": str(r["strike"]), "in_band": r["in_band"], "gross_cr": repr(x), "oi_call": str(r["oi_call"] * oi_up), "oi_put": str(r["oi_put"]),
-                                "gamma_strike": None if hide and not r["in_band"] else repr(r["gamma_strike"] * (g_up if r["strike"] > 25100 else 1))})
+                                "gamma_strike": None if r["gamma_strike"] is None or (hide and not r["in_band"]) else repr(r["gamma_strike"] * (g_up if r["strike"] > 25100 else 1))})
         bars += [{"day": day.isoformat(), "expiry_date": exp, "strike": str(int(k[0])), "option_type": k[1], "readings": " ".join(v)} for k, v in leg.items()]
     return {"bars": bars, "runs": runs, "strikes": strikes}
 
@@ -140,9 +144,15 @@ def d_filled(m):                                           # far strikes cannot 
     r, o = g3(m, "data1_g3_sign", wide=3000); assert max(abs(x["fo"]) for v in r.values() for x in v) > 1e-12, [x["fo"] for v in r.values() for x in v][:5]
     r, o = g3(m, "data1_g3_sign", wide=1100); assert max(abs(x["fo"]) for v in r.values() for x in v) == 0
 
+def f_ten(m):                                              # the vendor's forward put in on purpose: r = 10 % must explain it, r = 0 must not
+    r, o = g3(m, "data1_g3_forward", rate=0.10); far = [max(abs(x["net"][i] - x["a"]) for x in r) for i in range(4)]
+    assert len(r) == 26 and far[3] < 0.05 and min(far[:3]) > 5 * far[3], far
+def f_parity(m):                                           # the stored side on the true forward: ours must fit and r = 10 % must not
+    r, o = g3(m, "data1_g3_forward"); far = [max(abs(x["net"][i] - x["a"]) for x in r) for i in range(4)]; assert far[0] < 0.05 and far[1] > 1, far
+
 # --- gate G1b --------------------------------------------------------------------------------------------------------------
 MON = date(2025, 6, 16)
-def g1b(m, oi_off=0.0, clock=0, few=False, gone=0.0, same_days=False, p_off=0.0, extra=False, zig=0.0, last_day=False):
+def g1b(m, oi_off=0.0, clock=0, few=False, gone=0.0, same_days=False, p_off=0.0, extra=False, zig=0.0, last_day=False, script="data1_g1b", fy_gone=()):
     """Two expiries, 60 strikes, a trade every minute; price and open interest move each minute."""
     days, ex, o = [(MON + timedelta(n)).isoformat() for n in range(5)], ("2025-06-17", "2025-06-24", "2025-07-01"), []
     asof = sorted(set(range(560, 911, 5)) | {930} | {h + d for h in range(570, 901, 30) for d in (-3, -1, 1)})
@@ -159,12 +169,13 @@ def g1b(m, oi_off=0.0, clock=0, few=False, gone=0.0, same_days=False, p_off=0.0,
                         if e > sql.split("and date '")[1][:10] or (gone and i < 60 * gone): continue
                         step = 7 if few else 1
                         row["readings"] = " ".join("%d|%.2f|%d" % (t + clock, pr(i, s, t) + p_off * t % 7, q(i, s, t) * (1 + oi_off + (zig if i % 2 else -zig) + (.05 if last_day and s == 4 and t % 30 < 20 else 0))) for t in range(555 + i % 2, 930 - clock, step))
+                    elif (i, opt) in fy_gone: continue
                     else:
                         row["readings"] = " ".join("%d|%.2f|%d|%d" % (a, pr(i, s, a - 1), q(i, s, a - 1), a - 1) for a in asof)
                     out.append(row)
             if extra and "hist_option" in sql: out.append({"expiry_date": days[s][:8] + "20", "strike": "1", "option_type": "CE", "readings": "600|1|1"})
         return out
-    return m.data1_g1b.main(read, "NIFTY", (MON,), o.append), "\n".join(o)
+    return getattr(m, script).main(read, "NIFTY", (MON,), o.append), "\n".join(o)
 
 def b_pass(m): r, o = g1b(m); assert r == {"front": "PASS", "next": "PASS"} and "OI lines 4 of 4" in o and "5 of 5 tested" in o and "100.0 %" in o, o
 def b_leg(m): r, o = g1b(m, zig=.012); assert "front  OI lines 0 of 4" in o and "next   OI lines 4 of 4" in o, o
@@ -178,6 +189,12 @@ def b_last(m): r, o = g1b(m, last_day=True); assert set(r.values()) == {"FAIL"} 
 def b_done(m):                                             # a bar is used only when its minute is over
     a = m.data1_g1b.at_marks([(598, 1., 1), (599, 2., 2), (600, 3., 3)], (600, 605)); assert a == {600: (2., 2, 599), 605: (3., 3, 600)}, a
 
+def l_named(m):                                            # one contract missing at Fyers: named, and the gap closes without it
+    r, o = g1b(m, script="data1_g1b_legs", fy_gone={(7, "CE")}); assert "24350 CE  100.0 % of the gap" in o and "Fyers never" in o and "older never" not in o and "(1): gap 0.000 %, CE 0.000, PE 0.000" in o, o
+def l_minute(m):
+    r, o = g1b(m, script="data1_g1b_legs", oi_off=.05); assert "MISSES THE MINUTE TEST: 1440 of 1440 readings" in o and "minute before" in o, o
+def l_clean(m): r, o = g1b(m, script="data1_g1b_legs"); assert "no cell with a gap" in o and "front PASS, next PASS" in o, o
+
 def queries(m):
     import re
     for q in (m.data1_g3_own.bars_sql("NIFTY", DAYS[0]), m.data1_g3_own.bars_sql("SENSEX", DAYS[0], True), m.data1_g3_own.RUNS.format(w="x"), m.data1_g1b.OLD.format(sym="NIFTY", day="2025-06-16", last="2025-06-24"), m.data1_g3_sign.STRIKES.format(w="x")):
@@ -187,6 +204,7 @@ def queries(m):
 def solver_same(m): assert hashlib.sha256(pathlib.Path(m.expiry_solver.__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest().startswith("620c4756")
 
 S, G, B, N = "data1_solve.py", "data1_g3_own.py", "data1_g1b.py", "data1_g3_sign.py"
+W, L = "data1_g3_forward.py", "data1_g1b_legs.py"
 CELLS = [
     (s_known, S, "K[five] + C[five] - P[five]", "K[five]"), (s_stale, S, "<= FRESH_MIN:", "<= 99:"), (s_forward, S, "FRESH_MIN, FORWARD_MIN = 15, 5", "FRESH_MIN, FORWARD_MIN = 15, 15"),
     (s_forward_two, S, "FORWARD_STRIKES = 2 ", "FORWARD_STRIKES = 1 "), (s_thin, S, "THIN_STRIKES = 0.02, 5", "THIN_STRIKES = 0.02, 4"), (s_thin_atm, S, "or not len(hi) or", "or len(hi) and"),
@@ -199,6 +217,8 @@ CELLS = [
     (d_none, N, "if d <= first or m is None", "if m is None"), (d_oi, N, 'out["OI"] += b', 'out["gamma in"] += b'), (d_gamma, N, "(go - (gs or 0.0)) * ds", "0.0 * ds"),
     (d_hide, N, '"no vendor" if gs is None else ', ''), (d_wrong, N, '(r["b"] > 0) != (r["a"] > 0):', 'False:'),
     (d_views, N, '"wrong": abs(a) >= 5.0 and', '"wrong": abs(a) >= 500.0 and'), (d_filled, N, "if k in filled and not band", "if k in filled and band is None"),
+    (f_ten, W, "p * grow", "p"), (f_parity, W, 'figs = [o] +', 'figs = [on_rate(s["spot"], legs, m, o, minutes, 0.0)] +'),
+    (l_named, L, "if k not in lone:", "if True:"), (l_minute, L, "a[1] != f[m][1]:", "a[1] == f[m][1]:"), (l_clean, L, '> 0.05:', '> -1:'),
     (b_pass, B, "f[m][2] != m - 1", "f[m][2] != m"), (b_leg, B, '"front": 1.0', '"front": 1.3'), (b_rank, B, '"front": 1.0, "next": 1.5', '"front": 9.0, "next": 9.5'), (b_side, B, '{"front": 1.0, "next": 1.5}, 0.3', '{"front": 1.0, "next": 1.5}, 0.5'),
     (b_clock, B, '+ 1 <= m', '+ 2 <= m'), (b_few, B, "= 100, 8, {", "= 1, 1, {"), (b_control, B, "and k and missed == len(k)", ""),
     (b_extra, B, "if extra:", "if False:"), (b_last, B, "all(c[\"ok\"] for c in j)", "any(c[\"ok\"] for c in j)"), (b_done, B, '+ 1 <= m', '<= m'),

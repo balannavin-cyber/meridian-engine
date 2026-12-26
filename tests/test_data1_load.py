@@ -5,16 +5,16 @@ import contextlib, gzip, hashlib, importlib.util, io, os, pathlib, shutil, sys, 
 D = pathlib.Path(__file__).resolve().parents[1] / "docs/research/data"
 
 
-COLS = "underlying,asof_ts,expiry_date,strike,option_type,bar_ts,close,oi,source"
+COLS = "underlying,asof_ts,expiry_date,strike,option_type,bar_ts,close,oi,source,trade_ts"
 
 
 def plant(t, skip=0, rows=5):
-    (t / "data1_cut_out").mkdir(); man = []
+    (t / "data1_cut2_out").mkdir(); man = []
     for p in ("A", "B1", "B2", "B3", "B4", "C"):
         for n in ("NIFTY", "SENSEX"):
-            f = t / "data1_cut_out" / ("%s_%s.csv.gz" % (p, n)); f.write_bytes(gzip.compress((COLS + "\n" + "x\n" * rows).encode()))
+            f = t / "data1_cut2_out" / ("%s_%s.csv.gz" % (p, n)); f.write_bytes(gzip.compress((COLS + "\n" + "x\n" * rows).encode()))
             man.append("%s  %s  rows 5" % (hashlib.sha256(f.read_bytes()).hexdigest(), f.name))
-    (t / "data1_cut_out" / "MANIFEST.txt").write_text("\n".join(man[skip:]) + "\n")
+    (t / "data1_cut2_out" / "MANIFEST.txt").write_text("\n".join(man[skip:]) + "\n")
 
 
 class Conn:
@@ -37,7 +37,7 @@ def stops(fn, word):
     assert False, "did not stop"
 
 def changed_file(L, t):
-    plant(t); (t / "data1_cut_out" / "B2_SENSEX.csv.gz").write_bytes(b"x"); stops(L.files, "not the file the cut wrote")
+    plant(t); (t / "data1_cut2_out" / "B2_SENSEX.csv.gz").write_bytes(b"x"); stops(L.files, "not the file the cut wrote")
 def missing_file(L, t):
     plant(t, skip=1); stops(L.files, "expected 12")
 def tables(L, t):

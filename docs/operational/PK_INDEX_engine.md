@@ -24,7 +24,7 @@ An engine file `claude/<name>` lives in git at `docs/research/s110/<name>`, with
 | Hub tracker of 12 Dec (first cut); Kite cut-over and login records; box reboot record; wall-window switch steps; morning automation plan; H1b acceptance package | `docs/research/s110/` |
 | FX-23 review; Q1-R reserved days and tape note | `docs/research/s110/` |
 
-The row-by-row list with sizes is in git: `docs/operational/PK_moved_to_git_INDEX_addendum_2026-12-26.md` (124 files) and the file list of PR #130 (186 files).
+The row-by-row ledger is in git: `docs/operational/pk_ledger/engine.md`.
 
 ## 3. Exceptions to the rule
 
@@ -40,7 +40,7 @@ The row-by-row list with sizes is in git: `docs/operational/PK_moved_to_git_INDE
 | `parity_eval/*` | `docs/research/parity_eval/` |
 | `MR_FIX1_brief_and_session_prompt_2026-12-19.md`, `fix_lane_register_v0.1_2026-12-19.md` | `docs/research/fix/` |
 | `session_log.md` | `docs/session_notes/` |
-| `MERDIAN_PK_Protocol_v1.md` and the v1.2 amendment; this pointer; the three older index notes | `docs/operational/` |
+| `MERDIAN_PK_Protocol_v1.md` (v1.2) and the amendment text as put for ruling; this pointer; the three older index notes | `docs/operational/` |
 
 ## 4. Held in project knowledge now, and what lets each go
 
@@ -71,4 +71,4 @@ Also moved on 26 Dec: `muhurat_2026-11-08_checklist.md`, an order-flow lane chec
 
 ## 6. Owed
 
-A register digest, an access-register digest and a rulings digest for S110 (protocol amendment v1.2, rule H2). Until they exist, a chat that needs a result reads its addendum from git.
+A register digest, an access-register digest and a rulings digest for S110 (PK Protocol v1.2, rule H2; adopted 26 Dec 2026). Until they exist, a chat that needs a result reads its addendum from git.

@@ -1,10 +1,10 @@
-# MERIDIAN Project Knowledge Protocol v1.1
+# MERIDIAN Project Knowledge Protocol v1.2
 
 <!-- pk: lane=engine; git=meridian-engine:docs/operational/MERDIAN_PK_Protocol_v1.md -->
 
 | Field | Value |
 |---|---|
-| Status | **IN FORCE.** Ruled by the operator 2026-11-21 ~16:43 IST ("accepted as recommended", D1–D5), engine session S106. It is the detailed form of Doc Protocol v5.1 Rule 15: Rule 15 stays in force, and this document says how to carry it out. P7 replaces the 90 % prune line in Rule 15(c), and P3.4 replaces the copy-time substitution in Rule 15(d) for new files. It takes effect for each lane at that lane's next close (v5.1 Rule 13(e)). **v1.1** (P9–P13) ruled 2026-11-21 ~18:05 IST (D6–D9). |
+| Status | **IN FORCE.** Ruled by the operator 2026-11-21 ~16:43 IST ("accepted as recommended", D1–D5), engine session S106. It is the detailed form of Doc Protocol v5.1 Rule 15: Rule 15 stays in force, and this document says how to carry it out. P7 replaces the 90 % prune line in Rule 15(c), and P3.4 replaces the copy-time substitution in Rule 15(d) for new files. It takes effect for each lane at that lane's next close (v5.1 Rule 13(e)). **v1.1** (P9–P13) ruled 2026-11-21 ~18:05 IST (D6–D9). **v1.2** (housekeeping as you write: H1–H8, the pointer form, the standing deletion approval) adopted by the operator Sat 2026-12-26 09:12 IST ("adopt"); it is the last section of this file and governs where it differs from the text above. |
 | Git home | `meridian-engine` `docs/operational/MERDIAN_PK_Protocol_v1.md` |
 | Applies to | Every lane (engine, OFL, retail, FOI, PIN, parity), every box (Local, production, retail), every repo (`meridian-engine`, `meridian-tape-staging`, `retail-platform`, `retail-gateway`). There is **one** project knowledge (PK), "Meridian 0404". |
 | Companions | `MERDIAN_Documentation_Protocol_v5.1.md` (Rules 12–17), `STREAMS.md` (lanes, git homes) |
@@ -255,3 +255,86 @@ Requests to other lanes (also in STREAMS.md §3): <none / list>
 | D9 | Dormant threshold | 30 days without a session |
 
 *MERIDIAN Project Knowledge Protocol v1.1 — v1 in force 2026-11-21; v1.1 (P9–P13) in force 2026-11-21 — S106.*
+
+---
+
+## v1.2 — Housekeeping as you write (IN FORCE from Sat 2026-12-26 09:12 IST)
+
+Adopted by the operator ("adopt"). Asked for by him at 06:22 IST the same day; the two principles, the eight rules and the standing deletion approval were accepted as the basis at 06:42 IST. **In force for every lane at once**, not at the lane's next close: P4's clean-up at the close stays, and H3 adds clean-up on events between closes. Lane budgets are **not** part of v1.2 (operator: "not yet, we dont know the adverse effects"). The text as put for ruling is kept at `docs/operational/MERDIAN_PK_Protocol_v1.2_AMENDMENT_FOR_RULING_2026-12-26.md`. In the transition table, T8 was finished on 26 Dec (PR #130 and PR #131).
+
+### Two principles
+
+1. **Git is the record.** Every note lives there in full, for good.
+2. **Project knowledge is the working context.** It holds what a chat needs in order to think today, and a map of where everything else is. A file that is not needed for today's thinking does not belong in it, however important it was.
+
+### The rules
+
+**H1. Git first.** A note is written as a file at its git mirror path (v1.1 P2.1) and uploaded to project knowledge from that file. It goes into the lane's next patch. No note exists only in project knowledge for longer than one patch. A lane that cannot write files (a chat with no workspace) hands the text to the operator for the commit in the same turn.
+
+**H2. One digest for each record that grows.** A register, a series of rulings, a run of day records or of notes to one lane keeps **one** rolling summary in project knowledge. It has one row for each item: what it asked or decided, its state, its result in one line, its git path. The individual entries live in git only. The digest is replaced in place (v1.1 P3.2), never versioned.
+
+**H3. Housekeeping on events, not only at the close.** A file leaves project knowledge, in the same turn, when:
+- a newer version of it is written;
+- the experiment it defines or freezes has its result recorded;
+- the prompt it holds has been run;
+- the note it carries to another lane has been answered;
+- the session it served has closed and the next session's prompt exists.
+
+**H4. The test before a file leaves.** One question: does a chat still need anything in this file that the newer version, or the digest, does not carry? If yes, that content is carried forward first, into the newer version or the digest. A file is never judged by its name. (On 26 Dec the engine proposed deleting an earlier version on its name alone; the later version turned out to refer back to it for its caveats.)
+
+**H5. One pointer for each lane.** See the next section.
+
+**H6. A sweep by count.** After every ten new files, a lane runs H3 and H4 over its folder without being asked, and says so in one line.
+
+**H7. The hub audits weekly.** The engine lists each lane's file count, its PK-only count and the counter, and names what is overdue. One short table to the operator. The engine never deletes another lane's file.
+
+**H8. Every session prompt carries these rules** in its standing PK block (v1.1 P10), so a new chat inherits them.
+
+### The line added to every session prompt's PK block (H8)
+
+Every session prompt adds this line under the P10 block, and the closing session copies it forward unchanged:
+
+```
+PK v1.2 housekeeping: git first (H1); one digest per growing record (H2); a file leaves
+PK on its event, not only at the close (H3), after the test in H4; one pointer
+claude/<key>/PK_INDEX_<key>.md, replaced in place (H5); sweep every ten new files (H6).
+Own files that are in git may be deleted without asking; anything else needs the operator.
+```
+
+### The pointer (H5)
+
+The pointer must not become the next thing that fills project knowledge. The engine's first pointer of 26 Dec listed 124 files one row each and came to 21,000 bytes. So:
+
+1. **One pointer file for each lane, replaced in place:** `claude/<lane>/PK_INDEX_<lane>.md` (the engine's is `claude/PK_INDEX_engine.md`). No addenda. The engine's three index files of 26 Nov, 16 Dec and 26 Dec are merged into the one.
+2. **By rule, not by row.** v1.1's mirror rule already fixes where a file goes: the same file name in the lane's mirror directory. The pointer states that rule once, then lists only:
+   - the **exceptions** (a file whose git path is not the mirror directory);
+   - the **groups** that have left, as ranges (for example "register addenda 1 to 123: `docs/research/s110/`");
+   - how to read a moved file (`git show origin/main:<path>`).
+3. **What is in project knowledge now, and why.** A short table of the lane's working set: each file, the reason it is held, and the event that will let it go (H3).
+4. **The full row-by-row ledger lives in git**, appended at each sweep: `docs/operational/pk_ledger/<lane>.md`, with the date, the commit that was checked, and each file's path and size.
+5. **The pointer is the map; the digest is the content.** A chat that needs to know *what* a moved file said reads the digest (H2). A chat that needs the file itself reads the pointer for *where*.
+
+### Deleting
+
+**Standing approval (operator, 26 Dec 2026, 06:42 IST).** A lane may delete one of its own files from project knowledge without asking, when all three hold:
+
+1. the file exists at its mirror path on `origin` of the counting branch, checked after a `git fetch` (v1.1 P2.3);
+2. H4 has been applied;
+3. the move is entered in the lane's pointer and ledger.
+
+Anything else still needs the operator's word: a file not in git, a file of another lane, a Tier A or Tier B file.
+
+### What this does not solve
+
+1. A chat with no access to git cannot open a moved file by itself. The digest and the pointer must carry enough. This is the main risk, and H4 is the guard.
+2. A digest is only as good as its writing. A thin digest loses context as surely as a deletion does.
+3. A copy made by reading a file out of project knowledge and writing it again is a faithful copy, not a guaranteed byte-for-byte one. H1 removes the need for such copies from now on.
+
+### Transition
+
+| # | Item | Owner |
+|---|---|---|
+| T8 | Engine: the 192 PK-only files go to git in one documents patch, then leave under the standing approval | engine |
+| T9 | Engine: write the experiment-register digest, the access-register digest and the rulings digest for S110; merge the three index files into `claude/PK_INDEX_engine.md` | engine |
+| T10 | Each lane: one pointer in the new form, and digests where a record has grown past ten files | each lane, at its next sweep |
+| T11 | The older tape-lane files still at the root (`MR_OFL1` to `MR_OFL9`, `tape_*`, `rulings_mr_ofl*`, prompts) | order-flow lane |

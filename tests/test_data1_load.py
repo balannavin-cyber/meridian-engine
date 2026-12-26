@@ -5,22 +5,28 @@ import contextlib, gzip, hashlib, importlib.util, io, os, pathlib, shutil, sys, 
 D = pathlib.Path(__file__).resolve().parents[1] / "docs/research/data"
 
 
-def plant(t, skip=0):
+COLS = "underlying,asof_ts,expiry_date,strike,option_type,bar_ts,close,oi,source"
+
+
+def plant(t, skip=0, rows=5):
     (t / "data1_cut_out").mkdir(); man = []
     for p in ("A", "B1", "B2", "B3", "B4", "C"):
         for n in ("NIFTY", "SENSEX"):
-            f = t / "data1_cut_out" / ("%s_%s.csv.gz" % (p, n)); f.write_bytes(gzip.compress(b"h\n"))
+            f = t / "data1_cut_out" / ("%s_%s.csv.gz" % (p, n)); f.write_bytes(gzip.compress((COLS + "\n" + "x\n" * rows).encode()))
             man.append("%s  %s  rows 5" % (hashlib.sha256(f.read_bytes()).hexdigest(), f.name))
     (t / "data1_cut_out" / "MANIFEST.txt").write_text("\n".join(man[skip:]) + "\n")
 
 
 class Conn:
     """Answers the counts it is told to; adds nothing."""
-    def __init__(s, stage, table): s.stage, s.table, s.rowcount = stage, table, 0
+    def __init__(s, stage, table, pgcode=None): s.stage, s.table, s.rowcount, s.pgcode, s.pieces = stage, table, 0, pgcode, []
     def cursor(s): return s
     def commit(s): pass
-    def execute(s, q): s.last = s.stage if "from stage" in q else s.table
-    def copy_expert(s, q, f): pass
+    def execute(s, q):
+        if "insert" in q and s.pgcode:
+            e = RuntimeError("canceled"); e.pgcode = s.pgcode; raise e
+        s.last = (s.pieces[-1] if s.stage is None else s.stage) if "from stage" in q else s.table
+    def copy_expert(s, q, f): s.pieces.append(len(f.read().split()))
     def fetchone(s): return (s.last,)
 
 
@@ -38,7 +44,15 @@ def tables(L, t):
     plant(t); x = L.files()
     assert [a[1] for a in x].count("data1_next_expiry_fill") == 2 and x[0][1] == "data1_overlap_bars"
 def short_copy(L, t):
-    plant(t); stops(lambda: L.load(Conn(4, 0), L.files()), "manifest says 5")
+    plant(t); stops(lambda: L.load(Conn(4, 0), L.files()), "4 of 5 rows reached")
+def short_file(L, t):
+    plant(t, rows=4); stops(lambda: L.load(Conn(None, 0), L.files()), "manifest says 5")
+def in_pieces(L, t):
+    plant(t); L.PIECE = 2; c = Conn(None, 60)
+    with contextlib.redirect_stdout(io.StringIO()): L.load(c, L.files())
+    assert c.pieces == [2, 2, 1] * 12, c.pieces[:6]
+def time_limit(L, t):
+    plant(t); stops(lambda: L.load(Conn(None, 0, "57014"), L.files()), "Do not raise it")
 def short_table(L, t):
     plant(t)
     with contextlib.redirect_stdout(io.StringIO()):
@@ -51,7 +65,8 @@ def other_role(L, t):
 
 
 CELLS = [(changed_file, "!= h:", "== 0:"), (missing_file, "if len(out) != 12:", "if False:"), (tables, 'TABLE[name.split("_")[0]]', '"data1_overlap_bars"'),
-         (short_copy, "if got != n:", "if False:"), (short_table, "ok &= have == want", "ok &= True"),
+         (short_copy, "if here != len(part):", "if False:"), (short_file, "if got != n:", "if False:"), (in_pieces, "islice(f, PIECE)", "islice(f, 10**9)"),
+         (time_limit, '== "57014"', '== "0"'), (short_table, "ok &= have == want", "ok &= True"),
          (other_role, 'if not a.user.startswith("data1_w"):\n', 'if False:\n')]
 
 

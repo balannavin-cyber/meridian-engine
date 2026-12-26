@@ -45,7 +45,7 @@ The older periods have no stored walls, DEX or volatility to compare with. So th
 - **Part B:** four weeks an index inside Apr 2025 to Mar 2026, one a quarter, fixed before the pull: the weeks of 16 Jun, 15 Sep and 15 Dec 2025 and 9 Mar 2026; three expiries a week so that front and next exist every day, about 25 expiries.
 - **Part C:** both indices, 31 Aug to 22 Sep 2026, about 10 expiries: the next expiry our own capture did not take. It is data, not proof, and is used only once G1a has passed.
 - Together **49 expiries, 22,670 calls** (plan-only run L6, 24 Dec 18:17 IST: A 6,542, B 11,854, C 4,274), 80 to 130 minutes on the Local PC. Run by `data1_pull.py`, which holds the engine's limits (section 8).
-- **Route to the box (R6).** The puller's files stay on the PC. A cut goes into **two new tables of the lane's own** (`DATA1_R6_tables_PROPOSED.sql`): parts A and B in one that is dropped whole, part C in one that is kept. `data1_cut.py` makes the rows on the PC: every 5-minute mark and the 15:30 reading, plus the minutes 3 before, 1 before and 1 after at twelve half-hour marks a day, which is what the minute tests of G1 need. Estimated 6.5 million rows, 1.1 GB, against a database of 51 GB. `fyers_chain_bars_1m` is not touched.
+- **Route to the box (R6).** The puller's files stay on the PC. A cut goes into **two new tables of the lane's own** (`DATA1_R6_tables_PROPOSED.sql`): parts A and B in one that is dropped whole, part C in one that is kept. `data1_cut.py` makes the rows on the PC: every 5-minute mark and the 15:30 reading, plus the minutes 3 before, 1 before and 1 after at twelve half-hour marks a day, which is what the minute tests of G1 need. **Cut done 26 Dec: 4,348,953 rows (3,498,357 and 850,596), about 0.75 GB**, against a database of 51 GB; every one of the 16,590,064 bars accounted for. `fyers_chain_bars_1m` is not touched.
 
 ## 5. The gates
 
@@ -81,9 +81,9 @@ Compared at each stored run's own time, on October 2026, 09:20 to 15:10, NIFTY f
 |---|---|---|
 | 0 | The read-only checks | Done, except S17 |
 | 1 | Overlap pull A, B and C; stock probe | **DONE 26 Dec**, 06:05 to 07:46 IST: 49 expiries, 22,670 contracts, 16,590,064 bars, no failed call, no empty OI. Manifest sha256 `99041e43c60b745562934fa470a85ad92c8a1802ffe58cbf0bdf38ab007aeaef` |
-| 1b | Cut the bars to load-ready files on the Local PC, `data1_cut.py` | Ready |
-| 2 | G1a and G1b | Step 1b; the tables (R6); `data1_load.py` and `DATA1_G1a_compare.sql` are ready |
-| 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | G1a verdict seen by the engine; tables (R6); **room on the box** |
+| 1b | Cut the bars to load-ready files on the Local PC, `data1_cut.py` | **DONE 26 Dec** |
+| 2 | G1a and G1b | Step 1b; the tables (R6, accepted 26 Dec) applied; then `data1_load.py`, then `DATA1_G1a_compare.sql` |
+| 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | G1a verdict seen by the engine |
 | 4 | The same for SENSEX | Step 3 accepted |
 | 5 | NIFTY June 2025, one month, then the older year, both indices | G1b (R2 is given) |
 | 6 | 24 Aug to 26 Nov 2026 | Step 5; part C; read grant (R4) |
@@ -106,6 +106,8 @@ Nothing is built after 26 Nov 2026 (NIFTY) or 30 Nov (SENSEX) before the Q1-R lo
 | R5.3 | **Coverage line, reported, not a gate:** a month of a series is "usable" when the reading exists on at least 90 % of runs on at least 90 % of its days; otherwise kept and marked thin | Every coverage report |
 | R5.4 | Each gate's verdict table goes to the engine before the next step starts | Section 7 |
 | R6 | DDL to the engine first; box role reads only; row security on; dropped by the operator after the gates, except part C | `DATA1_R6_tables_PROPOSED.sql` |
-| Disk | **No build on the box until the engine says room is found.** 24 Dec: 88 % full. **25 Dec: 56 %, 13 GB free**, after the order-flow lane cleared 9,305 MB (`claude/ofl/ofl_to_engine_raw_prune_2026-12-25.md`). The engine's word is still to come | Steps 3 onward |
+| Disk | **Room found (engine, 26 Dec).** 56 % full, 13 GB free on 25 Dec. The build may start after the engine has seen G1a's verdict. **Stop at 80 % disk** | Steps 3 onward |
 
-After room is found: one month at a time, finished files moved off the box, stop at 89 %.
+On the box: one month at a time, finished files moved off, **stop at 80 % disk** (engine, 26 Dec; was 89 %). The market-hours rule and `ulimit -v 700000` hold.
+
+**Added 26 Dec by the engine:** the proof table accepts only the five pulled windows; G1a's definitions are confirmed; in its control a leg with no bar takes the same earlier reading as the main comparison; the verdict table also reports runs against 71 expected, the cells not judged, and the database size before and after the load; if the loader hits its 120-second limit it stops and reports.

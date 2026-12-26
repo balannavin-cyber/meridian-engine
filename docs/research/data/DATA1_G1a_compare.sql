@@ -9,7 +9,11 @@
 --   leg_pct    sum of |stored OI - bar OI| over legs and runs / sum of stored OI, one figure a day and expiry
 --   ce_pct, pe_pct  median over the day's runs of |total stored OI - total bar OI| / total stored OI
 --   at_pct, m3_pct  leg_pct at the twelve half-hour marks: at the mark, and with the bars three minutes earlier
---   ctl_pct    the control: the same marks against the NEXT session's bars. It must fail the leg line
+--   ctl_pct    the control: the same marks against the NEXT session's bars at the same clock. A leg with no bar there takes
+--              the same earlier reading as the main comparison, else 0 (engine, 26 Dec). It must fail the leg line
+--   expected   runs a full day has: 71; on expiry day 69 for the expiring contract (to 15:00)
+--   first_bar_day  the first day the pull holds for that expiry; not_judged_cells counts the cells not judged in the whole
+--              table, which must all have day = first_bar_day
 --   absent_pct share of stored OI on legs with neither a bar that day nor an earlier reading (reported, no line)
 with params as (select 'NIFTY'::text as sym),
 runs as (
@@ -40,7 +44,7 @@ runs as (
   where x.rk <= 2 and (x.expiry_date <> x.day or x.clock <= time '15:00')
 ), j as (
   select k.*, coalesce(b.oi, p.oi, 0) as bar_oi, b.oi is null and p.oi is null as absent,
-         case when half then coalesce(m.oi, p.oi, 0) end as m3_oi, case when half and next_day is not null then coalesce(c.oi, 0) end as ctl_oi
+         case when half then coalesce(m.oi, p.oi, 0) end as m3_oi, case when half and next_day is not null then coalesce(c.oi, p.oi, 0) end as ctl_oi
   from k cross join params
   left join public.data1_overlap_bars b on b.underlying = sym and b.asof_ts = k.mark
     and b.expiry_date = k.expiry_date and b.strike = k.strike and b.option_type = k.option_type
@@ -56,6 +60,11 @@ runs as (
   select day, rk, percentile_cont(0.5) within group (order by pct) filter (where option_type = 'CE') as ce_pct,
          percentile_cont(0.5) within group (order by pct) filter (where option_type = 'PE') as pe_pct
   from side group by 1, 2
+), fb as (
+  select b.expiry_date, min((b.asof_ts at time zone 'Asia/Kolkata')::date) as first_bar_day
+  from public.data1_overlap_bars b, params
+  where b.underlying = sym and b.asof_ts >= timestamptz '2026-10-05 00:00+05:30' and b.asof_ts < timestamptz '2026-10-31 00:00+05:30'
+  group by 1
 ), d as (
   select day, rk, expiry_date, bool_or(expiry_day) as expiry_day, count(distinct ts) as runs,
          sum(abs(oi - bar_oi)) / nullif(sum(oi), 0) * 100 as leg_pct,
@@ -65,11 +74,12 @@ runs as (
          sum(abs(oi - ctl_oi)) / nullif(sum(oi) filter (where ctl_oi is not null), 0) * 100 as ctl_pct
   from j group by 1, 2, 3
 )
-select sym, day, case rk when 1 then 'front' else 'next' end as which, expiry_date, expiry_day, runs,
+select sym, day, case rk when 1 then 'front' else 'next' end as which, expiry_date, expiry_day, runs, case when expiry_day then 69 else 71 end as expected,
        round(leg_pct::numeric, 3) as leg_pct, round(ce_pct::numeric, 3) as ce_pct, round(pe_pct::numeric, 3) as pe_pct,
        round(at_pct::numeric, 3) as at_pct, round(m3_pct::numeric, 3) as m3_pct, round(ctl_pct::numeric, 3) as ctl_pct,
        round(coalesce(absent_pct, 0)::numeric, 3) as absent_pct,
        exists (select 1 from earlier e where e.day = d.day and e.expiry_date = d.expiry_date) as judged,
+       first_bar_day, count(*) filter (where not exists (select 1 from earlier e where e.day = d.day and e.expiry_date = d.expiry_date)) over () as not_judged_cells,
        leg_pct <= case rk when 1 then 1.0 else 1.5 end as leg_ok, ce_pct <= 0.3 and pe_pct <= 0.3 as side_ok,
        at_pct < m3_pct as minute_ok, coalesce(ctl_pct > case rk when 1 then 1.0 else 1.5 end, true) as control_fails
-from d join med using (day, rk) cross join params order by day, rk;
+from d join med using (day, rk) left join fb using (expiry_date) cross join params order by day, rk;

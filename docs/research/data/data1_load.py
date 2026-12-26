@@ -3,19 +3,23 @@
 
 Run on the Local PC FROM C:\\fyers_test, after the engine has accepted the R6 tables and the operator has applied them.
 Not between 08:30 and 15:45 IST on trading days. The password is typed at a hidden prompt and never stored.
-Each file goes through a temporary table (COPY is refused on a table with row security), then INSERT ... ON CONFLICT DO NOTHING.
+Each file goes in pieces of 100,000 rows through a temporary table (COPY is refused on a table with row security), then
+INSERT ... ON CONFLICT DO NOTHING. The role's 120-second limit stays: if one piece hits it, the loader stops and says so.
 Safe to run again: rows already there are left as they are. At the end each table's count must equal the files' count.
 """
 import argparse
 import getpass
 import gzip
 import hashlib
+import io
+import itertools
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from data1_cut import COLS, OUT, TABLE  # noqa: E402
 
+PIECE = 100_000
 STAGE = ("create temp table if not exists stage (underlying text, asof_ts timestamptz, expiry_date date, strike numeric, option_type text, "
          "bar_ts timestamptz, close numeric, oi bigint, source text)")
 
@@ -40,16 +44,31 @@ def load(conn, todo):
     c, cols = conn.cursor(), ",".join(COLS)
     c.execute(STAGE)
     for path, table, n in todo:
-        c.execute("truncate stage")
-        with gzip.open(path, "rb") as f:
-            c.copy_expert("copy stage (%s) from stdin csv header" % cols, f)
-        c.execute("select count(*) from stage")
-        got = c.fetchone()[0]
+        got = added = 0
+        with gzip.open(path, "rt", newline="") as f:
+            if next(f).strip() != cols:
+                raise SystemExit("STOPPED: %s does not have the expected columns" % path)
+            while True:
+                part = list(itertools.islice(f, PIECE))
+                if not part:
+                    break
+                try:
+                    c.execute("truncate stage")
+                    c.copy_expert("copy stage (%s) from stdin csv" % cols, io.StringIO("".join(part)))
+                    c.execute("select count(*) from stage")
+                    here = c.fetchone()[0]
+                    if here != len(part):
+                        raise SystemExit("STOPPED: %d of %d rows reached the server from %s" % (here, len(part), path))
+                    c.execute("insert into public.%s (%s) select %s from stage on conflict do nothing" % (table, cols, cols))
+                    added += c.rowcount
+                    conn.commit()
+                except Exception as e:
+                    if getattr(e, "pgcode", None) == "57014":
+                        raise SystemExit("STOPPED: the 120-second limit was hit in %s after %d rows. Do not raise it; report this." % (path, got))
+                    raise
+                got += here
         if got != n:
             raise SystemExit("STOPPED: %s holds %d rows, its manifest says %d" % (path, got, n))
-        c.execute("insert into public.%s (%s) select %s from stage on conflict do nothing" % (table, cols, cols))
-        added = c.rowcount
-        conn.commit()
         print("%-28s %-24s rows %8d  added %8d" % (os.path.basename(path), table, n, added), flush=True)
     ok = True
     for t in sorted(set(x[1] for x in todo)):

@@ -9,7 +9,7 @@ HERE = ROOT / "docs/research/data"
 sys.path.insert(0, str(ROOT))
 import numpy as np
 from merdian_compute import gamma_v2 as V
-NAMES = ("expiry_solver", "data1_solve", "data1_g3_formula", "data1_g3_own", "data1_g1b")
+NAMES = ("expiry_solver", "data1_solve", "data1_g3_formula", "data1_g3_own", "data1_g1b", "data1_g3_sign")
 sys.dont_write_bytecode = True
 
 
@@ -74,13 +74,13 @@ def s_future(m):                                           # a trade that starts
 DAYS = [date(2026, 10, 5), date(2026, 10, 12), date(2026, 10, 13), date(2026, 10, 14)]
 MARKS3 = (560, 575, 590, 600, 660, 700, 720, 760, 905)
 
-def g3_world(m, gross=1.0, thin=(), pinned=None, flip=False, same_days=False, tie=False, top=1.0, third=False, ctl_gross=False):
+def g3_world(m, gross=1.0, thin=(), pinned=None, flip=False, same_days=False, tie=False, top=1.0, third=False, ctl_gross=False, oi_up=1.0, g_up=1.0, hide=False, wide=1500):
     bars, runs, strikes = [], [], []
     for n, day in enumerate(DAYS):
         exp, mid = "2026-10-13" if n < 3 else "2026-10-19", (day.toordinal() - 719163) * 86400 - 19800
         leg = {}
         for mk in MARKS3:
-            i = 0 if same_days else n; kw = dict(spot=25080.0, w0=.012 - .0025 * i * (not ctl_gross) + (mk - 560) * 1e-6, shift=100 * i)
+            i = 0 if same_days else n; kw = dict(spot=25080.0, w0=.012 - .0025 * i * (not ctl_gross) + (mk - 560) * 1e-6, shift=100 * i, wide=wide)
             l, g = market(m.expiry_solver, **kw)
             for k, (p, q, _) in l.items():
                 tr = mk - 2 if (n, mk) not in thin else mk - 40
@@ -94,17 +94,18 @@ def g3_world(m, gross=1.0, thin=(), pinned=None, flip=False, same_days=False, ti
                 x = r["gross_cr"]
                 if r["strike"] == best["strike"] - 100: x = best["gross_cr"] * (1.5 if moved else 1.02 if tie else 0.5)
                 if third and r["strike"] == best["strike"] - 200: x = best["gross_cr"] * 1.03
-                strikes.append({"run_id": rid, "strike": str(r["strike"]), "in_band": r["in_band"], "gross_cr": repr(x)})
+                strikes.append({"run_id": rid, "strike": str(r["strike"]), "in_band": r["in_band"], "gross_cr": repr(x), "oi_call": str(r["oi_call"] * oi_up), "oi_put": str(r["oi_put"]),
+                                "gamma_strike": None if hide and not r["in_band"] else repr(r["gamma_strike"] * (g_up if r["strike"] > 25100 else 1))})
         bars += [{"day": day.isoformat(), "expiry_date": exp, "strike": str(int(k[0])), "option_type": k[1], "readings": " ".join(v)} for k, v in leg.items()]
     return {"bars": bars, "runs": runs, "strikes": strikes}
 
-def g3(m, **kw):
+def g3(m, script="data1_g3_own", **kw):
     w, o = g3_world(m, **kw), []
     def read(sql):
         n = next(i for i, d in enumerate(DAYS) if "'%s " % d in sql)
         if "data1_overlap_bars" in sql: return [r for r in w["bars"] if r["day"] == DAYS[n].isoformat()]
         return [r for r in w["runs" if "gex_run_v2" in sql else "strikes"] if r["run_id"].startswith("r%d_" % n)]
-    return m.data1_g3_own.main(read, DAYS, o.append), "\n".join(o)
+    return getattr(m, script).main(read, DAYS, o.append), "\n".join(o)
 
 ALL4 = [(a, b) for a in ("ordinary days", "expiry days") for b in ("before 10:00", "from 10:00")]
 def g_pass(m): r, o = g3(m); assert [r[k] for k in ALL4] == ["PASS"] * 4 and "THIN_ATM 0 of 12 runs" in o and "THIN_ATM 0 of 5 runs" in o, o
@@ -125,6 +126,14 @@ def s_near_tie(m):                                         # label on our own ro
 def g_sign(m): r, o = g3(m, flip=True); assert set(r.values()) == {"FAIL"} and "net sign" in o, o
 def g_top(m): r, o = g3(m, top=1.2); assert set(r.values()) == {"FAIL"} and "top share" in o, o
 def g_control(m): r, o = g3(m, same_days=True); assert r[ALL4[3]] == "NO VERDICT", o
+
+# --- the diagnosis: each cause put in on purpose must show up in its own column, and the parts must add up ---
+def col(r, p): return max(abs(x["parts"][p]) for v in r.values() for x in v)
+def d_none(m): r, o = g3(m, "data1_g3_sign"); assert max(col(r, p) for p in m.data1_g3_sign.PARTS) < 0.1 and sum(map(len, r.values())) == 26 and "within 0.000000" in o, o
+def d_oi(m): r, o = g3(m, "data1_g3_sign", oi_up=1.1); assert col(r, "OI") > 2 and col(r, "gamma in") < 0.1, o
+def d_gamma(m): r, o = g3(m, "data1_g3_sign", g_up=1.1); assert col(r, "gamma in") > 0.5 and col(r, "OI") < 0.1, o
+def d_hide(m): r, o = g3(m, "data1_g3_sign", hide=True, wide=2500); assert col(r, "no vendor") > 1e-9 and col(r, "gamma out") == 0, o
+def d_wrong(m): r, o = g3(m, "data1_g3_sign", flip=True); assert o.count("   expiry day") == 8 and "0 / 0 of 18" not in o, o
 
 # --- gate G1b --------------------------------------------------------------------------------------------------------------
 MON = date(2025, 6, 16)
@@ -166,13 +175,13 @@ def b_done(m):                                             # a bar is used only 
 
 def queries(m):
     import re
-    for q in (m.data1_g3_own.bars_sql("NIFTY", DAYS[0]), m.data1_g3_own.bars_sql("SENSEX", DAYS[0], True), m.data1_g3_own.RUNS.format(w="x"), m.data1_g1b.OLD.format(sym="NIFTY", day="2025-06-16", last="2025-06-24")):
+    for q in (m.data1_g3_own.bars_sql("NIFTY", DAYS[0]), m.data1_g3_own.bars_sql("SENSEX", DAYS[0], True), m.data1_g3_own.RUNS.format(w="x"), m.data1_g1b.OLD.format(sym="NIFTY", day="2025-06-16", last="2025-06-24"), m.data1_g3_sign.STRIKES.format(w="x")):
         assert not re.search(r"\bas t\b|%%|[{}]", q), q
     assert "% 300 = 0" in m.data1_g3_own.bars_sql("NIFTY", DAYS[0])
 
 def solver_same(m): assert hashlib.sha256(pathlib.Path(m.expiry_solver.__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest().startswith("620c4756")
 
-S, G, B = "data1_solve.py", "data1_g3_own.py", "data1_g1b.py"
+S, G, B, N = "data1_solve.py", "data1_g3_own.py", "data1_g1b.py", "data1_g3_sign.py"
 CELLS = [
     (s_known, S, "K[five] + C[five] - P[five]", "K[five]"), (s_stale, S, "<= FRESH_MIN:", "<= 99:"), (s_forward, S, "FRESH_MIN, FORWARD_MIN = 15, 5", "FRESH_MIN, FORWARD_MIN = 15, 15"),
     (s_forward_two, S, "FORWARD_STRIKES = 2 ", "FORWARD_STRIKES = 1 "), (s_thin, S, "THIN_STRIKES = 0.02, 5", "THIN_STRIKES = 0.02, 4"), (s_thin_atm, S, "or not len(hi) or", "or len(hi) and"),
@@ -182,6 +191,8 @@ CELLS = [
     (g_tie, G, 'bad += ["pin"] * (v["pin, tie rule"]', 'bad += ["pin"] * ((v["pin, no near-tie"] or 0.0)'), (g_tie_third, G, 'v["pin, tie rule"] < 95.0', "False"),
     (g_ctl_gross, G, '{"gross median", "gross within 10 %"} & set(', 'set('), (g_scope, G, "stored spot. Nothing", "Nothing"), (s_near_tie, S, "NEAR_TIE = 0.95", "NEAR_TIE = 0.99"), (g_sign, G, 'v["net sign"] < 95.0', "False"), (g_top, G, "> 1.0)", "> 90.0)"),
     (g_control, G, 'if c != "MISSES":', "if False:"),
+    (d_none, N, "if d <= first or m is None", "if m is None"), (d_oi, N, 'out["OI"] += b', 'out["gamma in"] += b'), (d_gamma, N, "(go - (gs or 0.0)) * ds", "0.0 * ds"),
+    (d_hide, N, '"no vendor" if gs is None else ', ''), (d_wrong, N, '(r["b"] > 0) != (r["a"] > 0):', 'False:'),
     (b_pass, B, "f[m][2] != m - 1", "f[m][2] != m"), (b_leg, B, '"front": 1.0', '"front": 1.3'), (b_rank, B, '"front": 1.0, "next": 1.5', '"front": 9.0, "next": 9.5'), (b_side, B, '{"front": 1.0, "next": 1.5}, 0.3', '{"front": 1.0, "next": 1.5}, 0.5'),
     (b_clock, B, '+ 1 <= m', '+ 2 <= m'), (b_few, B, "= 100, 8, {", "= 1, 1, {"), (b_control, B, "and k and missed == len(k)", ""),
     (b_extra, B, "if extra:", "if False:"), (b_last, B, "all(c[\"ok\"] for c in j)", "any(c[\"ok\"] for c in j)"), (b_done, B, '+ 1 <= m', '<= m'),

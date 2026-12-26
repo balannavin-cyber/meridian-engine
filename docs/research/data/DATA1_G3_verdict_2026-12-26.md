@@ -23,6 +23,38 @@ Question: does our stored chain, with the vendor's gamma, give the stored V2 row
 - It says nothing about our own gamma. That is the second half, the solve on last trades.
 - Front expiry only: no stored V2 row exists for the next one. 18 sessions; 20 October has no stored row and 21 October is left out.
 
-## 2. Own solve
+## 2. Own solve (Sat 26 Dec 2026): PASS on three groups of four, FAIL on expiry days from 10:00
 
-The engine accepted the formula half on 26 Dec and allowed this one, definitions first. They are in plan section 11 and at the head of `data1_g3_own.py`. The engine confirmed them the same evening, with two additions and an amended pin line. Not run yet.
+**Scope: NIFTY, front expiry, October 2026, Fyers bars, stored spot.** Run by the operator on the production box, read-only, 20:11 to 20:16 IST, with `data1_g3_own.py` at `5ca9752` (sha256 `a9749d93...`). Definitions: plan section 11, confirmed by the engine before the run. 17 sessions judged, 1,199 runs; 5 October is shown, not judged.
+
+| Line | Ordinary, before 10:00 | Expiry, before 10:00 | Ordinary, from 10:00 | Expiry, from 10:00 |
+|---|---|---|---|---|
+| Runs | 104 | 32 | 819 | 244 |
+| Gross in the 5 % band, median difference, at most 5 % | 1.58 | 0.70 | 1.33 | 0.99 |
+| Gross within 10 %, at least 90 % of runs | 100 | 100 | 100 | 100 |
+| **Pin, tie rule (decides), at least 95 %** | 99.04 | 100 | 99.88 | 100 |
+| Pin without near-ties, shown (near-ties) | 100 (14.4 %) | 100 (3.1 %) | 99.86 (15.0 %) | 100 (13.9 %) |
+| Top share, median difference, at most 1 point | 0.14 | 0.10 | 0.15 | 0.18 |
+| **Net sign, at least 95 %** (right of tested) | 95.24 (60 of 63) | 100 (18 of 18) | 95.35 (410 of 430) | **93.18 (123 of 132)** |
+| Blanks | 0 | 0 | 0 | 0 |
+| **Verdict** | **PASS** | **PASS** | **PASS** | **FAIL: net sign** |
+
+**Control** (the next session; on the expiry day the one before). It misses the gross line, and every other line, in all four groups:
+
+| | Ordinary, before 10:00 | Expiry, before 10:00 | Ordinary, from 10:00 | Expiry, from 10:00 |
+|---|---|---|---|---|
+| Gross median / within 10 % | 47.33 / 0.00 | 38.51 / 0.00 | 56.75 / 2.93 | 53.83 / 0.00 |
+| Pin, tie rule | 19.79 | 34.38 | 23.33 | 26.64 |
+| Top share / net sign | 1.59 / 68.25 | 2.46 / 61.11 | 2.83 / 42.44 | 8.01 / 20.45 |
+
+**What to know beside it:**
+- **The failure is recorded and no line is changed.** 9 of 132 signs are wrong; the line needs 126 right.
+- **The two ordinary groups pass the same line narrowly**: 95.24 % and 95.35 %. One more wrong sign would fail the first (59 of 63 is 93.65 %); two more the second (408 of 430 is 94.88 %).
+- **The amendment of the pin line mattered.** On ordinary days from 10:00 near-ties are 123 of 819 runs, 15.02 %. Under the first line (over 15 % is inconclusive) that group would have been INCONCLUSIVE.
+- **`FILLED_HIGH` marks no run**, so the lines without those rows are the same. The median share of filled strikes in the band is 0.0 % on every day. The run does not show filled strikes outside the band, which count in net but not in gross.
+- No blank on any run: the three `THIN` rules were not tried by this data. The older year will try them.
+- 20 October has no bars and no stored row on either side: most likely not a trading day, not a hole. The front contract expired on the 19th.
+
+## 3. Why the sign is wrong: diagnosis
+
+`data1_g3_sign.py` splits ours less stored net, run by run, into gamma inside the band, gamma outside it, strikes where the vendor has no gamma, and open interest. It judges nothing. Not run yet.

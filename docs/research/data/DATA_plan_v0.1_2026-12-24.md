@@ -1,10 +1,12 @@
 <!-- pk: lane=data; git=meridian-engine:docs/research/data/DATA_plan_v0.1_2026-12-24.md -->
 
-# Data lane: the plan, v0.2 (Thu 24 Dec 2026, evening)
+# Data lane: the plan, v0.3 (Thu 24 Dec 2026, evening): ACCEPTED by the engine with changes
 
 *The file keeps its first name. v0.2 changes, all made before any comparison: part C added; pull time corrected; the thin-chain rule; the reference days of G6; the route for the pulled bars.*
 
-**For the engine's review. Nothing is built.** Every pass line below was written before any comparison. A failed gate is recorded and not loosened; the build stops there.
+*v0.3: the engine's rulings of 24 Dec, written in before any comparison (section 8). They override anything above them that differs.*
+
+**Nothing is built.** Every pass line below was written before any comparison. A failed gate is recorded and not loosened; the build stops there.
 
 ## 1. The method in one paragraph
 
@@ -14,7 +16,7 @@ Take the 1-minute bars we hold for 1 Apr 2025 to 28 Aug 2026 and the stored snap
 
 | Series | Source | Method |
 |---|---|---|
-| Chain (DX-02) | `hist_option_bars_1m` to 30 Mar 2026; `fyers_chain_bars_1m` to 25 Aug; `option_chain_snapshots` from 26 Aug | Last finished bar at each 5-minute mark, 09:20 to 15:10. A leg with no trade yet keeps its last known OI, with its age stored. Source on every row |
+| Chain (DX-02) | `hist_option_bars_1m` to 30 Mar 2026; `fyers_chain_bars_1m` to 25 Aug; `option_chain_snapshots` from 26 Aug | Last finished bar at each 5-minute mark, 09:20 to 15:10. A leg with no trade yet keeps its last known OI, with its age stored. Source on every row, and **the time of the latest bar used, never later than the 5-minute mark** |
 | OI change, walls, corridor, max pain (DX-04) | DX-02 | Board's formulas: largest put and call OI within 1.5 daily moves. OI change from two anchors, kept apart: the previous session's last OI, and 09:20. Expiry days follow ADR-034, with last trades in place of quotes for the straddle |
 | Gamma family (DX-06) | DX-02 and the solve | Aggregation by the V2 rule v1.2, imported unchanged; only the gamma's source differs. Same method on every day from 1 Apr 2025, including the days V2 already covers |
 | DEX (DX-05) | DX-02 and the solve | Call delta x OI x spot / 1e7; put delta = call delta - 1 |
@@ -31,7 +33,7 @@ Take the 1-minute bars we hold for 1 Apr 2025 to 28 Aug 2026 and the stored snap
 | Stock candles | Inside the day: NSE from 4 Dec 2017 (another page says 3 Jul 2017), 100 days a request. Daily: from 1998, 366 days a request | **Enough history to rebuild breadth from 1 Apr 2025**, once the probe below passes |
 | Limits | 10 a second, 500 a minute, 500,000 a day. More than 3 breaches of the minute limit in a day blocks the account for that day | November's pull ran at 2.9 a second with no error |
 
-**Not in the documentation:** whether stock candles are adjusted for splits and bonuses, and whether renamed or delisted names still return. A probe of about ten names settles both before the full pull (HDFC Bank's 1:1 bonus of August 2025 is the test case). **A limit that stays:** the list of about 1,381 names is today's list, so names that have since left the market are missing from the past.
+**Not in the documentation:** whether stock candles are adjusted for splits and bonuses, and whether renamed or delisted names still return. **The probe of 26 Dec settled both.** HDFC Bank and Bajaj Finance show no break at their 2025 bonus or split, daily or 5-minute (largest moves 3.6 % and 7.4 %), so candles are adjusted. Every session is there: 249 days in 2025; 187 days of 5-minute bars from 1 Apr to 31 Dec, the same count as our index days. A renamed company answers under its new symbol with its history (ETERNAL, TMPV); the old symbol is refused. So breadth takes both the price and the previous close from Fyers, never one from each source. **A limit that stays:** the list of about 1,381 names is today's list, so names that have since left the market are missing from the past.
 
 **Futures hole:** no pull is needed. It was filled on 8 Dec.
 
@@ -42,8 +44,8 @@ The older periods have no stored walls, DEX or volatility to compare with. So th
 - **Part A:** both indices, 5 to 30 Oct 2026 (18 sessions, free days, outside the hold-out), 14 expiries: 12 front and next, plus 2 month-end ones the puller adds.
 - **Part B:** four weeks an index inside Apr 2025 to Mar 2026, one a quarter, fixed before the pull: the weeks of 16 Jun, 15 Sep and 15 Dec 2025 and 9 Mar 2026; three expiries a week so that front and next exist every day, about 25 expiries.
 - **Part C:** both indices, 31 Aug to 22 Sep 2026, about 10 expiries: the next expiry our own capture did not take. It is data, not proof, and is used only once G1a has passed.
-- Together about 49 expiries, 22,000 calls, **about two hours** on the Local PC. November's log gives 449 calls and 153 seconds an expiry, 2.9 calls a second; the first cut assumed 5. The plan-only run L6 gives the exact count.
-- **Route to the box (R6).** The puller's files stay on the PC. A cut goes into a **new table of the lane's own**: every 5-minute mark, plus the minutes 3 before, 1 before and 1 after at twelve half-hour marks a day, which is what the minute tests of G1 need. Estimated 6.5 million rows, 1.1 GB, against a database of 51 GB; dropped after the gates, except part C. `fyers_chain_bars_1m` is not touched.
+- Together **49 expiries, 22,670 calls** (plan-only run L6, 24 Dec 18:17 IST: A 6,542, B 11,854, C 4,274), 80 to 130 minutes on the Local PC. Run by `data1_pull.py`, which holds the engine's limits (section 8).
+- **Route to the box (R6).** The puller's files stay on the PC. A cut goes into **two new tables of the lane's own** (`DATA1_R6_tables_PROPOSED.sql`): parts A and B in one that is dropped whole, part C in one that is kept. `data1_cut.py` makes the rows on the PC: every 5-minute mark and the 15:30 reading, plus the minutes 3 before, 1 before and 1 after at twelve half-hour marks a day, which is what the minute tests of G1 need. **Cut done 26 Dec: 4,348,953 rows (3,498,357 and 850,596), about 0.75 GB**, against a database of 51 GB; every one of the 16,590,064 bars accounted for. `fyers_chain_bars_1m` is not touched.
 
 ## 5. The gates
 
@@ -51,7 +53,7 @@ Compared at each stored run's own time, on October 2026, 09:20 to 15:10, NIFTY f
 
 | Gate | Pass lines, all needed | Where the figure comes from |
 |---|---|---|
-| **G1a** Fyers bars against stored snapshots (Part A) | Sum of leg OI differences / total OI: at most 1.0 % front and 1.5 % next, every day. Total OI a side: median difference at most 0.3 %. Error at the right minute below the error three minutes earlier, every day (at the twelve half-hour marks) | 15 Dec: 0.18 to 0.70 % over 8 groups. 17 Nov: medians 0.14 and 0.005 % |
+| **G1a** Fyers bars against stored snapshots (Part A) | Sum of leg OI differences / total OI: at most 1.0 % front and 1.5 % next, every day. Total OI a side: median difference at most 0.3 %. Error at the right minute below the error three minutes earlier, every day (at the twelve half-hour marks). **Exact definitions: the head of `DATA1_G1a_compare.sql`, fixed 26 Dec before any comparison.** A leg not traded that day carries its last earlier reading; a leg Fyers does not hold counts in full as a difference; an expiry's first pulled day is shown but not judged | 15 Dec: 0.18 to 0.70 % over 8 groups. 17 Nov: medians 0.14 and 0.005 % |
 | **G1b** Older vendor against Fyers (Part B) | The same lines; and at the same minute, error in price and OI below that of the minute before and after, every day (at the twelve half-hour marks) | Futures OI from the same two vendors was equal at the same minute on 98 % or more of cells |
 | **G2** OI and walls | Formula: stored chain through our code gives the Board's wall on 100 % of runs. Bars: same put wall and same call wall on 98 % of runs that are not near-ties. OI change a side: error at most 0.6 % of that side's OI on 95 % of runs. Max pain: same strike on 95 %, never more than one strike away | 17 Nov: largest strikes the same on 8 of 8 snapshots. The 0.6 % is two OI readings, each within 0.3 % |
 | **G2b** Pre-open anchor | Previous session's last OI a side within 1 % of the stored pre-open figure. If it fails, only the "since 09:20" change is kept | Same basis; one test, one consequence |
@@ -67,7 +69,7 @@ Compared at each stored run's own time, on October 2026, 09:20 to 15:10, NIFTY f
 
 | Job | Machine | Size |
 |---|---|---|
-| Overlap pull | Local | About 22,000 calls, two hours |
+| Overlap pull | Local | 22,670 calls, 80 to 130 minutes |
 | Cut to 5 minutes | Box, after 15:55 | About 407 sessions x 2 indices, one query a day. The expiry lane's like job took about 6 seconds a day-pull: under 2 hours, in parts |
 | Solve | Box, `ulimit -v 700000` | About 115,600 solves (407 x 71 x 2 x 2). The expiry lane's check ran 8,501 runs in 59 minutes, each solved about nine times: at that rate about 1.5 hours |
 | Stored result | New table, one row a run and expiry: about 115,600 rows. Per-strike rows in files, not the database (51 GB on 24 Dec; the largest table is 19 GB) | The table's DDL goes to the engine |
@@ -77,14 +79,35 @@ Compared at each stored run's own time, on October 2026, 09:20 to 15:10, NIFTY f
 
 | Step | What | Waits for |
 |---|---|---|
-| 0 | The read-only checks | Done, except S17, L6 and B1 to B3 |
-| 1 | Overlap pull A, B and C; stock probe | Fyers login; engine's yes to this plan |
-| 2 | G1a and G1b | Step 1 |
-| 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | G1a; the route in section 4 |
+| 0 | The read-only checks | Done, except S17 |
+| 1 | Overlap pull A, B and C; stock probe | **DONE 26 Dec**, 06:05 to 07:46 IST: 49 expiries, 22,670 contracts, 16,590,064 bars, no failed call, no empty OI. Manifest sha256 `99041e43c60b745562934fa470a85ad92c8a1802ffe58cbf0bdf38ab007aeaef` |
+| 1b | Cut the bars to load-ready files on the Local PC, `data1_cut.py` | **DONE 26 Dec** |
+| 2 | G1a and G1b | Step 1b; the tables (R6, accepted 26 Dec) applied; then `data1_load.py`, then `DATA1_G1a_compare.sql` |
+| 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | G1a verdict seen by the engine |
 | 4 | The same for SENSEX | Step 3 accepted |
 | 5 | NIFTY June 2025, one month, then the older year, both indices | G1b (R2 is given) |
-| 6 | 26 Aug to 26 Nov 2026, then 30 Mar to 22 May 2026 | Step 5; part C; read grant (R4) |
-| 7 | 25 May to 25 Aug 2026 (holds the hold-out) | The engine's separate word (R1) |
+| 6 | 24 Aug to 26 Nov 2026 | Step 5; part C; read grant (R4) |
+| 6a | 30 Mar to 22 May 2026 (READ-2's reserve) | **The engine's separate word** |
+| 7 | 25 May to 21 Aug 2026 (the hold-out) | The engine's separate word (R1) |
 | Beside 2 to 6 | Breadth: probe, pull, G6. Local PC only | Step 1 |
+| Last | Repriced flip on own volatility (R3) | Every other series accepted |
 
 Nothing is built after 26 Nov 2026 (NIFTY) or 30 Nov (SENSEX) before the Q1-R look.
+
+## 8. The engine's rulings, 24 Dec 2026
+
+| # | Ruling | Where it is held |
+|---|---|---|
+| R1 | Hold-out last, on a separate word. The reserve, 30 Mar to 22 May, also waits for a separate word | Section 7, steps 6a and 7 |
+| R3 | Repriced flip on own volatility: own column, built last, on the code after FX-23b, marked "not externally checked". Compared with the stored flip and reported without a pass line; empty rows reported by month | Section 7, last line |
+| R4 | Read grant and undo together; the undo runs the day the extraction ends | `DATA1_R4_read_grant.sql`, `DATA1_R4_read_grant_UNDO.sql` |
+| R5.1 | Pull outside market hours, at most 300 calls a minute, stop at the first rate-limit error; first confirm the account | `data1_pull.py`. **Account confirmed from the code:** the live futures capture (`services/futoi`) calls Dhan with the Dhan credential; no Fyers call exists in the engine's code. The pull uses the operator's own Fyers login |
+| R5.2 | Latest-bar time on every rebuilt row, none later than its mark | Section 2; refused by the tables themselves (R6) |
+| R5.3 | **Coverage line, reported, not a gate:** a month of a series is "usable" when the reading exists on at least 90 % of runs on at least 90 % of its days; otherwise kept and marked thin | Every coverage report |
+| R5.4 | Each gate's verdict table goes to the engine before the next step starts | Section 7 |
+| R6 | DDL to the engine first; box role reads only; row security on; dropped by the operator after the gates, except part C | `DATA1_R6_tables_PROPOSED.sql` |
+| Disk | **Room found (engine, 26 Dec).** 56 % full, 13 GB free on 25 Dec. The build may start after the engine has seen G1a's verdict. **Stop at 80 % disk** | Steps 3 onward |
+
+On the box: one month at a time, finished files moved off, **stop at 80 % disk** (engine, 26 Dec; was 89 %). The market-hours rule and `ulimit -v 700000` hold.
+
+**Added 26 Dec by the engine:** the proof table accepts only the five pulled windows; G1a's definitions are confirmed; in its control a leg with no bar takes the same earlier reading as the main comparison; the verdict table also reports runs against 71 expected, the cells not judged, and the database size before and after the load; if the loader hits its 120-second limit it stops and reports.

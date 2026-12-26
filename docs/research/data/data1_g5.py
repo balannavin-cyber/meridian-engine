@@ -4,7 +4,7 @@ quote mids we stored at the same run. NIFTY, October 2026, front and next. Box, 
 
   ( ulimit -v 700000; nice -n 10 python3 -B docs/research/data/data1_g5.py )
 
-Written before any comparison was run. Both sides go through one function, data1_solve.solve_mark; only the prices differ. No vendor figure
+Written before any comparison was run; confirmed by the engine on 26 Dec 2026 with two additions (a, b), written in before the run. Both sides go through one function, data1_solve.solve_mark; only the prices differ. No vendor figure
 (IV, gamma, delta, forward) is read. Definitions:
   run        a stored chain within 60 seconds after a 5-minute mark, 09:20 to 15:10 (to 15:00 for the expiring contract); 5 to 30 Oct, 21 Oct
              left out. 5 Oct IS judged: no open interest is used, so nothing has to be carried
@@ -21,12 +21,16 @@ Written before any comparison was run. Both sides go through one function, data1
              0.5 points (median); expected move within 2 % (median)
   groups     front on ordinary days, front on expiry days, next (all days); each before 10:00 and from 10:00
   verdicts   ONE FOR EACH QUANTITY in each group: they are separate series. Front less next is judged with the front's groups. Skew on expiry
-             days is shown and NOT JUDGED: 2 % away, the expiring option is worth about a tick, so there is nothing to measure
+             days is shown and NOT JUDGED: 2 % away, the expiring option is worth about a tick, so there is nothing to measure.
+             (a) This covers ONLY the expiring contract on its own expiry day. The next contract's skew on that day stays judged, in the
+             group `next`. In the rebuilt series an expiring-day skew carries the label SKEW_NOT_CHECKED
   blank      a reading ours lacks while the reference has it. Never a match, in no median, counted for each quantity. Over 10 % of the runs
              that have a reference = INCONCLUSIVE. A run without a reference is counted and not judged; over 10 % = INCONCLUSIVE too
   control    the same marks with ours of the NEXT session, same contract; on the expiry day, of the session before. It must miss the ATM line
              (either half), else nothing in the group has a verdict. Each other quantity's own control is shown; where it does not miss its line
              the verdict carries WEAK CONTROL: the quantity hardly moves from day to day, so a pass says little
+  forward    (b) shown, NOT judged: our forward from last trades less the forward from the quote mids, in points: median with its sign, then
+             median and 95th percentile of its size, for each group
   FILLED     does not apply: every reading here comes from solved strikes only
 A quantity's verdict: FAIL if its line is missed; else INCONCLUSIVE; else PASS.
 """
@@ -80,7 +84,7 @@ def readings(spot, legs, mark, expiry, day):
     atm, put, call, k = at(F), at((1 - SIDE) * F), at((1 + SIDE) * F), float(K[np.argmin(np.abs(K - F))])
     pair = [legs.get((k, o)) for o in ("CE", "PE")]
     fresh = all(p and p[0] is not None and p[2] is not None and 0 < mark - p[2] <= S.FRESH_MIN for p in pair)
-    return {"blank": None, "ATM IV": atm, "skew put": None if put is None else put - atm, "skew call": None if call is None else call - atm,
+    return {"blank": None, "forward": F, "ATM IV": atm, "skew put": None if put is None else put - atm, "skew call": None if call is None else call - atm,
             "exp. move": (pair[0][0] + pair[1][0]) / ROOT_2_PI if fresh else None}
 
 
@@ -176,6 +180,11 @@ def main(read, days=None, out=print):
             res[g + (name,)] = verdict
             out("   %-10s  %-12s %s%s%s" % (name, verdict, text, "   missed or open: " + ", ".join(why) if why else "", weak))
             out("      control               %s" % other[name][2])
+    out("\nFORWARD, last trades less quote mids, points. Shown, not judged\n%-37s %5s  %9s  %9s  %9s" % ("", "runs", "median", "size: med", "95th pct"))
+    for g in dict.fromkeys(k[:2] for k in res):
+        d = [b["forward"] - a["forward"] for a, b in pairs[g] if a.get("forward") is not None and b.get("forward") is not None]
+        z = sorted(abs(x) for x in d)
+        out("   %-21s %-12s %5d  %s" % (g + (len(d), "%+9.2f  %9.2f  %9.2f" % (median(d), median(z), z[min(len(z) - 1, int(0.95 * len(z)))]) if d else "-")))
     out("\nSUMMARY                               %s" % "  ".join("%-12s" % n for n in NAMES))
     for g in dict.fromkeys(k[:2] for k in res):
         out("G5 %-21s %-12s %s" % (g + ("  ".join("%-12s" % res.get(g + (n,), "-") for n in NAMES),)))

@@ -55,6 +55,39 @@ Question: does our stored chain, with the vendor's gamma, give the stored V2 row
 - No blank on any run: the three `THIN` rules were not tried by this data. The older year will try them.
 - 20 October has no bars and no stored row on either side: most likely not a trading day, not a hole. The front contract expired on the 19th.
 
-## 3. Why the sign is wrong: diagnosis
+**The engine, 26 Dec, ~20:30 IST:** accepted as recorded; no line changes.
+- **Accepted as methods now**, NIFTY front, Fyers bars, stored spot: gross gamma in the band, pin (with the `NEAR_TIE` label), top share.
+- **Not accepted yet: net gamma and its sign, on any day type**, until the diagnosis is read.
+- If the cause is the 5 % floor, the failed line stays failed. A new line is a new gate, written first, on days not yet compared. The NIFTY bars of 2 to 13 November are loaded.
+- G1b NIFTY may run. G5: definitions to the engine first. G4 waits for the cause.
 
-`data1_g3_sign.py` splits ours less stored net, run by run, into gamma inside the band, gamma outside it, strikes where the vendor has no gamma, and open interest. It judges nothing. Not run yet.
+## 3. Why the sign is wrong: first diagnosis (Sat 26 Dec 2026)
+
+Run by the operator on the box, 20:29 to 20:34 IST, with `data1_g3_sign.py` at `28c79c8`. It judges nothing. Full output: `DATA1_G3_sign_output_2026-12-26.txt`.
+
+**Answer: our gamma and the vendor's differ in shape inside the 5 % band. That moves net by about 4 % of gross on a typical run, and the line's 5 % floor lies inside that difference.**
+
+| | Net, difference in % of gross: median / 95th percentile | From gamma inside the band | From open interest |
+|---|---|---|---|
+| Ordinary, before 10:00 | 4.38 / 7.25 | 4.37 / 7.24 | 0.00 / 1.05 |
+| Ordinary, from 10:00 | 4.20 / 7.05 | 4.22 / 7.04 | 0.00 / 0.17 |
+| Expiry, before 10:00 | 2.68 / 5.82 | 2.68 / 5.80 | 0.00 / 0.03 |
+| Expiry, from 10:00 | 3.96 / 8.41 | 3.97 / 8.31 | 0.00 / 0.55 |
+
+Gamma outside the band adds at most 0.31 (95th percentile), strikes without a vendor gamma at most 0.09.
+
+| Size of the stored net, % of gross | 5 to 6 | 6 to 8 | 8 to 12 | over 12 | All |
+|---|---|---|---|---|---|
+| Wrong / tested, all groups | 23 / 95 | 8 / 138 | 1 / 192 | 0 / 218 | 32 / 643 |
+
+- **The engine's (a):** yes, the wrong runs sit just above the cut. Median 5.78 % on wrong runs and 9.06 % on right ones (expiry, from 10:00); 5.78 % and 10.20 % (ordinary, from 10:00). The largest wrong one is 8.71 % (13 October, 14:55).
+- **(b):** they come in days, not at random. 10 of the 32 are on 26 October, all with the stored net negative; 7 on 16 October, all with it positive; 5 on 19 October; 3 in 20 minutes on 13 October. No hour stands out.
+- **(c):** nothing. Net from filled strikes outside the band is at most 0.02 % of gross.
+- With only the open interest changed to ours, no sign is wrong. With only the gamma changed, 31 of the 32 are.
+- Gross hides it (median 0.70 to 1.58 %), because ours is higher on some strikes and lower on others.
+
+**Which of the two is right is not shown.** The stored net rests on the vendor's gamma. The engine's note of 18 November found that the vendor works from spot plus about 10 % a year, not from the forward that option prices imply.
+
+## 4. Second diagnosis: our prices, or the vendor's forward?
+
+`data1_g3_forward.py` solves the same prices on the vendor's supposed forward (10 % a year, fixed from that note, nothing fitted). If that brings our net onto the stored one, the prices are not the cause. Not run yet.

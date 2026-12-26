@@ -11,6 +11,11 @@ For each run, ours less stored net gamma is split, strike by strike, into parts 
   OI           our gamma x (bars' open interest - stored open interest), all strikes
 All in % of the stored gross in the band, the unit of the gate's 5 % floor. net = put side negative, call side positive.
 Then: how many signs would still differ if only one of the two sources (gamma, open interest) had been changed.
+Added at the engine's request, 26 Dec, before the first run:
+  (a) stored net as a share of stored gross, on the runs with the right sign and on those with the wrong one (only runs at 5 % or more)
+  (b) wrong and tested runs by day and by hour
+  (c) net from our FILLED strikes outside the band: in % of stored gross, and in % of the size of our own net. On a wrong run our net is
+      often near zero, so the second figure can be far over 100 %: read the first one
 """
 import os
 import sys
@@ -72,11 +77,14 @@ def main(read, days=None, out=print, first=FIRST):
             if o["blank"]:
                 continue
             gross, net = num(r["gross_band_cr"]), num(r["net_cr"])
-            parts, top, og, oo = split(our_rows(o, legs, r["spot"]), rows[r["run_id"]], r["spot"], gross)
+            mine, filled = our_rows(o, legs, r["spot"]), {float(k) for k, ok in zip(o["K"], o["solved"]) if not ok}
+            fo = sum(g * q for k, (g, q, band) in mine.items() if k in filled and not band) * float(r["spot"]) ** 2 / 1e7
+            parts, top, og, oo = split(mine, rows[r["run_id"]], r["spot"], gross)
             a, b = 100 * net / gross, 100 * o["net_cr"] / gross
             worst = max(worst, abs(a + sum(parts.values()) - b))
             runs[("expiry days" if e == d else "ordinary days", "before 10:00" if m < 600 else "from 10:00")].append(
-                {"d": d, "m": m, "spot": r["spot"], "a": a, "b": b, "parts": parts, "top": top, "og": og, "oo": oo})
+                {"d": d, "m": m, "spot": r["spot"], "a": a, "b": b, "parts": parts, "top": top, "og": og, "oo": oo, "fo": 100 * fo / gross, "fs": 100 * abs(fo / o["net_cr"]) if o["net_cr"] else 0.0,
+                 "tested": abs(a) >= 5.0, "wrong": abs(a) >= 5.0 and (b > 0) != (a > 0)})
         for k, v in bars.items():
             if v:
                 carry[k] = v[max(v)][1]
@@ -92,12 +100,26 @@ def main(read, days=None, out=print, first=FIRST):
         wrong = lambda rs, key="b": sum((r[key] > 0) != (r["a"] > 0) for r in rs)
         cells = [[r for r in big if lo <= abs(r["a"]) < hi] for lo, hi in ((5, 6), (6, 8), (8, 12), (12, 1e9))]
         out("%-28s %9s %9s %9s %9s   %d / %d of %d" % (("%s, %s" % g,) + tuple("%d / %d" % (wrong(c), len(c)) for c in cells) + (wrong(big, "og"), wrong(big, "oo"), len(big))))
-    out("\nEVERY RUN WITH THE WRONG SIGN\nday         time   spot      stored    ours  | %s | largest strike" % "  ".join("%9s" % p for p in PARTS))
+    three = lambda v: "%6.2f %6.2f %6.2f" % (min(v), median(v), max(v)) if v else "     -      -      -"
+    out("\n(a) STORED NET, size in %% of stored gross, and (c) NET FROM OUR FILLED STRIKES OUTSIDE THE BAND. lowest, median, highest\n%-28s %-6s %5s  %-22s %-22s %s" % (
+        "group", "sign", "runs", "(a) stored net", "(c) in % of gross", "(c) in % of our net"))
+    for g, x in sorted(runs.items()):
+        for name, rs in (("right", [r for r in x if r["tested"] and not r["wrong"]]), ("WRONG", [r for r in x if r["wrong"]])):
+            out("%-28s %-6s %5d  %-22s %-22s %s" % ("%s, %s" % g, name, len(rs), three([abs(r["a"]) for r in rs]), three([abs(r["fo"]) for r in rs]), three([r["fs"] for r in rs])))
+    out("\n(b) WRONG / TESTED BY DAY AND HOUR (E = expiry day)\nday             %s     all" % "  ".join("%6s" % ("%02dh" % h) for h in range(9, 16)))
+    every = [dict(r, e=g[0] == "expiry days") for g, x in runs.items() for r in x if r["tested"]]
+    line = lambda name, rs: out("%-14s  %s  %6s" % (name, "  ".join("%6s" % ("%d/%d" % (sum(r["wrong"] for r in h), len(h)) if h else "-") for h in ([r for r in rs if r["m"] // 60 == n] for n in range(9, 16))),
+                                                    "%d/%d" % (sum(r["wrong"] for r in rs), len(rs))))
+    for d, e in sorted({(r["d"], r["e"]) for r in every}):
+        line(d + (" E" if e else ""), [r for r in every if r["d"] == d])
+    line("ordinary", [r for r in every if not r["e"]])
+    line("expiry", [r for r in every if r["e"]])
+    out("\nEVERY RUN WITH THE WRONG SIGN\nday         time   spot      stored    ours  | %s | filled out | largest strike" % "  ".join("%9s" % p for p in PARTS))
     for g, x in sorted(runs.items()):
         for r in x:
             if abs(r["a"]) >= 5.0 and (r["b"] > 0) != (r["a"] > 0):
-                out("%s  %02d:%02d  %-8s %7.2f %7.2f  | %s | %.0f  %+.2f%s" % (r["d"], r["m"] // 60, r["m"] % 60, r["spot"][:8], r["a"], r["b"], "  ".join("%9.2f" % r["parts"][p] for p in PARTS),
-                    r["top"][0], r["top"][1], "   expiry day" if g[0] == "expiry days" else ""))
+                out("%s  %02d:%02d  %-8s %7.2f %7.2f  | %s | %10.2f | %.0f  %+.2f%s" % (r["d"], r["m"] // 60, r["m"] % 60, r["spot"][:8], r["a"], r["b"], "  ".join("%9.2f" % r["parts"][p] for p in PARTS),
+                    r["fo"], r["top"][0], r["top"][1], "   expiry day" if g[0] == "expiry days" else ""))
     return runs
 
 

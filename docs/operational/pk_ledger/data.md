@@ -25,3 +25,12 @@ Project files of the data lane after this sweep: 4. Only in project knowledge: n
 | `claude/data/DATA1_G2_verdict_2026-12-26.md` | ADDED | git `docs/research/data/`, in the same patch as this line |
 
 Project files of the data lane: 5.
+
+## Sweep 2: Sat 26 Dec 2026, evening, checked against `origin/main` `e94f0c8`
+
+| Project path | Action | Note |
+|---|---|---|
+| `claude/data/DATA1_G1a_verdict_2026-12-26.md` | LEFT | on `main`; ruled on; result in the register, cells in the two recheck files |
+| `claude/data/DATA1_G2c_verdict_2026-12-26.md` | ADDED | git `docs/research/data/`, in the same patch as this line |
+
+Project files of the data lane: 5.

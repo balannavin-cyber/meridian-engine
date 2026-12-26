@@ -1,0 +1,109 @@
+day         runs front / next   blank, ours: THIN_FWD THIN THIN_ATM no price   reference: any
+2026-10-05    71 /   71                              0    0        0        0               0
+2026-10-06    69 /   71                              0    0        0        0               0
+2026-10-07    71 /   71                              0    0        0        0               0
+2026-10-08    71 /   71                              0    0        0        0               0
+2026-10-09    71 /   71                              0    0        0        0               0
+2026-10-12    71 /   71                              0    0        0        0               0
+2026-10-13    69 /   71                              0    0        0        0               0
+2026-10-14    71 /   71                              0    0        0        0               0
+2026-10-15    71 /   71                              0    0        0        0               0
+2026-10-16    71 /   71                              0    0        0        0               0
+2026-10-19    69 /   71                              0    0        0        0               0
+2026-10-20  no stored quotes
+2026-10-22    71 /   71                              0    0        0        0               0
+2026-10-23    71 /   71                              0    0        0        0               0
+2026-10-26    71 /   71                              0    0        0        0               0
+2026-10-27    69 /   71                              0    0        0        0               0
+2026-10-28    71 /   71                              0    0        0        0               0
+2026-10-29    71 /   71                              0    0        0        0               0
+2026-10-30    71 /   71                              0    0        0        0               0
+
+VERDICT, gate G5
+SCOPE: NIFTY, front and next expiry, October 2026, Fyers bars, stored spot and quotes. Nothing else is tested here.
+
+front, ordinary days, before 10:00   runs 112   control, 104 runs: MISSES the ATM line
+   ATM IV      PASS         median gap  0.197 % (line 2.0), within 5 % on 100.00 %   compared 112, ours blank 0, no reference 0
+      control               median gap 13.533 % (line 2.0), within 5 % on 29.81 %   compared 104, ours blank 0, no reference 0
+   skew put    PASS         median gap  0.159 pt (line 0.5)   compared 112, ours blank 0, no reference 0
+      control               median gap  0.919 pt (line 0.5)   compared 104, ours blank 0, no reference 0
+   skew call   PASS         median gap  0.159 pt (line 0.5)   compared 112, ours blank 0, no reference 0
+      control               median gap  0.973 pt (line 0.5)   compared 104, ours blank 0, no reference 0
+   front-next  PASS         median gap  0.027 pt (line 0.5)   compared 112, ours blank 0, no reference 0
+      control               median gap  1.125 pt (line 0.5)   compared 104, ours blank 0, no reference 0
+   exp. move   PASS         median gap  0.184 % (line 2.0)   compared 112, ours blank 0, no reference 0
+      control               median gap 16.250 % (line 2.0)   compared 104, ours blank 0, no reference 0
+
+front, expiry days, before 10:00   runs 32   control, 32 runs: MISSES the ATM line
+   ATM IV      PASS         median gap  0.383 % (line 2.0), within 5 % on 100.00 %   compared 32, ours blank 0, no reference 0
+      control               median gap 30.063 % (line 2.0), within 5 % on 0.00 %   compared 32, ours blank 0, no reference 0
+   skew put    NOT JUDGED   median gap  1.083 pt (line 0.5)   compared 32, ours blank 0, no reference 0   missed or open: median
+      control               median gap  7.842 pt (line 0.5)   compared 32, ours blank 0, no reference 0
+   skew call   NOT JUDGED   median gap  1.531 pt (line 0.5)   compared 32, ours blank 0, no reference 0   missed or open: median
+      control               median gap  6.455 pt (line 0.5)   compared 32, ours blank 0, no reference 0
+   front-next  PASS         median gap  0.103 pt (line 0.5)   compared 32, ours blank 0, no reference 0
+      control               median gap 10.915 pt (line 0.5)   compared 32, ours blank 0, no reference 0
+   exp. move   PASS         median gap  0.460 % (line 2.0)   compared 32, ours blank 0, no reference 0
+      control               median gap 57.561 % (line 2.0)   compared 32, ours blank 0, no reference 0
+
+next, before 10:00   runs 144   control, 136 runs: MISSES the ATM line
+   ATM IV      PASS         median gap  0.156 % (line 2.0), within 5 % on 100.00 %   compared 144, ours blank 0, no reference 0
+      control               median gap  3.492 % (line 2.0), within 5 % on 64.71 %   compared 136, ours blank 0, no reference 0
+   skew put    PASS         median gap  0.148 pt (line 0.5)   compared 144, ours blank 0, no reference 0   WEAK CONTROL
+      control               median gap  0.314 pt (line 0.5)   compared 136, ours blank 0, no reference 0
+   skew call   PASS         median gap  0.188 pt (line 0.5)   compared 144, ours blank 0, no reference 0   WEAK CONTROL
+      control               median gap  0.316 pt (line 0.5)   compared 136, ours blank 0, no reference 0
+   exp. move   PASS         median gap  0.189 % (line 2.0)   compared 144, ours blank 0, no reference 0
+      control               median gap  7.970 % (line 2.0)   compared 136, ours blank 0, no reference 0
+
+front, ordinary days, from 10:00   runs 882   control, 811 runs: MISSES the ATM line
+   ATM IV      PASS         median gap  0.135 % (line 2.0), within 5 % on 100.00 %   compared 882, ours blank 0, no reference 0
+      control               median gap 15.786 % (line 2.0), within 5 % on 17.76 %   compared 811, ours blank 0, no reference 0
+   skew put    PASS         median gap  0.150 pt (line 0.5)   compared 882, ours blank 0, no reference 0
+      control               median gap  1.457 pt (line 0.5)   compared 811, ours blank 0, no reference 0
+   skew call   PASS         median gap  0.200 pt (line 0.5)   compared 882, ours blank 0, no reference 0
+      control               median gap  1.083 pt (line 0.5)   compared 811, ours blank 0, no reference 0
+   front-next  PASS         median gap  0.024 pt (line 0.5)   compared 882, ours blank 0, no reference 0
+      control               median gap  0.877 pt (line 0.5)   compared 811, ours blank 0, no reference 0
+   exp. move   PASS         median gap  0.148 % (line 2.0)   compared 882, ours blank 0, no reference 0
+      control               median gap 22.365 % (line 2.0)   compared 811, ours blank 0, no reference 0
+
+front, expiry days, from 10:00   runs 244   control, 244 runs: MISSES the ATM line
+   ATM IV      PASS         median gap  0.259 % (line 2.0), within 5 % on 100.00 %   compared 244, ours blank 0, no reference 0
+      control               median gap 28.271 % (line 2.0), within 5 % on 0.00 %   compared 244, ours blank 0, no reference 0
+   skew put    NOT JUDGED   median gap  2.123 pt (line 0.5)   compared 244, ours blank 0, no reference 0   missed or open: median
+      control               median gap 18.232 pt (line 0.5)   compared 244, ours blank 0, no reference 0
+   skew call   NOT JUDGED   median gap  1.732 pt (line 0.5)   compared 244, ours blank 0, no reference 0   missed or open: median
+      control               median gap 17.199 pt (line 0.5)   compared 244, ours blank 0, no reference 0
+   front-next  PASS         median gap  0.066 pt (line 0.5)   compared 244, ours blank 0, no reference 0
+      control               median gap  8.952 pt (line 0.5)   compared 244, ours blank 0, no reference 0
+   exp. move   PASS         median gap  0.337 % (line 2.0)   compared 244, ours blank 0, no reference 0
+      control               median gap 121.296 % (line 2.0)   compared 244, ours blank 0, no reference 0
+
+next, from 10:00   runs 1134   control, 1071 runs: MISSES the ATM line
+   ATM IV      PASS         median gap  0.136 % (line 2.0), within 5 % on 100.00 %   compared 1134, ours blank 0, no reference 0
+      control               median gap  7.888 % (line 2.0), within 5 % on 32.12 %   compared 1071, ours blank 0, no reference 0
+   skew put    PASS         median gap  0.129 pt (line 0.5)   compared 1134, ours blank 0, no reference 0   WEAK CONTROL
+      control               median gap  0.317 pt (line 0.5)   compared 1071, ours blank 0, no reference 0
+   skew call   PASS         median gap  0.157 pt (line 0.5)   compared 1134, ours blank 0, no reference 0   WEAK CONTROL
+      control               median gap  0.383 pt (line 0.5)   compared 1071, ours blank 0, no reference 0
+   exp. move   PASS         median gap  0.156 % (line 2.0)   compared 1134, ours blank 0, no reference 0
+      control               median gap  8.498 % (line 2.0)   compared 1071, ours blank 0, no reference 0
+
+FORWARD, last trades less quote mids, points. Shown, not judged
+                                       runs     median  size: med   95th pct
+   front, ordinary days  before 10:00   112      -1.05       3.14       8.91
+   front, expiry days    before 10:00    32      -0.75       2.27      11.80
+   next                  before 10:00   144      -0.74       4.13      12.88
+   front, ordinary days  from 10:00     882      +0.21       1.80       6.40
+   front, expiry days    from 10:00     244      +0.14       1.69       6.88
+   next                  from 10:00    1134      +0.33       2.45       9.03
+
+SUMMARY                               ATM IV        skew put      skew call     front-next    exp. move
+G5 front, ordinary days  before 10:00 PASS          PASS          PASS          PASS          PASS
+G5 front, expiry days    before 10:00 PASS          NOT JUDGED    NOT JUDGED    PASS          PASS
+G5 next                  before 10:00 PASS          PASS          PASS          -             PASS
+G5 front, ordinary days  from 10:00   PASS          PASS          PASS          PASS          PASS
+G5 front, expiry days    from 10:00   PASS          NOT JUDGED    NOT JUDGED    PASS          PASS
+G5 next                  from 10:00   PASS          PASS          PASS          -             PASS
+Sat Dec 26 16:42:52 UTC 2026

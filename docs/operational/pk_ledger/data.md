@@ -51,3 +51,11 @@ Project files of the data lane: 5.
 | `claude/data/DATA1_G1b_verdict_2026-12-26.md` | ADDED | git `docs/research/data/`, in the same pull request |
 
 Project files of the data lane: 6.
+
+## Addition, Sat 26 Dec 2026, 22:15 IST, checked against `origin/main` `3de7165`
+
+| Project path | Action | Note |
+|---|---|---|
+| `claude/data/DATA1_G5_verdict_2026-12-26.md` | ADDED | git `docs/research/data/`, in the same pull request |
+
+Project files of the data lane: 7.

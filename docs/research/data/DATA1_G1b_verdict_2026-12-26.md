@@ -32,7 +32,7 @@ Run by the operator on the production box, read-only, finished 20:45 IST, with `
 
 - **Front, 16 December: the hole is at Fyers.** The pull holds no reading of the 27,400 and 27,450 calls. The older vendor does: 1.53 million and 0.17 million open interest on average. They are 100 % of the gap; without contracts that only one vendor holds, both sides are 0.000 %. The same two make the gap on the 15th.
 - **Next, 12 March: 10 of 1,068 readings differ at the same minute.** On 8 of the 10 the older vendor already has the figure that Fyers shows a minute later. One reading (23,500 call, 13:00, 60,645) is 87 % of the sum.
-- The third contract missing at Fyers for the 16th is the 27,400 put; for 30 December it is the 17,000 call. The pull log recorded five NIFTY December contracts as "error -99"; to be matched by name.
+- The third contract missing at Fyers for the 16th is the 27,400 put; for 30 December it is the 17,000 call. The pull log recorded five NIFTY December contracts as "error -99"; to be matched by name. **26 Dec, 22:13 IST: the pull kept no names.** Its files hold the number of contracts (442 for 16 December, 529 for 30 December) and only counts of empty answers. Whether Fyers refuses these contracts for good or failed once can be shown only by asking for them again.
 
 The cells stand failed.
 

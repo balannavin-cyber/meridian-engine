@@ -33,7 +33,7 @@ Take the 1-minute bars we hold for 1 Apr 2025 to 28 Aug 2026 and the stored snap
 | Stock candles | Inside the day: NSE from 4 Dec 2017 (another page says 3 Jul 2017), 100 days a request. Daily: from 1998, 366 days a request | **Enough history to rebuild breadth from 1 Apr 2025**, once the probe below passes |
 | Limits | 10 a second, 500 a minute, 500,000 a day. More than 3 breaches of the minute limit in a day blocks the account for that day | November's pull ran at 2.9 a second with no error |
 
-**Not in the documentation:** whether stock candles are adjusted for splits and bonuses, and whether renamed or delisted names still return. A probe of about ten names settles both before the full pull (HDFC Bank's 1:1 bonus of August 2025 is the test case). **A limit that stays:** the list of about 1,381 names is today's list, so names that have since left the market are missing from the past.
+**Not in the documentation:** whether stock candles are adjusted for splits and bonuses, and whether renamed or delisted names still return. **The probe of 26 Dec settled both.** HDFC Bank and Bajaj Finance show no break at their 2025 bonus or split, daily or 5-minute (largest moves 3.6 % and 7.4 %), so candles are adjusted. Every session is there: 249 days in 2025; 187 days of 5-minute bars from 1 Apr to 31 Dec, the same count as our index days. A renamed company answers under its new symbol with its history (ETERNAL, TMPV); the old symbol is refused. So breadth takes both the price and the previous close from Fyers, never one from each source. **A limit that stays:** the list of about 1,381 names is today's list, so names that have since left the market are missing from the past.
 
 **Futures hole:** no pull is needed. It was filled on 8 Dec.
 
@@ -53,7 +53,7 @@ Compared at each stored run's own time, on October 2026, 09:20 to 15:10, NIFTY f
 
 | Gate | Pass lines, all needed | Where the figure comes from |
 |---|---|---|
-| **G1a** Fyers bars against stored snapshots (Part A) | Sum of leg OI differences / total OI: at most 1.0 % front and 1.5 % next, every day. Total OI a side: median difference at most 0.3 %. Error at the right minute below the error three minutes earlier, every day (at the twelve half-hour marks) | 15 Dec: 0.18 to 0.70 % over 8 groups. 17 Nov: medians 0.14 and 0.005 % |
+| **G1a** Fyers bars against stored snapshots (Part A) | Sum of leg OI differences / total OI: at most 1.0 % front and 1.5 % next, every day. Total OI a side: median difference at most 0.3 %. Error at the right minute below the error three minutes earlier, every day (at the twelve half-hour marks). **Exact definitions: the head of `DATA1_G1a_compare.sql`, fixed 26 Dec before any comparison.** A leg not traded that day carries its last earlier reading; a leg Fyers does not hold counts in full as a difference; an expiry's first pulled day is shown but not judged | 15 Dec: 0.18 to 0.70 % over 8 groups. 17 Nov: medians 0.14 and 0.005 % |
 | **G1b** Older vendor against Fyers (Part B) | The same lines; and at the same minute, error in price and OI below that of the minute before and after, every day (at the twelve half-hour marks) | Futures OI from the same two vendors was equal at the same minute on 98 % or more of cells |
 | **G2** OI and walls | Formula: stored chain through our code gives the Board's wall on 100 % of runs. Bars: same put wall and same call wall on 98 % of runs that are not near-ties. OI change a side: error at most 0.6 % of that side's OI on 95 % of runs. Max pain: same strike on 95 %, never more than one strike away | 17 Nov: largest strikes the same on 8 of 8 snapshots. The 0.6 % is two OI readings, each within 0.3 % |
 | **G2b** Pre-open anchor | Previous session's last OI a side within 1 % of the stored pre-open figure. If it fails, only the "since 09:20" change is kept | Same basis; one test, one consequence |
@@ -80,9 +80,9 @@ Compared at each stored run's own time, on October 2026, 09:20 to 15:10, NIFTY f
 | Step | What | Waits for |
 |---|---|---|
 | 0 | The read-only checks | Done, except S17 |
-| 1 | Overlap pull A, B and C; stock probe | Cleared 24 Dec; the operator's Fyers login |
-| 1b | Cut the bars to load-ready files on the Local PC, `data1_cut.py` | Step 1 complete |
-| 2 | G1a and G1b | Step 1b; the tables (R6) |
+| 1 | Overlap pull A, B and C; stock probe | **DONE 26 Dec**, 06:05 to 07:46 IST: 49 expiries, 22,670 contracts, 16,590,064 bars, no failed call, no empty OI. Manifest sha256 `99041e43c60b745562934fa470a85ad92c8a1802ffe58cbf0bdf38ab007aeaef` |
+| 1b | Cut the bars to load-ready files on the Local PC, `data1_cut.py` | Ready |
+| 2 | G1a and G1b | Step 1b; the tables (R6); `data1_load.py` and `DATA1_G1a_compare.sql` are ready |
 | 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | G1a verdict seen by the engine; tables (R6); **room on the box** |
 | 4 | The same for SENSEX | Step 3 accepted |
 | 5 | NIFTY June 2025, one month, then the older year, both indices | G1b (R2 is given) |

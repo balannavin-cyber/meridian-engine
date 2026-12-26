@@ -13,7 +13,20 @@ Source: the raw pull files on the Local PC, all 49 expiries, 16,590,064 bars; ru
 | NIFTY, bars with no volume | 39.8 % | 37.8 % | 37.8 % |
 | SENSEX, bars with no volume | 45.9 % | 49.9 % | 44.9 % |
 
-By expiry it runs from 23.5 % to 87.4 %. The split by expiry rank is printed by the second cut (`data1_cut.py`), with exact counts of the bars that did change.
+By expiry it runs from 23.5 % to 87.4 %. Second cut, 26 Dec, by expiry rank:
+
+| No volume, % of bars | front | next | month-end |
+|---|---|---|---|
+| NIFTY, Oct 2026 | 36.0 | 38.8 | 49.0 |
+| NIFTY, older year (four weeks) | 25.3 | 43.8 | 48.7 |
+| NIFTY, 31 Aug to 22 Sep | 24.4 | 41.0 | 50.6 |
+| SENSEX, Oct 2026 | 31.5 | 57.4 | 80.6 |
+| SENSEX, older year (four weeks) | 36.1 | 63.8 | 85.8 |
+| SENSEX, 31 Aug to 22 Sep | 29.3 | 58.5 | 82.7 |
+
+Exact counts, over 7,064,971 bars with no volume that follow another bar that day: open interest changed on 1,427 and the close on 1,682 (0.02 % each). 1,680 of the 1,682 are NIFTY in October 2026; why is not known. The second cut equals the first on all 4,348,953 rows apart from the new column (manifest sha256 `dc4fa1b0b07e216c71115bf76a45180ae3f805f2bd6f5d151d0f51498fb61a4b`).
+
+**Engine, 26 Dec: accepted** (table change, `THIN`, G1b's minute test, the `front only` list, the blank below), with conditions A and B: plan, section 9.
 
 **Also seen:** on minutes with volume, NIFTY's OI is unchanged 17 to 24 % of the time in Aug to Nov 2026, but 64 to 69 % in the older year; SENSEX 54 to 67 % throughout. **Reading, not proven:** in the older year, and on SENSEX, OI was refreshed about every third minute. It matters only at the scale of a few minutes.
 
@@ -40,7 +53,36 @@ Not on the list: volatility (DX-08), which uses prices and waits for D and G5; f
 
 **One consequence for the front itself.** On the first session of a new SENSEX front, "the previous session's last OI" was read while that contract was still the next expiry, so ruling 4 covers it. Default: on that session the change from the previous session is left blank and only the change since 09:20 is kept. **For the engine:** the reading in question is taken on expiry day, and SENSEX next passed on all four expiry days of October (8, 15, 22 and 29), so gate G2b could test exactly this reading if the engine wishes. Walls, corridor, max pain, gamma and DEX use the OI of the moment; G1a judged three such sessions (9, 16 and 23 October) and all three passed.
 
-## 4. S18: does the older vendor also copy bars? (read-only, not yet run)
+## 4. S18: does the older vendor also copy bars? No (run 26 Dec 2026)
+
+**None of the 188,578 bars read has zero volume**, on both indices and both ranks. The older vendor leaves a quiet minute out instead of copying: a leg has 36 to 87 bars in 105 minutes. The engine's three figures:
+
+1. **Share of zero-volume bars:** 0.0 % in all 16 cells below.
+2. **Open interest on a zero-volume bar:** there are none, so none changed.
+3. **Stamp:** the time of its last bar already is the time of the last trade, so `trade_ts` = `bar_ts` for this source.
+
+Limit: four days, 09:15 to 10:59.
+
+| Index | Day | Rank | Expiry | Legs | Bars | Bars a leg, of 105 | No volume |
+|---|---|---|---|---|---|---|---|
+| NIFTY | 2025-06-17 | front | 2025-06-19 | 133 | 11604 | 87.2 | 0.0 % |
+| NIFTY | 2025-06-17 | next | 2025-06-26 | 224 | 12615 | 56.3 | 0.0 % |
+| NIFTY | 2025-09-16 | front | 2025-09-16 | 138 | 11257 | 81.6 | 0.0 % |
+| NIFTY | 2025-09-16 | next | 2025-09-23 | 134 | 9374 | 70.0 | 0.0 % |
+| NIFTY | 2025-12-16 | front | 2025-12-16 | 131 | 10937 | 83.5 | 0.0 % |
+| NIFTY | 2025-12-16 | next | 2025-12-23 | 126 | 9461 | 75.1 | 0.0 % |
+| NIFTY | 2026-03-10 | front | 2026-03-10 | 204 | 16734 | 82.0 | 0.0 % |
+| NIFTY | 2026-03-10 | next | 2026-03-17 | 195 | 14724 | 75.5 | 0.0 % |
+| SENSEX | 2025-06-17 | front | 2025-06-17 | 233 | 18917 | 81.2 | 0.0 % |
+| SENSEX | 2025-06-17 | next | 2025-06-24 | 150 | 7680 | 51.2 | 0.0 % |
+| SENSEX | 2025-09-16 | front | 2025-09-18 | 212 | 13942 | 65.8 | 0.0 % |
+| SENSEX | 2025-09-16 | next | 2025-09-25 | 104 | 4613 | 44.4 | 0.0 % |
+| SENSEX | 2025-12-16 | front | 2025-12-18 | 202 | 13414 | 66.4 | 0.0 % |
+| SENSEX | 2025-12-16 | next | 2025-12-24 | 114 | 5129 | 45.0 | 0.0 % |
+| SENSEX | 2026-03-10 | front | 2026-03-12 | 303 | 23028 | 76.0 | 0.0 % |
+| SENSEX | 2026-03-10 | next | 2026-03-19 | 144 | 5149 | 35.8 | 0.0 % |
+
+The statement:
 
 Four free days, 09:15 to 10:59. If `bars_per_leg_of_105` is near 105 and `no_volume_pct` is high, the older vendor fills quiet minutes too.
 

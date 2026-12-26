@@ -1,0 +1,34 @@
+# Rulings, MR-OFL6 (opened Tue 2026-11-10 ~10:15 IST; closed Wed 2026-11-11 ~09:20 IST on the operator's "EOS document")
+
+Companions: `MR_OFL6_close_inputs.md` (state, evidence, owed list), `rulings_mr_ofl5_addendum_2026-11-09.md` (R-F, R-G, R-H), `rulings_s105_tape_w.md`. Pre-registration v0.4 binding; nothing in this session touched a label rule or a threshold.
+
+## 1. Rulings and decisions this session
+
+| ID | Ruling | Status |
+|---|---|---|
+| R6-A | **Phase A accepted and pushed.** After my review of CC's final Phase A report (export run, five real-day gates, x5 matrix, deviations, not-tested list) the operator told CC "Commit and push to tape-staging tape/live-l2" (Wed 06:51 IST). Commit `670ea8401d457d283a8f01a7523fdc41b7d0adca`, 12 explicit paths, 3,023 insertions / 9 deletions, pushed to `tape-staging` only as a new branch; `_l2_logs/` untracked; `origin` and `main` untouched. | Done |
+| R6-B | **Stage 2a manual start moves from Wed 2026-11-11 to Thu 2026-11-12 08:50-09:20 IST** (the operator is away Wed morning). Preconditions unchanged: box suite on the pushed head, install steps 0-5, recorded-day rehearsal, password step, V2/V3/V5 and login proof. Timer installed, not enabled. Stage 2b moves to Fri 2026-11-13 at the earliest (Phase B gate is 10-15 h of runs). | Operator decision |
+| R6-C | **Phase B go-ahead** (operator typed "Phase B go-ahead: start with the plan" in CC, Wed ~06:53 IST). CC wrote a plan only (Opus, plan mode); the operator approved it Wed ~08:10 IST with auto mode on, after my four additions (R6-F). | Done; build in progress |
+| R6-D | **Who runs the heavy Phase B gates: the operator runs both** (the 18-run real-day matrix, 2 side by side, and the x5 mutant matrix, `--repeat 5`), outside CC. CC runs in session: 23 guards, 56 mutants x1 with controls, the LF export check, `C:\tape_data` manifest before/after, and 11-06 out-of-order alone with metrics kept. Reason: the host reaped CC's background x5 matrix twice at rep 3, and Phase A runs took 40-115 min each. | Operator choice (option 1) |
+| R6-E | **DB-shaped delta files are ADDED beside the L0-shaped files**, not replacing them: `cycles/<HHMM>_{cycle,events,wall}.db.csv` (op + DDL columns) and `tape_live_{cycle,events,wall,label}.db.csv`; the existing L0 deltas and state files stay unchanged so the `cyc_<day>` gate, `apply_deltas` and restart keep working. Recorded as a deviation from plan section 4's wording (plan section 15). Condition I set and CC accepted: both are generated from the same in-memory rows in the same cycle, and a guard compares them. | Operator choice (option 1) |
+| R6-F | **Phase B plan additions** (mine, accepted by CC): (1) D lines are file-only, asserted in `live-dbshape` (d), no DELETE granted; (2) `trading_day` equals the IST date of `ts_ist` with planted UTC/IST edges, and `as_of` <= the cycle's grid time in UTC `+00:00`, because the `tape_w` policy checks `trading_day = today (IST)`; (3) readers of the old `live_run_id` found by grep and listed in the plan: none read it from `run_manifest.json`; (4) Q-1 drop re-emit volume reported per run (epochs by trigger, rows re-emitted, bump-cycle wall vs median) with a stop-and-report rule, not a silent change, if the drop rule slows a cycle. | Accepted |
+| R6-G | **Counts moved by the plan:** Phase B guards 21 -> 23 (`live-epoch`, `live-dbshape`); mutants 47 -> **56**, not 54: the plan's seven plus `M-R-DBSHAPE-UTC-DATE` and `M-R-DBSHAPE-ASOF-WALLCLOCK`. Drop bumps are recorded in a new manifest `epoch_log`, never in `rebuilds`, because `live-rebuild-scope` and `live-equal-offline` assert the exact `rebuilds` list. | Accepted |
+| R6-H | **Newest-epoch rule (for readers and the owed Lovable update):** per (trading_day, symbol) keep the rows whose `live_run_id` is that of the row with the latest `as_of`; valid because a bump re-emits every row of that symbol; labels exempt. This is how the Phase B guard's independent reference filter is written. It has not been separately ruled by the operator; it is the implementation of R-G item 3 and goes into plan section 15 and the Lovable prompt. | Recorded, for confirmation |
+| R6-I | **Working rules confirmed by the operator:** option number only at CC permission prompts (option 1, never "don't ask again"; never for `TAPE_RULE23_OVERRIDE_R1`); Local left powered on while the matrix runs. | Standing |
+
+Not ruled and still open: R-D stage 2 (market-hours shadow of W on the production box), R-H (calendar-aware box refusal), the owed Lovable page update, the operator merge of `tape/live-l0` and `tape/live-l2` to `main`, R-F step two (held).
+
+## 2. Evidence on record this session (counts and descriptions only; detail in the close inputs)
+
+- Phase A: 21/21 guards and 19/19 new mutants x1 on the LF export (tree `4d3e9ba9779f5fce659b56db7fbdeaaaa4ea735b`, 1,546 files export == blob); x5 matrix by the operator `47/47 caught x5, 21/21 controls x5` EXIT=0; five real-day runs PASS with `C:\tape_data` manifest identical (500 files, 1,775,712,543 bytes); 11 deviations in plan section 14.
+- Max cycle wall: 11-04 34.9 s, 11-05 20.5 s, 11-06 clean 726.6 s, late 729.5 s, out-of-order 143.3 s; the 727-730 s figures were on the two runs that shared the machine (contention inferred, not measured).
+- R-F step one verified on the production box at `a861d02` (suite run 2, detached, PASS).
+- `tape_w` apply confirmed by the `pg_policies` list (10 rows). S3 read check on the box PASS (see section 3). `roq.sh` grep located `/home/ssm-user/.merdian_ro_env` (`MERDIAN_RO_DSN`) for the no-print copy.
+- Retail recorder Wed 2026-11-11: token written 06:46 IST, `profile()` OK, recording healthy at 09:08 IST (0 failed uploads, 0 frame errors, 0 watchdog trips), subscribes 09:00 NIFTY +82 / SENSEX +102 and 09:05 SENSEX +26.
+
+## 3. Corrections to earlier records
+
+- **Addendum Owed 3** said "PASS 3 keys, rc 0" for the S3 read check. The check was run Tue 2026-11-10 on the production box (instance role, credential files forced to `/dev/null`, `session/2026-11-06/`): **rc 0 and 5 keys listed**. The pass criterion is a non-empty key list and rc 0; "3 keys" was never a requirement. The addendum's security-finding paragraph ("the read-only S3 check on the box has not been run yet") is superseded: P-7 is satisfied by evidence, not only by the broad role policy. (The role still carries `AmazonS3FullAccess`; the engine-stream ruling on bucket-scoped policies is still open.)
+- **Addendum Phase B gate time:** "full 18-run matrix, about 3 h" is wrong. Measured Phase A runs took 40-115 min each (replay 20-61 min, runner 20-67 min); two side by side is the safe ceiling on this machine, so 18 runs are about 9 pairs, **10-15 h**.
+- **Addendum Phase B mutants:** "47 -> 54" is now 47 -> 56 (R6-G).
+- **MR-OFL6 session prompt:** its stage 2a date (Wed 2026-11-11) is superseded by R6-B (Thu 2026-11-12).

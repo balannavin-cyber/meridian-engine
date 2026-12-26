@@ -1,0 +1,43 @@
+SECOND DIAGNOSIS, no verdict. 1199 runs. 'ours' = the gate's solve on the forward of put-call parity; the others = the same prices on spot x exp(r x T)
+
+NET, size of the difference from the stored net, % of stored gross: median / 95th percentile
+group                         runs             ours          r 0.0 %          r 6.5 %         r 10.0 %
+ordinary days, before 10:00    104      4.38 / 7.25      3.42 / 5.48      1.21 / 2.53      0.47 / 1.56
+ordinary days, from 10:00      819      4.20 / 7.05      3.59 / 6.08      1.24 / 3.44      0.43 / 1.34
+expiry days, before 10:00       32      2.68 / 5.82      1.03 / 4.94      0.93 / 4.56      0.96 / 4.28
+expiry days, from 10:00        244      3.96 / 8.41      0.95 / 3.92      0.88 / 3.45      0.78 / 3.23
+
+GROSS, the same
+group                         runs             ours          r 0.0 %          r 6.5 %         r 10.0 %
+ordinary days, before 10:00    104      1.58 / 4.17      1.39 / 3.89      0.75 / 2.26      0.45 / 1.70
+ordinary days, from 10:00      819      1.33 / 3.55      1.26 / 3.59      0.76 / 1.87      0.38 / 1.33
+expiry days, before 10:00       32      0.70 / 2.08      0.56 / 1.87      0.59 / 1.63      0.61 / 1.68
+expiry days, from 10:00        244      0.99 / 5.88      0.66 / 2.32      0.61 / 2.35      0.56 / 2.49
+
+WRONG SIGNS, runs with a stored net of 5 % of gross or more
+group                         runs             ours          r 0.0 %          r 6.5 %         r 10.0 %
+ordinary days, before 10:00     63                3                2                0                0
+ordinary days, from 10:00      430               20                4                0                0
+expiry days, before 10:00       18                0                0                0                0
+expiry days, from 10:00        132                9                0                0                0
+
+BY DAY, medians. forward less spot in points; net less stored net WITH its sign, % of gross
+day           runs     parity    at 10 %       ours    r 0.0 %    r 6.5 %   r 10.0 %
+2026-10-06 E   69       -2.2        0.9      -3.33      -1.17      -1.00      -0.77
+2026-10-07     71        3.1       38.2      -4.53      -5.32      -1.39      -0.42
+2026-10-08     71        5.4       31.5      -4.54      -5.21      -1.63      -0.26
+2026-10-09     71       20.2       25.5      -2.00      -5.05      -2.77      -0.43
+2026-10-12     71        1.6        7.0      -3.08      -3.13      -1.39      -0.67
+2026-10-13 E   69        7.5        0.9      +3.22      -0.55      -0.45      -0.43
+2026-10-14     71       -3.6       32.0      -4.72      -3.75      -1.14      -0.29
+2026-10-15     71       -5.7       26.1      -4.44      -3.21      -0.86      -0.23
+2026-10-16     71      -17.1       19.9      -5.67      -2.52      -1.16      -0.43
+2026-10-19 E   69       -9.2        0.9      -5.77      -0.84      -0.69      -0.62
+2026-10-22     71       27.2       31.9      -1.55      -4.17      -1.85      -0.31
+2026-10-23     71       55.9       25.5      +3.35      -1.79      -0.49      -0.05
+2026-10-26     71       55.4        7.1      +6.08      -0.51      +0.02      +0.26
+2026-10-27 E   69        0.8        0.9      -1.39      -0.95      -0.64      -0.46
+2026-10-28     71       -1.7       38.1      -3.89      -3.96      -1.67      -0.71
+2026-10-29     71       14.2       32.2      -3.70      -5.79      -2.08      -0.32
+2026-10-30     71      -17.8       26.2      -6.28      -2.66      -1.03      -0.33
+Sat Dec 26 15:32:46 UTC 2026

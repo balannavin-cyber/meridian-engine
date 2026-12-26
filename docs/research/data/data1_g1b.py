@@ -4,7 +4,9 @@
 
   ( ulimit -v 700000; nice -n 10 python3 -B docs/research/data/data1_g1b.py NIFTY )      and the same with SENSEX
 
-Written before any comparison was run. Definitions:
+Written before any comparison was run. CORRECTED 26 Dec 2026, night: the first runs (sha256 9c287939...) read the older vendor only up to that
+day's next expiry, so an expiry that became "next" during the week had no carried readings on that side. That was against the definition of
+`reading` below, which has not changed. Definitions:
   cell       one index, day and expiry. Front and next = the two nearest expiries the pull holds that day
   marks      every five minutes 09:20 to 15:10 (to 15:00 for the expiring contract); half-hour marks 09:30 to 15:00, twelve
   clock      the older vendor's label is IST written as UTC, second 59: label 10:04:59 is the minute that starts 10:04. A bar is used at a mark
@@ -114,8 +116,10 @@ def main(read, sym, weeks=WEEKS, out=print):
         carry_f, carry_o, shown = {}, {}, set()
         for i, d in enumerate(days):
             pair = sorted({k[0] for k in fy[d] if k[0] >= d})[:2]
-            raw = old_bars(read, sym, d, pair[-1])
-            extra = sorted({k[0] for k in raw} - set(pair))
+            held = {k[0] for k in fy[d]}                       # every expiry the pull holds, so that a later "next" is carried for this vendor too
+            raw = old_bars(read, sym, d, max(k[0] for k in fy[d]))
+            extra = sorted({k[0] for k in raw if k[0] <= pair[-1]} - set(pair))
+            raw = {k: v for k, v in raw.items() if k[0] in held}
             if extra:
                 out("%s  the older vendor also holds %s, which the pull does not" % (d, ", ".join(extra)))
             old = {k: at_marks(v, MARKS) for k, v in raw.items() if k[0] in pair}

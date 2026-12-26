@@ -152,7 +152,7 @@ def f_parity(m):                                           # the stored side on 
 
 # --- gate G1b --------------------------------------------------------------------------------------------------------------
 MON = date(2025, 6, 16)
-def g1b(m, oi_off=0.0, clock=0, few=False, gone=0.0, same_days=False, p_off=0.0, extra=False, zig=0.0, last_day=False, script="data1_g1b", fy_gone=()):
+def g1b(m, oi_off=0.0, clock=0, few=False, gone=0.0, same_days=False, p_off=0.0, extra=False, zig=0.0, last_day=False, script="data1_g1b", fy_gone=(), quiet=False):
     """Two expiries, 60 strikes, a trade every minute; price and open interest move each minute."""
     days, ex, o = [(MON + timedelta(n)).isoformat() for n in range(5)], ("2025-06-17", "2025-06-24", "2025-07-01"), []
     asof = sorted(set(range(560, 911, 5)) | {930} | {h + d for h in range(570, 901, 30) for d in (-3, -1, 1)})
@@ -165,11 +165,12 @@ def g1b(m, oi_off=0.0, clock=0, few=False, gone=0.0, same_days=False, p_off=0.0,
             for i in range(60):
                 for opt in ("CE", "PE"):
                     row = {"expiry_date": e, "strike": str(24000 + 50 * i), "option_type": opt}
+                    if quiet and i == 50 and s > 0 and "hist_option" in sql: continue        # trades only on the week's first day; Fyers has no bar for it later either
                     if "hist_option_bars_1m" in sql:
                         if e > sql.split("and date '")[1][:10] or (gone and i < 60 * gone): continue
                         step = 7 if few else 1
                         row["readings"] = " ".join("%d|%.2f|%d" % (t + clock, pr(i, s, t) + p_off * t % 7, q(i, s, t) * (1 + oi_off + (zig if i % 2 else -zig) + (.05 if last_day and s == 4 and t % 30 < 20 else 0))) for t in range(555 + i % 2, 930 - clock, step))
-                    elif (i, opt) in fy_gone: continue
+                    elif (i, opt) in fy_gone or (quiet and i == 50 and s > 0): continue
                     else:
                         row["readings"] = " ".join("%d|%.2f|%d|%d" % (a, pr(i, s, a - 1), q(i, s, a - 1), a - 1) for a in asof)
                     out.append(row)
@@ -186,6 +187,8 @@ def b_few(m): r, o = g1b(m, few=True); assert set(r.values()) <= {"NOT PROVEN", 
 def b_control(m): r, o = g1b(m, same_days=True); assert set(r.values()) == {"FAIL"} and "OI lines 4 of 4" in o and "control misses on 0" in o, o
 def b_extra(m): r, o = g1b(m, extra=True); assert "also holds 2025-06-20" in o, o
 def b_last(m): r, o = g1b(m, last_day=True); assert set(r.values()) == {"FAIL"} and o.count("OI lines 3 of 4") == 2 and "minute test 5 of 5" in o, o
+def b_carry(m):                                            # a leg that traded only before its expiry became "next" is carried for BOTH vendors
+    r, o = g1b(m, quiet=True); assert r == {"front": "PASS", "next": "PASS"} and "OI lines 4 of 4" in o, o
 def b_done(m):                                             # a bar is used only when its minute is over
     a = m.data1_g1b.at_marks([(598, 1., 1), (599, 2., 2), (600, 3., 3)], (600, 605)); assert a == {600: (2., 2, 599), 605: (3., 3, 600)}, a
 
@@ -221,7 +224,7 @@ CELLS = [
     (l_named, L, "if k not in lone:", "if True:"), (l_minute, L, "a[1] != f[m][1]:", "a[1] == f[m][1]:"), (l_clean, L, '> 0.05:', '> -1:'),
     (b_pass, B, "f[m][2] != m - 1", "f[m][2] != m"), (b_leg, B, '"front": 1.0', '"front": 1.3'), (b_rank, B, '"front": 1.0, "next": 1.5', '"front": 9.0, "next": 9.5'), (b_side, B, '{"front": 1.0, "next": 1.5}, 0.3', '{"front": 1.0, "next": 1.5}, 0.5'),
     (b_clock, B, '+ 1 <= m', '+ 2 <= m'), (b_few, B, "= 100, 8, {", "= 1, 1, {"), (b_control, B, "and k and missed == len(k)", ""),
-    (b_extra, B, "if extra:", "if False:"), (b_last, B, "all(c[\"ok\"] for c in j)", "any(c[\"ok\"] for c in j)"), (b_done, B, '+ 1 <= m', '<= m'),
+    (b_extra, B, "if extra:", "if False:"), (b_last, B, "all(c[\"ok\"] for c in j)", "any(c[\"ok\"] for c in j)"), (b_carry, B, 'max(k[0] for k in fy[d])', 'pair[-1]'), (b_done, B, '+ 1 <= m', '<= m'),
     (queries, G, "% 300 = 0", "%% 300 = 0"), (solver_same, "expiry_solver.py", "TICK = 0.05", "TICK = 0.06")]
 
 

@@ -24,10 +24,31 @@ Run by the operator on the production box, read-only, finished 20:45 IST, with `
 
 **So the two vendors' minutes and prices line up.** That is a reading, not a verdict: the gate failed and no line is changed.
 
-## 2. What makes the two misses: diagnosis
+**Script error, found 26 Dec, 21:30 IST, by this lane.** `data1_g1b.py` as run read the older vendor only up to that day's next expiry. An expiry that became "next" during the week therefore had no carried readings on that side, although the definition says both vendors carry. Fed with two identical vendors, the script fails the "next" rank. It can touch seven judged cells: NIFTY next on 17, 18, 19 September and 17, 18, 19 December 2025, and SENSEX next on 13 March 2026. **It does not touch either NIFTY miss**, any front cell or any minute test. The definition is unchanged; the script is corrected, with a test that fails on the old one.
 
-Likely for the first: five NIFTY December 2025 contracts answered "error -99" in the pull and were counted as no data (register, DX-13). If they are calls of 16 December, the hole is at Fyers, not at the older vendor. **Not shown yet.** `data1_g1b_legs.py` names the contracts behind each gap and the readings behind the minute test. Not run yet.
+## 2. What makes the two NIFTY misses: diagnosis
 
-## 3. SENSEX
+`data1_g1b_legs.py` at `37c29cf`, 21:05 to 21:10 IST. Full output: `DATA1_G1b_NIFTY_legs_output_2026-12-26.txt`.
 
-Not run. It waits for the engine's word on this table.
+- **Front, 16 December: the hole is at Fyers.** The pull holds no reading of the 27,400 and 27,450 calls. The older vendor does: 1.53 million and 0.17 million open interest on average. They are 100 % of the gap; without contracts that only one vendor holds, both sides are 0.000 %. The same two make the gap on the 15th.
+- **Next, 12 March: 10 of 1,068 readings differ at the same minute.** On 8 of the 10 the older vendor already has the figure that Fyers shows a minute later. One reading (23,500 call, 13:00, 60,645) is 87 % of the sum.
+- The third contract missing at Fyers for the 16th is the 27,400 put; for 30 December it is the 17,000 call. The pull log recorded five NIFTY December contracts as "error -99"; to be matched by name.
+
+The cells stand failed.
+
+## 3. SENSEX (Sat 26 Dec 2026): front PASS, next FAIL as run
+
+Run by the operator on the box, read-only, 21:20 to 21:25 IST, same script (sha256 `9c287939...`). Full output: `DATA1_G1b_SENSEX_output_2026-12-26.txt`.
+
+| | Front | Next |
+|---|---|---|
+| Open-interest lines, cells passed of judged | **16 of 16** | 12 of 13 |
+| Minute test, cells passed of tested | 20 of 20 | 20 of 20 |
+| Control misses its line | 12 of 12 | 16 of 16 |
+| **Verdict** | **PASS** | **FAIL as run** |
+
+- Front: leg gap at most 0.024 % on every judged cell.
+- Next: the other 12 judged cells are at most 0.079 %. **The failing one is 13 March 2026 (contract of 25 March): leg gap 10.003 %, sides 7.144 and 16.620 %.** It is the one SENSEX cell the script error touches. Whether the error is the whole reason is not shown until the corrected script has run.
+- At the same minute, price is exactly equal on 98.6 % of readings or more in every cell, open interest on 99.2 % or more.
+
+**Order of the runs, against the engine's word:** the NIFTY contract diagnosis ran at 21:05, before SENSEX at 21:20; the engine had asked for SENSEX first. Script and definitions were the same file on the box in both, fixed before either.

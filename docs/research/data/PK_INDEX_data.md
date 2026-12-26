@@ -29,4 +29,5 @@ Never in project knowledge, git only: the checks and their SQL, the pull, cut an
 | `DATA_register.md` | Items, findings, rulings: the lane's digest (H2) | Never while the lane runs; replaced in place |
 | `DATA_plan_v0.1_2026-12-24.md` | Gates, pass lines, order, the engine's rulings | Replaced in place; leaves when the last gate is ruled on |
 | `DATA1_G2c_verdict_2026-12-26.md` | The gate behind the accepted walls and OI change; its form is reused for SENSEX | SENSEX's own test is written and cites it from git |
+| `DATA1_G3_verdict_2026-12-26.md` | Gamma gate; formula half passed, own solve to come | Both halves are ruled on |
 | `PK_INDEX_data.md` (this file) | The pointer | Never; replaced in place |

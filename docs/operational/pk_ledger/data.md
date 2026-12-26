@@ -40,5 +40,6 @@ Project files of the data lane: 5.
 | Project path | Action | Note |
 |---|---|---|
 | `claude/data/DATA1_G2_verdict_2026-12-26.md` | LEFT | on `main`; ruled on; causes in the register (NEW-10, NEW-11); G2c accepted |
+| `claude/data/DATA1_G3_verdict_2026-12-26.md` | ADDED | git `docs/research/data/`, in the same pull request |
 
-Project files of the data lane: 4.
+Project files of the data lane: 5.

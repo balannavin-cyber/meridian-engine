@@ -85,10 +85,10 @@ Compared at each stored run's own time, on October 2026, 09:20 to 15:10, NIFTY f
 | 1 | Overlap pull A, B and C; stock probe | **DONE 26 Dec**, 06:05 to 07:46 IST: 49 expiries, 22,670 contracts, 16,590,064 bars, no failed call, no empty OI. Manifest sha256 `99041e43c60b745562934fa470a85ad92c8a1802ffe58cbf0bdf38ab007aeaef` |
 | 1b | Cut the bars to load-ready files on the Local PC, `data1_cut.py` | **DONE 26 Dec** |
 | 2 | G1a and G1b | Tables applied and loaded 26 Dec. **G1a, 26 Dec: NIFTY front and next PASS, SENSEX front PASS, SENSEX next FAIL** (`DATA1_G1a_verdict_2026-12-26.md`). **Accepted by the engine 26 Dec, SENSEX next recorded as failed.** G1b after the second cut is loaded |
-| 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | **G2, 26 Dec: max pain PASS; walls PASS on expiry days, INCONCLUSIVE on ordinary days, not tested for the next expiry; OI change FAIL; G2b FAIL** (`DATA1_G2_verdict_2026-12-26.md`). Accepted as recorded, 26 Dec. **G2c PASSED, 26 Dec** (section 10); G3, G5 and the DEX book may go on, each with its verdict before and from 10:00. **Formula half of G3:** `data1_g3_formula.py`, on the box, written before any comparison |
+| 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | **G2, 26 Dec: max pain PASS; walls PASS on expiry days, INCONCLUSIVE on ordinary days, not tested for the next expiry; OI change FAIL; G2b FAIL** (`DATA1_G2_verdict_2026-12-26.md`). Accepted as recorded, 26 Dec. **G2c PASSED, 26 Dec** (section 10); G3, G5 and the DEX book may go on, each with its verdict before and from 10:00. **Formula half of G3: PASS, 26 Dec**, 1,270 of 1,270 runs (`DATA1_G3_verdict_2026-12-26.md`). Next: its own solve |
 | 4 | The same for SENSEX | Step 3 accepted |
 | 5 | NIFTY June 2025, one month, then the older year, both indices | G1b (R2 is given) |
-| 6 | 24 Aug to 26 Nov 2026 | Step 5; part C; read grant (R4). The top-up pull for 24 and 25 August, NIFTY, is allowed (engine, 26 Dec): `data1_topup.py`, files only |
+| 6 | 24 Aug to 26 Nov 2026 | Step 5; part C; read grant (R4). The top-up pull for 24 and 25 August, NIFTY, is allowed (engine, 26 Dec): `data1_topup.py`, files only. **Pulled 26 Dec** |
 | 6a | 30 Mar to 22 May 2026 (READ-2's reserve) | **The engine's separate word** |
 | 7 | 25 May to 21 Aug 2026 (the hold-out) | The engine's separate word (R1) |
 | Beside 2 to 6 | Breadth: probe, pull, G6. Local PC only | Step 1 |
@@ -147,7 +147,7 @@ On the box: one month at a time, finished files moved off, **stop at 80 % disk**
 3. Only where the bars run to the contract's stop: 15:30 to 31 July 2026, 15:40 from 3 August to 4 December 2026.
 4. From 10:00 only.
 
-**DEX flow** may be built and tested, starting from the previous close. **Order:** G3's formula half, G3's own solve, G5, G4, for NIFTY October, each verdict split before 10:00 and from 10:00; G1b beside them. Asked for, not blocking: how many runs the near-tie rule decided (`DATA1_G2c_ties.sql`).
+**DEX flow** may be built and tested, starting from the previous close. **Order:** G3's formula half, G3's own solve, G5, G4, for NIFTY October, each verdict split before 10:00 and from 10:00; G1b beside them. Asked for, not blocking: how many runs the near-tie rule decided. **0 of 635 front runs, 2 of 639 next runs**; the walls pass without the rule too.
 
 It loosens no line of G2: it tests a different quantity, on days this lane has not compared. Everything below was written before the November pull. The exact definitions are the head of `DATA1_G2c_compare.sql`.
 

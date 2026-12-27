@@ -6,6 +6,7 @@ callbacks (twisted thread in production, called directly in tests) share one loc
 
 Kite calls made here: profile, instruments, ltp, quote, and the ticker. Nothing else.
 """
+import datetime
 import json
 import os
 import re
@@ -42,6 +43,46 @@ def _rest_ist_day(v):
         return v.strftime("%Y-%m-%d")
     s = str(v)
     return s[:10] if len(s) >= 10 else None
+
+
+def calendar_info():
+    """FX-01 (engine, 26 Dec): what the heartbeat shows every day about the shipped calendar, so a stale copy is
+    visible: the file's sha256 (first 12) and its last holiday date. Never raises; an unreadable file gives None."""
+    try:
+        import hashlib
+        import trading_calendar as tc
+        raw = tc.CALENDAR_FILE.read_bytes()
+        dates = [h.get("date") for h in json.loads(raw.decode("utf-8")).get("holidays", []) if h.get("date")]
+        return {"calendar_sha": hashlib.sha256(raw).hexdigest()[:12],
+                "calendar_last_holiday": max(dates) if dates else None}
+    except Exception as exc:  # noqa: BLE001 -- display only
+        return {"calendar_sha": None, "calendar_last_holiday": None, "calendar_error": type(exc).__name__}
+
+
+def calendar_verdict(day, win, log):
+    """FX-01 (fix lane, FIX1, design in FIX1 section 2): ("OPEN" | "CLOSED" | "ERROR", reason) for IST date ``day``.
+    1. A date in special_sessions.json (``win["special"]``) is OPEN: a special session overrides any closed day, and
+       the rule engine reads a weekend Muhurat as closed (ADR-020 Amendment A) while the recorder does record it.
+    2. Else the V18E rule engine over trading_calendar.json, the authority the trading_calendar table is seeded from
+       (CLAUDE.md rule 18). Offline by construction: the recorder holds no database credentials.
+    3. Any error (file missing, invalid json, import failure): "ERROR", logged CALENDAR_GATE_FAIL_OPEN, and the day
+       is recorded exactly as before this gate. Only a computed closure returns "CLOSED".
+    reason: "special" / "open" / "weekend" / "holiday: <name>" / "error: <type>". A closed day is never silent:
+    the reason goes to the log line and the heartbeat."""
+    if win.get("special"):
+        return "OPEN", "special"
+    try:
+        import trading_calendar as tc
+        if tc.get_session_config_for_date(day).is_open:
+            return "OPEN", "open"
+        if datetime.date.fromisoformat(day).weekday() >= 5:
+            return "CLOSED", "weekend"
+        hol = json.loads(tc.CALENDAR_FILE.read_text(encoding="utf-8")).get("holidays", [])
+        name = next((h.get("name") or "unnamed" for h in hol if h.get("date") == day), "unnamed")
+        return "CLOSED", "holiday: %s" % name
+    except Exception as exc:  # noqa: BLE001 -- fail-open is the contract; the type only
+        log("CALENDAR_GATE_FAIL_OPEN %s -- recording as usual" % type(exc).__name__)
+        return "ERROR", "error: %s" % type(exc).__name__
 
 
 class Recorder:
@@ -113,6 +154,7 @@ class Recorder:
         self.term_requested = False
         self.term_deadline_ns = None
         self._first_step = True
+        self.calendar = calendar_info()  # FX-01: shown in every heartbeat (sha, last holiday, today's reason)
         self.connected_since = None
 
         self.subscribed = {}
@@ -197,6 +239,7 @@ class Recorder:
             "last_frame_age_s": None if self.last_frame_ns is None else round((now - self.last_frame_ns) / clk.NS, 1),
             "frames_hb": self.frames_hb, "frames_other": self.frames_other,
             "frame_errors": self.stats.frame_errors,
+            "calendar": dict(self.calendar),
         }
         prev_min = clk.ist_hm(now - 60 * clk.NS)
         for s in self.symbols:
@@ -224,6 +267,10 @@ class Recorder:
             self._first_step = False
             if not clk.at(now, self.win["start"]):
                 return self._early_exit(now)
+            # FX-01 (fix lane, FIX1): a closed day is decided before the first Kite call.
+            verdict, self.calendar["calendar_reason"] = calendar_verdict(self.day, self.win, self.log)
+            if verdict == "CLOSED":
+                return self._calendar_closed(now)
         if not self.profiled:
             try:
                 self.kite.profile()
@@ -405,6 +452,18 @@ class Recorder:
         self._heartbeat(self.clock.now_ns())
         self._save_state()
         self.log("STOP state=STOPPED uploads_left=%d" % len(left))
+        return config.EXIT_OK
+
+    def _calendar_closed(self, now):
+        """FX-01: today is a computed closed day (weekend or exchange holiday, trading_calendar.json through the
+        V18E rule engine). Ship any spool leftovers (<= 60 s), touch nothing at Kite, write no daily report, exit 0.
+        The 09:20 closed-day check stays as the second line for a holiday the calendar does not know."""
+        self.log("CALENDAR_CLOSED %s %s -- no Kite call, no session (calendar %s, last holiday %s)"
+                 % (self.day, self.calendar.get("calendar_reason"), self.calendar.get("calendar_sha"),
+                    self.calendar.get("calendar_last_holiday")))
+        self._drain(now + config.TERM_DRAIN_S * clk.NS)
+        self.state = "CALENDAR_CLOSED"
+        self._heartbeat(self.clock.now_ns())
         return config.EXIT_OK
 
     def _early_exit(self, now):

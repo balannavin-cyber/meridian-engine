@@ -10,7 +10,7 @@ No credentials in any file. About 4 calls per contract (roughly 150 calls in tot
 Near/next/far labels are NOT stored here: they are derived later from the expiry dates, so a roll can
 never be mislabelled by this file.
 """
-import csv, getpass, json, os, time
+import csv, getpass, json, os, sys, time
 from datetime import datetime, timezone, timedelta, date
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -83,6 +83,7 @@ def main():
 
     os.makedirs(OUT, exist_ok=True)
     lines = []
+    failed = []     # fix lane FIX1, 27 Dec: anything still failing after the retries makes the run exit 1
 
     def log(x=""):
         print(x)
@@ -102,6 +103,7 @@ def main():
             a = b + timedelta(days=1)
         if bad:
             log("%s expiry_dates failed: %s" % (name, bad))
+            failed.append("%s expiry list" % name)
             continue
         fut_exp = sorted(fut_exp)
         log("\n##### %s futures expiries: %s" % (name, fut_exp))
@@ -126,6 +128,8 @@ def main():
                     w.writerow([name, sym, e, datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
                                 hhmm(ts), x[1], x[2], x[3], x[4], x[5], x[oi_i] if len(x) > oi_i else ""])
                 total += len(candles)
+                if errs:
+                    failed.append(sym)
                 days = sorted({hhmm(x[0])[:10] for x in candles})
                 log("%s %-22s [%s] bars=%6d sessions=%3d first=%s last=%s oi_null=%d%s" % (
                     e, sym, how, len(candles), len(days), hhmm(candles[0][0]) if candles else "-",
@@ -151,6 +155,9 @@ def main():
     with open(os.path.join(OUT, "fut_summary.txt"), "w") as f:
         f.write("\n".join(lines))
     log("\nsaved %s" % os.path.join(OUT, "fut_summary.txt"))
+    if failed:
+        print("FAILED after retries (%d): %s -- re-run before loading" % (len(failed), ", ".join(failed)))
+        sys.exit(1)
 
 
 if __name__ == "__main__":

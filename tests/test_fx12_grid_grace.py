@@ -13,8 +13,12 @@ What each cell catches (CLAUDE.md rule 0):
   G1 futures at the 09:15 cycle with only yesterday's row: not MISSING        -- red on main (reads MISSING)
   G2 the 14 Dec shape: 09:15 absent, rows from 09:16, judged at 09:20: OK
   G3 one minute absent mid-session (newest = the due point minus one): OK
-  G4 two consecutive due minutes absent: MISSING                             -- red on main (5-min age rule: OK)
-  G5 futures at 09:30 with no row today (dead feed): MISSING
+  G4 absent due grid minutes at the head (engine ruling 27 Dec ~08:40: do not tighten the alarm):
+     G4a 2 absent: DEGRADED (ADR-031 D2: partial, usable with a flag)       -- red on 16f3a32 (reads MISSING)
+     G4b 4 absent: DEGRADED                                                 -- red on 16f3a32 (reads MISSING)
+     G4c 5 absent: MISSING (absent minutes >= freshness_sla_min 5, the old five-minute rule)
+     G4d tape: 2 absent points = 10 min >= its SLA 10: MISSING (no DEGRADED band for tape; G9b too)
+  G5 futures at 09:30 with no row today (dead feed): MISSING; G5b at 09:20, its first judged cycle, too
   G6 tape at the 09:25 cycle with only yesterday's row: not MISSING            -- red on main (reads MISSING)
   G7 tape at 09:30 with the 09:25 row: OK; with only yesterday's row: MISSING
   G8 tape at the 15:40 and 15:45 cycles with its last row 15:30: OK (main already right, via session_end_ist;
@@ -64,8 +68,12 @@ def want(cell, got, ok):
 want("G1", st(FUT, YDAY, t(9, 15, 20)), lambda s: s != "MISSING")
 want("G2", st(FUT, t(9, 19), t(9, 20, 10)), lambda s: s == "OK")
 want("G3", st(FUT, t(10, 57), t(11, 0, 10)), lambda s: s == "OK")          # due 10:58, newest 10:57
-want("G4", st(FUT, t(10, 56), t(11, 0, 10)), lambda s: s == "MISSING")     # 10:57 and 10:58 absent
+want("G4a", st(FUT, t(10, 56), t(11, 0, 10)), lambda s: s == "DEGRADED")   # 10:57 and 10:58 absent
+want("G4b", st(FUT, t(10, 54), t(11, 0, 10)), lambda s: s == "DEGRADED")   # 10:55 to 10:58 absent
+want("G4c", st(FUT, t(10, 53), t(11, 0, 10)), lambda s: s == "MISSING")    # 10:54 to 10:58 absent
+want("G4d", st(TAPE, t(10, 45), t(11, 0, 10)), lambda s: s == "MISSING")   # 10:50 and 10:55 absent
 want("G5", st(FUT, YDAY, t(9, 30, 10)), lambda s: s == "MISSING")
+want("G5b", st(FUT, YDAY, t(9, 20, 10)), lambda s: s == "MISSING")
 want("G6", st(TAPE, YDAY, t(9, 25, 10)), lambda s: s != "MISSING")
 want("G7a", st(TAPE, t(9, 25), t(9, 30, 10)), lambda s: s == "OK")
 want("G7b", st(TAPE, YDAY, t(9, 30, 10)), lambda s: s == "MISSING")
@@ -78,5 +86,5 @@ want("G10", st(old, t(10, 30), t(11, 0, 10)), lambda s: s == "MISSING")
 
 for f in fails:
     print("FAIL", f)
-print("FX-12 GRID GRACE PASS (13/13)" if not fails else "FX-12 GRID GRACE FAIL (%d)" % len(fails))
+print("FX-12 GRID GRACE PASS (17/17)" if not fails else "FX-12 GRID GRACE FAIL (%d)" % len(fails))
 sys.exit(1 if fails else 0)

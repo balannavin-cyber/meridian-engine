@@ -140,9 +140,19 @@ def grid_judgement(contract: Dict[str, Any], newest: Optional[Any], as_of: datet
         return "MISSING", "no row for scope", {**checks, "presence": False}
     n_local = newest.astimezone(IST)
     checks["newest"] = n_local.strftime("%H:%M")
-    if n_local < floor:
-        return "MISSING", f"newest row {n_local:%Y-%m-%d %H:%M}; grid points {floor:%H:%M} and {due:%H:%M} are due (grace {int(grace)} s)", {**checks, "presence": n_local >= day0}
-    return "PASS", "", {**checks, "presence": True}
+    # Absent due grid points at the head (engine ruling 27 Dec 2026 ~08:40 IST, "do not tighten the alarm"):
+    # one may be absent (a broker silence); from two, the product is DEGRADED (ADR-031 D2: "partial ... usable with
+    # a flag"); once the absent minutes reach freshness_sla_min (the old age rule's limit: 5 for futures OI, 10 for
+    # tape) it is MISSING. Counted from the newest row whatever its day, so a product with no row today is MISSING
+    # from its first required point, as before (a dead feed is not hidden).
+    absent = max(0, int((due - n_local).total_seconds() // 60 // cad))
+    checks["grid_absent"] = absent
+    if absent <= 1:
+        return "PASS", "", {**checks, "presence": True}
+    gap = f"newest row {n_local:%Y-%m-%d %H:%M}; {absent} due grid points absent to {due:%H:%M} (grace {int(grace)} s)"
+    if absent * cad >= int(contract["freshness_sla_min"]):
+        return "MISSING", f"{gap}, {absent * cad} min >= SLA {contract['freshness_sla_min']}", {**checks, "presence": n_local >= day0}
+    return "DEGRADED", f"{gap}, under SLA {contract['freshness_sla_min']} min (ADR-031 D2)", {**checks, "presence": True}
 
 
 def own_status(contract: Dict[str, Any], newest: Optional[Any], at_newest: List[Dict[str, Any]],
@@ -154,7 +164,7 @@ def own_status(contract: Dict[str, Any], newest: Optional[Any], at_newest: List[
     if not daily and not open_now:
         return "CLOSED", "outside session or closed day", {"calendar": "closed"}
     grid = None if daily else grid_judgement(contract, newest, as_of)
-    if grid is not None and grid[0] != "PASS":
+    if grid is not None and grid[0] not in ("PASS", "DEGRADED"):
         return grid
     if grid is not None:
         checks.update(grid[2])
@@ -203,6 +213,8 @@ def own_status(contract: Dict[str, Any], newest: Optional[Any], at_newest: List[
             return "MISSING", f"newest row {age_min:.0f} min old (SLA {contract['freshness_sla_min']})", checks
 
     status, reasons = "OK", []
+    if grid is not None and grid[0] == "DEGRADED":
+        status, reasons = "DEGRADED", [grid[1]]
     exp = contract.get("expected_per_cycle") or {}
     n_rows = len(at_newest)
     checks["rows_at_newest"] = n_rows

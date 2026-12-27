@@ -73,7 +73,7 @@ for k, ok in got.items():
 src = inspect.getsource(m)
 for name, (old, new, must) in {
         'M1 <= on the start': ('if mark_min < sh * 60 + sm:', 'if mark_min <= sh * 60 + sm:', 'S6'),
-        'M2 start ignored': ('if not daily and start:', 'if False and start:', 'S1'),
+        'M2 start ignored': ('if not daily and start and grid is None:', 'if False and start and grid is None:', 'S1'),
 }.items():
     if src.count(old) != 1:
         fails.append(name + ' (anchor missing)')

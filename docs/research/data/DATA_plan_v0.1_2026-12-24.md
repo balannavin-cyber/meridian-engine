@@ -82,10 +82,10 @@ Compared at each stored run's own time, on October 2026, 09:20 to 15:10, NIFTY f
 | Step | What | Waits for |
 |---|---|---|
 | 0 | The read-only checks | Done, except S17 |
-| 1 | Overlap pull A, B and C; stock probe | **DONE 26 Dec**, 06:05 to 07:46 IST: 49 expiries, 22,670 contracts, 16,590,064 bars, no failed call, no empty OI. Manifest sha256 `99041e43c60b745562934fa470a85ad92c8a1802ffe58cbf0bdf38ab007aeaef` |
+| 1 | Overlap pull A, B and C; stock probe | **DONE 26 Dec**, 06:05 to 07:46 IST: 49 expiries, 22,670 contracts, 16,590,064 bars, no empty OI. **Corrected 27 Dec: not "no failed call"; six contracts were lost to a passing error (TD-DATA1-NEW-15).** Manifest sha256 `99041e43c60b745562934fa470a85ad92c8a1802ffe58cbf0bdf38ab007aeaef` |
 | 1b | Cut the bars to load-ready files on the Local PC, `data1_cut.py` | **DONE 26 Dec** |
-| 2 | G1a and G1b | Tables applied and loaded 26 Dec. **G1a, 26 Dec: NIFTY front and next PASS, SENSEX front PASS, SENSEX next FAIL** (`DATA1_G1a_verdict_2026-12-26.md`). **Accepted by the engine 26 Dec, SENSEX next recorded as failed.** **G1b, NIFTY, 26 Dec: FAIL, front and next, on one cell each** (`DATA1_G1b_verdict_2026-12-26.md`); accepted as recorded, step 5 waits. **SENSEX: front PASS; next FAIL as run**, on the one cell a script error touches; the corrected run waits for the engine |
-| 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | **G2, 26 Dec: max pain PASS; walls PASS on expiry days, INCONCLUSIVE on ordinary days, not tested for the next expiry; OI change FAIL; G2b FAIL** (`DATA1_G2_verdict_2026-12-26.md`). Accepted as recorded, 26 Dec. **G2c PASSED, 26 Dec** (section 10); G3, G5 and the DEX book may go on, each with its verdict before and from 10:00. **Formula half of G3: PASS, 26 Dec**, 1,270 of 1,270 runs (`DATA1_G3_verdict_2026-12-26.md`), accepted by the engine 26 Dec. **Its own solve, 26 Dec: PASS on ordinary days (before and from 10:00) and on expiry days before 10:00; FAIL on expiry days from 10:00, net sign 93.18 % against 95 %.** Accepted as recorded by the engine, 26 Dec: **gross in the band, pin with `NEAR_TIE`, and top share are accepted methods** (NIFTY front, Fyers bars, stored spot); **net and its sign are not**, on any day type. **Diagnosis, 26 Dec:** the gammas differ in shape inside the band, by about 4 % of gross in net; the 5 % floor lies inside that. **Cause found, 26 Dec: the vendor's forward (spot plus about 10 % a year). The October future sides with ours** (verdict, sections 4 and 5). **G5, 26 Dec: PASS on every judged line** (`DATA1_G5_verdict_2026-12-26.md`); waits for the engine. G4 waits: the vendor's deltas, its reference, rest on the same forward |
+| 2 | G1a and G1b | Tables applied and loaded 26 Dec. **G1a, 26 Dec: NIFTY front and next PASS, SENSEX front PASS, SENSEX next FAIL** (`DATA1_G1a_verdict_2026-12-26.md`). **Accepted by the engine 26 Dec, SENSEX next recorded as failed.** **G1b, NIFTY, 26 Dec: FAIL, front and next, on one cell each** (`DATA1_G1b_verdict_2026-12-26.md`); accepted as recorded, step 5 waits. **Rerun on the corrected script: SENSEX front and next PASS; NIFTY FAIL on the same two cells.** A new one-sided gate for NIFTY is written (section 14) |
+| 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | **G2, 26 Dec: max pain PASS; walls PASS on expiry days, INCONCLUSIVE on ordinary days, not tested for the next expiry; OI change FAIL; G2b FAIL** (`DATA1_G2_verdict_2026-12-26.md`). Accepted as recorded, 26 Dec. **G2c PASSED, 26 Dec** (section 10); G3, G5 and the DEX book may go on, each with its verdict before and from 10:00. **Formula half of G3: PASS, 26 Dec**, 1,270 of 1,270 runs (`DATA1_G3_verdict_2026-12-26.md`), accepted by the engine 26 Dec. **Its own solve, 26 Dec: PASS on ordinary days (before and from 10:00) and on expiry days before 10:00; FAIL on expiry days from 10:00, net sign 93.18 % against 95 %.** Accepted as recorded by the engine, 26 Dec: **gross in the band, pin with `NEAR_TIE`, and top share are accepted methods** (NIFTY front, Fyers bars, stored spot); **net and its sign are not**, on any day type. **Diagnosis, 26 Dec:** the gammas differ in shape inside the band, by about 4 % of gross in net; the 5 % floor lies inside that. **Cause found, 26 Dec: the vendor's forward (spot plus about 10 % a year). The October future sides with ours** (verdict, sections 4 and 5). **G5, 26 Dec: PASS on every judged line** (`DATA1_G5_verdict_2026-12-26.md`), accepted by the engine with four limits (section 13). G4 waits: the vendor's deltas, its reference, rest on the same forward |
 | 4 | The same for SENSEX | Step 3 accepted |
 | 5 | NIFTY June 2025, one month, then the older year, both indices | G1b (R2 is given); **the check of the spot source for the older year** (engine, 26 Dec) |
 | 6 | 24 Aug to 26 Nov 2026 | Step 5; part C; read grant (R4). The top-up pull for 24 and 25 August, NIFTY, is allowed (engine, 26 Dec): `data1_topup.py`, files only. **Pulled 26 Dec** |
@@ -231,3 +231,54 @@ The lines of section 5 are not changed. Exact text: the head of `data1_g5.py`. B
 | 9 | Days | 5 to 30 October, 21 October left out. 5 October is judged: no open interest is used |
 
 **Tests:** `tests/test_data1_g5.py`, 16 of 16, and one run on a scratch PostgreSQL 16 through the box reader's own wrapper. No real price was read.
+
+## 13. The engine's rulings of 26 Dec 2026, ~22:25 IST
+
+**G5 accepted as methods:** ATM IV, front less next, expected move and skew, for NIFTY, Fyers bars, stored spot. **Limits:** (1) no skew for the expiring contract on its expiry day (`SKEW_NOT_CHECKED`); (2) the next expiry's skew carries its weak control; (3) the THIN rules are untried; (4) the older year still needs G1b and a spot source.
+
+| # | Ruling | What this lane does |
+|---|---|---|
+| 1 | G1b, SENSEX front: PASS, accepted | - |
+| 2 | Both indices are rerun on the corrected `data1_g1b.py` (`4aeca17f...`). Every cell reported, first tables kept. NIFTY stays FAIL on its two cells | To run |
+| 3 | A new G1b gate for NIFTY, on weeks not yet compared, **one-sided**: a leg the older vendor lacks counts in full; a leg Fyers lacks is not judged, is counted, and above a cap stated beforehand the cell is not tested. The treatment of readings where the older vendor leads by a minute is stated too. Weeks and definitions to the engine before the pull | To write |
+| 4 | Net gamma and its sign are proven by two gates, both written first. **(a) Reproduction:** our solve on spot plus 10 % a year against the stored net, NIFTY 2 to 13 November. **(b) Forward:** our parity forward against the future on co-expiry days not yet looked at, every such week held outside the hold-out and the reserve, the older year included. Each line is derived from the quantity's scale before measuring | To write |
+| 5 | **G4's reference is replaced before any run.** The vendor's deltas rest on spot plus about 10 % a year (TD-DATA1-NEW-14), so a test against them would measure the vendor's forward and not our book. New form: reproduction on the vendor's forward, then our own forward as the series built. The line of section 5 is void | To write |
+| 6 | One Fyers call for four named contracts (27,400 call and put, 27,450 call of 16 Dec 2025; 17,000 call of 30 Dec 2025), nothing loaded: `data1_ask.py`. From now on every refused contract is logged by name: `data1_pull.py` writes `data1_refused.csv` | To run |
+
+**An order given as a safeguard holds** (engine, on the runs of 26 Dec): where the engine names the order of runs, no run is moved ahead of another.
+
+## 14. New gates, written 26 Dec 2026 before any of them was run. WAIT FOR THE ENGINE'S WORD
+
+### 14.1 Net gamma, DEX and the forward (`data1_net.py`; exact text at its head)
+
+**Why two steps:** the stored net and the vendor's deltas rest on the vendor's forward. Reproduction on that forward proves everything but the forward. The future proves our own forward. Both are needed.
+
+| Gate | Days | Lines |
+|---|---|---|
+| **N1** net gamma, reproduction on spot plus 10 % a year | NIFTY front, 2 to 13 Nov 2026 | Gap in % of the stored gross. Ordinary days: median at most 1.0, and at most 2.5 on 95 % of runs. Expiry days: 2.0 and 5.0. Same sign on 95 % of runs where the stored net is at or over 2.5 (5.0) |
+| **G4** DEX, reproduction. **Replaces the line of section 5 before any run**, because the old reference carries the vendor's forward (TD-DATA1-NEW-14) | The same, front and next; not the expiring contract on its expiry day | Net difference at most 3 % of gross on 95 % of runs; same sign on 95 % where net is 5 % of gross or more. The numbers of section 5 stay |
+| **N2** the forward against the future | NIFTY, every held day on which the front option and a future expire together, outside the reserve, the hold-out and October 2026. V: older vendor, Apr 2025 to 27 Mar 2026. Q: own quotes, 23 to 29 Sep and 18 to 23 Nov 2026 | Day median within 0.035 % of the index (8 points) on ordinary days and 0.020 % (5 points) on expiry days, on 90 % of the days. Single runs within 0.085 % (20 points) on 95 %. Where our forward and the vendor's differ by 0.07 % or more, ours is nearer the future on 90 % of such days (at least 5 needed) |
+
+**Scales behind the lines:** one point of forward moves net gamma by about 0.14 % of gross on an ordinary day and 0.5 % on an expiry day (October, not used in these gates); the forward from trades differs from the one from quotes by 1.7 to 4.1 points in the median and up to 12.9 at the 95th percentile (G5); the 10 % is good to about 1 %, which is 4 points at six days; the vendor rounds gamma to 1e-5, about 0.2 % of gross; the index moves about 9 points in a minute. Expected: N1 about 0.6 and 2 on ordinary days, 1.3 and 4 on expiry days.
+
+**In the rebuilt series** a net gamma under the 95 % line (2.5 or 5.0 % of our gross) gives no sign and carries **`NET_SMALL`**.
+
+**Found on artificial data, before any run:** on a forward that is not the market's, an in-the-money put gives a far call worth one tick a delta near 0.1. A call without a volatility of its own therefore takes the out-of-the-money side's.
+
+Verdicts before and from 10:00; blanks over 10 % are INCONCLUSIVE; the next session as control must miss a line. **Tests:** `tests/test_data1_net.py`, 21 of 21, and one run on a scratch PostgreSQL 16 through the box reader's wrapper.
+
+### 14.2 G1c: the older vendor against Fyers, NIFTY, one-sided
+
+Definitions only; the script and the pull follow the engine's word on the weeks.
+
+| Point | Definition |
+|---|---|
+| **Weeks**, one a quarter, none compared before | 19 to 23 May 2025, 18 to 22 Aug 2025, 10 to 14 Nov 2025, 19 to 23 Jan 2026. The contracts Fyers lists for front, next and month-end, as in part B |
+| Lines | Those of G1b, unchanged: leg gap 1.0 % front and 1.5 % next; each side's median 0.3 %; error at the mark below the error three minutes earlier; the minute test |
+| **One-sided** | (27 Dec: the pull now asks again after an error, so missing legs should be rare; the rule stays.) A leg the older vendor lacks counts in full. A leg Fyers lacks (no reading that day or earlier in the week) is taken out of both sides, counted and listed by name |
+| **Cap** | If such legs hold more than **2 %** of the older vendor's open interest on either side of the chain, the cell is NOT TESTED. Reason: on 15 and 16 December they held 0.7 and 0.6 %; at 2 % the comparison would miss more than six times its own side line |
+| **The older vendor a minute ahead** | An open-interest reading that equals Fyers' figure one minute later, while Fyers shows the same figure at the mark and a minute before, is a **lead**. Leads are taken out of the three sums and counted. Over **2 %** of a cell's readings = the cell misses the minute test. On 12 March 8 of 1,068 were leads (0.7 %). The other way round (behind Fyers) counts as a difference |
+| Why leads are not harmless by definition | If the older vendor is right, Fyers is late; if not, the older vendor shows a figure up to one minute early. The rebuilt rows of the older year therefore state that their open interest may be up to one minute ahead |
+| Cells, control, verdict | As G1b: 100 readings over 8 of 12 marks; the next session must miss; FAIL, NOT PROVEN or PASS for front and next apart. **An index and rank with fewer than half its cells tested is NOT PROVEN** |
+| Size | Four weeks of three expiries each, about 1,400 contracts a week in part B: about 5,700 calls, about 20 minutes at 300 a minute, outside market hours |
+| Table | The proof table's window check must take these four weeks: SQL to the engine before the load |

@@ -30,7 +30,7 @@ Run by the operator on the production box, read-only, finished 20:45 IST, with `
 
 `data1_g1b_legs.py` at `37c29cf`, 21:05 to 21:10 IST. Full output: `DATA1_G1b_NIFTY_legs_output_2026-12-26.txt`.
 
-- **Front, 16 December: the hole is at Fyers.** The pull holds no reading of the 27,400 and 27,450 calls. The older vendor does: 1.53 million and 0.17 million open interest on average. They are 100 % of the gap; without contracts that only one vendor holds, both sides are 0.000 %. The same two make the gap on the 15th.
+- **Front, 16 December: the hole is at Fyers.** *(Wrong. Corrected 27 Dec, section 5: the hole is in our pull.)* The pull holds no reading of the 27,400 and 27,450 calls. The older vendor does: 1.53 million and 0.17 million open interest on average. They are 100 % of the gap; without contracts that only one vendor holds, both sides are 0.000 %. The same two make the gap on the 15th.
 - **Next, 12 March: 10 of 1,068 readings differ at the same minute.** On 8 of the 10 the older vendor already has the figure that Fyers shows a minute later. One reading (23,500 call, 13:00, 60,645) is 87 % of the sum.
 - The third contract missing at Fyers for the 16th is the 27,400 put; for 30 December it is the 17,000 call. The pull log recorded five NIFTY December contracts as "error -99"; to be matched by name. **26 Dec, 22:13 IST: the pull kept no names.** Its files hold the number of contracts (442 for 16 December, 529 for 30 December) and only counts of empty answers. Whether Fyers refuses these contracts for good or failed once can be shown only by asking for them again.
 
@@ -52,3 +52,42 @@ Run by the operator on the box, read-only, 21:20 to 21:25 IST, same script (sha2
 - At the same minute, price is exactly equal on 98.6 % of readings or more in every cell, open interest on 99.2 % or more.
 
 **Order of the runs, against the engine's word:** the NIFTY contract diagnosis ran at 21:05, before SENSEX at 21:20; the engine had asked for SENSEX first. Script and definitions were the same file on the box in both, fixed before either.
+
+## 4. Rerun on the corrected script, both indices (Sat 26 Dec 2026)
+
+Allowed by the engine; `data1_g1b.py` sha256 `4aeca17f...`, box, read-only, NIFTY 22:20 to 22:24 IST, SENSEX to 22:34 IST. Every cell: `DATA1_G1b_NIFTY_rerun_output_2026-12-26.txt`, `DATA1_G1b_SENSEX_rerun_output_2026-12-26.txt`. The first tables stay on record (sections 1 and 3).
+
+| | Open-interest lines | Minute test | Control misses | **Verdict** |
+|---|---|---|---|---|
+| NIFTY front | 15 of 16 | 20 of 20 | 12 of 12 | **FAIL**, as before: 16 December |
+| NIFTY next | 14 of 14 | 19 of 20 | 16 of 16 | **FAIL**, as before: 12 March |
+| SENSEX front | 16 of 16 | 20 of 20 | 12 of 12 | **PASS**, as before |
+| SENSEX next | 13 of 13 | 20 of 20 | 16 of 16 | **PASS** (was FAIL as run) |
+
+**Only the seven cells named in section 1 changed.** Leg gap before and after, %:
+
+| Cell (all "next") | First run | Rerun |
+|---|---|---|
+| NIFTY 17, 18, 19 Sep 2025 | 0.095, 0.017, 0.012 | 0.001, 0.002, 0.002 |
+| NIFTY 17, 18, 19 Dec 2025 | 0.431, 0.101, 0.083 | 0.085, 0.084, 0.082 |
+| SENSEX 13 Mar 2026 | 10.003 | 0.022 |
+
+What is left on the three December cells is the 17,000 call of 30 December, which the pull does not hold. SENSEX's next expiry stays without an open-interest series all the same: it failed G1a (TD-DATA1-NEW-7), which this gate does not touch.
+
+## 5. The missing contracts: OUR PULL WAS INCOMPLETE, not Fyers (Sun 27 Dec 2026)
+
+`data1_ask.py`, allowed by the engine, run by the operator on the Local PC at 07:12 IST. Nothing loaded. **All four contracts came back with bars:**
+
+| Contract | Bars | First | Last |
+|---|---|---|---|
+| 16 Dec 27,400 call | 750 | 15 Dec 09:15 | 16 Dec 15:29 |
+| 16 Dec 27,400 put | 245 | 16 Dec 11:25 | 16 Dec 15:29 |
+| 16 Dec 27,450 call | 750 | 15 Dec 09:15 | 16 Dec 15:29 |
+| 30 Dec 17,000 call | 649 | 15 Dec 11:00 | 19 Dec 15:29 |
+
+**So this lane's reading of 26 December, "the hole is at Fyers", was wrong.** Fyers holds these contracts; our pull lost them. "Error -99" is a passing failure. The shared puller retries network errors and rate limits, but files every other answer without bars under "empty", next to real "no data", and marks the expiry as finished.
+
+- **Would a retry have filled all six?** It filled the four that could be named. The first pull counted five for NIFTY in December and one for SENSEX's 15 October 2026 expiry. The other two have no name on record, so for them it is likely and not shown.
+- **What it changes:** the NIFTY front cell of 16 December stands failed on the data that was compared, but the cause is a gap in our copy of Fyers, not a disagreement between the vendors.
+- **Fixed for this lane:** `data1_pull.py` asks again after an "error" answer, three times in all, then counts it as failed, so the expiry is not marked finished; the contract is written by name to `data1_refused.csv`.
+- **Open:** `fyers_chain_bars_1m` (30 March to 28 August 2026) was pulled with the same puller and without this fix. Its log, `chain_summary.txt`, says how many contracts ended this way.

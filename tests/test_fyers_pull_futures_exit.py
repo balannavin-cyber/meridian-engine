@@ -13,6 +13,10 @@ What each cell would catch (CLAUDE.md rule 0):
   E3 fyers_pull_futures_e5.py, everything answers: exit 0
   E4 fyers_pull_futures_e5.py, one index's expiry_dates fails (it goes on with the known live contracts, so the
      expired ones are missed): exit 1                                                             -- red today
+  S1 fyers_pull_futures.py, a failing chunk: the "FAILED after retries" line and the contract are in
+     fyers_futures_out/fut_summary.txt, not only on the screen (futures lane review, 27 Dec)      -- red on b204465
+  S2 fyers_pull_futures_e5.py, the same for fyers_futures_out_e5/fut_summary.txt                 -- red on b204465
+  S3 a clean run's summary carries no FAILED line, in either file
 Run: python3 tests/test_fyers_pull_futures_exit.py   (exit 0 PASS, 1 FAIL)
 """
 import contextlib
@@ -98,10 +102,16 @@ def run(modname, scenario):
         code = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
     finally:
         os.chdir(old)
-    return code, out.getvalue()
+    summ = ""
+    for d in ("fyers_futures_out", "fyers_futures_out_e5"):
+        f = os.path.join(tmp, d, "fut_summary.txt")
+        if os.path.exists(f):
+            summ = open(f).read()
+    return code, out.getvalue(), summ
 
 
 fails = []
+SUMM = {}
 cases = [
     ("F1", "fyers_pull_futures", {"bad_expired": "NSE:NIFTY"}, 1, "NSE:NIFTY26NOVFUT"),
     ("F2", "fyers_pull_futures", {"bad_expiry_idx": ("BSE:SENSEX-INDEX",)}, 1, None),
@@ -112,13 +122,20 @@ cases = [
     ("E4", "fyers_pull_futures_e5", {"bad_expiry_idx": ("NSE:NIFTY50-INDEX",)}, 1, None),
 ]
 for cell, modname, scen, want, name in cases:
-    code, text = run(modname, scen)
+    code, text, summ = run(modname, scen)
+    SUMM[cell] = summ
     if code != want:
         fails.append("%s %s: exit %s, want %s" % (cell, modname, code, want))
     elif name and name not in text:
         fails.append("%s %s: contract %s not named" % (cell, modname, name))
+for cell, name in (("F1", "NSE:NIFTY26NOVFUT"), ("E1", "BSE:SENSEX26NOVFUT")):
+    s = SUMM.get(cell, "")
+    if "FAILED after retries" not in s or name not in s.split("FAILED after retries")[-1]:
+        fails.append("%s the FAILED line naming %s is not in fut_summary.txt" % ("S1" if cell == "F1" else "S2", name))
+if "FAILED" in SUMM.get("F3", "") + SUMM.get("E3", ""):
+    fails.append("S3 a clean run's fut_summary.txt carries a FAILED line")
 
 for f in fails:
     print("FAIL", f)
-print("FYERS FUTURES EXIT PASS (7/7)" if not fails else "FYERS FUTURES EXIT FAIL (%d)" % len(fails))
+print("FYERS FUTURES EXIT PASS (10/10)" if not fails else "FYERS FUTURES EXIT FAIL (%d)" % len(fails))
 sys.exit(1 if fails else 0)

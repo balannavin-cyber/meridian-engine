@@ -141,11 +141,12 @@ def main():
                     e, sym, how, len(candles), len(days), hhmm(candles[0][0]) if candles else "-",
                     hhmm(candles[-1][0]) if candles else "-", nulls, late, ("  ERR " + "; ".join(errs)) if errs else ""))
         log("%s total rows written: %d -> %s" % (name, total, path))
+    if failed:      # written to the summary file as well as the screen (futures lane review, 27 Dec)
+        log("\nFAILED after retries (%d): %s -- re-run before loading" % (len(failed), ", ".join(failed)))
     with open(os.path.join(OUT, "fut_summary.txt"), "w") as f:
         f.write("\n".join(lines))
     log("\nsaved %s" % os.path.join(OUT, "fut_summary.txt"))
     if failed:
-        print("FAILED after retries (%d): %s -- re-run before loading" % (len(failed), ", ".join(failed)))
         sys.exit(1)
 
 

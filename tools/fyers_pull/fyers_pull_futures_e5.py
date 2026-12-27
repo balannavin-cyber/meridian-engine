@@ -13,7 +13,7 @@ Writes the same CSV format as fyers_pull_futures.py, into a NEW folder so the ol
   fyers_futures_out_e5/fut_summary.txt
 No credentials are printed or written (the token is read from fyers_access_token.txt).
 """
-import csv, os, time
+import csv, os, sys, time
 from datetime import datetime, timezone, timedelta, date
 
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -98,6 +98,7 @@ def main():
     fy = fyersModel.FyersModel(client_id=app_id, token=token, is_async=False, log_path="")
     os.makedirs(OUT, exist_ok=True)
     lines = []
+    failed = []     # fix lane FIX1, 27 Dec: anything still failing after the retries makes the run exit 1
 
     def log(x=""):
         print(x); lines.append(str(x))
@@ -112,6 +113,7 @@ def main():
             api = set(r["data"]["expiry_dates"].get("futures", []))
         else:
             log("%s expiry_dates failed: code=%s msg=%s (continuing with the known live contracts)" % (name, r.get("code"), r.get("message")))
+            failed.append("%s expiry list" % name)
         exps = sorted(api | set(LIVE_KNOWN[name]))
         log("\n##### %s futures expiries from %s: %s" % (name, EXPIRED_FROM, exps))
         path = os.path.join(OUT, "fut_%s_1m.csv" % name)
@@ -131,6 +133,8 @@ def main():
                     w.writerow([name, sym, e, datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
                                 hhmm(ts), x[1], x[2], x[3], x[4], x[5], x[oi_i] if len(x) > oi_i else ""])
                 total += len(candles)
+                if errs:
+                    failed.append(sym)
                 days = sorted({hhmm(x[0])[:10] for x in candles})
                 late = sum(1 for x in candles if hhmm(x[0])[11:] >= "15:30")
                 log("%s %-22s [%s] bars=%6d sessions=%3d first=%s last=%s oi_null=%d bars>=15:30=%d%s" % (
@@ -140,6 +144,9 @@ def main():
     with open(os.path.join(OUT, "fut_summary.txt"), "w") as f:
         f.write("\n".join(lines))
     log("\nsaved %s" % os.path.join(OUT, "fut_summary.txt"))
+    if failed:
+        print("FAILED after retries (%d): %s -- re-run before loading" % (len(failed), ", ".join(failed)))
+        sys.exit(1)
 
 
 if __name__ == "__main__":

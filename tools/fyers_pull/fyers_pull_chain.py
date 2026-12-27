@@ -14,6 +14,7 @@ Output (no credentials in any file):
   fyers_chain_out/chain_errors.csv        contracts that failed after retries
 Bars starting at or after 15:30 IST are dropped (and counted): their content is not yet verified.
 """
+raise SystemExit("fyers_pull_chain.py is retired (fix lane, 27 Dec 2026): use tools/fyers_pull/fyers_pull_chain_1m.py")  # 28 expiries, 0 failed contracts, loaded to fyers_chain_bars_3m
 import csv, getpass, gzip, json, os, re, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta, date

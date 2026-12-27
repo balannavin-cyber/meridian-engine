@@ -98,6 +98,9 @@ def fwd(m, off=0.0, basis=lambda n: 60.0 if n % 2 else 0.0, weekly=False, old=Fa
 def f_pass(m):
     r, o = fwd(m); last = r.pop("Q expiry days, from 10:00"); assert set(r.values()) == {"PASS"} and last == "INCONCLUSIVE" and len(r) == 7 and "days not used: none" in o, o
     assert "V ordinary days, from 10:00      PASS         days within 0.035: 6 of 6" in o and "V expiry days, from 10:00        PASS         days within 0.020: 2 of 2" in o, o
+def f_spot(m):                                              # (B) the bar that begins at the mark is not used
+    assert m.data1_net.at([(594, 1.0), (599, 2.0), (600, 3.0)], 600) == 2.0 and m.data1_net.at([(594, 1.0), (600, 3.0)], 600) is None
+    r, o = fwd(m, days=FD[:4]); assert 'separate verdicts' in o and 'the last bar finished by the mark' in o, o
 def f_off(m): r, o = fwd(m, off=6.0); assert r["V expiry days, from 10:00"] == "FAIL" and r["V ordinary days, from 10:00"] == "PASS", o      # 6 points: inside 0.035 %, outside 0.020 %
 def f_runs(m): r, o = fwd(m, off=30.0); assert set(r.values()) == {"FAIL"} and "day medians, runs" in o, o
 def f_one(m): r, o = fwd(m, off=12.0, one=1); assert r["V ordinary days, from 10:00"] == "FAIL" and "5 of 6" in o, o                          # one bad day of six is under 90 %
@@ -113,7 +116,7 @@ def sql(m):
 CELLS = [(r_pass, 'if e == d else 2.5) if p == "N1"', 'if e != d else 99.0) if p == "N1"'), (r_forward, "RATE, CAP = 0.10,", "RATE, CAP = 0.0,"), (r_size, '(1.0, 2.5))\n', '(99.0, 99.0))\n'), (r_sign, "/ len(tested) < 95.0", "/ len(tested) < -1"),
          (r_blank, "blanks > CAP * (n + blanks)", "False"), (r_put, 'out[k] = 1 + raw', 'out[k] = raw'), (r_none, "lost <= CAP", "True"), (r_control, 'res[g] = v if cv == "FAIL"', 'res[g] = v if True'),
          (r_same, "px[i] = p * grow", "px[i] = p"), (r_far, "np.where(K >= F, line(wc, K >= F), line(wp, K < F))", "fill"), (delta, "v == 0 and", "False and"),
-         (f_pass, 'and m > 900', 'and m > 500'), (f_off, "True, 0.020", "True, 0.090"), (f_runs, "<= 0.085 for g in every", "<= 9 for g in every"), (f_one, "near < 0.9 * len(gap)", "near < 0.5 * len(gap)"),
+         (f_pass, 'and m > 900', 'and m > 500'), (f_spot, "<= m <= mark - 1", "<= m <= mark"), (f_off, "True, 0.020", "True, 0.090"), (f_runs, "<= 0.085 for g in every", "<= 9 for g in every"), (f_one, "near < 0.9 * len(gap)", "near < 0.5 * len(gap)"),
          (f_contest, ">= 0.07}", ">= 0.90}"), (f_weekly, 'if not rows or min(r["expiry_date"] for r in rows) != e:\n            return "the front option expires on another day" if rows', 'if not rows:\n            return "x" if rows'),
          (f_old, "mark - old <= m <=", "0 <= m <="), (f_blank, "blank > CAP * len(runs)", "False"), (f_stop, "date(2026, 8, 3) <=", "date(2026, 7, 1) <="), (sql, ")::bigint as at_s, expiry_date::text as expiry_date, max(spot)", ")::bigint as t, expiry_date::text as expiry_date, max(spot)")]
 

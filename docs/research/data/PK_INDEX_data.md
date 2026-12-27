@@ -2,7 +2,7 @@
 
 # Data lane (MR-DATA): pointer (what is in project knowledge, and where everything else is)
 
-One file, replaced in place (PK Protocol v1.2, H5). Last sweep: Sat 26 Dec 2026, checked against `origin/main` `3de7165`.
+One file, replaced in place (PK Protocol v1.2, H5). Last sweep: Sun 27 Dec 2026, checked against `origin/main` `16f3a32`.
 
 Repository: `https://github.com/balannavin-cyber/meridian-engine`. Read a moved file with `git show origin/main:<path>`.
 
@@ -29,7 +29,8 @@ Never in project knowledge, git only: the checks and their SQL, the pull, cut an
 | `DATA_register.md` | Items, findings, rulings: the lane's digest (H2) | Never while the lane runs; replaced in place |
 | `DATA_plan_v0.1_2026-12-24.md` | Gates, pass lines, order, the engine's rulings | Replaced in place; leaves when the last gate is ruled on |
 | `DATA1_G2c_verdict_2026-12-26.md` | The gate behind the accepted walls and OI change; its form is reused for SENSEX | SENSEX's own test is written and cites it from git |
-| `DATA1_G3_verdict_2026-12-26.md` | Gamma gate; formula half passed; own solve passed on three groups of four, cause of the sign gap open | Both halves are ruled on |
-| `DATA1_G1b_verdict_2026-12-26.md` | The older vendor against Fyers; NIFTY failed on two cells, cause open; SENSEX to come | Both indices are ruled on |
+| `DATA1_G3_verdict_2026-12-26.md` | Gamma gate; formula half passed; own solve passed on three groups of four; the vendor's forward is the cause of the sign gap | Net gamma is ruled on (N1, N2) |
+| `DATA1_G1b_verdict_2026-12-26.md` | The older vendor against Fyers; NIFTY failed on two cells, SENSEX passed; the six lost contracts | G1c, the new NIFTY gate, is ruled on |
 | `DATA1_G5_verdict_2026-12-26.md` | Volatility gate, NIFTY; its form is reused for SENSEX | Ruled on, and SENSEX's own test cites it from git |
+| `DATA1_net_verdict_2026-12-27.md` | Net gamma, DEX and the forward; the forward failed on own quotes | Ruled on, and its open cause is settled |
 | `PK_INDEX_data.md` (this file) | The pointer | Never; replaced in place |

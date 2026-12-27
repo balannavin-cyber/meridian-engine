@@ -1,0 +1,49 @@
+day         runs  gamma blank   DEX front / next  blank   judged from the first loaded day on
+2026-11-02    71            0          71 /   71      0   
+2026-11-03    69            0           0 /   71      0   
+2026-11-04    71            0          71 /   71      0   next: first loaded day, not judged
+2026-11-05    71            0          71 /   71      0   
+2026-11-06    71            0          71 /   71      0   
+2026-11-09    69            0           0 /   71      0   
+2026-11-11    71            0          71 /   71      0   
+2026-11-12    71            0          71 /   71      0   
+2026-11-13    71            0          71 /   71      0   
+
+SCOPE: NIFTY, 2 to 13 November 2026, Fyers bars, stored spot, on the VENDOR'S forward (spot plus 10 % a year). Gaps in % of the stored gross.
+
+N1, NET GAMMA, front
+ordinary days, before 10:00        PASS         runs   56  blank   0  median  0.533  95th pct  1.682  within 2.5:  98.21 %  sign right 54 of 54
+   control                         MISSES       runs   56  blank   0  median 11.868  95th pct 33.261  within 2.5:  10.71 %  sign right 52 of 54
+   shown: ours on our own forward               runs   56  blank   0  median  3.015  95th pct  5.052  within 2.5:  25.00 %  sign right 54 of 54
+expiry days, before 10:00          PASS         runs   16  blank   0  median  0.606  95th pct  3.282  within 5.0: 100.00 %  sign right 11 of 11
+   control                         MISSES       runs   16  blank   0  median  5.016  95th pct 11.798  within 5.0:  50.00 %  sign right 11 of 11
+   shown: ours on our own forward               runs   16  blank   0  median  3.010  95th pct  4.781  within 5.0: 100.00 %  sign right 11 of 11
+ordinary days, from 10:00          PASS         runs  441  blank   0  median  0.516  95th pct  1.439  within 2.5: 100.00 %  sign right 389 of 389
+   control                         MISSES       runs  439  blank   0  median  8.576  95th pct 36.554  within 2.5:  10.71 %  sign right 327 of 387
+   shown: ours on our own forward               runs  441  blank   0  median  2.919  95th pct  5.031  within 2.5:  37.87 %  sign right 379 of 389
+expiry days, from 10:00            PASS         runs  122  blank   0  median  0.699  95th pct  2.325  within 5.0: 100.00 %  sign right 76 of 76
+   control                         MISSES       runs  122  blank   0  median  6.376  95th pct 18.087  within 5.0:  31.97 %  sign right 46 of 76
+   shown: ours on our own forward               runs  122  blank   0  median  3.366  95th pct  7.700  within 5.0:  81.97 %  sign right 75 of 76
+
+G4, DEX, front (without its expiry day) and next
+front, before 10:00                PASS         runs   56  blank   0  median  0.778  95th pct  2.081  within 3.0: 100.00 %  sign right 56 of 56
+   control                         MISSES       runs   48  blank   0  median 16.101  95th pct 35.537  within 3.0:   6.25 %  sign right 48 of 48
+   shown: ours on our own forward               runs   56  blank   0  median  7.072  95th pct 13.909  within 3.0:   3.57 %  sign right 56 of 56
+next, before 10:00                 PASS         runs   64  blank   0  median  0.467  95th pct  1.455  within 3.0: 100.00 %  sign right 64 of 64
+   control                         MISSES       runs   64  blank   0  median 17.738  95th pct 71.268  within 3.0:   6.25 %  sign right 64 of 64
+   shown: ours on our own forward               runs   64  blank   0  median  8.620  95th pct 12.668  within 3.0:   0.00 %  sign right 64 of 64
+front, from 10:00                  PASS         runs  441  blank   0  median  0.637  95th pct  1.852  within 3.0:  99.09 %  sign right 440 of 440
+   control                         MISSES       runs  378  blank   0  median 10.606  95th pct 28.034  within 3.0:  11.11 %  sign right 378 of 378
+   shown: ours on our own forward               runs  441  blank   0  median  7.234  95th pct 12.690  within 3.0:   7.48 %  sign right 434 of 440
+next, from 10:00                   PASS         runs  504  blank   0  median  0.406  95th pct  1.693  within 3.0:  99.60 %  sign right 504 of 504
+   control                         MISSES       runs  504  blank   0  median 15.292  95th pct 55.178  within 3.0:   5.36 %  sign right 504 of 504
+   shown: ours on our own forward               runs  504  blank   0  median  9.033  95th pct 12.299  within 3.0:   1.39 %  sign right 504 of 504
+
+N1 ordinary days, before 10:00      PASS
+N1 expiry days, before 10:00        PASS
+N1 ordinary days, from 10:00        PASS
+N1 expiry days, from 10:00          PASS
+G4 front, before 10:00              PASS
+G4 next, before 10:00               PASS
+G4 front, from 10:00                PASS
+G4 next, from 10:00                 PASS

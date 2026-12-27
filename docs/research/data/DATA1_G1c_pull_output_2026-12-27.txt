@@ -1,0 +1,53 @@
+##### data1_g1c_pull  2026-12-27 09:01 IST
+##### fyers_pull_chain_1m  2026-12-27 09:01 IST  window 2025-05-19..2025-05-23  resolution 1  mode full
+
+### NIFTY: 3 expiries needed.  Month-end series used: 2025-05-29
+    futures expiries from the API: 2025-05-29, 2025-06-26   (all month-end series match)
+NIFTY  2025-05-22  days 2025-05-19..2025-05-22  roles F  contracts 470  with_data 181  rows 237788  oi_null 0  dropped>=15:30 0  before09:15 0  empty {"no_data/None": 289}  errors 0  unparsed 0  (116s)
+NIFTY  2025-05-29  days 2025-05-19..2025-05-23  roles BFM  contracts 540  with_data 257  rows 390336  oi_null 0  dropped>=15:30 0  before09:15 0  empty {"no_data/None": 283}  errors 0  unparsed 0  (143s)
+NIFTY  2025-06-05  days 2025-05-23..2025-05-23  roles B  contracts 464  with_data 184  rows 52925  oi_null 0  dropped>=15:30 0  before09:15 0  empty {"no_data/None": 280}  errors 0  unparsed 0  (108s)
+
+finished 09:07 IST  unfinished items: 0
+##### fyers_pull_chain_1m  2026-12-27 09:07 IST  window 2025-08-18..2025-08-22  resolution 1  mode full
+
+### NIFTY: 3 expiries needed.  Month-end series used: 2025-08-28
+    futures expiries from the API: 2025-08-28, 2025-09-30   (all month-end series match)
+NIFTY  2025-08-21  days 2025-08-18..2025-08-21  roles F  contracts 456  with_data 165  rows 220361  oi_null 0  dropped>=15:30 0  before09:15 0  empty {"no_data/None": 291}  errors 0  unparsed 0  (113s)
+NIFTY  2025-08-28  days 2025-08-18..2025-08-22  roles BFM  contracts 474  with_data 193  rows 301234  oi_null 0  dropped>=15:30 0  before09:15 0  empty {"no_data/None": 281}  errors 0  unparsed 0  (123s)
+NIFTY  2025-09-02  days 2025-08-22..2025-08-22  roles B  contracts 452  with_data 139  rows 47313  oi_null 0  dropped>=15:30 0  before09:15 0  empty {"no_data/None": 313}  errors 0  unparsed 0  (104s)
+
+finished 09:13 IST  unfinished items: 0
+##### fyers_pull_chain_1m  2026-12-27 09:13 IST  window 2025-11-10..2025-11-14  resolution 1  mode full
+
+### NIFTY: 3 expiries needed.  Month-end series used: 2025-11-25
+    futures expiries from the API: 2025-11-25   (all month-end series match)
+NIFTY  2025-11-11  days 2025-11-10..2025-11-11  roles F  contracts 462  with_data 179  rows 114429  oi_null 0  dropped>=15:30 0  before09:15 0  empty {"no_data/None": 283}  errors 0  unparsed 0  (112s)
+NIFTY  2025-11-18  days 2025-11-10..2025-11-14  roles BF  contracts 458  with_data 178  rows 268319  oi_null 0  dropped>=15:30 0  before09:15 0  empty {"no_data/None": 280}  errors 0  unparsed 0  (118s)
+NIFTY  2025-11-25  days 2025-11-10..2025-11-14  roles BM  contracts 492  with_data 206  rows 300559  oi_null 0  dropped>=15:30 0  before09:15 0  empty {"no_data/None": 286}  errors 0  unparsed 0  (131s)
+
+finished 09:19 IST  unfinished items: 0
+##### fyers_pull_chain_1m  2026-12-27 09:19 IST  window 2026-01-19..2026-01-23  resolution 1  mode full
+
+### NIFTY: 3 expiries needed.  Month-end series used: 2026-01-27
+    futures expiries from the API: 2026-01-27, 2026-02-24   (all month-end series match)
+NIFTY  2026-01-20  days 2026-01-19..2026-01-20  roles F  contracts 452  with_data 156  rows 106250  oi_null 0  dropped>=15:30 0  before09:15 0  empty {"no_data/None": 296}  errors 0  unparsed 0  (105s)
+NIFTY  2026-01-27  days 2026-01-19..2026-01-23  roles BFM  contracts 474  with_data 186  rows 305510  oi_null 0  dropped>=15:30 0  before09:15 0  empty {"no_data/None": 288}  errors 0  unparsed 0  (120s)
+NIFTY  2026-02-03  days 2026-01-21..2026-01-23  roles B  contracts 482  with_data 190  rows 169131  oi_null 0  dropped>=15:30 0  before09:15 0  empty {"no_data/None": 292}  errors 0  unparsed 0  (114s)
+
+finished 09:25 IST  unfinished items: 0
+
+##### MANIFEST
+W1  2025-05-22  days 2025-05-19..2025-05-22  contracts 470  bars 237788  sha256 54cbe2880951cda7e22455d807d0706f979ad1453a22a53e3c4a0ae97783091a
+W1  2025-05-29  days 2025-05-19..2025-05-23  contracts 540  bars 390336  sha256 ac424c50909c671bc3d1bcdba1ab2d77320f48096703c97b20f9d27ec58f46c6
+W1  2025-06-05  days 2025-05-23..2025-05-23  contracts 464  bars 52925  sha256 293b75162d06098ed4595a7914cae8d9d7c9241298221782437bfcbbe486bab8
+W2  2025-08-21  days 2025-08-18..2025-08-21  contracts 456  bars 220361  sha256 130cd78e6abce919f97a7389b4cdcf7aaac28df6ca96e17e362273733899ae49
+W2  2025-08-28  days 2025-08-18..2025-08-22  contracts 474  bars 301234  sha256 7f4a8d46fc6bc09b6526db00c4f4bcd78b179592c2d2b959f7ae76db45aeaadf
+W2  2025-09-02  days 2025-08-22..2025-08-22  contracts 452  bars 47313  sha256 a433d45361cc28c13806463c0b1aace8758cf91cf8bd4039ba8088c8ceab926c
+W3  2025-11-11  days 2025-11-10..2025-11-11  contracts 462  bars 114429  sha256 00e3d0bea9b86893f9d35385103656fde1098fdcfd67d355e8927371f69118c3
+W3  2025-11-18  days 2025-11-10..2025-11-14  contracts 458  bars 268319  sha256 25ab48aefc0cd1381fe51006ce1ab137783628b509b0d2673c6fdf821e135105
+W3  2025-11-25  days 2025-11-10..2025-11-14  contracts 492  bars 300559  sha256 661bf62c12bddca20271c7f4f04a576f0fda9931498bf7dde24a1879370194e6
+W4  2026-01-20  days 2026-01-19..2026-01-20  contracts 452  bars 106250  sha256 b552fad86c983cc2e52115e4f05bcf5b48569f23d623679f8b51fc43a77393b5
+W4  2026-01-27  days 2026-01-19..2026-01-23  contracts 474  bars 305510  sha256 47629b68b1de864e17dbd082d5d1621f362e95aefe22958e12da45ba881b1a55
+W4  2026-02-03  days 2026-01-21..2026-01-23  contracts 482  bars 169131  sha256 1b583a248b8cde69f2a65c3ef317abc293d528146a6a8844b6a66dcfad54cdac
+files 12  contracts 5676  bars 2514155
+G1c PULL COMPLETE

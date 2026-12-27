@@ -112,12 +112,21 @@ def windows(d, fy, c):
     assert max(b for _, _, b in d.PARTS) <= "2026-10-30" and max(b for _, b in fy.ranges) <= "2025-12-31"
 
 
+def error_retried(d, fy, c):                              # one passing error is asked again; a lasting one is FAILED, never "no data"
+    seen = []
+    def once(p): seen.append(1); return {"s": "error", "code": -99, "message": "x"} if len(seen) == 1 else {"s": "ok", "candles": [1]}
+    r = d.guarded_call(once, {}); assert r["s"] == "ok" and len(seen) == 2, (r, seen)
+    r = d.guarded_call(lambda p: {"s": "error", "code": -99, "message": "x"}, {}); assert r.get("_failed") and r["code"] == -99, r
+    assert d.guarded_call(lambda p: {"s": "no_data", "candles": []}, {}) == {"s": "no_data", "candles": []}
+
+
 CELLS = [(complete, 'print("%-11s daily', 'continue; print("%-11s daily'),
          (pace, "MAX_PER_MIN = 300\n", "MAX_PER_MIN = 9999\nINTERVAL = 0.15\n"),
          (limit_stops, "        if is_rate_limit(r):\n            raise Stop(", "        if is_rate_limit(r):\n            continue\n            raise Stop("),
          (limit_raised_stops, "if is_rate_limit(repr(e)):", "if False:"),
          (hours, '"08:30" <=', '"09:15" <='),
          (hours_mid_run, "    for k in range(RETRIES):\n        check_hours()", "    for k in range(RETRIES):\n        pass"),
+         (error_retried, 'if r.get("s") == "error" and not', 'if False and not'),
          (missing_expiry, "ok &= good", "ok &= True"),
          (windows, '"2026-10-30")', '"2026-12-02")')]
 

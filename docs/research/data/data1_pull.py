@@ -9,6 +9,8 @@ Engine conditions, 24 Dec 2026 (ruling on R5), enforced here in the one function
   - at most 300 calls in any minute (paced at 0.21 s, and counted);
   - the first rate-limit answer stops the run. Nothing is retried after it.
 Every contract refused for a reason other than "no data" is written by name to data1_refused.csv (engine, 26 Dec 2026).
+An answer with status "error" is asked for again, three times in all, and then counts as FAILED, so the puller does not mark that expiry as
+finished. The puller by itself files such an answer under "empty": six contracts of the pull of 26 Dec were lost that way.
 A finished expiry is skipped on a re-run, so a stopped run is resumed by running it again.
 """
 import collections
@@ -115,6 +117,10 @@ def one_call(fn, params):
             continue
         if is_rate_limit(r):
             raise Stop("STOPPED at the first rate-limit error: %s" % json.dumps(r)[:200])
+        if r.get("s") == "error" and not r.get("candles"):      # e.g. code -99: a passing failure, not "no data" (shown 27 Dec 2026)
+            last = r
+            time.sleep(2 * (k + 1))
+            continue
         return r
     return dict(last, _failed=True)
 

@@ -27,13 +27,14 @@ def go(d, answer=lambda s: {"s": "error", "code": -99, "message": "refused"}):
     asked = []; sys.modules["fyers_pull_chain_1m"] = puller(asked, answer)
     for n in ("data1_pull", "data1_ask"): sys.modules.pop(n, None)
     a = importlib.import_module("data1_ask"); a.p.check_hours = lambda t=None: None; a.p.INTERVAL = 0
+    a.p.time = types.SimpleNamespace(monotonic=__import__("time").monotonic, sleep=lambda x: None)      # no real waiting between retries
     o = io.StringIO()
     with contextlib.redirect_stdout(o): a.main()
     return asked, o.getvalue(), a
 
 FOUR = ["NSE:NIFTY25D1627400CE", "NSE:NIFTY25D1627400PE", "NSE:NIFTY25D1627450CE", "NSE:NIFTY25DEC17000CE"]
 def only_four(d):
-    asked, o, _ = go(d); assert asked == FOUR and '"lists": 4, "bars": 4, "answered here": 20' in o and "with bars now: 0 of 4" in o and "code -99" in o, (asked, o)
+    asked, o, _ = go(d); assert asked == [s for s in FOUR for _ in range(3)] and '"lists": 4, "bars": 4, "answered here": 20' in o and "with bars now: 0 of 4" in o and "code -99" in o, (asked, o)
 def data_back(d):
     asked, o, _ = go(d, lambda s: {"s": "ok", "candles": [[1765770300, 1, 1, 1, 1, 5, 7], [1765792740, 1, 1, 1, 1, 5, 7]]}); assert "with bars now: 4 of 4" in o and "bars 2  first 15 Dec 09:15  last 15 Dec 15:29" in o and not os.path.exists("data1_refused.csv"), o
 def named(d):

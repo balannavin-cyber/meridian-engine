@@ -247,7 +247,14 @@ The lines of section 5 are not changed. Exact text: the head of `data1_g5.py`. B
 
 **An order given as a safeguard holds** (engine, on the runs of 26 Dec): where the engine names the order of runs, no run is moved ahead of another.
 
-## 14. New gates, written 26 Dec 2026 before any of them was run. WAIT FOR THE ENGINE'S WORD
+## 14. New gates, written 26 Dec 2026 before any of them was run. ACCEPTED by the engine, 27 Dec 2026, with three additions
+
+- **(A)** N2 gives separate verdicts for source V (older vendor) and source Q (own quotes). Said beforehand: a pass on Q with a fail on V points at the older vendor's prices or clock, not at the method.
+- **(B)** The older year's spot source in N2 is `hist_spot_bars_1m`, and only a bar finished by the mark is used.
+- **(C)** G1c reports the share of leads for every cell and overall. **If they are more than a trace, the engine will rule that the older year uses the bar finished two minutes before the mark**, so that no rebuilt row can hold open interest from after its mark.
+- Order on the box: `repro`, then `forward`, one at a time. Each verdict table goes to the engine before any proposal.
+- G1c's pull (`data1_g1c_pull.py`): outside market hours, at most 300 calls a minute, with the fixed puller. SQL for the proof table's window goes to the engine before the load.
+- **Every later pull of any kind goes through `data1_pull.py`.** The shared `fyers_pull_chain_1m.py` goes to the fix lane, to be brought into git and fixed at the source. Lost contracts are not patched into the loaded proof table.
 
 ### 14.1 Net gamma, DEX and the forward (`data1_net.py`; exact text at its head)
 
@@ -265,7 +272,7 @@ The lines of section 5 are not changed. Exact text: the head of `data1_g5.py`. B
 
 **Found on artificial data, before any run:** on a forward that is not the market's, an in-the-money put gives a far call worth one tick a delta near 0.1. A call without a volatility of its own therefore takes the out-of-the-money side's.
 
-Verdicts before and from 10:00; blanks over 10 % are INCONCLUSIVE; the next session as control must miss a line. **Tests:** `tests/test_data1_net.py`, 21 of 21, and one run on a scratch PostgreSQL 16 through the box reader's wrapper.
+Verdicts before and from 10:00; blanks over 10 % are INCONCLUSIVE; the next session as control must miss a line. **Tests:** `tests/test_data1_net.py`, 22 of 22, and one run on a scratch PostgreSQL 16 through the box reader's wrapper.
 
 ### 14.2 G1c: the older vendor against Fyers, NIFTY, one-sided
 

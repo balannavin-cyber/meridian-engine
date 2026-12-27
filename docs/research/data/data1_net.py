@@ -4,7 +4,8 @@
   ( ulimit -v 700000; nice -n 10 python3 -B docs/research/data/data1_net.py repro )       parts N1 and G4
   ( ulimit -v 700000; nice -n 10 python3 -B docs/research/data/data1_net.py forward )     part N2
 
-NIFTY. Box, read-only (merdian_ro). Nothing is written. Written before any comparison was run.
+NIFTY. Box, read-only (merdian_ro). Nothing is written. Written before any comparison was run; accepted by the engine on 27 Dec 2026 with two
+additions, (A) and (B) under N2, written in before the run.
 WHY TWO STEPS. The stored net and the vendor's deltas rest on the vendor's forward, spot plus about 10 % a year (TD-DATA1-NEW-14). So
   reproduction: on THAT forward our bars, open interest and solver must give the stored figures. This proves everything but the forward.
   forward:      our own forward, put-call parity, must be the market's. The future says so on days when it expires with the option.
@@ -43,6 +44,10 @@ N2  THE FORWARD. Every day on which the front option and a future expire togethe
              hold-out and October 2026 (seen). Source V: the older vendor's bars, Apr 2025 to 27 Mar 2026. Source Q: our stored quote mids,
              23 to 29 Sep and 18 to 23 Nov 2026
   ours       data1_solve.solve_mark's forward: strikes within 0.4 % of spot, call and put traded in the last 5 minutes (for Q: usable mids)
+  (A)        SEPARATE VERDICTS for V and Q; neither stands in for the other. Said beforehand: a pass on Q with a fail on V points at the older
+             vendor's prices or clock, not at the method
+  (B)        the older year's spot is hist_spot_bars_1m, 1-minute bars labelled in IST written as UTC. Only a bar finished by the mark is used,
+             begun no more than 5 minutes before it. For Q the spot is the stored run's. Spot only picks the strikes
   future     last finished 1-minute close at the mark, not older than 5 minutes
   gap        (our forward - future) / future, in % of the index
   lines      day median at most 0.035 % (8 points: 1 % of gross by a) on ordinary days, 0.020 % (5 points: 2.5 %) on expiry days, on 90 % of
@@ -336,7 +341,7 @@ def forward(read, days=None, out=print):
             a, b = median((o / f - 1) * 100 for o, f, v in good), median((v / f - 1) * 100 for o, f, v in good)
             out("%s  %s %-9s %4d  %5d   %+29.4f   %+30.4f   %+7.1f %+7.1f" % (day, source, "expiry" if x[0] else "", len(x[1]), len(x[1]) - len(good), a, b, a * good[0][1] / 100, b * good[0][1] / 100))
     out("days not used: %s" % (dict(why) or "none"))
-    out("\nSCOPE: NIFTY, days on which the front option and the future expire together. V = older vendor's bars, Q = our stored quotes. Gaps in % of the index.\nVERDICT, N2, the forward")
+    out("\nSCOPE: NIFTY, days on which the front option and the future expire together. V = older vendor's bars, Q = our stored quotes. Gaps in % of the index.\nVERDICT, N2, the forward. V and Q have separate verdicts. A pass on Q with a fail on V points at the older vendor's prices or clock, not at the method.\nSpot for V: hist_spot_bars_1m, the last bar finished by the mark; for Q: the stored run's.")
     res = {}
     for source in ("V", "Q"):
         for name, last, line in (("ordinary days", False, 0.035), ("expiry days", True, 0.020)):

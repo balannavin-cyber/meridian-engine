@@ -254,9 +254,11 @@ The lines of section 5 are not changed. Exact text: the head of `data1_g5.py`. B
 - **(C)** G1c reports the share of leads for every cell and overall. **If they are more than a trace, the engine will rule that the older year uses the bar finished two minutes before the mark**, so that no rebuilt row can hold open interest from after its mark.
 - Order on the box: `repro`, then `forward`, one at a time. Each verdict table goes to the engine before any proposal.
 - G1c's pull (`data1_g1c_pull.py`): outside market hours, at most 300 calls a minute, with the fixed puller. SQL for the proof table's window goes to the engine before the load.
-- **Every later pull of any kind goes through `data1_pull.py`.** The shared `fyers_pull_chain_1m.py` goes to the fix lane, to be brought into git and fixed at the source. Lost contracts are not patched into the loaded proof table.
+- **Every later pull of any kind goes through `data1_pull.py`.** The shared `fyers_pull_chain_1m.py` was fixed at the source by the fix lane the same day; from now on it is taken from `tools/fyers_pull/` on `main`, and its hash is recorded with each pull. Lost contracts are not patched into the loaded proof table.
 
 ### 14.1 Net gamma, DEX and the forward (`data1_net.py`; exact text at its head)
+
+**Result, 27 Dec** (`DATA1_net_verdict_2026-12-27.md`): **N1 PASS, four of four. G4 PASS, four of four. N2, older vendor: PASS, four of four. N2, own quotes: FAIL on ordinary days before 10:00 and on expiry days, PASS on ordinary days from 10:00.** To the engine.
 
 **Why two steps:** the stored net and the vendor's deltas rest on the vendor's forward. Reproduction on that forward proves everything but the forward. The future proves our own forward. Both are needed.
 
@@ -276,7 +278,9 @@ Verdicts before and from 10:00; blanks over 10 % are INCONCLUSIVE; the next sess
 
 ### 14.2 G1c: the older vendor against Fyers, NIFTY, one-sided
 
-Definitions only; the script and the pull follow the engine's word on the weeks.
+**Pulled 27 Dec, 09:01 to 09:25 IST, COMPLETE:** 12 expiries, 5,676 contracts, 2,514,155 bars, no error, no empty OI; `DATA1_G1c_pull_output_2026-12-27.txt`. Puller sha256 on the PC `a846f8e6...` (Windows line ends), `a2029204...` in git; `data1_pull.py` `bc7f6de5...` / `bf82b805...`. **Written before any comparison:** the cut and load `data1_g1c_cut.py`, the gate `data1_g1c.py`, the table's window `DATA1_G1c_table_window_PROPOSED.sql`.
+
+**Fixed where the table below leaves it open, before any comparison:** a cell over the cap has no part in the verdict (lines, minute test, control); "tested" means under the cap and with 100 readings over 8 marks; the cap is taken on open interest summed over the marks, call side and put side apart; leads leave the open-interest sums only, never price; readings where the older vendor is a minute behind are counted and shown.
 
 | Point | Definition |
 |---|---|
@@ -288,4 +292,4 @@ Definitions only; the script and the pull follow the engine's word on the weeks.
 | Why leads are not harmless by definition | If the older vendor is right, Fyers is late; if not, the older vendor shows a figure up to one minute early. The rebuilt rows of the older year therefore state that their open interest may be up to one minute ahead |
 | Cells, control, verdict | As G1b: 100 readings over 8 of 12 marks; the next session must miss; FAIL, NOT PROVEN or PASS for front and next apart. **An index and rank with fewer than half its cells tested is NOT PROVEN** |
 | Size | Four weeks of three expiries each, about 1,400 contracts a week in part B: about 5,700 calls, about 20 minutes at 300 a minute, outside market hours |
-| Table | The proof table's window check must take these four weeks: SQL to the engine before the load |
+| Table | The proof table's window check must take these four weeks: SQL to the engine before the load. At most 869,076 rows (8,047 contract-days with data, 108 moments each) |

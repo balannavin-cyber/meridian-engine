@@ -99,6 +99,52 @@ def session_open_at(as_of: datetime, is_trading_day) -> bool:
     return is_trading_day(local.date().isoformat()) and SESSION_OPEN <= mark <= session_close_on(local.date())
 
 
+
+def _hm(v) -> Tuple[int, int]:
+    h, mi = (int(x) for x in str(v)[:5].split(":"))
+    return h, mi
+
+
+def grid_judgement(contract: Dict[str, Any], newest: Optional[Any], as_of: datetime) -> Optional[Tuple[str, str, Dict[str, Any]]]:
+    """FIX1 FX-12 redesign (engine ruling 27 Dec 2026). For an intraday product with data_contracts.grid_grace_s,
+    judge presence and freshness by the rows' own time against the product's grid, not by the newest row's age.
+
+    Grid: session_start_ist (NULL = 09:15) every cadence_min, to the last point at or before session_end_ist
+    (NULL = the session close of the date). A point T is due once T + grid_grace_s has passed. One grid point may be
+    absent (a minute the broker did not answer is not MISSING), so the newest row must be at or after the point
+    BEFORE the latest due one. Until that point exists on the grid the product reads CLOSED.
+    Returns None when the product has no grace (old rules apply), else the presence/freshness verdict; a None verdict
+    status means "passes", and shape and movement are then checked by the caller as before."""
+    grace = contract.get("grid_grace_s")
+    if grace is None:
+        return None
+    cad = int(contract["cadence_min"])
+    local = as_of.astimezone(IST)
+    day0 = local.replace(hour=0, minute=0, second=0, microsecond=0)
+    sh, sm = _hm(contract.get("session_start_ist") or "09:15")
+    start = day0 + timedelta(hours=sh, minutes=sm)
+    end_t = contract.get("session_end_ist")
+    eh, em = _hm(end_t) if end_t else (session_close_on(local.date()).hour, session_close_on(local.date()).minute)
+    end = day0 + timedelta(hours=eh, minutes=em)
+    last = start + timedelta(minutes=cad * int((end - start).total_seconds() // 60 // cad))
+    horizon = min(local - timedelta(seconds=int(grace)), last)
+    checks: Dict[str, Any] = {"grid_grace_s": int(grace), "grid_start": start.strftime("%H:%M"), "grid_last": last.strftime("%H:%M")}
+    if horizon < start:
+        return "CLOSED", f"no grid point due yet (first {start:%H:%M}, grace {int(grace)} s)", {**checks, "calendar": "before_first_due"}
+    due = start + timedelta(minutes=cad * int((horizon - start).total_seconds() // 60 // cad))
+    floor = due - timedelta(minutes=cad)
+    checks.update({"grid_due": due.strftime("%H:%M"), "grid_floor": floor.strftime("%H:%M")})
+    if floor < start:
+        return "CLOSED", f"first grid point {start:%H:%M} may still be absent (due {due:%H:%M})", {**checks, "calendar": "before_first_required"}
+    if newest is None:
+        return "MISSING", "no row for scope", {**checks, "presence": False}
+    n_local = newest.astimezone(IST)
+    checks["newest"] = n_local.strftime("%H:%M")
+    if n_local < floor:
+        return "MISSING", f"newest row {n_local:%Y-%m-%d %H:%M}; grid points {floor:%H:%M} and {due:%H:%M} are due (grace {int(grace)} s)", {**checks, "presence": n_local >= day0}
+    return "PASS", "", {**checks, "presence": True}
+
+
 def own_status(contract: Dict[str, Any], newest: Optional[Any], at_newest: List[Dict[str, Any]],
                window: Dict[Any, List[Dict[str, Any]]], as_of: datetime, open_now: bool,
                trading_days_behind: Optional[int]) -> Tuple[str, str, Dict[str, Any]]:
@@ -107,12 +153,17 @@ def own_status(contract: Dict[str, Any], newest: Optional[Any], at_newest: List[
     daily = is_daily(contract)
     if not daily and not open_now:
         return "CLOSED", "outside session or closed day", {"calendar": "closed"}
+    grid = None if daily else grid_judgement(contract, newest, as_of)
+    if grid is not None and grid[0] != "PASS":
+        return grid
+    if grid is not None:
+        checks.update(grid[2])
     # FIX1 FX-12 (2026-12-23): a product whose first grid point is after the market open says so in
     # data_contracts.session_start_ist (futures OI and the tape products). Cycles before it read CLOSED, not MISSING,
     # so the 09:15 (and, for tape, 09:20) false MISSING stops. Judged on the 5-minute cycle mark, like the open.
     # From the start on, a product with no row today still reads MISSING: a dead feed is not hidden.
     start = contract.get("session_start_ist")
-    if not daily and start:
+    if not daily and start and grid is None:
         sh, sm = (int(x) for x in str(start)[:5].split(":"))
         local_now = as_of.astimezone(IST)
         mark_min = (local_now.hour * 60 + local_now.minute) // 5 * 5
@@ -130,6 +181,8 @@ def own_status(contract: Dict[str, Any], newest: Optional[Any], at_newest: List[
             return "UNKNOWN", "trading-day distance not resolvable", checks
         if trading_days_behind > allowed:
             return "MISSING", f"newest {newest} is {trading_days_behind} trading days behind (allowed {allowed})", checks
+    elif grid is not None:
+        pass  # FX-12 redesign: presence and freshness already judged on the grid (grid_judgement)
     else:
         # S90_SESSION_END: a product whose writer stops before the market closes (spot: the
         # ADR-022 CAS guard ends capture at 15:14) is judged for freshness AS OF its own session

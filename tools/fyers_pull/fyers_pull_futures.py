@@ -152,11 +152,12 @@ def main():
             log("  %-24s s=%s candles=%d columns_per_candle=%d first=%s last=%s code=%s msg=%s" % (
                 sym, r.get("s"), len(c), ncol, hhmm(c[0][0]) if c else "-", hhmm(c[-1][0]) if c else "-",
                 r.get("code", ""), r.get("message", "")))
+    if failed:      # written to the summary file as well as the screen (futures lane review, 27 Dec)
+        log("\nFAILED after retries (%d): %s -- re-run before loading" % (len(failed), ", ".join(failed)))
     with open(os.path.join(OUT, "fut_summary.txt"), "w") as f:
         f.write("\n".join(lines))
     log("\nsaved %s" % os.path.join(OUT, "fut_summary.txt"))
     if failed:
-        print("FAILED after retries (%d): %s -- re-run before loading" % (len(failed), ", ".join(failed)))
         sys.exit(1)
 
 

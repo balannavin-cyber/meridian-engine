@@ -81,6 +81,12 @@ def call(fn, params):
             last = r
             time.sleep(5 * (k + 1))
             continue
+        if r.get("s") == "error":
+            # TD-DATA1-NEW-15 (fix lane, 27 Dec): an error answer (code -99 seen) is asked again and, if it persists,
+            # fails; it is never "no data". Four contracts so answered on 26 Dec came back with bars when asked again.
+            last = r
+            time.sleep(2 * (k + 1))
+            continue
         return r
     last = dict(last)
     last["_failed"] = True
@@ -208,9 +214,12 @@ def pull_expiry(fy, name, idx, e, raw_e, d0, d1, roles):
             strike, opt = ps
             r = call(fy.fno_historical_data, {"symbol": sym, "resolution": RES, "date_format": "1",
                                               "range_from": d0, "range_to": d1, "include_oi": "1"})
-            if r.get("_failed"):
+            if r.get("_failed") or r.get("s") not in ("ok", "no_data"):
+                # a contract still failing after the retries keeps the expiry unfinished and is named in the log
                 errors += 1
                 err_rows.append([name, e, sym, r.get("s"), str(r.get("message"))[:160]])
+                log("%s  %s  FAILED contract %s: s=%s code=%s after %d attempts" % (
+                    name, e, sym, r.get("s"), r.get("code"), RETRIES))
                 continue
             candles = r.get("candles") or []
             if not candles:

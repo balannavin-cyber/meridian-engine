@@ -101,3 +101,20 @@ Branch `foi/live-ingest`.
 
 The cut-off for CPU-heavy box work was extended from 08:30 to 08:45 IST, for that day only. It was
 not used.
+
+## Retirement of `futoi-unchanged` (28 Dec 2026)
+
+**Ruling.** The engine, 28 Dec 2026, on PR #170: retire it from the guards the suite runs. One edit to the G1-frozen `tests/test_futoi_1m.py` is allowed for this purpose only: the guard's line in `GUARDS` is replaced by a one-line comment giving the reason and the date. No hash pins `tests/test_futoi_1m.py`; none was found in the repo, so none is updated.
+
+**What it guarded.** Plan §12 (`futoi_stage1_writer_plan.md`, the `futoi-unchanged` row): while the writer was built on its own branch, every file tracked at `b24ff39`, except the new files and `tests/run_offline.sh`, had to stay byte-identical, compared by sha256. It proved that the FOI writer branch moved no existing engine file. Inventory: `g1_guard_inventory.md`, `futoi-unchanged (2)`.
+
+**Its red-first evidence, kept.** It was green from the first run, so its red-first was a scratch-copy edit:
+- `redcheck_unchanged()` makes a one-byte edit in a `git archive` copy of `b24ff39`, and the guard must catch it;
+- selftest case 9, `DIGEST-NOT-COMPARED`, shows a weakened existence-only check misses that same edit while the real `g_unchanged` catches it;
+- `g1_red_first.log`.
+
+Both functions stay in the file and still run after the guard list. They print `REDCHECK …` and the selftest line, and they read only the scratch copy, not the working tree. `g_unchanged` itself also stays, unused by the guard list.
+
+**Why it was retired.** Its job ended when the writer branch merged to `main` (#35, #36). On shared `main` it fails because other lanes edit their own files: 28 files differed on 25 Dec, 30 on 28 Dec. Each merge by any lane adds to the count. A check that fails for a reason other than the one it names is not a check (CLAUDE.md rule 0). A guard that fails on every run also keeps the suite at 16/17, which hides the next real failure. Moving the base forward would pass only until the next merge.
+
+**After.** `tests/test_futoi_1m.py` runs 16 guards and reads `FUTOI GUARDS PASS (16/16)`. `futoi-monitor-gap` stays. The file's docstring still says "17 guards"; it was left alone, because the ruling allows only the one edit.

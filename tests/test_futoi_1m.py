@@ -2444,7 +2444,7 @@ GUARDS = [
     ("futoi-heartbeat", g_heartbeat),
     ("futoi-confined", g_confined),
     ("futoi-restart", g_restart),
-    ("futoi-unchanged", g_unchanged),
+    # futoi-unchanged RETIRED 2026-12-28 (engine ruling on PR #170): its job, the Stage 1 branch moving no engine file, ended at merge (#35/#36); on main it fails on other lanes' edits. Record: docs/research/futoi/stage1/futoi_gates_record_2026-11-30.md.
 ]
 
 

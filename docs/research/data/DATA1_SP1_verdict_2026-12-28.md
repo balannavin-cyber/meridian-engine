@@ -28,6 +28,8 @@
 - **Not checked, against the definition:** it says days that only one side has are named. The script goes through Fyers' days only, so a day that we hold and Fyers does not would not show. Found by this lane after the run. A count of stored days settles it. Such a day would be extra, not wrong, and does not touch the verdict.
 - **How it was run:** the first try stopped at 07:14 IST before any read, because the script does not say where the box reader lives. The folder was then given on the command line (`PYTHONPATH`); the script stayed as accepted. The test had passed because it supplied that folder itself.
 
+**The engine, 28 Dec, ~08:15 IST:** PASS accepted, both indices. 28 April 2025 for SENSEX is filled from Fyers' closes with its own source stamp. The count of days that we hold and Fyers does not is owed before the rebuild starts.
+
 ## 3. The reference
 
 `data1_spot_pull.py`, Local PC, 28 Dec, 07:11 IST, outside market hours: 246 days for each index, the same days, no error. `spot_fyers.csv.gz`, 104,444 rows, sha256 `fca5a689cc358c24577b51cdaa2a869b8f910aed72520a482a5765dfd18df1b1`, the same on the PC and the box. Puller sha256 `a846f8e6...` on the PC.

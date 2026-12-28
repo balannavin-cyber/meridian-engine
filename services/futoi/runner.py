@@ -111,12 +111,18 @@ def no_response_points(counters):
     """(count, ["HH:MM", ...]) -- the grid points no instance got a Dhan response at, as IST clock
     times in grid order. Read from the same union bitmap clause 2 counts (union_counters'
     no_response_bits), and named through rows_mod.compute_grid, the one source of the grid, so
-    bit i is the i-th grid point and never an offset computed here."""
+    bit i is the i-th grid point and never an offset computed here. With no "day" in the counters
+    there is no grid to name the points by: the count is still returned and the times are left
+    empty (engine review of PR #120, 26 Dec 2026) -- never a grid from a stand-in date."""
     g = counters.get("G", G_GRID_POINTS)
     bits = union_counters(counters)["no_response_bits"]
-    grid = rows_mod.compute_grid(counters.get("day") or "2026-01-01")
-    times = [grid[i][0] for i in range(min(g, len(grid))) if (bits >> i) & 1]
-    return len(times), times
+    idx = [i for i in range(g) if (bits >> i) & 1]
+    day = counters.get("day")
+    if not day:
+        return len(idx), []
+    grid = rows_mod.compute_grid(day)
+    times = [grid[i][0] for i in idx if i < len(grid)]
+    return len(idx), times
 
 
 def check_invariants(counters):

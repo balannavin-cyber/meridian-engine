@@ -11,7 +11,7 @@ Continues `claude/futoi/futoi_gates_record_2026-11-30.md` (last updated 2 Dec 16
 | 2 Dec | pass | 2,262 | ~33.5 MB | |
 | 3 Dec | pass | 2,262 | 33,472 kB | first day started by the timer |
 | 4 Dec | pass | 2,262 | 33,604 kB | |
-| 7 Dec | pass | 2,256 | 33,472 kB | 15:30 had no rows for any contract. By the verdict arithmetic this is b = 6 (Dhan answered OK with no quote blocks); `counters.json` not yet read to confirm. Also the first day of the 15:45 close: 15:41–15:45 not captured. |
+| 7 Dec | pass | 2,256 | 33,472 kB | 15:30 had no rows for any contract. **Corrected 28 Dec 2026:** Dhan did **not answer** at 15:30. `counters.json` for 7 Dec shows 15:30 attempted with its no-response bit set (G = 377, one instance), so the minute was left out of the expected rows and the day passed. The earlier reading here, "b = 6 (Dhan answered OK with no quote blocks)", was **inferred** from the verdict arithmetic and never checked; it was wrong. The check read only the per-minute bits, which all contracts share, not the day's `b` count, which mixes in NIFTY (a reserved day). Also the first day of the 15:45 close: 15:41–15:45 not captured. |
 
 ## Operations
 
@@ -45,7 +45,7 @@ Continues `claude/futoi/futoi_gates_record_2026-11-30.md` (last updated 2 Dec 16
 
 ## Open
 
-- The 7 Dec b = 6 confirmation (`counters.json`).
-- Whether 15:30 recurs as an empty response (watch under the new grid).
+- ~~The 7 Dec b = 6 confirmation (`counters.json`).~~ Closed 28 Dec 2026: 15:30 was a no-response minute, not an empty answer (see the 7 Dec row).
+- ~~Whether 15:30 recurs as an empty response (watch under the new grid).~~ Closed 28 Dec 2026: the premise was wrong. One unanswered minute a day was seen on 7, 14, 15, 18, 21 and 23 Dec (six of the ten days checked), never two in a row. From 28 Dec the verdict heartbeat lists them (`no_response_ist`).
 - The relay to the engine: `claude/futoi/futoi_to_engine_2026-12-08.md`.
 - The lane-close items in the main record are unchanged.

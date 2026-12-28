@@ -10,6 +10,7 @@
 
 | Operation | Runbook | Last verified | Frequency |
 |---|---|---|---|
+| Change the trading calendar | `runbook_change_trading_calendar.md` | Not yet run end to end | Yearly, and on any exchange circular |
 | Rotate Dhan access token | `runbook_update_dhan_token.md` | *(fill in)* | Daily (expires overnight) |
 | Update Kite broker flow | `runbook_update_kite_flow.md` | *(fill in)* | *(fill in)* |
 | Restart a stuck runner (Local) | `runbook_restart_runner_local.md` | — | As needed |

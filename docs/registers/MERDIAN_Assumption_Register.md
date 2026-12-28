@@ -1608,3 +1608,38 @@ whole day) caught it.
 
 **Update log — Session 109 close (2026-12-05):** §D.64 added (17 rows: 5 refuted, 2 qualified or not so, 7 process,
 2 confirmed; D.64.1 refuted before use). No existing row edited. Sources: `docs/research/s109/`.
+
+## D.65 — Session 110: what the engine lane assumed about its own tests, the vendor's gamma, the bars, a 401 and a page it had not seen, against what a read showed (2026-12-07 → 12-28)
+
+Twenty-four rows. D.65.1–D.65.9 and D.65.18–D.65.20 concern the system and the method; D.65.10–D.65.17 and D.65.21–D.65.24 are the engine's own errors of process. Written at the S110 documentation close (2026-12-28). Rows 1 to 16 are from the hand-over files of 21 Dec and their addenda (`docs/research/s110/S110_close_inputs_HANDOVER_*.md`), which rest on the register addenda named; rows 17 to 24 are from the work of 24 to 28 Dec.
+
+| # | Assumption as held | Verdict on measurement | Evidence |
+|---|---|---|---|
+| D.65.1 | A time rule can be chosen by reasoning about storage delay | **REFUTED.** Two wrong explanations and two wasted runs; the delay had to be counted | register addenda 74, 75 |
+| D.65.2 | A round tolerance (1e-6) is a fair parity line | **REFUTED.** Against a sheet stored to four decimals it failed 34 of 70 SENSEX entries with nothing wrong. The tolerance is derived from how the number is stored | addenda 78, 79 |
+| D.65.3 | A stamp in a record can be estimated | **REFUTED (process).** Stamps were estimated in addenda 62 to 68. A stamp is read from the clock | addendum 69 |
+| D.65.4 | A frozen list matches what the code can produce | **REFUTED.** The stage 2 text listed EOS-3, -2, -1 and missed EOS-4 | addendum 82 |
+| D.65.5 | Shuffling each point type alone is a fair chance reference | **QUALIFIED.** It does not allow for one position appearing at several point types | addendum 82 |
+| D.65.6 | A result found among many cells can be believed in-sample | **REFUTED.** OPEN-1 made +62,678 in-sample; on the unseen year the same rule read MIXED (places 72.2 and 78.0 against the 80 needed) | addenda 85, 94 |
+| D.65.7 | A 74 % win rate needs no special check | **NOT SO.** Rule 0a was applied to OPEN-1 before it was reported; no look-ahead found | addendum 85 |
+| D.65.8 | The old one-minute tables carry true UTC | **REFUTED.** They carry the Indian clock at second 59 labelled +00:00 through March 2026; index bars begin before 09:15 | probe of 21 Dec |
+| D.65.9 | A heavy read in market hours disturbs capture | **NOT SEEN** in three measured runs at lowest priority under a memory cap (21 Dec, 23 Dec, 28 Dec 08:24: free memory 2,254 MB before, 2,237 after). Input for the S108-J re-ruling; three runs are not a rule | addenda 92, 114, 125 |
+| D.65.10 | A lesson written down is a defect avoided | **REFUTED (process).** The `t` alias broke a second run a day after it was recorded (TD-S110-NEW-2) | addenda 63, 93 |
+| D.65.11 | One number describes an effect over a year | **REFUTED.** OPEN-1X's gap was positive in the first half of the year and negative in the second on both indices; an effect that reverses is reported with its halves | addendum 94 |
+| D.65.12 | A single snapshot of one parameter is a "read" | **QUALIFIED.** Of six both-index leads in PM-1 stage 2, five were readings of movement. A read says whether each input is a state or a change over a stated window | addendum 82; hand-over addendum 2 §5 |
+| D.65.13 | Families added with equal weight make a composite | **REFUTED.** They cancel when they disagree in direction; the Open Read asked a buyer's question of a seller's trade | addendum 100 |
+| D.65.14 | A family effect can be told from a calendar effect when the source starts mid-sample | **REFUTED.** Pin and wall history starts in early October: "the source speaks" and "the later period" are the same entries | addendum 100 |
+| D.65.15 | A run command can be given before the written "freeze", conditionally | **REFUTED (process).** OPEN-1G was run before the word was on record | addendum 97 |
+| D.65.16 | A one-index lead means something | **REFUTED.** On random data of the same size about 27 of 279 cells earn one | addendum 81 |
+| D.65.17 | The day's own direction would lead DIM-1 | **NOT MET.** Right sign and size (21 and 16 points), matched by 47 of 1,000 deals. The one lead, P9, was in no expectation. Three of eight expectations right, three wrong, one split | addendum 125 |
+| D.65.18 | The stored V2 net gamma's sign is usable as it stands | **REFUTED.** The vendor's gamma is solved on spot plus about 10 % a year; the stored net is tilted 2.7 to 4.4 % of gross and its sign differed from our own solve on 23 of 95 runs where net was 5 to 6 % of gross, on none of 218 above 12 % | data lane TD-DATA1-NEW-13, -14; addendum 124 |
+| D.65.19 | A bar's time is the age of its trade | **REFUTED.** Fyers fills quiet minutes with a copy of the last bar: 42.6 % of pulled bars have no volume | data lane TD-DATA1-NEW-8 |
+| D.65.20 | The last open interest of a session is the 15:30 reading | **REFUTED.** It is the reading at the contract's stop; our 15:40 run equals the next pre-open chain on 46 of 58 day-sides | data lane TD-DATA1-NEW-11 |
+| D.65.21 | An alert whose code path explains it is routine | **REFUTED (process).** On 28 Dec the engine read the runner's code, saw that a pre-open skip pages CRITICAL, and called the 08:34 and 08:40 alerts the normal pattern. The operator had never received them. About 25 minutes were lost before the open | access addendum 38; TD-S110-NEW-10 |
+| D.65.22 | A Dhan `401` means the token | **REFUTED.** The token was fresh; the data-API subscription had lapsed. The same had happened before (TD-S100-NEW-5), and the engine did not look for it | access addendum 38 |
+| D.65.23 | A stop line can be written from what a patch should contain | **REFUTED (process).** "30 insertions" was given for a 26-line patch, unread; and a stop on `git status --short` ignored untracked files. A stop line is read from the artefact | S110 chat, 26 Dec; patch `s110_access_34_36.patch` |
+| D.65.24 | "The suite passes" is a gate for any change | **MIS-SPECIFIED, recorded and not loosened.** The offline suite was red before FX-12 (steps 2, 3), so it could not test FX-12. Also: a rollback pasted "to keep on hand" was run | TD-S110-NEW-11; rulings digest, part 2, row 24 |
+
+**The one to carry from §D.65: D.65.21.** When the operator says he has not seen an alert before, that is a measurement, and it outranks a reading of the code.
+
+**Update log — Session 110 documentation close (2026-12-28):** §D.65 added (24 rows). No existing row edited. Sources: `docs/research/s110/`, `docs/research/data/`.

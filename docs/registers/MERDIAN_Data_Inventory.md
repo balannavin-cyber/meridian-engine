@@ -1116,3 +1116,21 @@ Each count names its source. Nothing above is edited.
   copies of their bodies, not through the views (AR §D.64.14).
 - The offline `tape_events:NIFTY` and `tape_chain_events:NIFTY` products read MISSING on 30 Nov, newest day
   2026-11-06 (the order-flow lane's to explain).
+
+## 16. Hand-added at the S110 documentation close (2026-12-28) — NOT produced by the generator
+
+Pointer notes. The data lane's register, `docs/research/data/DATA_register.md`, is the home of what each stored series can and cannot carry; this section corrects or flags, and does not restate it.
+
+| Relation | Note | Record |
+|---|---|---|
+| Section 12, the futures row | **Out of date.** `futoi_e5_load_record_2026-12-08.md`: 108,311 rows added (903,855 by arithmetic); the dropped 15:30 to 15:39 bars were loaded too | TD-DATA1-NEW-1 |
+| `hist_option_greeks_1m` | Front expiry only; expiry days skipped; time to expiry in whole days; a flat 6.5 % rate and no forward. It cannot carry DEX, gamma or volatility for a rebuild | TD-DATA1-NEW-2 |
+| `gamma_metrics` | Rows from April 2025 to May 2026 were deleted by the 90-day job before it was switched off on 2026-09-09; first rows now 10 and 12 June 2026. `hist_gamma_metrics` covers the older year | TD-DATA1-NEW-3 |
+| `gex_strike_v2`, `gex_run_v2` | On the vendor's gamma, which rests on spot plus about 10 % a year: the net is tilted by 2.7 to 4.4 % of gross and its sign is not reliable under about 8 % of gross | TD-DATA1-NEW-13, -14 |
+| `gex_cycle_history` | Front expiry only; 5 Oct 2026 missing | TD-DATA1-NEW-12 |
+| `hist_spot_bars_1m` | No SENSEX row in the session of 28 April 2025. The older year's index was otherwise proved against Fyers' index candles (gate SP1) | TD-DATA1-NEW-18 |
+| `hist_spot_bars_5m` | Nothing after early June 2026; bars lost in May 2026 | TD-S110-NEW-4 |
+| `market_spot_snapshots` | Ends 15:14 or 15:15 each day; no stored-at time | TD-S110-NEW-3, -8 |
+| Fyers expired-contract bars (the data lane's pull) | 42.6 % of bars are copies of the last bar with no volume; column `trade_ts` holds the bar's own time; before 10:00 the open interest can lag | TD-DATA1-NEW-8, -10 |
+| `fyers_chain_bars_3m` | Filled only by the retired puller; whether it is dropped is the operator's call | rulings digest, part 2, row 22 |
+| `data1_series_5m` | **Proposed, not applied** at 2026-12-28 10:24 IST: the rebuilt 5-minute series, NIFTY June 2025 first; RLS on; `merdian_ro` select, `data1_w` select and insert | `docs/research/data/DATA1_step5_table_PROPOSED.sql` |

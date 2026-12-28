@@ -8,6 +8,106 @@
 
 ## Last session
 
+**S110 — Monday 2026-12-07 → documentation cut-off Monday 2026-12-28 10:24 IST** (engine lane, the hub).
+**The operator has not said that the session closes.** The documentation was prepared on his instruction of
+28 Dec 10:24 IST; work after the cut-off is added before the close branch merges, or closes under S111.
+Entry point: **`docs/research/s110/S110_close_inputs.md`**. Rulings: `docs/research/s110/rulings_s110_DIGEST.md`.
+Intake **I-006**. This close was built from the hand-over files of 21 and 23 Dec, the addenda in git and the
+engine's record of 24 to 28 Dec; the chat of 7 to 19 Dec was not re-read (close inputs §1).
+
+**State at the cut-off.** Engine `origin/main` is **`3eaa9cb`** (PR #175, 2026-12-28). **155 merges** in the
+session, PR #19 to PR #175. This close is on branch **`engine/s110-close`** cut from `3eaa9cb`. **No code is in
+the close.** The box's deploy tree was at `608a53e` when last read (28 Dec 08:21 IST). Marketview's live commit
+was not re-read at this close; the `/tape` operator view went live as `eb18dd7` on 20 Dec.
+
+**What the session was.**
+
+1. **MERIDIAN TRADE research: 126 register addenda** (index
+   `docs/research/s110/S110_experiment_register_DIGEST.md`). Stops and harvest, entry rules, position management
+   (PM-1), the index's candles (SPOT-1: the candle-alone line stops), the first 45 minutes as an entry side
+   (OPEN-1 in-sample; **OPEN-1X on the unseen year: MIXED**), gamma sign and the Open Read (both MIXED), READ-2,
+   MP-1 and the pull-back tests, ET-1, and **DIM-1**: of 66 readings MERIDIAN held at the sale, **one leads**,
+   the index's place in its ten-session range (P9); nothing from gamma, open interest, the Board, volatility,
+   futures or breadth passed (addendum 125). **DIM-1R** (P9 on four lines) is on `main`, **not frozen, not run**.
+2. **ADR-034 ACCEPTED** (10 Dec): the expiry status and the expiry-day wall window; switches ruled for NIFTY
+   15 Dec and SENSEX 17 Dec.
+3. **Three lanes opened.** Margin (MG1: exchange margin from NSE Clearing's file, matched to a broker; dormant
+   from 18 Dec). Fix (19 Dec; scope ruled 26 Dec: it fixes across lanes). Data (24 Dec: rebuild history from
+   1 Apr 2025; nine gates ruled on; the first built month, NIFTY June 2025, is due after the cut-off).
+4. **Futures open interest is live on `main`** (ENH-153) and the **`/tape` operator view** is live for the
+   operator (ENH-154).
+5. **PK Protocol v1.2** adopted 26 Dec (git first; one digest per growing record; one pointer per lane; a
+   standing deletion approval). `knowledge_size` **1,301,728 / 2,000,000 (65.1 %)**, 132 documents, read
+   28 Dec 10:26 IST (it was 82.2 % on 7 Dec).
+6. **Q1-R held.** No reserved index-day was read for research; 38 access entries.
+
+**What was found about the system.** The vendor's gamma is solved on spot plus about 10 % a year, so the stored
+V2 net is tilted by 2.7 to 4.4 % of gross and its sign is not reliable under about 8 % of gross (data lane
+TD-DATA1-NEW-13, -14; ENH-158 proposed). Fyers fills quiet minutes with a copy of the last bar. Gamma rows are
+stored about five minutes after their quotes (TD-S110-NEW-5). The index is not captured from 15:15 to 15:30
+(TD-S110-NEW-3).
+
+**One outage on the last day.** Mon 28 Dec: the Dhan data-API subscription had lapsed; chain capture failed with
+`401` from 08:30 to 09:10 IST; the operator renewed it and the 09:15 cycle was caught. The engine first called
+the alerts routine and was wrong (AR D.65.21; TD-S110-NEW-10).
+
+**Filed:** 13 TDs (TD-S110-NEW-1…13) and seven lane rows (TD-MG1-NEW-1…6, TD-FOI3-NEW-1); TD-S109-NEW-14 closed ·
+**AR §D.65** (24 rows) · **ENH-153…158** minted (next free ENH-159) · **ADR-034** indexed (next free `ADR-035+`)
+· System Map **§S110** · Data Inventory **§16** · STREAMS **v0.9** · intake **I-006** · reference **v88** ·
+CLAUDE.md **v1.83** (no rule changed; three lines proposed) · three digests. **Not done at this pass:** the
+tracker row; the Deployment Topology; the Experiment Compendium lines (the digest stands in for them); the
+intake of OFL10 and retail S14.
+
+## NEXT SESSION PICKS UP
+
+1. **DIM-1R:** the box test after 15:40 IST (hashes begin `642d557e` and `ebe5ef0b`; `DIM1R PASS (4/4 cells;
+   mutants caught 24/24)`), then the operator's "freeze", then the run command, then the result against the six
+   expectations in the definition.
+2. **Data lane, after 15:40 on 28 Dec:** the operator applies `DATA1_step5_table_PROPOSED.sql` (sha256 begins
+   `8d5c071c`); the lane builds NIFTY June 2025 twice and sends A1, A2, A4, B, C, D; then gate W1. Nobody uses
+   the rows before the engine accepts the month.
+3. **Fix lane:** the afternoon FX-12 window after 15:42 (access addendum 37); the FX-65 material, then the
+   engine's ruling; FX-22 (SENSEX 27 and 30 Nov V2 backfill: dry-run output owed); the two new items of
+   TD-S110-NEW-10.
+4. **Order flow:** FX-01 box gate and install after 16:10, before Tue 26 Jan 2027; then the FX-38 pull request.
+5. **Futures:** the first live verdict with unanswered minutes named by time; the docstring's "17".
+6. **Margin readings** before the open on Tue 29 Dec (NIFTY) and Thu 31 Dec (SENSEX): TD-MG1-NEW-1. Chat and
+   project knowledge get broker-minus-computed differences only.
+7. **Owed by the engine:** DIM-2 (banded gamma sign, net on our own forward, per-strike readings; a deal that
+   keeps runs of days together); the P9 test on the older year, which needs a sale-maker on the older vendor's
+   bars; the proposal for ENH-158 as an ADR; the intake of OFL10 and retail S14; the tracker and Topology.
+8. **With the operator:** the rulings listed in the rulings digest, part 3; the Dhan subscription's new expiry
+   date; whether the three proposed lines enter `CLAUDE.md` (close inputs §8).
+9. **After the merge:** the project-knowledge step from merged `main` (close inputs §7).
+10. **About 21 Jan 2027, early Feb:** the Q1-R run and look (the expiry lane's); then ENTRY-1F.
+
+## OPERATOR RULINGS, S110
+
+**The rulings of 10 to 16 Dec are in fifteen dated files; those of 17 to 28 Dec are in
+`docs/research/s110/rulings_s110_DIGEST.md` part 2 (30 rows), which also indexes the fifteen.** No lettered
+table is repeated here.
+
+## LANES (Doc Protocol v5.1 Rule 7 — pointers only; the hub register is `docs/registers/STREAMS.md`)
+
+| Lane | Series / open session | Latest close inputs |
+|---|---|---|
+| Engine (hub) | S / **S110** open (documentation cut-off 2026-12-28) | `docs/research/s110/S110_close_inputs.md`; intake `docs/registers/intake/I006.md` |
+| Order flow (tape) | MR-OFL / **OFL11** in session | `claude/ofl/MR_OFL10_close_inputs.md` (OFL10, 2026-12-09; not yet taken at intake) |
+| Retail | MR-S / **S15** in session | S14's close is in `retail-platform`; not yet taken at intake |
+| Futures OI | MR-FOI / **FOI5** in session | `docs/research/futoi/MR_FOI4_close_inputs.md` (FOI4, 2026-12-09) |
+| Board pin | MR-PIN / **PIN4** in session | `docs/research/pin_proof/MR_PIN3_close_inputs.md` (PIN3, 2026-11-25) |
+| Parity (reference) | none — build closed 2026-10-09 (ADR-025) | `docs/research/parity_eval/` |
+| Expiry day | MR-EXP / **EXP1** in session; owns Q1-R (run about 21 Jan 2027, look early Feb) | none yet; `claude/expiry/expiry_H1_handoff_FINAL_2026-12-04.md` |
+| Margin | MR-MG / **dormant** from 2026-12-18 | `docs/research/margin/MR_MG1_close_inputs.md` (MG1, 2026-12-18) |
+| Fix | MR-FIX / **FIX1** in session (opened 2026-12-19) | none yet; register `docs/research/fix/fix_lane_register_v0.2_2026-12-23.md` |
+| Data | MR-DATA / **DATA1** in session (opened 2026-12-24) | none yet; plan `docs/research/data/DATA_plan_v0.1_2026-12-24.md`, register `docs/research/data/DATA_register.md` |
+
+**Project knowledge:** every lane follows `docs/operational/MERDIAN_PK_Protocol_v1.md` (v1.2 from 2026-12-26): git first, one pointer per lane (`claude/<lane>/PK_INDEX_<lane>.md`), one digest per growing record. `knowledge_size` 1,301,728 / 2,000,000 (65.1 %) on 2026-12-28 10:26 IST.
+
+## Previous session S109
+
+> *The `NEXT SESSION PICKS UP` list inside this block is as written at the S109 close and is superseded by the S110 list above.*
+
 **S109 — Monday 2026-11-30 ≈ 05:00 IST → Saturday 2026-12-05 10:26 IST** (engine lane; operator-called close).
 The session in which gamma V2 began writing live beside V1, and in which the expiry lane's hand-off was built: an
 expiry status on every pin read, live; and an expiry-day wall window on the priced move to the stop, applied and
@@ -108,107 +208,3 @@ reference **v87** · CLAUDE.md **v1.82** (no rule changed; one proposed).
 | **S109-I, -J** | The consultant's first two H1-B rulings adopted; Board access the operator only; the build spec frozen 06:32 IST on 5 Dec |
 | **S109-K, -L** | The amendment taken to the consultant; his replay ruling adopted (guard, no window in the last 30 minutes, 1.5 unchanged, 8 Dec not inspected) |
 | **S109-M** | Close called |
-
-## LANES (Doc Protocol v5.1 Rule 7 — pointers only; the hub register is `docs/registers/STREAMS.md`)
-
-| Lane | Series / open session | Latest close inputs |
-|---|---|---|
-| Engine (hub) | S / **S110** next | `docs/research/s109/S109_close_inputs.md`; intake `docs/registers/intake/I005.md` |
-| Order flow (tape) | MR-OFL / **OFL10** in session | `claude/ofl/MR_OFL9_close_inputs.md` (OFL9, 2026-11-24) |
-| Retail | MR-S / **S14** in session | `claude/retail/MR_S13_close_inputs.md` (S13, 2026-11-23) |
-| Futures OI | MR-FOI / **FOI3** in session | `claude/futoi/MR_FOI2_close_inputs.md` (FOI2, 2026-11-19) |
-| Board pin | MR-PIN / **PIN4** in session | `docs/research/pin_proof/MR_PIN3_close_inputs.md` (PIN3, 2026-11-25) |
-| Parity (reference) | none — build closed 2026-10-09 (ADR-025) | `docs/research/parity_eval/` |
-| Expiry day | MR-EXP / **EXP1** in session (opened 2026-12-01; hand-off H1 FINAL 2026-12-04) | none yet; `claude/expiry/expiry_H1_handoff_FINAL_2026-12-04.md` |
-
-**Project knowledge:** every lane follows `docs/operational/MERDIAN_PK_Protocol_v1.md` — P5 at open, P4 at close, PK delta in its close inputs; the engine runs P6 and records `knowledge_size` here at every close. **At the S109 close: 1,845,625 / 2,000,000 (92.3 %) on 2026-12-05 10:33 IST; above the 90 % hard stop. No lane adds a file until owners prune**; the engine's list of what can go is in `docs/research/s109/S109_close_inputs.md` §4. **After the prune (2026-12-07 10:04 IST): 1,644,793 / 2,000,000 (82.2 %)**, above the 80 % target, below the 85 % prune line.
-
-## Previous session S108
-
-> *The `NEXT SESSION PICKS UP` list inside this block is as written at the S108 close and is superseded by the S109 list above. Its items 1, 2 and 3 are done except the box measurement (stage-one check clean; flag on 2026-12-01 06:11 IST; checks 3 and 4 closed 2026-12-05). Item 5 is done for the two V2 tables (the gross views still have no contract row). Item 7's first live day passed; one HTTP 429 was the engine's own (TD-S109-NEW-5). The E-4 INSERTs of item 8 are done. Items 4, 6 and the rest of 8 are carried in the S109 list, items 8 and 10. This close's merge was `44ac6f6` (PR #9, 2026-11-30).*
-
-**S108 — Thursday 2026-11-26 ≈ 10:30 IST → Sunday 2026-11-29** (engine lane; documentation prepared on the
-operator's request of 29 Nov 21:39 IST).
-The session in which gamma V2's rule was settled and its writer was put into the live script with the switch off.
-Decision **ADR-033 ACCEPTED with scope** (§10); rulings **S108-A…O** (`docs/research/s108/rulings_s108.md`);
-intake **I-004** (no lane closed; four engine-owned items for lanes in session).
-
-**State at close.** Engine `origin/main` is **`b24ff39`** (PR #8, 2026-11-28); the S107 close merged as
-**`84fbe14`** (PR #7, 2026-11-26). This close is on branch **`engine/s108-close`** cut from `b24ff39`, for the
-operator to merge: 60 new files under `docs/research/s108/`, intake `I004.md`, the patch script with its payload,
-and the register edits. **No code changed in this close.** Marketview live = `d7642c2`, unchanged in S108.
-
-**What changed on production in S108.**
-
-1. **The V2 writer hook is in the live gamma script, off** (`compute_gamma_metrics_local.py`, `gamma_v2_writer.py`;
-   `cee6654`, `b9ecffa`, PR #8). Deployed to the box 2026-11-28 with `MERDIAN_GAMMA_V2` unset: each run prints
-   `gamma_v2_status=DISABLED`. A V2 write is bounded at 10 s. **Mon 30 Nov is the first trading day on the patched
-   script.** **ENH-150.**
-2. **`gex_run_v2` holds 19,224 runs** to 2026-11-26 (26 Nov written in the gate's check 6 and kept).
-3. **The box is t3.medium** (2026-11-28) and its deploy tree is at `b24ff39`; it had been at `0b9aa10`, a week
-   behind (TD-S108-NEW-1).
-4. **For the futures-OI lane:** table `futures_oi_1m`, role `futoi_w` and two contract rows applied 2026-11-29
-   after the engine's review (STREAMS X13). The writer is not yet live.
-
-**What was decided.** ADR-033 accepted: one gamma per strike within 5 % of spot, in session, as a stopgap
-(§D.61.2 stands, R9 open). **The guard is unchanged and its question closed; no rule v1.3.** Step 13 stays one
-release. The sign of net gamma is not shown as a confident reading near zero. Box work is allowed in market hours
-for reads, git and jobs under `ulimit -v`; CPU-heavy jobs stay out until a measured session. The move to Mumbai is
-the box only.
-
-**What the two studies found.** Vendor-greeks (frozen 27 Nov, run 29 Nov): the reference gate passed on all four
-conventions; **no verdict** on which leg is nearer or on NIFTY far-strike gamma. Guard sensitivity (frozen and run
-29 Nov, 19,224 runs, five integrity checks pass): **not material** on either symbol against no guard and two
-spot-scaled limits; far-strike gross is 0.71 % / 0.35 % of band gross.
-
-**What was refuted or not met — Assumption Register §D.63 (11 rows).** The deploy tree did not follow `main`
-(D.63.1). "The hook catches its exceptions" did not cover a hang; found by reading the caller, fixed before deploy
-(D.63.2). The guard removes half of NIFTY's far gross and still does not move a Board figure (D.63.4). Mine: two
-percentages written into a record without being computed, corrected within the hour (D.63.7); a database move
-answered when the box was asked (D.63.9).
-
-**Filed:** 7 TDs (TD-S108-NEW-1…7) · **AR §D.63** · **ADR-033 §10, status ACCEPTED** (Decision Index annotated;
-next-free still `ADR-034+`) · **ENH-150 updated** (next-free ENH-151) · System Map and Topology **§S108** · Data
-Inventory **§14** · STREAMS v0.4 (X2, X9, X11, X12 updated; X13 added) · intake **I-004** · tracker **v2.24** ·
-reference **v86** · CLAUDE.md **v1.81** (rule 23 annotated by ruling S108-J) · PK Protocol P8 (same ruling).
-
-## NEXT SESSION PICKS UP
-
-1. **Mon 30 Nov, after 15:40 IST: the stage-one check.** In the runner log, every `gamma_v2_status` line of the
-   day reads `DISABLED` (about 174: 87 runs per symbol); `gex_run_v2` has no `v2-1.2` row.
-2. **Mon 30 Nov, after 16:30 IST (deploy window): stage two**, approved by S108-D. The operator appends
-   `MERDIAN_GAMMA_V2=1` to the engine `.env` and reads the value back through `dotenv_values` (never `cat` or
-   `grep` the file). First V2 rows: Tue 1 Dec pre-open. Rollback: remove the line.
-3. **Tue 1 Dec, after 15:40 IST: checks 3 and 4.** Repeat the per-view fingerprint and compare with
-   `docs/research/s108/step11/R2_view_fingerprint_BEFORE_2026-11-27.json`; read the V1 checker rows (R3); run
-   `p3b2_sweep` over the day's live rows. Statements are in the gate document. Record the day's `free -m` and CPU
-   for the second ruling under S108-J.
-4. **Step 12 design, for the operator's approval before anything is built:** the `v_gex2_*` views as one family,
-   run and expiry scoping (ADR-021), the near-zero flag (S108-M), expiry day after 15:30 (TD-S108-NEW-4). First
-   trace every reader of post-close runs.
-5. **`data_contracts` rows** for the V2 tables and the two gross views (TD-S107-NEW-2).
-6. **The Mumbai move** (box only): waiting on the operator's four items; then a weekend, by the plan.
-7. **Futures-OI lane's first live day:** read the engine's capture logs for 429 or DH-904 beside the writer's
-   (shared Dhan quote limit); watch for a refused connection (limit 1 and the pooler).
-8. **Carried, untouched in S108:** the `script_execution_log` read (TD-S107-NEW-6); the operator's market-hours look
-   at the live Board against `v_gex_pin_gross`; the next Board round (TD-PIN3-NEW-3, TD-S107-NEW-1); the PUBLIC
-   grants (TD-S107-NEW-3); the signal builder (TD-PIN2-NEW-10); the E-4 contract INSERTs and the `''` confirmation
-   for the order-flow lane (X3); everything in item 8 of the S107 list below.
-9. **Project knowledge:** the PK delta is in `docs/research/s108/S108_close_inputs.md`. The engine deletes nothing
-   from PK; it lists what can go and the operator deletes.
-
-## OPERATOR RULINGS, S108
-
-**All rulings live in `docs/research/s108/rulings_s108.md`**, the single source.
-
-| # | Topic |
-|---|---|
-| **S108-A** | Vendor-greeks pre-registration: four amendments before any freeze |
-| **S108-B, -C** | Step 11 gate: offline builds; the 26 Nov write kept; D1 only after a scratch rehearsal; a hook timeout required, 10 s |
-| **S108-D** | Commit on a branch and test on the box; the hook in two stages; the pre-registration frozen |
-| **S108-E, -F** | The operator runs git; the box is upsized; "Mumbai" is the box only |
-| **S108-G, -H, -I** | ADR-033 accepted with scope; step 13 one release; no repeat study, a guard study instead |
-| **S108-J** | Box work in market hours: reads, git and `ulimit -v` jobs yes; CPU-heavy jobs after a measured session |
-| **S108-K, -L** | Guard study frozen; rule v1.2 unchanged, guard closed, no v1.3 |
-| **S108-M, -N, -O** | Near-zero caveat; three separate approvals; the definition of done for gamma V2 |
-

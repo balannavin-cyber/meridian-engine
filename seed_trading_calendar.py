@@ -112,6 +112,7 @@ def main() -> int:
         print("[DRY-RUN] no writes performed.")
         return 0
 
+    patch_failed = []   # closed days whose open row could not be closed; the run exits 1 after the upsert
     if closed_rows:
         # S90_SEED_CLOSED_DAYS: ignore-duplicates, so an existing row (an operator-set special
         # session, or a belt row) is never overwritten by this pass.
@@ -142,9 +143,11 @@ def main() -> int:
                                  "notes": cr["notes"] + " (was open; closed by the seeder)"}),
                 timeout=30)
             if presp.status_code not in (200, 204):
+                # engine note (a), 28 Dec: record it and go on, so the open-day upsert below still runs; exit 1 at the end
                 print(f"[ERROR] closing an open row for {cr['trade_date']} failed: HTTP {presp.status_code} | "
                       f"{presp.text[:500]}", file=sys.stderr)
-                return 1
+                patch_failed.append(cr["trade_date"])
+                continue
             pw = presp.json() if presp.text else []
             if isinstance(pw, list) and pw:
                 closed_ok += len(pw)
@@ -153,7 +156,7 @@ def main() -> int:
 
     if not rows:
         print("[OK] nothing to seed (all days in window are closed).")
-        return 0
+        return _end(patch_failed)
 
     url = f"{supabase_url}/rest/v1/{TABLE}?on_conflict=trade_date"
     headers = {
@@ -171,6 +174,14 @@ def main() -> int:
     written = resp.json() if resp.text else []
     print(f"[OK] upserted {len(written) if isinstance(written, list) else len(rows)} row(s) "
           f"into {TABLE}.")
+    return _end(patch_failed)
+
+
+def _end(patch_failed) -> int:
+    if patch_failed:
+        print(f"[ERROR] {len(patch_failed)} closed day(s) still hold an open row: {', '.join(patch_failed)} "
+              f"(the open-day upsert ran)", file=sys.stderr)
+        return 1
     return 0
 
 

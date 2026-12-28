@@ -3,7 +3,7 @@
 
 **Contamination register, read 28 Dec 2026, 09:02 IST, before the build: 6 rows, none overlapping 19 May to 30 June 2025 for any table or index. No affected day.**
 
-**Result: A1, A2, A4 and B hold. Nothing is loaded.** The rows are not used by anyone before the engine accepts the month. Full output: `DATA1_step5_build_output_2026-12-28.txt`.
+**Result: A1, A2, A4 and B hold. LOADED 28 Dec, A3 holds (section 7).** The rows are not used by anyone before the engine accepts the month. Full output: `DATA1_step5_build_output_2026-12-28.txt`.
 
 ## 1. The runs
 
@@ -69,3 +69,10 @@ Our net beside `hist_gamma_metrics` (another method and unit): the same sign on 
 - **Net sign: NOT USABLE by itself.** Its blanks are not random (39 % of expiry-day runs, 19 % of others). A study counts "no clear sign" as a state of its own and never drops those runs.
 - **Walls, next expiry:** gate W1 passed with 10 misses where 12 are allowed, all from a wider window that takes in a farther, larger strike.
 - **Walls, expiry days:** they agree on two days; the window's width does not (median gap 60.57 %, largest 203.97 %) and is NOT proven. A study that uses expiry-day walls states this. **Nobody uses `wall_window_pts` of an expiry day as a reading** (DX-17).
+
+## 7. The load, 28 Dec 2026, between 20:45 and 20:50 IST, from the Local PC
+
+- Table before: 0 rows. Run once, `data1_series_load.py` sha256 `3b50733b...`, the file from `main` at `57c23c7`.
+- **A3 holds:** file 2,982, added 2,982, table 2,982; no row only in the file, none only in the table; the sums of all 32 number columns equal.
+- `data1_w` off again, read back `false`. The S3 copy is deleted and the folder lists nothing.
+- **Read-back by SQL, equal to the engine's scratch load on every figure:** 2,982 rows; 21 days, 2 to 30 June 2025; 2,982 pairs of mark and expiry rank; 1,149 rows with a net sign; `NET_SMALL` on 231 ordinary-day and 111 expiry-day rows; one build, `data1-v1`; one code, `c2254df5`.

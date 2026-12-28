@@ -385,7 +385,7 @@ NIFTY, 2 to 13 November 2026, front and next. Exact text: the head of `data1_wal
 | Control | The next session's walls must fall under 98 % |
 | Shown | How far our window's width is from the stored one; how many misses the stored window would cure |
 
-## 18. Step 5 built, 28 Dec 2026: NIFTY June 2025. NOT LOADED
+## 18. Step 5 built, 28 Dec 2026: NIFTY June 2025. Loaded the same evening (section 20)
 
 Built twice, identical (sha256 `3beeda84...`), 2,982 rows of 2,982; A1, A2, A4 and B hold; no THIN blank. **The net sign misses the coverage line** (77.06 % of runs, 7 of 21 days), because `NET_SMALL` blanks it by rule; every other series is usable. Report: `DATA1_step5_build_report_2026-12-28.md`. The engine reads it first; then gate W1, and the load with A3 (`data1_series_load.py`) on its separate word.
 
@@ -409,3 +409,9 @@ Limits, binding:
 - **b. Expiry days:** the walls agree on two days; the window width does not (median gap 60.57 %, largest 203.97 %). **The width on an expiry day is NOT proven.** A study that uses expiry-day walls states this, and none uses `wall_window_pts` of an expiry day as a reading.
 
 The cause this lane gave for the expiry-day gap (seconds to the stop against the vendor's figure) is LIKELY, not shown. Open item DX-17; needed before anything rests on the width; it does not hold the load.
+
+## 20. June 2025 LOADED, 28 Dec 2026; the second month proposed
+
+**The load: A3 holds**, and the read-back equals the engine's scratch load on every figure (build report, section 7). `data1_w` is off. The month is accepted when the engine says so.
+
+**Proposed next: NIFTY September 2025** (`DATA1_step5_proposal_2025-09_2026-12-28.md`), because its Fyers week is held and the weekly expiry had moved to Tuesday. The builder and the checks stay unchanged; `data1_month.py` hands them the month. Table change: `DATA1_step5_window_2025-09_PROPOSED.sql`. **Nothing is built before the engine's word.** Asked: what replaces check B in the four months without a Fyers week (April, July, October 2025, February 2026).

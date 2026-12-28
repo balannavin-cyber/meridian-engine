@@ -60,18 +60,32 @@ def run(ingest_src: str) -> tuple[int, str]:
         return r.returncode, out.read_text()
 
 
+# The mini-suite needs a working bash (Linux, the box). Without one this check cannot run: it
+# REFUSES with exit 2, never a FAIL that reads like a finding (on Windows `bash` may be the WSL
+# launcher with no distribution, which exits 1 without running anything).
+try:
+    probe = subprocess.run(["bash", "-c", "echo bash-ok"], capture_output=True, text=True, timeout=30)
+    bash_ok = probe.returncode == 0 and probe.stdout.strip() == "bash-ok"
+except (OSError, subprocess.TimeoutExpired):
+    bash_ok = False
+if not bash_ok:
+    print("REFUSED: no working bash here; run this check on Linux (the box or the lane's copy)")
+    sys.exit(2)
+
 real = (ROOT / "ingest_option_chain_local.py").read_text()
 fails = 0
 
 rc, text = run(real)
 ok = rc == 0 and "CHILD RUN ALL PASS" in text and text.rstrip().endswith("OFFLINE PASS")
-print(f"{'PASS' if ok else 'FAIL'}  control, real ingest: exit {rc}, OFFLINE PASS")
+last = text.rstrip().splitlines()[-1] if text.strip() else "(no output)"
+print(f"{'PASS' if ok else 'FAIL'}  control, real ingest: exit {rc} (want 0), last line: {last}")
 fails += not ok
 
 rc, text = run(drop_oi_guard_call(real))
 ok = rc == 1 and "AssertionError" in text and "child-run call sites" in text and text.rstrip().endswith("OFFLINE FAIL")
-print(f"{'PASS' if ok else 'FAIL'}  forced failure, OI-guard call removed: exit {rc}; "
-      f"AssertionError in suite file: {'AssertionError' in text}")
+last = text.rstrip().splitlines()[-1] if text.strip() else "(no output)"
+print(f"{'PASS' if ok else 'FAIL'}  forced failure, OI-guard call removed: exit {rc} (want 1), "
+      f"AssertionError in suite file: {'AssertionError' in text}, last line: {last}")
 fails += not ok
 
 print("STEP4 STDERR ALL PASS" if fails == 0 else f"STEP4 STDERR {fails} FAIL")

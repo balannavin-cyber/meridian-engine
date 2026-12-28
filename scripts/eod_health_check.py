@@ -234,10 +234,22 @@ def _get(url, table, headers, params, timeout=60):
     (a) a failed read is logged with its HTTP status, the database code and message (57014 = statement timeout;
         API reads run under authenticator's statement_timeout=8s) and the seconds it took;
     (c) a 5xx is retried once, and the retry is logged even when it succeeds; a read that fails twice raises
-        ReadError, so the caller keeps its present verdict. A 4xx is not retried."""
+        ReadError, so the caller keeps its present verdict. A 4xx is not retried.
+    FX-11 follow-up (engine, 28 Dec 2026): a read that gets no reply -- requests.get raising Timeout,
+    ConnectionError or any other requests.RequestException -- is treated like a 5xx: logged with the exception's
+    name, its message and the seconds, retried once, and ReadError if it fails twice. Other exceptions are not caught."""
     for attempt in (1, 2):
         t0 = time.monotonic()
-        r = requests.get(f"{url}/rest/v1/{table}", headers=headers, params=params, timeout=timeout)
+        try:
+            r = requests.get(f"{url}/rest/v1/{table}", headers=headers, params=params, timeout=timeout)
+        except requests.RequestException as e:
+            secs = time.monotonic() - t0
+            name, msg = type(e).__name__, str(e)[:120]
+            if attempt == 1:
+                print(f"  read retry: {table} {name} '{msg}' after {secs:.2f} s; retrying once")
+                time.sleep(2)
+                continue
+            raise ReadError(f"{name} x2 {secs:.1f}s: {msg} ({table})") from e
         secs = time.monotonic() - t0
         if r.status_code < 400:
             if attempt == 2:

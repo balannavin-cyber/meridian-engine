@@ -63,3 +63,9 @@ Our net beside `hist_gamma_metrics` (another method and unit): the same sign on 
 1. The engine reads this report.
 2. Gate W1.
 3. The load from the Local PC with A3: `data1_series_load.py`, sha256 `6faba14ac148ef67d0ab7c8871573288d71bcacaad5a5c896724bda51c2972a7`. Rehearsed on a throwaway PostgreSQL with the accepted table definition: one good load, nine refusals that leave the table as it was. One transaction: all rows, compared with the file row by row, or none. Not run on any real database.
+
+## 6. Limits that go with the month (engine, 28 Dec 2026)
+
+- **Net sign: NOT USABLE by itself.** Its blanks are not random (39 % of expiry-day runs, 19 % of others). A study counts "no clear sign" as a state of its own and never drops those runs.
+- **Walls, next expiry:** gate W1 passed with 10 misses where 12 are allowed, all from a wider window that takes in a farther, larger strike.
+- **Walls, expiry days:** they agree on two days; the window's width does not (median gap 60.57 %, largest 203.97 %) and is NOT proven. A study that uses expiry-day walls states this. **Nobody uses `wall_window_pts` of an expiry day as a reading** (DX-17).

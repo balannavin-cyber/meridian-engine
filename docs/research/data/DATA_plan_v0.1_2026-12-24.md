@@ -401,3 +401,11 @@ Built twice, identical (sha256 `3beeda84...`), 2,982 rows of 2,982; A1, A2, A4 a
 | 5 | **The load: on hold until the engine's separate word** | - |
 
 **Order:** W1; its report; the loader change and the result file in one pull request; the engine's review; its word; the load with A3; `data1_w` off and read back.
+
+### 19.1 On gate W1, the same evening: PASS ACCEPTED, all three groups. No new label, no change to the table
+
+Limits, binding:
+- **a. Next expiry:** passed with 10 misses where 12 are allowed. All come from a wider window that takes in a farther, larger strike.
+- **b. Expiry days:** the walls agree on two days; the window width does not (median gap 60.57 %, largest 203.97 %). **The width on an expiry day is NOT proven.** A study that uses expiry-day walls states this, and none uses `wall_window_pts` of an expiry day as a reading.
+
+The cause this lane gave for the expiry-day gap (seconds to the stop against the vendor's figure) is LIKELY, not shown. Open item DX-17; needed before anything rests on the width; it does not hold the load.

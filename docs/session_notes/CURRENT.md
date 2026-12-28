@@ -56,7 +56,8 @@ the alerts routine and was wrong (AR D.65.21; TD-S110-NEW-10).
 · System Map **§S110** · Data Inventory **§16** · STREAMS **v0.9** · intake **I-006** · reference **v88** ·
 CLAUDE.md **v1.83** (no rule changed; three lines proposed) · three digests. **Not done at this pass:** the
 tracker row; the Deployment Topology; the Experiment Compendium lines (the digest stands in for them); the
-intake of OFL10 and retail S14.
+intake of OFL10 and retail S14. **Done later on 28 Dec:** tracker v2.26, Topology §S110, the Compendium table and
+OFL10 (`docs/registers/intake/I007.md`; TD-S110-NEW-14). **Still owed:** retail S14.
 
 ## NEXT SESSION PICKS UP
 

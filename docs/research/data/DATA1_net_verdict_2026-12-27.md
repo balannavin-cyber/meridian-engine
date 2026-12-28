@@ -60,4 +60,8 @@ Days on which the front option and a future expire together. Separate verdicts f
 | Older year, older vendor's prices | Passed, on Fyers bars | Passed | Still needs G1c for the prices and open interest, and the spot source |
 | September to November 2026 | Passed | **Failed on expiry days and before 10:00** | Net gamma and DEX on our own forward are not proven there |
 
-The engine decides what is accepted.
+## 4. The engine, 28 Dec 2026, ~07:05 IST
+
+- N1 and G4 accepted as recorded, 8 of 8. N2 on V accepted. N2 on Q: PASS on ordinary days from 10:00, FAIL before 10:00 and on expiry days. No line changes.
+- **Accepted as methods, NIFTY, on our own forward: net gamma (with `NET_SMALL`) and DEX.** Older year: all four groups, once the spot check is done. September to November 2026: ordinary days from 10:00 only; the other rows are built with a label (`FWD_NOT_PROVEN`).
+- The diagnosis of N2's miss is allowed, with two additions: strikes below and above the forward apart, and the gap against hours to expiry (plan, section 15.2).

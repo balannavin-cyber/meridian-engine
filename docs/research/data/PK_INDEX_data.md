@@ -33,5 +33,5 @@ Never in project knowledge, git only: the checks and their SQL, the pull, cut an
 | `DATA1_G1b_verdict_2026-12-26.md` | The older vendor against Fyers; NIFTY failed on two cells, SENSEX passed; the six lost contracts | G1c, the new NIFTY gate, is ruled on |
 | `DATA1_G5_verdict_2026-12-26.md` | Volatility gate, NIFTY; its form is reused for SENSEX | Ruled on, and SENSEX's own test cites it from git |
 | `DATA1_net_verdict_2026-12-27.md` | Net gamma, DEX and the forward; the forward failed on own quotes | Ruled on, and its open cause is settled |
-| `DATA1_G1c_verdict_2026-12-28.md` | The older vendor against Fyers, the new NIFTY gate; the question of leads | Ruled on |
+| `DATA1_G1c_verdict_2026-12-28.md` | The older vendor against Fyers, the new NIFTY gate; the question of leads; accepted 28 Dec | The older year's first month is built and cites it from git |
 | `PK_INDEX_data.md` (this file) | The pointer | Never; replaced in place |

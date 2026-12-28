@@ -87,7 +87,7 @@ Compared at each stored run's own time, on October 2026, 09:20 to 15:10, NIFTY f
 | 2 | G1a and G1b | Tables applied and loaded 26 Dec. **G1a, 26 Dec: NIFTY front and next PASS, SENSEX front PASS, SENSEX next FAIL** (`DATA1_G1a_verdict_2026-12-26.md`). **Accepted by the engine 26 Dec, SENSEX next recorded as failed.** **G1b, NIFTY, 26 Dec: FAIL, front and next, on one cell each** (`DATA1_G1b_verdict_2026-12-26.md`); accepted as recorded, step 5 waits. **Rerun on the corrected script: SENSEX front and next PASS; NIFTY FAIL on the same two cells.** **The new one-sided gate for NIFTY, G1c, 28 Dec: PASS, front and next** (section 14.2) |
 | 3 | **NIFTY, October 2026:** walls, gamma, DEX, volatility, one gate at a time | **G2, 26 Dec: max pain PASS; walls PASS on expiry days, INCONCLUSIVE on ordinary days, not tested for the next expiry; OI change FAIL; G2b FAIL** (`DATA1_G2_verdict_2026-12-26.md`). Accepted as recorded, 26 Dec. **G2c PASSED, 26 Dec** (section 10); G3, G5 and the DEX book may go on, each with its verdict before and from 10:00. **Formula half of G3: PASS, 26 Dec**, 1,270 of 1,270 runs (`DATA1_G3_verdict_2026-12-26.md`), accepted by the engine 26 Dec. **Its own solve, 26 Dec: PASS on ordinary days (before and from 10:00) and on expiry days before 10:00; FAIL on expiry days from 10:00, net sign 93.18 % against 95 %.** Accepted as recorded by the engine, 26 Dec: **gross in the band, pin with `NEAR_TIE`, and top share are accepted methods** (NIFTY front, Fyers bars, stored spot); **net and its sign are not**, on any day type. **Diagnosis, 26 Dec:** the gammas differ in shape inside the band, by about 4 % of gross in net; the 5 % floor lies inside that. **Cause found, 26 Dec: the vendor's forward (spot plus about 10 % a year). The October future sides with ours** (verdict, sections 4 and 5). **G5, 26 Dec: PASS on every judged line** (`DATA1_G5_verdict_2026-12-26.md`), accepted by the engine with four limits (section 13). G4 waits: the vendor's deltas, its reference, rest on the same forward |
 | 4 | The same for SENSEX | Step 3 accepted |
-| 5 | NIFTY June 2025, one month, then the older year, both indices | G1b (R2 is given); **the check of the spot source for the older year** (engine, 26 Dec) |
+| 5 | NIFTY June 2025, one month, then the older year, both indices | G1c accepted 28 Dec (R2 is given); **the check of the spot source for the older year, gate SP1** (section 15.1); then the engine's word |
 | 6 | 24 Aug to 26 Nov 2026 | Step 5; part C; read grant (R4). The top-up pull for 24 and 25 August, NIFTY, is allowed (engine, 26 Dec): `data1_topup.py`, files only. **Pulled 26 Dec** |
 | 6a | 30 Mar to 22 May 2026 (READ-2's reserve) | **The engine's separate word** |
 | 7 | 25 May to 21 Aug 2026 (the hold-out) | The engine's separate word (R1) |
@@ -295,3 +295,46 @@ Verdicts before and from 10:00; blanks over 10 % are INCONCLUSIVE; the next sess
 | Cells, control, verdict | As G1b: 100 readings over 8 of 12 marks; the next session must miss; FAIL, NOT PROVEN or PASS for front and next apart. **An index and rank with fewer than half its cells tested is NOT PROVEN** |
 | Size | Four weeks of three expiries each, about 1,400 contracts a week in part B: about 5,700 calls, about 20 minutes at 300 a minute, outside market hours |
 | Table | The proof table's window check must take these four weeks: SQL to the engine before the load. At most 869,076 rows (8,047 contract-days with data, 108 moments each) |
+
+## 15. The engine's rulings of 28 Dec 2026, ~07:05 IST, and the two definitions that follow
+
+| # | Ruling | Effect |
+|---|---|---|
+| 1 | **N1 and G4: PASS, 8 of 8, accepted.** N2 on V: PASS, 4 of 4, accepted. N2 on Q: PASS on ordinary days from 10:00, FAIL before 10:00 and on expiry days. No line changes | `DATA1_net_verdict_2026-12-27.md` |
+| 2 | **Accepted as methods, NIFTY, on our own forward: net gamma (with `NET_SMALL`) and DEX.** Older year: all four groups, once the spot check is done. September to November 2026: ordinary days from 10:00 only | There, rows before 10:00 and on expiry days are built and carry the label **`FWD_NOT_PROVEN`** (this lane's name for it) |
+| 3 | **DEX's sign line proved nothing in the two weeks of 2 to 13 November:** the control had every sign right too. The size of the gap carried the result | Said wherever DEX is cited |
+| 4 | **G1c: PASS, front and next, accepted.** The older vendor's bars are accepted for NIFTY open interest and prices. G1b's NIFTY verdict stays FAIL on record | - |
+| 5 | **The leads are a trace.** The older year uses the bar finished one minute before the mark, as elsewhere | **Limit, to be written into the rebuilt series:** on about 0.13 % of leg readings the older vendor's open interest may be up to one minute ahead of Fyers'; which vendor has the right minute is not shown |
+| 6 | The G1c table window: accepted, applied by the operator 27 Dec. The gate's three settled points: accepted before the run | - |
+| 7 | Lost contracts: closed. 22,459 asked, none lost, the SENSEX pull of 15 Dec included | - |
+| 8 | **Order from here:** the spot-source definitions, then the diagnosis definitions, both to the engine before any run. Step 5 (NIFTY, June 2025 first, one month) may be proposed once the spot check has run. **Nothing is built before that word** | Below |
+
+### 15.1 Gate SP1: the older year's spot source. Written 28 Dec 2026, before any comparison. WAITS FOR THE ENGINE'S WORD
+
+`hist_spot_bars_1m` against Fyers' own 1-minute candles of the two indices, 1 April 2025 to 27 March 2026 (30 March begins the reserve). NIFTY and SENSEX, separate verdicts. Exact text: the head of `data1_spot.py`.
+
+**What spot does in the rebuilt series:** it sets the 5 % band and the Crore scale, picks the forward's strikes (0.4 %) and centres the walls' window. It is not the forward. An error of x % moves gross, net and DEX by about x %.
+
+| Line | Definition | Pass |
+|---|---|---|
+| Reading | At each mark, 09:20 to 15:10: the last stored bar whose minute is over, begun no more than 5 minutes before the mark. Fyers: the bar that begins exactly one minute before it | - |
+| Day line | The day's median gap at most 0.010 % (2.5 points at 25,000). Scale: two copies of one index can close a minute a second or two apart; the index moves about 0.005 % in a second | 98 % of judged days |
+| Mark line | The gap at most 0.040 %, about one minute's move | 99 % of marks |
+| Clock | The day's sum of gaps smaller against Fyers' bar of the mark than against the one a minute earlier and a minute later | Every judged day |
+| Coverage | The engine's line: a stored reading on 90 % of marks | 90 % of days |
+| Control | Fyers' next session | Must miss the day line and the mark line |
+
+A day with fewer than 30 marks on both sides is not judged; over 5 % of such days is INCONCLUSIVE. Muhurat is shown, not judged. **Every day over the day line or missing the clock is named, on a PASS too, and stays out of the rebuild until the engine has seen it.**
+
+**The reference:** `data1_spot_pull.py`, about 10 calls through `data1_pull.py`, outside market hours. It keeps only the closes the check needs (three minutes a mark) in one small file. That file goes to the box through git, `docs/research/data/spot_fyers.csv.gz`, with its sha256: no table, no role. If Fyers does not serve index candles for this year the pull says NOT COMPLETE, and we come back with another reference.
+
+### 15.2 Diagnosis of N2's miss on our own quotes. Allowed by the engine 28 Dec 2026; definitions written before the run. WAITS FOR THE ENGINE'S WORD
+
+NIFTY, the nine days of source Q (23 to 29 September, 18 to 23 November 2026). It judges nothing and changes no line. Exact text, with what each answer would mean: the head of `data1_fwd_diag.py`.
+
+1. **Bid and ask.** The forward at which the options can be sold and bought, strike by strike; the median of each is the band. Is the future inside, above or below?
+2. **Clock.** The gap against the future's bar 3, 2, 1 (N2's) minutes before, at, and 1 minute after the mark; and how many seconds after the mark each run was stamped.
+3. **Below and above** (the engine's addition). The forward from strikes below our forward and from strikes above it, each less the future.
+4. **Hours to expiry** (the engine's addition). The gap by whole hours to the stop on expiry days; before and from 10:00 on the others.
+
+**Tests for both:** `tests/test_data1_spot.py`, 23 of 23, and one run of each on a scratch PostgreSQL 16 through the box reader's wrapper. No real price was read.

@@ -2425,3 +2425,21 @@ bundle `index-C3ZoLvHe.js`) → `8062101` (live 5 Dec 09:59 IST, bundle `index-D
 `/var/www/marketview.bak-pre-h1b-20261205`.
 
 **Not changed by this section.** No V1 arithmetic. No `v_gex2_*` view exists. The `p3b2` checker has no job.
+
+## §S110 — Session 110 (documentation close 2026-12-28): pointer notes, hand-added
+
+Not a re-cut of the map. Each line names an object that changed in S110 and where its record is.
+
+| Object | Change | Record |
+|---|---|---|
+| `gex_cycle_history` | **Holds the front expiry leg only (ruling S90-B, 2026-10-05).** Its table comment said both expiries until the fix lane's FX-25 corrected it on 2026-12-26. Rows for 2026-10-05 are missing (71 runs) | fix register FX-25; data lane TD-DATA1-NEW-12 |
+| `data_contracts` | New column `grid_grace_s`; tape rows on a 09:20 to 15:30 grid with grace 180 s; futures rows grace 120 s; bands OK / DEGRADED / MISSING. In force from `2026-12-28 01:22:33.614429+00` | PRs #160 to #162; access addenda 37, 38 |
+| `trading_calendar` / `trading_calendar.json` | 25 Dec 2026 closed (PR #107); ten 2027 holidays (PR #138); the seeder does not close a row that is already open (the fix is owed by the fix lane) | fix register FX-04, FX-05 |
+| `futures_oi_1m`, `futures_oi_eod`, `v_futoi_board_minute`, `v_futoi_board_day`; unit `futoi-1m`, timer `futoi-eod.timer` | Live; code on `main` | ENH-153 |
+| `expiry_contract_stop`, `expiry_run_status`, the wall-window switch rows | ADR-034 accepted 2026-12-10; switches ruled for 15 and 17 Dec. **Whether each `wall.move_to_stop.enabled.*` row exists was not re-read at this close** | ADR-034; `engine_wall_window_switch_steps_2026-12-12.md` |
+| Morning automation | `deploy/cron/morning_readiness.cron`, `services/kite_callback/`, `kite_drop.py`, `morning_readiness.py`, `bin/env_set_hidden.py` | `engine_morning_automation_plan_A_2026-12-09.md`; `engine_kite_first_real_login_record_2026-12-12.md` |
+| `merdian_compute/situations/` (14 files), `emit_situations_local.py`, `replay_situations.py` | MERIDIAN TRADE build 1 (SC-3 live emitter, wired off) | `meridian_trade_build1_plan_v0.1_2026-12-12.md` and its status notes |
+| `backfill_cycle.py`; reconciler `--recompute` | The standing backfill tool | ENH-156 |
+| `tools/fyers_pull/` (4 files) | The Fyers pull scripts, in git after a key check; `fyers_pull_chain.py` retired | PRs #156 to #159 |
+| Research runners | 42 top-level `run_*.py`, each with `tests/test_<name>.py`; they read files or the read-only role and write under `runtime/` | `S110_experiment_register_DIGEST.md` |
+| Dhan data-API subscription | An external dependency with an expiry date that nothing in the system holds | TD-S110-NEW-10 |

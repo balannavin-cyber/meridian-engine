@@ -120,6 +120,7 @@ Expected output: a dict containing `'availabelBalance'` (Dhan spells it this way
 | `DH-901 Invalid Access Token` after Step 2 | Token not regenerated correctly | Re-do Step 2; check for trailing whitespace |
 | AWS shows old token after Step 5 | `pull_token_from_supabase.py` did not run or wrote to wrong path | Check AWS `.env` file, re-run pull script, confirm path matches `merdian_reference.json` environments.aws.env_file |
 | Local works, AWS returns 401 persistently | AWS system clock drift (Dhan signing is time-sensitive) | Check AWS time: `timedatectl`; resync if drifted |
+| Every Dhan data call returns `401` while the token is fresh (minted 08:20 IST that day; `pull_token_from_supabase.py` shows today's `updated_at`) | **The Dhan data-API subscription has lapsed.** Seen 2026-12-28 (chain capture `rc=1` from 08:30 to 09:10 IST) and once before (TD-S100-NEW-5) | Renew the subscription on Dhan's site (operator). Then on the box: `cd ~/meridian-engine && python3 pull_token_from_supabase.py` and look for `status=200` twice; then `grep -h "run_ingest.sh.*END" cron.log \| tail -4` for `rc=0`. Do not print the script's probe line on a Q1-R reserved day: it carries the index price |
 | Token refresh ran but Telegram never alerted PASS | Telegram credentials or bot token issue, not Dhan issue | See `runbook_recover_telegram_alerts.md` |
 
 ---
@@ -139,6 +140,7 @@ Expected output: a dict containing `'availabelBalance'` (Dhan spells it this way
 | Date | Change | Commit |
 |---|---|---|
 | 2026-04-22 | Created as seed runbook (partial fill) | `<hash>` |
+| 2026-12-28 | Failure mode added: a lapsed data-API subscription answers `401` with a fresh token (S110; TD-S110-NEW-10). The mint runs on the box at 08:20 IST (`refresh_dhan_token_aws.py`); the Local refresh named in steps 2 to 4 is retired (TD-S109-NEW-2). The ⚠ placeholders above are still unfilled | S110 close |
 | ⚠ | First real use — fill the ⚠ placeholders | |
 
 ---

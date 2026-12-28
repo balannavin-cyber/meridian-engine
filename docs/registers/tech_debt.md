@@ -1389,6 +1389,154 @@ the doc-close that closes it, with one line in that close's status paragraph.
 | **Proper fix** | ADR-034 with the final acceptance package, before the SENSEX switch: the status rule, the figure, fail-closed, the two amendments, the limits the replay could not test. |
 | **Status** | **OPEN.** |
 
+### TD-S110-NEW-1 (S1 priority) — a scheduled-job `command` column holds a request-header secret
+
+| Field | Value |
+|---|---|
+| **Filed** | 2026-12-28 (Session 110 documentation close) |
+| **Component** | The database's scheduled-job table (`command` column); the secret it carries |
+| **Measured** | The column printed once on 19 Dec 2026 when a job list was selected (hand-over `S110_close_inputs_HANDOVER_2026-12-21.md` §4 step 2, row a; **from summary, not re-read**). |
+| **Proper fix** | Rotate the secret; never select that column (select the job id, schedule and active flag only). |
+| **Status** | **OPEN.** Rotation not confirmed to the engine. |
+
+### TD-S110-NEW-2 (S3 priority) — `replay_situations.psql_json` returns text for a column aliased `t`
+
+| Field | Value |
+|---|---|
+| **Filed** | 2026-12-28 (Session 110 documentation close) |
+| **Component** | `replay_situations.py` (`psql_json` wraps a query as `... from (...) t`) |
+| **Measured** | Broke SPOT-1 on 20 Dec and OPEN-1X on 21 Dec (register addenda 63, 93). The tests of `run_open1x.py` now refuse the alias; the reader itself is unchanged. |
+| **Proper fix** | A wrapper alias no query can collide with, and a test in the reader's own suite. |
+| **Status** | **OPEN.** |
+
+### TD-S110-NEW-3 (S2 priority) — the index is not captured from 15:15 to 15:30
+
+| Field | Value |
+|---|---|
+| **Filed** | 2026-12-28 (Session 110 documentation close) |
+| **Component** | `market_spot_snapshots` (ends 15:14 or 15:15 each day); the spot capture schedule |
+| **Measured** | Register addendum 71. PM-1's candles were built to 15:15 on the operator's word of 20 Dec 17:42 ("Remember we need to backfill this"). |
+| **Proper fix** | ENH-155: capture to the 15:30 close and backfill 15:15 to 15:30. Not yet passed to the fix lane. |
+| **Status** | **OPEN.** |
+
+### TD-S110-NEW-4 (S2 priority) — `hist_spot_bars_5m` holds nothing after early June 2026 and loses bars in May 2026
+
+| Field | Value |
+|---|---|
+| **Filed** | 2026-12-28 (Session 110 documentation close) |
+| **Component** | `hist_spot_bars_5m` |
+| **Measured** | The SPOT-1 run, register addendum 64. |
+| **Proper fix** | Rebuild from `hist_spot_bars_1m`, or retire the table and name the one-minute table as the source (the data lane's SP1 proved the one-minute index for the older year). |
+| **Status** | **OPEN.** |
+
+### TD-S110-NEW-5 (S2 priority) — gamma rows are stored about five minutes after the quotes of the same run
+
+| Field | Value |
+|---|---|
+| **Filed** | 2026-12-28 (Session 110 documentation close) |
+| **Component** | The gamma step of the runner; `gex_strike_v2`, `gex_run_v2`, `gex_cycle_history` |
+| **Measured** | 14 Oct 2026: quotes under 1 minute; gamma strikes and metrics 5 minutes; cycle history two thirds under 2 minutes, one third 5 to 6 (register addendum 75). The live Board's gamma reading is one run old at any moment. |
+| **Proper fix** | Establish whether it is design or delay; state the age on the Board either way. |
+| **Status** | **OPEN.** |
+
+### TD-S110-NEW-6 (S3 priority) — no next-expiry row in `gex_run_v2` at the front expiry's five-minute point
+
+| Field | Value |
+|---|---|
+| **Filed** | 2026-12-28 (Session 110 documentation close) |
+| **Component** | `gex_run_v2`; `gex_cycle_history` (front expiry only: data lane TD-DATA1-NEW-12, passed to the fix lane) |
+| **Measured** | Register addendum 80: exposure by expiry cannot be formed. |
+| **Proper fix** | With the step 12 design (the `v_gex2_*` family), on the operator's word. |
+| **Status** | **OPEN.** |
+
+### TD-S110-NEW-7 (S3 priority) — `expiry_contract_stop` has no rows for 2025 dates
+
+| Field | Value |
+|---|---|
+| **Filed** | 2026-12-28 (Session 110 documentation close) |
+| **Component** | `expiry_contract_stop` (reference data; ENH-151) |
+| **Measured** | Register addendum 91: OPEN-1X used a fixed 15:30. |
+| **Proper fix** | Seed the older year's stops before any study of it reads a stop. |
+| **Status** | **OPEN.** |
+
+### TD-S110-NEW-8 (S3 priority) — `market_breadth_intraday` and `market_spot_snapshots` have no stored-at time
+
+| Field | Value |
+|---|---|
+| **Filed** | 2026-12-28 (Session 110 documentation close) |
+| **Component** | `market_breadth_intraday`, `market_spot_snapshots` |
+| **Measured** | A "known by" rule cannot be applied to them (hand-over addendum 2, §5). |
+| **Proper fix** | A `created_at` default on both, forward only. |
+| **Status** | **OPEN.** |
+
+### TD-S110-NEW-9 (S3 priority) — the V2 gamma calculation stores no flip level
+
+| Field | Value |
+|---|---|
+| **Filed** | 2026-12-28 (Session 110 documentation close) |
+| **Component** | `merdian_compute/gamma_v2.py`, `gex_run_v2` |
+| **Measured** | A flip crossing can be read only through a change of sign (hand-over addendum 2, §5); and the sign itself is not reliable under about 8 % of gross (data lane TD-DATA1-NEW-13). |
+| **Proper fix** | With ENH-158 (gamma on our own forward, a banded sign). |
+| **Status** | **OPEN.** |
+
+### TD-S110-NEW-10 (S2 priority) — a lapsed Dhan data-API subscription stops chain capture, and no alert names the cause
+
+| Field | Value |
+|---|---|
+| **Filed** | 2026-12-28 (Session 110 documentation close) |
+| **Component** | `run_ingest.sh` / `ingest_option_chain_local.py`; `validate_compute_contracts.py`; `monitor_orchestrator_health.py`; the Dhan data-API subscription |
+| **Measured** | Mon 2026-12-28: every chain capture from 08:30 to 09:10 IST ended `rc=1` with `401` (12 in the last 400 log lines); the token was fresh (minted 08:20). The operator's first sign was a chain warning at 08:34 and a CRITICAL for the runner at 08:40, neither naming Dhan. He renewed the subscription; the 09:15 cycle was caught (`rc=0`). Access addendum 38. **This is the second lapse on record:** TD-S100-NEW-5 (a plan lapse logged as `DATA_ERROR`). The runner's pre-open skip also pages CRITICAL by design (S102 R49), which is why the engine first read the alert as routine (AR D.65.21). |
+| **Proper fix** | (1) The subscription's expiry date held in a parameter, with a warning a week ahead. (2) A Dhan `401` reported as "Dhan refused" with the endpoint, in the alert text. (3) The pre-open skip exits 0 (S99-H, S100-I), so a CRITICAL means a fault. For the fix lane; (3) touches the live schedule. |
+| **Status** | **OPEN.** The new expiry date is not yet given to the engine. |
+
+### TD-S110-NEW-11 (S2 priority) — the offline suite on the box is red before any change, so it cannot gate one
+
+| Field | Value |
+|---|---|
+| **Filed** | 2026-12-28 (Session 110 documentation close) |
+| **Component** | `tests/run_offline.sh` steps 2 and 3 (the replay's 16 mismatches at 15:30); step 40 (a flaky mutant, fixed by FX-66, PR #167) |
+| **Measured** | Box run of 28 Dec. The engine's stop rule for FX-12, "the replay suite passes", could not test FX-12 and was recorded as mis-specified, not as passed. |
+| **Proper fix** | FX-65: the E1b change and pinned statuses from the fix lane, then the engine's ruling. |
+| **Status** | **OPEN.** |
+
+### TD-S110-NEW-12 (S2 priority) — research code holds fixed session times of its own
+
+| Field | Value |
+|---|---|
+| **Filed** | 2026-12-28 (Session 110 documentation close) |
+| **Component** | The `run_*.py` stage code (for example 15:10 and 15:30 in MP-1), set in frozen texts |
+| **Measured** | Not checked against the 15:45 derivative session in force from 7 Dec (hand-over addendum 3, §5). No test has yet been run on a day after 7 Dec. |
+| **Proper fix** | The check, before any test reads a day after 7 Dec 2026. |
+| **Status** | **OPEN.** |
+
+### TD-S110-NEW-13 (S4 priority) — untracked files in the Local tree, and a `.gitignore` line that hides a lane's folder
+
+| Field | Value |
+|---|---|
+| **Filed** | 2026-12-28 (Session 110 documentation close) |
+| **Component** | `C:\GammaEnginePython` working tree; `.gitignore` line 41 (`data/`) |
+| **Measured** | 17 untracked items remain after the 27 Dec clean-up (`probe_schema.py`, `scripts/fetch_india_vix_dhan.py`, `stage0` to `stage8` scripts, four output folders). `.gitignore` line 41 also hides `docs/research/data/` from a plain `git add` (data lane TD-DATA1-NEW-4). |
+| **Proper fix** | The operator rules keep or delete on the 17; one line `!docs/research/data/` in `.gitignore`. |
+| **Status** | **OPEN.** |
+
+### Lane items taken at intake I-006 (pointer rows; the home document holds the row)
+
+| ID | One line | Home | Status |
+|---|---|---|---|
+| **TD-MG1-NEW-1** | Which future the ELM base uses on the near future's own expiry day; readings 29 Dec (NIFTY) and 31 Dec (SENSEX) | `docs/research/margin/MR_MG1_close_inputs.md` §5 | OPEN |
+| **TD-MG1-NEW-2** | NIFTY expiry-day margin rules not yet read from a broker | same | OPEN (the 22 Dec reading: not confirmed to the engine) |
+| **TD-MG1-NEW-3** | Three rules no broker figure has checked (3 % ELM, 5.25 % ELM, a put and call pair) | same | OPEN |
+| **TD-MG1-NEW-4** | Days after 17 Dec not downloaded; lot sizes not verified | same | OPEN |
+| **TD-MG1-NEW-5** | Residuals of 0 to 53 rupees on spreads, within tolerance, not explained | same | OPEN (recorded, not modelled) |
+| **TD-MG1-NEW-6** | BSE scripts superseded by the 17 Dec ruling | same | OPEN (kept for the record) |
+| **TD-FOI3-NEW-1** | `dhan_scripmaster` reloads only on the 1st and 15th; the third monthly future is absent for up to about 15 days; the loader writes no ledger row | `docs/research/futoi/futoi_stage0a_record_2026-11-28.md` | OPEN |
+
+Lanes in session keep their rows in their own registers until their closes (Doc Protocol v5.1 Rule 13(e)): **TD-FIX1-NEW-1 to -5** in `docs/research/fix/fix_lane_register_v0.2_2026-12-23.md`; **TD-DATA1-NEW-1 to -18** in `docs/research/data/DATA_register.md`.
+
+### S110 status changes to existing entries (documentation close of Session 110; Doc Protocol v5.1 Rule 3: one paragraph, no body edits)
+
+Rulings `docs/research/s110/rulings_s110_DIGEST.md`; intake `docs/registers/intake/I006.md`. Ledger: `TDs_NEW=13` (TD-S110-NEW-1…13) plus seven lane rows taken (TD-MG1-NEW-1…6, TD-FOI3-NEW-1) · `TDs_CLOSED=1`. **TD-S109-NEW-14** (H1-A and H1-B without an ADR): **CLOSED** by ADR-034, ACCEPTED 2026-12-10. **TD-S109-NEW-1** (the 08:20 Dhan mint has no alert of its own): still open; on 2026-12-28 the mint worked and the failure was the subscription (TD-S110-NEW-10). **TD-S100-NEW-5** (a Dhan plan lapse logged as `DATA_ERROR`): the lapse recurred on 2026-12-28. **TD-S109-NEW-8** (V2 days 27 and 30 Nov missing): the SENSEX backfill is with the fix lane as FX-22; a dry-run command was given and no output has reached the engine. **No other entry was re-audited at this close**; the fix lane's register carries the live state of the defects it took over.
+
 ### S109 status changes to existing entries (doc-close run for Session 109; Doc Protocol v5.1 Rule 3: one paragraph, no body edits)
 
 Rulings `docs/research/s109/rulings_s109.md`; intake `docs/registers/intake/I005.md` (no lane closed since I-004).

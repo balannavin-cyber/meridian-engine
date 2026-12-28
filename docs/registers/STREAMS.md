@@ -1,6 +1,6 @@
 # STREAMS.md — MERIDIAN development lanes (hub register)
 
-**Status: v0.8 (the fix lane prepared 2026-12-19, not yet opened; v0.7: the margin lane dormant from 2026-12-18; v0.6: the margin lane added 2026-12-16; v0.5: rows updated at the S109 engine close, 2026-12-05; the expiry-day lane added 2026-12-01; v0.4 at the S108 close, 2026-11-29; v0.3 at the S107 close, 2026-11-26); v0.2 ruled 2026-11-21 (operator, "as recommended"; Doc Protocol v5.1 Rules 12–16).** Git home: `docs/registers/STREAMS.md` (engine repo). Owner: the engine lane. Every lane reads this at session open; the engine updates it at every engine doc-close (v5.1 Rule 13) and the same day when a blocking dependency changes.
+**Status: v0.9 (the S110 documentation close, 2026-12-28: the data lane added, the fix lane's scope ruled, section 6 added; v0.8: the fix lane prepared 2026-12-19, not yet opened; v0.7: the margin lane dormant from 2026-12-18; v0.6: the margin lane added 2026-12-16; v0.5: rows updated at the S109 engine close, 2026-12-05; the expiry-day lane added 2026-12-01; v0.4 at the S108 close, 2026-11-29; v0.3 at the S107 close, 2026-11-26); v0.2 ruled 2026-11-21 (operator, "as recommended"; Doc Protocol v5.1 Rules 12–16).** Git home: `docs/registers/STREAMS.md` (engine repo). Owner: the engine lane. Every lane reads this at session open; the engine updates it at every engine doc-close (v5.1 Rule 13) and the same day when a blocking dependency changes.
 
 **What this file is for:** the one place that says which lanes exist, where each keeps its records, which engine-owned objects each touches, and what each is waiting on from another. Pointers and dependencies only; never a lane's results.
 
@@ -21,6 +21,7 @@
 | **Expiry day** | MR-EXP / **EXP1** in session | opened 2026-12-01 (`0d6b64b`); Q1-R frozen 2026-12-03; hand-off **H1 FINAL** to the engine 2026-12-04 (X14); ready to close on the operator's word | `claude/expiry/` | `meridian-engine` `docs/research/expiry/` on `main`; work on branch `expiry/q1q2`, merged once at the lane's close | `TD-EXP<n>-NEW-k` | — |
 | **Margin** | MR-MG / **dormant** from 2026-12-18 (MG1 closed; wakes only by `MR_MG2_session_prompt.md`) | Stages 0 to 4 done: exchange margin (SPAN + ELM) from NSE Clearing's beginning-of-day file for both indices, matched to a broker on 12 readings; LIFE-1 margin history for 184 positions in `docs/research/margin/stage4/`. Open items TD-MG1-NEW-1…6 passed to the engine (readings 22, 29, 31 Dec; a 6-day rerun) | `claude/margin/` (two files kept: close inputs, next session prompt) | `meridian-engine` : `docs/research/margin/` on `main`; risk files are kept on Local outside git | `TD-MG<n>-NEW-k` | — |
 | **Fix** | MR-FIX / **FIX1** in session (opened on the operator's word 2026-12-19 13:20 IST) | asked for by the operator 2026-12-18; register and brief written 2026-12-19. Keep-alive only: known defects taken to closure, the engine as project manager. First session is a read-only checking pass | `claude/fix/` (the register and brief sit at `claude/` root until the lane opens) | `meridian-engine` : `docs/research/fix/` | register items `FX-nn`; `TD-FIX<n>-NEW-k` | — |
+| **Data** | MR-DATA / **DATA1** in session (opened on the operator's word 2026-12-24) | rebuild and firm up history from 1 Apr 2025: Fyers expired-contract bars and the older vendor's bars cut to 5-minute marks; computed series (open interest and its change, walls, max pain, gross, pin, ATM IV, skew, expected move, DEX) proved gate by gate before any use; the engine rules on every gate. First month to build: NIFTY June 2025 (table `data1_series_5m`, proposed, not applied at 2026-12-28 10:24 IST) | `claude/data/` (pointer `PK_INDEX_data.md`) | `meridian-engine` `docs/research/data/` on `main`; runs from `~/data1-code` on the box, read-only | `TD-DATA1-NEW-k` (in `DATA_register.md` until its close) | none yet |
 
 ## 2. Engine-owned objects each lane touches
 
@@ -70,3 +71,28 @@ A lane may read these. It changes none of them itself: it files the change in it
 | R7 | Reference-product name removed from file names (I-001 E2) | `git mv` sha; PK listing | **done** (git `7c6e18c`; PK copies deleted 2026-11-21) |
 | R8 | PK Protocol v1 in force (2026-11-21); pointers in project instructions, CLAUDE.md, STREAMS, v5.1, CURRENT | this commit sha; project-instructions line | **done** (`a71f232`, `3bc81fa`, `0b9aa10`) |
 | R9 | First engine P6 run (PK Protocol): Tier A refresh, engine Tier C through P4, whole-PK audit, transition items T3 and T4 | PK delta in `docs/research/s107/S107_close_inputs.md` | in progress at the S107 close |
+
+## 6. S110 documentation close, 2026-12-28 (v0.9)
+
+The rows of sections 1 to 3 above were **not otherwise re-cut** at this pass; where one of them disagrees with this section, this section is the later.
+
+| Lane | Change since v0.5 to v0.8 |
+|---|---|
+| Engine | S110 open; documentation cut-off `main` `3eaa9cb`; ADR-034 accepted 2026-12-10; intake I-006 |
+| Futures OI | FOI3 and FOI4 closed 2026-12-09; FOI5 in session; the lane's code is on `main` (PR #120, 2026-12-26; #170, #172 on 2026-12-28); ENH-153 |
+| Order flow | OFL10 closed 2026-12-09; OFL11 in session; the `/tape` operator view (ENH-154); FX-01 accepted 2026-12-28 |
+| Retail | S14 closed; S15 in session |
+| Fix | Scope ruled 2026-12-26: it writes patch and tests in any lane's code, the owner reviews. Register `docs/research/fix/fix_lane_register_v0.2_2026-12-23.md`; pointer `claude/fix/PK_INDEX_fix.md` |
+| Data | Added (section 1) |
+| Margin, pin, expiry, parity | Unchanged |
+
+**Dependencies opened in S110** (numbered on from X16):
+
+| # | Between | What | State |
+|---|---|---|---|
+| X17 | Data → Engine | Every gate's definitions before its run and its verdict after; nobody uses a rebuilt month before the engine accepts it; the hold-out (25 May to 21 Aug 2026) and the reserve (30 Mar to 22 May 2026) each wait for the engine's separate word | open; first month due after 15:40 on 2026-12-28 |
+| X18 | Data → Fix | `gex_cycle_history` holds the front expiry only and lacks 5 Oct (TD-DATA1-NEW-12); the shared puller lost contracts on "error -99" (TD-DATA1-NEW-15, fixed in PR #156) | first open, second closed |
+| X19 | Fix → Engine | FX-65 (the offline replay is red at steps 2 and 3): the engine rules once the lane sends the E1b change and pinned statuses | open |
+| X20 | Fix → Order flow | FX-01 (the recorder's calendar gate): install after 16:10 on 2026-12-28 and before Tue 2027-01-26; then FX-38 (the running recorder onto an engine branch) | open |
+| X21 | Engine → Fix | TD-S110-NEW-10: an alert that names a Dhan refusal, a guard on the data-API subscription's expiry, and a pre-open skip that exits 0; ENH-155 (index capture to 15:30) not yet passed | open |
+| X22 | Engine → all lanes on the box | No test or research run 08:30 to 15:40 IST on trading days unless the operator allows it; every run under `ulimit -v 700000`. Measured runs in market hours: 21 Dec, 23 Dec, 28 Dec (AR §D.65.9) | standing |

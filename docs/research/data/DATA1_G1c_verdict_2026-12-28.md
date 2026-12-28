@@ -33,10 +33,11 @@ A lead: the older vendor already shows the figure that Fyers shows one minute la
 - **They are few, but not evenly spread in direction:** 68 ahead against 7 behind, and all 7 are on 10 November. So they look like a small real effect, not noise.
 - **Their weight:** the open-interest lines of section 1 do not take leads out. Whatever they do to the totals is already inside the largest gap of 0.021 %.
 - Which vendor has the right minute is not shown.
-- Whether 0.134 % is "more than a trace" is the engine's to rule. If it is, the older year uses the bar finished two minutes before the mark.
+- **The engine, 28 Dec, ~07:05 IST: a trace.** The older year uses the bar finished one minute before the mark. The rebuilt series states the limit: on about 0.13 % of leg readings the older vendor's open interest may be up to one minute ahead of Fyers'; which vendor has the right minute is not shown.
 
 ## 3. What it changes
 
+- **Accepted by the engine, 28 Dec:** PASS, front and next. The older vendor's bars are accepted for NIFTY open interest and prices.
 - G1b's NIFTY verdict stays FAIL on record. G1c is a separate gate on other weeks.
 - Limits: four weeks; NIFTY; front and next; the legs both vendors trade in the same minute for the price.
 - Still owed before step 5: the check of the older year's spot source.

@@ -28,7 +28,8 @@ was not re-read at this close; the `/tape` operator view went live as `eb18dd7` 
    (OPEN-1 in-sample; **OPEN-1X on the unseen year: MIXED**), gamma sign and the Open Read (both MIXED), READ-2,
    MP-1 and the pull-back tests, ET-1, and **DIM-1**: of 66 readings MERIDIAN held at the sale, **one leads**,
    the index's place in its ten-session range (P9); nothing from gamma, open interest, the Board, volatility,
-   futures or breadth passed (addendum 125). **DIM-1R** (P9 on four lines) is on `main`, **not frozen, not run**.
+   futures or breadth passed (addendum 125). **DIM-1R** (P9 on four lines) ran on 28 Dec after the cut-off: **P9 is weakened**
+   (addendum 127, `docs/research/s111/`).
 2. **ADR-034 ACCEPTED** (10 Dec): the expiry status and the expiry-day wall window; switches ruled for NIFTY
    15 Dec and SENSEX 17 Dec.
 3. **Three lanes opened.** Margin (MG1: exchange margin from NSE Clearing's file, matched to a broker; dormant
@@ -62,22 +63,18 @@ lane's own note. Rulings since: `docs/research/s111/rulings_s111.md`.
 
 ## NEXT SESSION PICKS UP
 
-1. **DIM-1R:** the box test after 15:40 IST (hashes begin `642d557e` and `ebe5ef0b`; `DIM1R PASS (4/4 cells;
-   mutants caught 24/24)`), then the operator's "freeze", then the run command, then the result against the six
-   expectations in the definition.
-2. **Data lane, after 15:40 on 28 Dec:** the operator applies `DATA1_step5_table_PROPOSED.sql` (sha256 begins
-   `8d5c071c`); the lane builds NIFTY June 2025 twice and sends A1, A2, A4, B, C, D; then gate W1. Nobody uses
-   the rows before the engine accepts the month.
-3. **Fix lane:** the afternoon FX-12 window after 15:42 (access addendum 37); the FX-65 material, then the
-   engine's ruling; FX-22 (SENSEX 27 and 30 Nov V2 backfill: dry-run output owed); the two new items of
-   TD-S110-NEW-10.
+1. **Tue 29 Dec, morning:** the health check's first run on the new code (06:15 IST; access addendum 40), which
+   closes FX-11; the calendar seeder's log line after 08:00 ("open rows closed for closed days: 0").
+2. **Data lane:** the load of NIFTY June 2025 with A3 and the read-back (S111-16). The month is accepted only then;
+   nobody uses the rows before. DX-17, the expiry-day window's width, is open.
+3. **Fix lane:** the read-error follow-up in `eod_health_check.py`; `box_x5.sh`; Muhurat 2027; the design for FX-24;
+   the two items of TD-S110-NEW-10. Closed 28 Dec: FX-12, FX-65, TD-S110-NEW-11 and -15; FX-22 for SENSEX.
 4. **Order flow:** FX-01 box gate and install after 16:10, before Tue 26 Jan 2027; then the FX-38 pull request.
 5. **Futures:** the first live verdict with unanswered minutes named by time; the docstring's "17".
 6. **Margin readings** before the open on Tue 29 Dec (NIFTY) and Thu 31 Dec (SENSEX): TD-MG1-NEW-1. Chat and
    project knowledge get broker-minus-computed differences only.
 7. **Owed by the engine:** DIM-2 (banded gamma sign, net on our own forward, per-strike readings; a deal that
-   keeps runs of days together); the P9 test on the older year, which needs a sale-maker on the older vendor's
-   bars; the proposal for ENH-158 as an ADR.
+   keeps runs of days together); the proposal for ENH-158 as an ADR.
 8. **With the operator:** the rulings listed in the rulings digest, part 3; the Dhan subscription's new expiry
    date; whether the three proposed lines enter `CLAUDE.md` (close inputs §8).
 9. **After the merge:** the project-knowledge step from merged `main` (close inputs §7).

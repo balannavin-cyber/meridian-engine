@@ -49,6 +49,7 @@ The row-by-row ledger is in git: `docs/operational/pk_ledger/engine.md`.
 |---|---|---|
 | `S110_session_prompt.md`, the hand-over of 21 Dec and its addenda 1 to 3 | The session's standing rules and state | S110 closes and S111's prompt exists |
 | `S111_session_prompt.md` (a starter, written 28 Dec while S110 was open; replaced in place if S110 does more) | The next engine chat starts from it | S111 closes |
+| `rulings_s111.md` (from `docs/research/s111/`) | The rulings of the open S111 chat | S111 closes; its digest replaces it |
 | `S110_close_inputs.md`, `S110_experiment_register_DIGEST.md`, `S110_q1r_access_record_DIGEST.md`, `rulings_s110_DIGEST.md` (added 28 Dec from `4e95baa`) | The close record and the three digests; a chat that needs a result starts here | Replaced from git when they change; the digests stay while S110 results are in use |
 | `meridian_trade_CTX1_context_framework_v0.1_DESIGN_2026-12-24.md`, `meridian_trade_DIM1_readings_against_stops_v0.1_FOR_FREEZE_2026-12-24.md` | Live designs; DIM-1's result is recorded (addendum 125) but DIM-1R re-checks it | DIM-1R's result is recorded; CTX-1 is superseded |
 | `MERIDIAN_TRADE_governing_framework_2026-12-10.md`, strategy architecture v1.4 and amendment A1, `ADR-034-*` | In force | Superseded |
@@ -72,7 +73,7 @@ Also moved on 26 Dec: `muhurat_2026-11-08_checklist.md`, an order-flow lane chec
 
 ## 6. Digests (PK Protocol v1.2, rule H2)
 
-Written at the S110 documentation close and held in project knowledge since 28 Dec 2026: the experiment-register digest, the access-register digest and the rulings digest, each at `docs/research/s110/` in git. Nothing is owed under H2. Work after the close's cut-off (`3eaa9cb`) is not in the digests; read its addendum from git.
+Written at the S110 documentation close and held in project knowledge since 28 Dec 2026: the experiment-register digest, the access-register digest and the rulings digest, each at `docs/research/s110/` in git. Nothing is owed under H2. Work after the close's cut-off (`3eaa9cb`) is not in the digests; read its addendum from git: from addendum 127 (experiments) and addendum 40 (Q1-R access) the files are in `docs/research/s111/`.
 
 ## 7. Refreshed from git on 28 Dec 2026 (`4e95baa`)
 

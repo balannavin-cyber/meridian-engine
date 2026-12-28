@@ -49,3 +49,4 @@ Files indexed: 40. Built from the first heading line of each file at the S110 do
 | add. 37 | 2026-12-28 | `engine_q1r_access_record_addendum37_2026-12-28.md` | Engine Q1-R access record, addendum 37 (Mon 28 Dec 2026, 06:55 IST). Entered before the reads |
 | add. 38 | 2026-12-28 | `engine_q1r_access_record_addendum38_2026-12-28.md` | Q1-R access record, addendum 38 (Mon 28 Dec 2026, 09:43 IST). Reads on 28 Dec, a reserved day for NIFTY |
 | add. 39 | 2026-12-28 | `engine_q1r_access_record_addendum39_2026-12-28.md` | Outcome of addendum 37, afternoon window (FX-12) |
+| add. 40 | 2026-12-28 | `docs/research/s111/engine_q1r_access_record_addendum40_2026-12-28.md` | Entered before the read: the health check's 06:15 run of 29 Dec (S111) |

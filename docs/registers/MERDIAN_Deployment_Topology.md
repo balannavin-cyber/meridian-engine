@@ -2440,6 +2440,8 @@ Additive. **Where this section and §S110.D differ, this one is later.**
 | Kite login | From **06:15 IST** (the 06:20 rule existed only because of the push) |
 | Crontab line 62, the end-of-day health check | Calls `bin/eod_health_run.sh` from **28 Dec 16:36 IST**; one line changed of 80; first run Tue 29 Dec 06:15 IST. Undo: `crontab ~/crontab_backup_20261228T110658Z.txt` on the production box |
 | Retail box reboots | Ruling S111-3: automatic reboot off; planned, at a weekend, the order-flow lane told first; the closed-day limit of §S110.B ends when FX-01 is installed |
-| Deploy tree | `b971071` read 28 Dec 16:33 IST |
+| Deploy tree | `b971071` read 28 Dec 16:33 IST; `007cdbc` 16:45; `bf425b6` 20:05; **`6163381` 20:54 IST** (health check part 3, calendar seeder, feed alert text, tests) |
+| `data1_series_5m` (new table) | Applied 28 Dec by the operator: 0 rows at read-back, row security on, 3 policies; `data1_w` insert and select, `merdian_ro` select. Research only: no live writer and no Board view reads it |
+| V2 gamma history | SENSEX 27 and 30 Nov filled 28 Dec (174 runs); NIFTY for those days still missing on purpose |
 
 **Still open from §S110.D:** `aws_crontab.txt` is not a current copy; the settled-close capture is on hold.

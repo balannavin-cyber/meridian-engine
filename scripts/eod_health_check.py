@@ -52,6 +52,7 @@ import glob
 import os
 import re
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 
 import requests
@@ -213,14 +214,50 @@ def cfg():
     return url, {"apikey": key, "Authorization": f"Bearer {key}"}
 
 
+class ReadError(Exception):
+    """FIX1 FX-11 part 3: a failed API read, carrying what the database said. str() starts with the HTTP status and
+    the database code, because the table lines print only str(e)[:50]."""
+
+
+def _db_error(r):
+    try:
+        b = r.json()
+    except Exception:  # noqa: BLE001
+        b = None
+    if isinstance(b, dict):
+        return str(b.get("code") or "-"), str(b.get("message") or "")[:120]
+    return "-", (getattr(r, "text", "") or "")[:120]
+
+
+def _get(url, table, headers, params, timeout=60):
+    """FIX1 FX-11 part 3 (engine ruling 28 Dec 2026). Every read of this check goes through here.
+    (a) a failed read is logged with its HTTP status, the database code and message (57014 = statement timeout;
+        API reads run under authenticator's statement_timeout=8s) and the seconds it took;
+    (c) a 5xx is retried once, and the retry is logged even when it succeeds; a read that fails twice raises
+        ReadError, so the caller keeps its present verdict. A 4xx is not retried."""
+    for attempt in (1, 2):
+        t0 = time.monotonic()
+        r = requests.get(f"{url}/rest/v1/{table}", headers=headers, params=params, timeout=timeout)
+        secs = time.monotonic() - t0
+        if r.status_code < 400:
+            if attempt == 2:
+                print(f"  read retry ok: {table} on the second attempt ({secs:.2f} s)")
+            return r
+        code, msg = _db_error(r)
+        if r.status_code >= 500 and attempt == 1:
+            print(f"  read retry: {table} HTTP {r.status_code} code={code} '{msg}' after {secs:.2f} s; retrying once")
+            time.sleep(2)
+            continue
+        tries = " x2" if attempt == 2 else ""
+        raise ReadError(f"HTTP {r.status_code} {code}{tries} {secs:.1f}s: {msg} ({table})")
+
+
 def q(url, headers, table, params, count=False, timeout=60):
     h = dict(headers)
     if count:
         h["Prefer"] = "count=exact"
         params = dict(params, select="count")
-    r = requests.get(f"{url}/rest/v1/{table}", headers=h, params=params, timeout=timeout)
-    r.raise_for_status()
-    return r.json()
+    return _get(url, table, h, params, timeout).json()
 
 
 def count_rows(url, headers, table, ts_col, lo, hi, sym_col=None, sym=None):
@@ -228,10 +265,7 @@ def count_rows(url, headers, table, ts_col, lo, hi, sym_col=None, sym=None):
     if sym_col and sym:
         qs.append((sym_col, f"eq.{sym}"))
     h = dict(headers); h["Prefer"] = "count=exact"
-    r = requests.get(f"{url}/rest/v1/{table}", headers=h,
-                     params=qs + [("select", "count")], timeout=60)
-    r.raise_for_status()
-    data = r.json()
+    data = _get(url, table, h, qs + [("select", "count")]).json()
     return int(data[0]["count"]) if data else 0
 
 
@@ -240,9 +274,7 @@ def edge_ts(url, headers, table, ts_col, lo, hi, order, sym_col=None, sym=None):
           ("select", ts_col), ("order", f"{ts_col}.{order}"), ("limit", "1")]
     if sym_col and sym:
         qs.append((sym_col, f"eq.{sym}"))
-    r = requests.get(f"{url}/rest/v1/{table}", headers=headers, params=qs, timeout=60)
-    r.raise_for_status()
-    data = r.json()
+    data = _get(url, table, headers, qs).json()
     return data[0][ts_col] if data and data[0].get(ts_col) else None
 
 
@@ -301,7 +333,7 @@ def resolve_cron_log(repo_root=None):
     return best
 
 
-def check_gex_symbol_coverage(url, headers):
+def check_gex_symbol_coverage(url, headers, lo, hi):
     """TD-S72-NEW-3 -- the S72 GEX view fix bounded latest_run with a LITERAL symbol
     list. Assert the table has not outgrown it.
 
@@ -318,45 +350,38 @@ def check_gex_symbol_coverage(url, headers):
     # holding 856,031 SENSEX rows. That is D.29.7 -- a study silently reading a
     # truncated window -- committed inside a check written to catch silent omission.
     #
-    # count=exact is computed server-side and is not subject to the row cap. Summing
-    # the known symbols and comparing to the unfiltered total detects an unknown third
-    # symbol exactly, without needing DISTINCT or an RPC.
+    # count=exact is computed server-side and is not subject to the row cap.
+    #
+    # FIX1 FX-11 part 3 (engine ruling 28 Dec 2026): bounded to the SESSION DAY [lo, hi) on ts (idx_gss_ts). It
+    # counted the whole table every night against the API's 8 s statement timeout. A new symbol shows up in a day's
+    # rows, so the day is enough: rows that day carrying a symbol outside the views' list -> FAIL; a listed symbol with
+    # no row that day -> WARN (so an empty day can never read OK).
+    win = [("ts", f"gte.{lo}"), ("ts", f"lt.{hi}")]
+    known_list = ",".join(sorted(GEX_VIEW_SYMBOLS))
     try:
         h = dict(headers); h["Prefer"] = "count=exact"
-        rt = requests.get(f"{url}/rest/v1/{GEX_TABLE}", headers=h,
-                          params=[("select", "count")], timeout=60)
-        rt.raise_for_status()
-        dt = rt.json()
-        total = int(dt[0]["count"]) if dt else 0
-
+        du = _get(url, GEX_TABLE, h, win + [("symbol", f"not.in.({known_list})"), ("select", "count")]).json()
+        unknown = int(du[0]["count"]) if du else 0
         per = {}
         for s in sorted(GEX_VIEW_SYMBOLS):
-            rs = requests.get(f"{url}/rest/v1/{GEX_TABLE}", headers=h,
-                              params=[("symbol", f"eq.{s}"), ("select", "count")],
-                              timeout=60)
-            rs.raise_for_status()
-            ds = rs.json()
+            ds = _get(url, GEX_TABLE, h, win + [("symbol", f"eq.{s}"), ("select", "count")]).json()
             per[s] = int(ds[0]["count"]) if ds else 0
     except Exception as e:
         return WARN, f"  {MARK[WARN]} {'gex view symbol coverage':<28} query error: {str(e)[:60]}"
 
-    if total == 0:
-        return WARN, (f"  {MARK[WARN]} {'gex view symbol coverage':<28} "
-                      f"{GEX_TABLE} is empty")
-    known = sum(per.values())
-    unknown = total - known
+    total = unknown + sum(per.values())
     absent = [s for s, c in per.items() if c == 0]
     cells = ", ".join(f"{s}={per[s]:,}" for s in sorted(per))
 
     if unknown > 0:
         return FAIL, (f"  {MARK[FAIL]} {'gex view symbol coverage':<28} "
-                      f"{unknown:,} of {total:,} rows carry a symbol NOT in the pin/accel "
+                      f"{unknown:,} of {total:,} rows on {lo} carry a symbol NOT in the pin/accel "
                       f"view VALUES list -- SILENTLY EXCLUDED (TD-S72-NEW-3)  [{cells}]")
     if absent:
         return WARN, (f"  {MARK[WARN]} {'gex view symbol coverage':<28} "
-                      f"view lists {absent} but no rows present in {GEX_TABLE}  [{cells}]")
+                      f"view lists {absent} but no rows present in {GEX_TABLE} on {lo}  [{cells}]")
     return OK, (f"  {MARK[OK]} {'gex view symbol coverage':<28} "
-                f"{sorted(per)} == view VALUES list  [{cells}]")
+                f"{sorted(per)} == view VALUES list on {lo}  [{cells}]")
 
 
 def check_marker_freshness(url, headers, sess_date, day0, verbose=False):
@@ -662,7 +687,7 @@ def main():
     # ---- DERIVED-VIEW INTEGRITY (S72) ---------------------------------------
     print("\nDERIVED-VIEW INTEGRITY")
     print("-" * 74)
-    gv, gline = check_gex_symbol_coverage(url, headers)
+    gv, gline = check_gex_symbol_coverage(url, headers, lo, hi)
     print(gline)
     results.append(gv)
 

@@ -1327,7 +1327,8 @@ the doc-close that closes it, with one line in that close's status paragraph.
 | **Component** | `gex_run_v2`, `gex_strike_v2` |
 | **Measured** | Not read. By the records: the backfill covers 2026-05-25 to 2026-11-26 (19,224 runs, `v2-1.2-gss`); the hook was not deployed on Fri 27 Nov; on Mon 30 Nov all 174 status lines read `DISABLED` and `gex_run_v2` held 0 `v2-1.2` rows on 1 Dec before the first cycle; live rows start Tue 1 Dec. So 27 Nov and 30 Nov are expected to have no V2 rows. |
 | **Proper fix** | One count of runs per day in `gex_run_v2` for 23 Nov to 1 Dec; then `backfill_gamma_v2_from_gss.py` for the missing days, outside market hours. Until then a test on V2 must not assume an unbroken series. |
-| **Status** | **OPEN.** |
+| **SENSEX, 28 Dec 2026** | Filled 20:27 to 20:29 IST: 27 Nov 87 runs and 14,170 strike rows, 30 Nov 87 runs and 15,534 strike rows, `v2-1.2-gss`, 0 input errors. A second dry run and the table counts agree. |
+| **Status** | **OPEN for NIFTY only**, 27 and 30 Nov: both are Q1-R reserved days and stay missing until after the look. |
 
 ### TD-S109-NEW-9 (S2 priority) — a new function, view or table is reachable by `anon` and `authenticated` unless both are revoked by name
 
@@ -1497,7 +1498,8 @@ the doc-close that closes it, with one line in that close's status paragraph.
 | **Component** | `tests/run_offline.sh` steps 2 and 3 (the replay's 16 mismatches at 15:30); step 40 (a flaky mutant, fixed by FX-66, PR #167) |
 | **Measured** | Box run of 28 Dec. The engine's stop rule for FX-12, "the replay suite passes", could not test FX-12 and was recorded as mis-specified, not as passed. |
 | **Proper fix** | FX-65: the E1b change and pinned statuses from the fix lane, then the engine's ruling. |
-| **Status** | **OPEN.** |
+| **Found 28 Dec** | Step 4 was red too, on `main` since `daf03ab` (15 Dec): its test counted two ledger calls where the open-interest guard had added a third, and the suite sent the error to `/dev/null`. PR #187 reads the three calls by reason and lets the error through. |
+| **Status** | **CLOSED 2026-12-28.** FX-65 re-pinned 16 rows (PR #183, `6163381`). Full suite on the production box, head `4f66223`, 20:33:59 to 20:49:58 IST: 42 steps, `OFFLINE PASS`, exit 0. |
 
 ### TD-S110-NEW-12 (S2 priority) — research code holds fixed session times of its own
 
@@ -1538,7 +1540,7 @@ the doc-close that closes it, with one line in that close's status paragraph.
 | **Component** | `bin/wsfeed_preflight.sh`, line 26 |
 | **Measured** | The alert text ends "Fix: refresh_kite_token.py on MALPHA -> sync". That path was retired on 28 Dec 11:26 IST. On a morning with a bad token it would send the operator to the wrong machine. |
 | **Proper fix** | Name the present fix: log in to Kite again, which runs the callback; then restart the feed. Text only, with the wrapper's own test. |
-| **Status** | **OPEN.** Owner: the fix lane. |
+| **Status** | **CLOSED 2026-12-28.** PR #182 (`7352bb0`), on the box 20:54 IST. The text says: log in to Kite again and press Confirm; the feed retries by itself every 5 minutes until 15:25 IST. The "restart the feed" in the row above was the engine's mistake: the retry timer starts it. |
 
 ### Lane items taken at intake I-006 (pointer rows; the home document holds the row)
 

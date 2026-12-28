@@ -136,3 +136,4 @@ Files indexed: 128. Built from the first heading line of each file at the S110 d
 | add. 124 | 2026-12-28 | `meridian_trade_experiment_register_2026-12-28_addendum124.md` | MERIDIAN TRADE experiment register, addendum 124 (Mon 28 Dec 2026, 08:35 IST). DIM-1: two limits recorded before it runs |
 | add. 125 | 2026-12-28 | `meridian_trade_experiment_register_2026-12-28_addendum125.md` | MERIDIAN TRADE experiment register, addendum 125 (Mon 28 Dec 2026, 08:28 IST). DIM-1: the result |
 | add. 126 | 2026-12-28 | `meridian_trade_experiment_register_2026-12-28_addendum126.md` | MERIDIAN TRADE experiment register, addendum 126 (Mon 28 Dec 2026, 09:43 IST). DIM-1R registered: P9 on four lines. Built, not run |
+| add. 127 | 2026-12-28 | `docs/research/s111/meridian_trade_experiment_register_2026-12-28_addendum127.md` | DIM-1R, the result: P9 is weakened, on L1 and L3 (S111) |

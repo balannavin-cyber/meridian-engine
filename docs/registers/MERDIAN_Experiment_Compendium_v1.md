@@ -61,7 +61,7 @@ Update note 2026-05-03 (Session 16): six Session 16 entries added at top below t
 | MP-1P, MP-1PM | Sell again only after a pull-back? | No gain by itself. Not re-selling a stopped side: +2,177 against −35,755 for the reference | add. 119 |
 | ET-1 | Does the time of sale matter? | No start time of 69 made money on both indices together | add. 122 |
 | DIM-1 | Which of 66 readings at the sale separates stops? | **One lead, P9**: stopped about one time in five on its good side, one in two on the other. One lead is also what chance gives; P9's size is not | add. 125 |
-| DIM-1R | Does P9 stand on four stricter lines? | Registered. **Not frozen, not run** | add. 126 |
+| DIM-1R | Does P9 stand on four stricter lines? | **Weakened**: fails when whole weeks are dealt (34 of 1,000) and in SENSEX's middle third (+3.1); holds inside each side and with any week left out. A lead, not a rule | add. 126, 127 |
 
 **Method lessons kept.** An effect found among many cells was six to eight times larger per entry than on unseen data (add. 94). A one-index lead is what noise gives (add. 81). **Builds:** none in the live system.
 

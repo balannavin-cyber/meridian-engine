@@ -1695,10 +1695,22 @@ def g_verdict_hb_no_response():
         bad.append("clean day: no_response_n=%r no_response_ist=%r, want 0 and []"
                    % (hb0.get("no_response_n"), hb0.get("no_response_ist")))
 
+    # Engine review of PR #120 (26 Dec 2026): counters with no "day" give no stand-in grid. Stated
+    # before measuring: the same three planted bits with the "day" key absent read as (3, []) --
+    # the count kept, the times empty. Fails on VERDICT-HB-NR-FALLBACK-DATE (times named from a
+    # made-up date) and VERDICT-HB-NR-NO-DAY-COUNT-ZERO (the count dropped with the times).
+    no_day = runner.no_response_points(
+        {"G": runner.G_GRID_POINTS, "C": 4,
+         "instances": [{"instance_id": "x", "attempted": full_attempted,
+                        "no_response": "%0*x" % (width, nr_bits), "b": 0, "l": 0}]})
+    if no_day != (len(planted), []):
+        bad.append("counters without a day: no_response_points=%r, want (%d, [])"
+                   % (no_day, len(planted)))
+
     if bad:
         return False, "; ".join(bad)
-    return True, ("verdict heartbeat names the planted no-response points: n=3, %r; clean day 0, []"
-                  % want_times)
+    return True, ("verdict heartbeat names the planted no-response points: n=3, %r; clean day 0, []; "
+                  "no day (3, [])" % want_times)
 
 
 # ------------------------------------------------------------------------------------------- main

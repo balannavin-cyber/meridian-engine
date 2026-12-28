@@ -1157,8 +1157,15 @@ MUTANTS = [
      '                      no_response_ist=nr_ist)\n',
      '                      no_response_ist=None)\n'),
     ("VERDICT-HB-NR-TIMES-OFF-BY-ONE", "verdict-hb-no-response", RUNNER,
-     '    times = [grid[i][0] for i in range(min(g, len(grid))) if (bits >> i) & 1]\n',
-     '    times = [grid[i + 1][0] for i in range(min(g, len(grid)) - 1) if (bits >> i) & 1]\n'),
+     '    times = [grid[i][0] for i in idx if i < len(grid)]\n',
+     '    times = [grid[i + 1][0] for i in idx if i + 1 < len(grid)]\n'),
+    # engine review of PR #120 (26 Dec): no stand-in date when the counters carry no day
+    ("VERDICT-HB-NR-FALLBACK-DATE", "verdict-hb-no-response", RUNNER,
+     '    day = counters.get("day")\n    if not day:\n        return len(idx), []\n',
+     '    day = counters.get("day") or "2026-01-01"\n'),
+    ("VERDICT-HB-NR-NO-DAY-COUNT-ZERO", "verdict-hb-no-response", RUNNER,
+     '        return len(idx), []\n',
+     '        return 0, []\n'),
 ]
 
 # Isolation-proof sentinel (not counted in MUTANTS): a deliberate syntax error in the copy, run

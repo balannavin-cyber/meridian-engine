@@ -126,8 +126,30 @@ def main() -> int:
                   file=sys.stderr)
             return 1
         cw = cresp.json() if cresp.text else []
-        print(f"[OK] closed days: {len(cw) if isinstance(cw, list) else 0} new of {len(closed_rows)} "
-              f"(existing rows left untouched).")
+        print(f"[OK] closed days: {len(cw) if isinstance(cw, list) else 0} new of {len(closed_rows)}.")
+        # FIX1 (FX-04 follow-up, 28 Dec 2026): a day the json now reads closed may already hold an OPEN row (seeded
+        # before the holiday was added: 25 Dec 2026 needed a hand UPDATE). Close it here, per date, with the same
+        # fields as a closed row. Never an operator-set special session (is_special_session true, e.g. Muhurat).
+        closed_ok = 0
+        for cr in closed_rows:
+            presp = requests.patch(
+                f"{supabase_url}/rest/v1/{TABLE}?trade_date=eq.{cr['trade_date']}"
+                f"&is_open=eq.true&is_special_session=not.is.true",
+                headers={"apikey": service_key, "Authorization": f"Bearer {service_key}",
+                         "Content-Type": "application/json", "Prefer": "return=representation"},
+                data=json.dumps({"is_open": False, "open_time": None, "close_time": None,
+                                 "final_eod_ltp_time": None, "holiday_name": cr["holiday_name"],
+                                 "notes": cr["notes"] + " (was open; closed by the seeder)"}),
+                timeout=30)
+            if presp.status_code not in (200, 204):
+                print(f"[ERROR] closing an open row for {cr['trade_date']} failed: HTTP {presp.status_code} | "
+                      f"{presp.text[:500]}", file=sys.stderr)
+                return 1
+            pw = presp.json() if presp.text else []
+            if isinstance(pw, list) and pw:
+                closed_ok += len(pw)
+                print(f"[OK] {cr['trade_date']}: an open row was closed ({cr['holiday_name']}).")
+        print(f"[OK] open rows closed for closed days: {closed_ok}.")
 
     if not rows:
         print("[OK] nothing to seed (all days in window are closed).")

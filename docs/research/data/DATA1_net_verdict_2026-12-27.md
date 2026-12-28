@@ -89,4 +89,6 @@ Days on which the front option and a future expire together. Separate verdicts f
 
 **Reading, by the rule written beforehand:** the future outside on one side with a right clock means the two markets really stood apart. Our forward is the one the options trade on, to within a point. On those days the future was dearer.
 
+**The engine, 28 Dec, ~08:15 IST:** accepted as read. `FWD_NOT_PROVEN` stays, N2 on Q stays FAIL (plan, section 16).
+
 **What it does not show:** why the future was dearer; what the future's own bid and ask were (only its last trades are held); and whether the future or the options' forward is the better one for a gamma. **The day that missed before 10:00 is 28 September**, at -8.3 points against a line of about 8.

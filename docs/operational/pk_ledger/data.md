@@ -83,3 +83,11 @@ Project files of the data lane: 9.
 | `claude/data/DATA1_SP1_verdict_2026-12-28.md` | ADDED | git `docs/research/data/`, in the same pull request |
 
 Project files of the data lane: 10.
+
+## Addition, Mon 28 Dec 2026, checked against `origin/main` `f899a57`
+
+| Project path | Action | Note |
+|---|---|---|
+| `claude/data/DATA1_step5_proposal_2026-12-28.md` | ADDED | git `docs/research/data/`, in the same pull request |
+
+Project files of the data lane: 11.

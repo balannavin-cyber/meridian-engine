@@ -342,3 +342,13 @@ NIFTY, the nine days of source Q (23 to 29 September, 18 to 23 November 2026). I
 4. **Hours to expiry** (the engine's addition). The gap by whole hours to the stop on expiry days; before and from 10:00 on the others.
 
 **Tests for both:** `tests/test_data1_spot.py`, 23 of 23, and one run of each on a scratch PostgreSQL 16 through the box reader's wrapper. No real price was read.
+
+## 16. The engine's rulings of 28 Dec 2026, ~08:15 IST
+
+| # | Ruling | Effect |
+|---|---|---|
+| a | **SP1: PASS, NIFTY and SENSEX, accepted.** The older year's spot source is `hist_spot_bars_1m`, as checked | Owed before the rebuild starts: the count of days we hold and Fyers does not, by index |
+| b | SENSEX, 28 April 2025: filled from Fyers' closes, with its own source stamp on the row (`fyers_index_candles`). The missing spot is a defect: TD-DATA1-NEW-18 | At SENSEX's turn |
+| c | **The diagnosis of N2's miss is accepted as read. `FWD_NOT_PROVEN` stays; N2 on Q stays FAIL.** | **What the label means:** the future, our referee, stood apart from the options on those days; our forward has not been tested there another way. It does not say that the forward is wrong |
+| c2 | Offered, not required: a later gate with another referee. Under our forward, call and put implied volatility should agree at strikes further from the money than those the forward was built from | Not taken up now; definitions first if it is |
+| d | Write the proposal for step 5, NIFTY, June 2025, one month | `DATA1_step5_proposal_2026-12-28.md`, `DATA1_step5_table_PROPOSED.sql`. **Nothing is built before the engine's word on it** |

@@ -36,4 +36,6 @@ Never in project knowledge, git only: the checks and their SQL, the pull, cut an
 | `DATA1_G1c_verdict_2026-12-28.md` | The older vendor against Fyers, the new NIFTY gate; the question of leads; accepted 28 Dec | The older year's first month is built and cites it from git |
 | `DATA1_SP1_verdict_2026-12-28.md` | The older year's spot source, passed | Ruled on, and the first month is built |
 | `DATA1_step5_proposal_2026-12-28.md` | The first month's build: series, labels, checks, limits | The month is accepted and its record holds them |
+| `DATA1_step5_build_report_2026-12-28.md` | The first month's build: checks, coverage, limits; not loaded | The month is accepted, loaded, and its record holds them |
+| `DATA1_W1_verdict_2026-12-28.md` | The walls on our own window, passed; its three limits | The month is accepted and its record cites it from git |
 | `PK_INDEX_data.md` (this file) | The pointer | Never; replaced in place |

@@ -369,7 +369,9 @@ NIFTY, the nine days of source Q (23 to 29 September, 18 to 23 November 2026). I
 
 **The builder** is `data1_build.py`, the checks are `data1_build_check.py`; tests `tests/test_data1_build.py`, 29 of 29. On a scratch PostgreSQL 16 a built month of artificial prices went into the accepted table definition row for row, and every check held. **Two things the proposal did not say:** (1) the two stability rules of ADR-034 need bid and ask, so the move-to-stop walls are made without them; (2) A4 is not one statement: the database picks each leg's last bar, one query a day, and six lines of Python carry the ten sessions and add up. One statement over eleven days would risk the reader's 30-second limit.
 
-### 17.1 Gate W1: the walls on our own window. Written 28 Dec 2026, before any such comparison. WAITS FOR THE ENGINE'S WORD
+### 17.1 Gate W1: the walls on our own window. Written 28 Dec 2026, before any such comparison. Allowed by the engine 28 Dec, in the evening
+
+**Result, 28 Dec: PASS, three groups of three** (`DATA1_W1_verdict_2026-12-28.md`). To the engine.
 
 NIFTY, 2 to 13 November 2026, front and next. Exact text: the head of `data1_wallvol.py`.
 
@@ -386,3 +388,24 @@ NIFTY, 2 to 13 November 2026, front and next. Exact text: the head of `data1_wal
 ## 18. Step 5 built, 28 Dec 2026: NIFTY June 2025. NOT LOADED
 
 Built twice, identical (sha256 `3beeda84...`), 2,982 rows of 2,982; A1, A2, A4 and B hold; no THIN blank. **The net sign misses the coverage line** (77.06 % of runs, 7 of 21 days), because `NET_SMALL` blanks it by rule; every other series is usable. Report: `DATA1_step5_build_report_2026-12-28.md`. The engine reads it first; then gate W1, and the load with A3 (`data1_series_load.py`) on its separate word.
+
+## 19. The engine's rulings of 28 Dec 2026, evening, on the step 5 report
+
+| # | Ruling | What this lane does |
+|---|---|---|
+| 1 | **The build report is accepted.** The month is accepted only when it is loaded and A3 holds. Until then nobody uses the rows | - |
+| 2 | **Net sign: loaded as built, blanks kept, recorded as NOT USABLE by itself on the coverage line.** No rule changes. **The blanks are not random** (39 % of expiry-day runs, 19 % of others): a study that uses the sign counts "no clear sign" as a state of its own and never drops those runs | Stated wherever the sign is cited |
+| 3 | W1: go. Runs judged are stated against 497, 138 and 639; under 90 % judged is INCONCLUSIVE | Done, section 17.1 |
+| 4a | The loader refuses if the table holds ANY row of that index and those days, whatever the build | Done, test first: the old loader put a second build beside the first (440 rows for 220). 11 refusals in the rehearsal |
+| 4b | The result file goes through git, with `git add -f`, its sha256 and row count in the pull request | `data1_series_2025-06.csv.gz`, sha256 `3beeda84...`, 2,982 rows |
+| 5 | **The load: on hold until the engine's separate word** | - |
+
+**Order:** W1; its report; the loader change and the result file in one pull request; the engine's review; its word; the load with A3; `data1_w` off and read back.
+
+### 19.1 On gate W1, the same evening: PASS ACCEPTED, all three groups. No new label, no change to the table
+
+Limits, binding:
+- **a. Next expiry:** passed with 10 misses where 12 are allowed. All come from a wider window that takes in a farther, larger strike.
+- **b. Expiry days:** the walls agree on two days; the window width does not (median gap 60.57 %, largest 203.97 %). **The width on an expiry day is NOT proven.** A study that uses expiry-day walls states this, and none uses `wall_window_pts` of an expiry day as a reading.
+
+The cause this lane gave for the expiry-day gap (seconds to the stop against the vendor's figure) is LIKELY, not shown. Open item DX-17; needed before anything rests on the width; it does not hold the load.

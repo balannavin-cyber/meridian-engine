@@ -2,7 +2,7 @@
 
 # Data lane (MR-DATA): pointer (what is in project knowledge, and where everything else is)
 
-One file, replaced in place (PK Protocol v1.2, H5). Last sweep: Sun 27 Dec 2026, checked against `origin/main` `16f3a32`.
+One file, replaced in place (PK Protocol v1.2, H5). Last sweep: Mon 28 Dec 2026, checked against `origin/main` `2e2f2df`.
 
 Repository: `https://github.com/balannavin-cyber/meridian-engine`. Read a moved file with `git show origin/main:<path>`.
 
@@ -33,4 +33,5 @@ Never in project knowledge, git only: the checks and their SQL, the pull, cut an
 | `DATA1_G1b_verdict_2026-12-26.md` | The older vendor against Fyers; NIFTY failed on two cells, SENSEX passed; the six lost contracts | G1c, the new NIFTY gate, is ruled on |
 | `DATA1_G5_verdict_2026-12-26.md` | Volatility gate, NIFTY; its form is reused for SENSEX | Ruled on, and SENSEX's own test cites it from git |
 | `DATA1_net_verdict_2026-12-27.md` | Net gamma, DEX and the forward; the forward failed on own quotes | Ruled on, and its open cause is settled |
+| `DATA1_G1c_verdict_2026-12-28.md` | The older vendor against Fyers, the new NIFTY gate; the question of leads | Ruled on |
 | `PK_INDEX_data.md` (this file) | The pointer | Never; replaced in place |

@@ -352,3 +352,33 @@ NIFTY, the nine days of source Q (23 to 29 September, 18 to 23 November 2026). I
 | c | **The diagnosis of N2's miss is accepted as read. `FWD_NOT_PROVEN` stays; N2 on Q stays FAIL.** | **What the label means:** the future, our referee, stood apart from the options on those days; our forward has not been tested there another way. It does not say that the forward is wrong |
 | c2 | Offered, not required: a later gate with another referee. Under our forward, call and put implied volatility should agree at strikes further from the money than those the forward was built from | Not taken up now; definitions first if it is |
 | d | Write the proposal for step 5, NIFTY, June 2025, one month | `DATA1_step5_proposal_2026-12-28.md`, `DATA1_step5_table_PROPOSED.sql`. **Nothing is built before the engine's word on it** |
+
+## 17. The engine's rulings of 28 Dec 2026, ~08:30 IST, on step 5
+
+**The proposal and `DATA1_step5_table_PROPOSED.sql` are accepted as written.**
+
+| # | Ruling | What this lane does |
+|---|---|---|
+| 3a | Our own ATM IV in the walls' window: accepted as a stated limit, with one added check | Gate W1, section 17.1. A pass answers limit 3; a miss means that rebuilt walls carry a label that their window is unchecked. It does not hold up the builder |
+| 3b, 3c | Both windows on expiry days, and the four new labels: accepted | In the builder |
+| 3d | **The load runs from the Local PC, the file through git. The box keeps only its read role** | The loader is written after the build is read |
+| C | For each THIN blank, the times and expiries where it fired, not only the counts | In `data1_build_check.py` |
+| Owed | The count of days we hold and Fyers does not | **CLOSED 28 Dec, by 08:15 IST: none.** Stored: NIFTY 246, SENSEX 245. Fyers: 246 and 246. SP1 found a stored counterpart for every Fyers day but SENSEX 28 April 2025 |
+
+**Order:** the builder with its tests and sha256 to the engine; the operator applies the table; the build, twice, outside market hours; A1, A2, A4, B, C, D to the engine; the load and A3. Nobody uses the rows before the engine accepts the month.
+
+**The builder** is `data1_build.py`, the checks are `data1_build_check.py`; tests `tests/test_data1_build.py`, 29 of 29. On a scratch PostgreSQL 16 a built month of artificial prices went into the accepted table definition row for row, and every check held. **Two things the proposal did not say:** (1) the two stability rules of ADR-034 need bid and ask, so the move-to-stop walls are made without them; (2) A4 is not one statement: the database picks each leg's last bar, one query a day, and six lines of Python carry the ten sessions and add up. One statement over eleven days would risk the reader's 30-second limit.
+
+### 17.1 Gate W1: the walls on our own window. Written 28 Dec 2026, before any such comparison. WAITS FOR THE ENGINE'S WORD
+
+NIFTY, 2 to 13 November 2026, front and next. Exact text: the head of `data1_wallvol.py`.
+
+| Point | Definition |
+|---|---|
+| Stored side | The stored chain's open interest, in the window of stored figures, as in G2c: the Board's own spot, ATM IV and dte for the front; the vendor's IV at the strike nearest spot for the next |
+| Our side | The builder itself on the Fyers bars of those days: bars' open interest, our own ATM IV, stored spot |
+| Line | G2c's, unchanged: both walls the same on 98 % of runs; on a stored near-tie either tied strike counts |
+| Groups | Front ordinary days, front expiry days, next: three verdicts over all marks. From 10:00: shown |
+| Blanks | A run where our side has no wall is a miss. A run without a stored window is not judged, and counted |
+| Control | The next session's walls must fall under 98 % |
+| Shown | How far our window's width is from the stored one; how many misses the stored window would cure |

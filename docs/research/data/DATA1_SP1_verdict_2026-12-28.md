@@ -25,10 +25,10 @@
 
 - **SENSEX has no stored spot on 28 April 2025.** On that day the rebuilt SENSEX series would be blank. Fyers' closes for the day are held. Whether to fill it from them is the engine's to rule. NIFTY is not touched.
 - **Muhurat (21 October 2025)** is shown and not judged: 12 marks, median gap 0.0000 %.
-- **Not checked, against the definition:** it says days that only one side has are named. The script goes through Fyers' days only, so a day that we hold and Fyers does not would not show. Found by this lane after the run. A count of stored days settles it. Such a day would be extra, not wrong, and does not touch the verdict.
+- **Not checked, against the definition:** it says days that only one side has are named. The script goes through Fyers' days only, so a day that we hold and Fyers does not would not show. Found by this lane after the run. **Counted 28 Dec, by 08:15 IST: there is none.** Stored days: NIFTY 246, SENSEX 245; Fyers 246 each; every Fyers day but SENSEX 28 April has its stored counterpart.
 - **How it was run:** the first try stopped at 07:14 IST before any read, because the script does not say where the box reader lives. The folder was then given on the command line (`PYTHONPATH`); the script stayed as accepted. The test had passed because it supplied that folder itself.
 
-**The engine, 28 Dec, ~08:15 IST:** PASS accepted, both indices. 28 April 2025 for SENSEX is filled from Fyers' closes with its own source stamp. The count of days that we hold and Fyers does not is owed before the rebuild starts.
+**The engine, 28 Dec, ~08:15 IST:** PASS accepted, both indices. 28 April 2025 for SENSEX is filled from Fyers' closes with its own source stamp. The count of days that we hold and Fyers does not was owed before the rebuild: done, none.
 
 ## 3. The reference
 

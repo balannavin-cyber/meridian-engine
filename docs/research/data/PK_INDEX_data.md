@@ -2,7 +2,7 @@
 
 # Data lane (MR-DATA): pointer (what is in project knowledge, and where everything else is)
 
-One file, replaced in place (PK Protocol v1.2, H5). Last sweep: Mon 28 Dec 2026, checked against `origin/main` `f899a57`.
+One file, replaced in place (PK Protocol v1.2, H5). Last sweep: Mon 28 Dec 2026, checked against `origin/main` `20ff619`.
 
 Repository: `https://github.com/balannavin-cyber/meridian-engine`. Read a moved file with `git show origin/main:<path>`.
 

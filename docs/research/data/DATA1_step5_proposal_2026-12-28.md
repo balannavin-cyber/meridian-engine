@@ -2,7 +2,7 @@
 
 # Step 5, the first month: NIFTY, June 2025. PROPOSAL (Mon 28 Dec 2026)
 
-**Waits for the engine's word. Nothing is built, no table is applied.** Asked for by the engine, 28 Dec, ~08:15 IST, point d.
+**ACCEPTED by the engine as written, 28 Dec, ~08:30 IST** (plan, section 17), with one added check (gate W1), one addition to report C (times and expiries of every THIN blank), and the load from the Local PC. The text below is as it was read. **Nothing is built yet.**
 
 ## 1. What is built
 

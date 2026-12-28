@@ -382,3 +382,7 @@ NIFTY, 2 to 13 November 2026, front and next. Exact text: the head of `data1_wal
 | Blanks | A run where our side has no wall is a miss. A run without a stored window is not judged, and counted |
 | Control | The next session's walls must fall under 98 % |
 | Shown | How far our window's width is from the stored one; how many misses the stored window would cure |
+
+## 18. Step 5 built, 28 Dec 2026: NIFTY June 2025. NOT LOADED
+
+Built twice, identical (sha256 `3beeda84...`), 2,982 rows of 2,982; A1, A2, A4 and B hold; no THIN blank. **The net sign misses the coverage line** (77.06 % of runs, 7 of 21 days), because `NET_SMALL` blanks it by rule; every other series is usable. Report: `DATA1_step5_build_report_2026-12-28.md`. The engine reads it first; then gate W1, and the load with A3 (`data1_series_load.py`) on its separate word.

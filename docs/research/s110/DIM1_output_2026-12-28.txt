@@ -1,0 +1,621 @@
+DIM1-v1 (definition v0.1). EXPLORATORY: the thirteen used weeks. File only. Definition sha256 matches.
+   NIFTY sales file is the registered one: YES
+   NIFTY table file is the registered one: YES
+   SENSEX sales file is the registered one: YES
+   SENSEX table file is the registered one: YES
+   NIFTY: 6344 sales on 46 days; stopped 33.4 %; rupees a sale -180
+   SENSEX: 6325 sales on 46 days; stopped 37.0 %; rupees a sale -422
+
+Each line: lower half (or state B) | upper half (or state A). D is the share stopped, upper less lower, in points: above zero, the upper half was stopped more.
+Strength: the smaller |D| of the two indices when they agree in sign. LEAD: at least 5 points, at most 10 of 1000 deals as strong, and the same sign in both halves of the window on both indices.
+Classes of days the deal works inside (sessions left on NIFTY, on SENSEX): (1, 2) 1 days, (1, 3) 12 days, (2, 4) 8 days, (2, None) 5 days, (3, 1) 5 days, (3, None) 8 days, (4, 1) 6 days, (4, None) 1 days, (None, 1) 2 days, (None, 2) 12 days
+
+################################ PASS: ALONE
+
+================ THE SALE
+   E1   first 45 minutes of the day: A with the side | B against
+        NIFTY  stopped  44 |  23 %   D  -21.0 (halves  -17.0,  -24.9)   rupees a sale   -774 |    426   sales 2805 | 2805   days 46 | 46
+        SENSEX stopped  46 |  30 %   D  -15.6 (halves  -15.7,  -15.4)   rupees a sale   -933 |    -34   sales 2741 | 2744   days 45 | 45
+        strength 15.6; deals as strong 47 of 1000; matched by chance
+   E2   index against the previous session's last point: A with the side | B against
+        NIFTY  stopped  37 |  29 %   D   -8.4 (halves   -3.1,  -13.9)   rupees a sale   -415 |     83   sales 3102 | 3102   days 45 | 45
+        SENSEX stopped  36 |  37 %   D   +1.1 (halves   +4.3,   -2.2)   rupees a sale   -417 |   -378   sales 3092 | 3095   days 45 | 45
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   E3   index since the day's first point, away from the strike (+), in day's moves
+        NIFTY  stopped  39 |  28 %   D  -11.7 (halves   -8.0,  -15.3)   rupees a sale   -514 |    154   sales 3174 | 3170   days 46 | 46   thirds  46 /  30 /  25
+        SENSEX stopped  35 |  39 %   D   +4.1 (halves   +2.4,   +5.8)   rupees a sale   -432 |   -412   sales 3163 | 3162   days 46 | 46   thirds  36 /  35 /  40
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   E4   back from the day's extreme toward the strike, in day's moves
+        NIFTY  stopped  29 |  38 %   D   +9.2 (halves  +11.1,   +7.7)   rupees a sale     52 |   -412   sales 3172 | 3172   days 46 | 46   thirds  29 /  27 /  45
+        SENSEX stopped  40 |  34 %   D   -5.6 (halves   +1.2,  -12.9)   rupees a sale   -483 |   -361   sales 3163 | 3162   days 46 | 46   thirds  39 /  36 /  36
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   E5   back from the week's extreme toward the strike, in day's moves
+        NIFTY  stopped  27 |  40 %   D  +12.4 (halves  +13.6,  +11.0)   rupees a sale    135 |   -496   sales 3172 | 3172   days 46 | 46   thirds  24 /  30 /  45
+        SENSEX stopped  35 |  39 %   D   +3.2 (halves   +4.9,   +0.9)   rupees a sale   -180 |   -665   sales 3163 | 3162   days 46 | 46   thirds  41 /  28 /  42
+        strength 3.2; deals as strong 286 of 1000; matched by chance
+   E6   credit as a share of the spread's width
+        NIFTY  stopped  34 |  32 %   D   -2.0 (halves   -7.9,   +7.5)   rupees a sale   -262 |    -98   sales 3180 | 3164   days 42 | 44   thirds  35 /  32 /  33
+        SENSEX stopped  38 |  36 %   D   -2.0 (halves  -19.7,   +4.9)   rupees a sale   -490 |   -354   sales 3167 | 3158   days 37 | 36   thirds  39 /  37 /  36
+        strength 2.0; deals as strong 348 of 1000; matched by chance
+   K1   skew: this side's credit share less the other side's at the same moment
+        NIFTY  stopped  32 |  35 %   D   +2.5 (halves   -9.1,  +14.1)   rupees a sale   -156 |   -205   sales 3185 | 3159   days 46 | 46   thirds  31 /  35 /  34
+        SENSEX stopped  41 |  33 %   D   -7.8 (halves   -8.6,   -6.9)   rupees a sale   -609 |   -236   sales 3167 | 3155   days 46 | 46   thirds  42 /  37 /  31
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+
+================ PRICE
+   P1   room from the index to the sold strike, in units
+        NIFTY  stopped  43 |  24 %   D  -19.0 (halves  -38.6,   +0.6)   rupees a sale   -664 |    303   sales 3172 | 3172   days 46 | 46   thirds  48 /  33 /  19
+        SENSEX stopped  44 |  31 %   D  -13.1 (halves  -24.0,   -7.2)   rupees a sale   -834 |    -89   sales 2749 | 2748   days 38 | 40   thirds  48 /  35 /  29
+        strength 13.1; deals as strong 7 of 1000; not the same sign in both halves
+   P2   index since the previous 15:10, with the side (+), in units
+        NIFTY  stopped  39 |  28 %   D  -10.6 (halves   -3.3,  -18.0)   rupees a sale   -518 |    157   sales 3172 | 3172   days 46 | 46   thirds  41 /  33 /  26
+        SENSEX stopped  37 |  38 %   D   +1.2 (halves   -1.2,   +3.6)   rupees a sale   -543 |   -379   sales 2750 | 2747   days 40 | 40   thirds  37 /  36 /  39
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   P3   the opening gap, with the side (+), in units
+        NIFTY  stopped  35 |  31 %   D   -3.9 (halves   -7.6,   -0.2)   rupees a sale   -338 |    -23   sales 3172 | 3172   days 46 | 46   thirds  39 /  31 /  30
+        SENSEX stopped  44 |  31 %   D  -13.2 (halves  -14.3,  -12.1)   rupees a sale   -865 |    -58   sales 2749 | 2748   days 40 | 40   thirds  44 /  40 /  28
+        strength 3.9; deals as strong 462 of 1000; matched by chance
+   P4   index over the last 30 minutes, with the side (+), in units
+        NIFTY  stopped  35 |  31 %   D   -3.6 (halves   -3.4,   -3.9)   rupees a sale   -279 |    -68   sales 2898 | 2894   days 46 | 46   thirds  36 /  33 /  31
+        SENSEX stopped  37 |  38 %   D   +0.4 (halves   -0.5,   +1.3)   rupees a sale   -517 |   -448   sales 2507 | 2506   days 40 | 40   thirds  37 /  38 /  38
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   P5   index over the last 60 minutes, with the side (+), in units
+        NIFTY  stopped  34 |  32 %   D   -2.1 (halves   -3.4,   -0.8)   rupees a sale   -249 |   -112   sales 2620 | 2620   days 46 | 46   thirds  35 /  32 /  33
+        SENSEX stopped  35 |  41 %   D   +6.5 (halves   +7.2,   +5.9)   rupees a sale   -424 |   -596   sales 2270 | 2269   days 40 | 40   thirds  34 /  40 /  40
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   P6   the day's range so far, in units
+        NIFTY  stopped  34 |  32 %   D   -2.1 (halves   -1.1,   -1.9)   rupees a sale   -227 |   -134   sales 3178 | 3166   days 45 | 41   thirds  33 /  36 /  31
+        SENSEX stopped  38 |  36 %   D   -2.1 (halves   -9.8,   -3.6)   rupees a sale   -558 |   -364   sales 2752 | 2745   days 36 | 37   thirds  38 /  39 /  35
+        strength 2.1; deals as strong 274 of 1000; matched by chance
+   P7   five-session return, with the side (+)
+        NIFTY  stopped  41 |  26 %   D  -14.8 (halves  -14.5,  -15.1)   rupees a sale   -638 |    278   sales 3172 | 3172   days 46 | 46   thirds  47 /  35 /  16
+        SENSEX stopped  49 |  26 %   D  -23.0 (halves  -25.6,  -20.5)   rupees a sale -1,198 |    279   sales 2756 | 2741   days 40 | 40   thirds  53 /  33 /  25
+        strength 14.8; deals as strong 48 of 1000; matched by chance
+   P8   previous session's return, with the side (+)
+        NIFTY  stopped  36 |  31 %   D   -4.6 (halves   +6.1,  -15.2)   rupees a sale   -446 |     86   sales 3172 | 3172   days 46 | 46   thirds  44 /  28 /  27
+        SENSEX stopped  43 |  32 %   D  -11.3 (halves   -3.1,  -19.3)   rupees a sale   -904 |    -18   sales 2750 | 2747   days 40 | 40   thirds  50 /  32 /  29
+        strength 4.6; deals as strong 361 of 1000; matched by chance
+   P9   place in the ten-session range, from the strike's side (0) to the far side (1)
+        NIFTY  stopped  48 |  19 %   D  -29.0 (halves  -30.0,  -28.0)   rupees a sale   -983 |    622   sales 3172 | 3172   days 46 | 46   thirds  53 /  33 /  14
+        SENSEX stopped  50 |  24 %   D  -25.8 (halves  -41.0,  -10.7)   rupees a sale -1,278 |    355   sales 2749 | 2748   days 40 | 40   thirds  56 /  33 /  23
+        strength 25.8; deals as strong 0 of 1000; LEAD
+   P10  five-session realised volatility
+        NIFTY  stopped  32 |  35 %   D   +3.8 (halves  +16.5,   +2.8)   rupees a sale    -88 |   -290   sales 3446 | 2898   days 25 | 21   thirds  33 /  31 /  36
+        SENSEX stopped  35 |  39 %   D   +4.0 (halves   -0.1,   -5.2)   rupees a sale   -359 |   -576   sales 2899 | 2598   days 23 | 19   thirds  33 /  40 /  40
+        strength 3.8; deals as strong 202 of 1000; matched by chance
+
+================ GAMMA
+   G1   net gamma sign: A positive | B negative
+        NIFTY  stopped  27 |  35 %   D   +6.6 (halves   +6.2,   +2.0)   rupees a sale     -1 |   -241   sales  934 | 4008   days 31 | 45
+        SENSEX stopped  33 |  40 %   D   +5.4 (halves   -0.1,   +8.2)   rupees a sale   -218 |   -674   sales 1768 | 2701   days 32 | 37
+        strength 5.4; deals as strong 81 of 1000; matched by chance
+   G2   net gamma over gross
+        NIFTY  stopped  31 |  36 %   D   +5.3 (halves   +7.5,   +3.1)   rupees a sale    -90 |   -268   sales 3150 | 3132   days 42 | 43   thirds  29 /  35 /  36
+        SENSEX stopped  36 |  38 %   D   +1.9 (halves   -0.1,   +2.6)   rupees a sale   -347 |   -580   sales 2726 | 2715   days 38 | 38   thirds  35 /  38 /  39
+        strength 1.9; deals as strong 318 of 1000; matched by chance
+   G3   gamma concentration (HHI)
+        NIFTY  stopped  31 |  36 %   D   +5.2 (halves   +5.7,   +3.5)   rupees a sale    -61 |   -299   sales 3150 | 3132   days 34 | 31   thirds  30 /  33 /  37
+        SENSEX stopped  41 |  33 %   D   -8.2 (halves   -1.2,   -1.2)   rupees a sale   -672 |   -254   sales 2726 | 2715   days 28 | 27   thirds  41 /  38 /  34
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   G4   the top strike's share of gamma
+        NIFTY  stopped  31 |  36 %   D   +5.2 (halves   +5.8,   +1.5)   rupees a sale    -40 |   -319   sales 3150 | 3132   days 38 | 39   thirds  31 /  31 /  38
+        SENSEX stopped  39 |  36 %   D   -3.0 (halves   +3.5,   +3.7)   rupees a sale   -514 |   -413   sales 2727 | 2714   days 32 | 36   thirds  39 /  41 /  32
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   G5   net over gross, change since the open
+        NIFTY  stopped  32 |  35 %   D   +3.4 (halves   -1.5,   +7.8)   rupees a sale   -110 |   -249   sales 3162 | 3120   days 44 | 43   thirds  31 /  32 /  37
+        SENSEX stopped  36 |  39 %   D   +2.8 (halves   +2.7,   +4.3)   rupees a sale   -380 |   -548   sales 2733 | 2708   days 37 | 34   thirds  34 /  38 /  39
+        strength 2.8; deals as strong 192 of 1000; matched by chance
+   G6   net over gross, change since the previous 15:10
+        NIFTY  stopped  31 |  35 %   D   +3.9 (halves   +7.2,   +0.9)   rupees a sale    -66 |   -294   sales 3150 | 3132   days 40 | 41   thirds  31 /  34 /  35
+        SENSEX stopped  39 |  36 %   D   -3.5 (halves   -6.7,   -0.8)   rupees a sale   -483 |   -443   sales 2726 | 2715   days 38 | 40   thirds  38 /  38 /  36
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   G7   the gamma peak strike lies away from the sold strike (+), in units
+        NIFTY  stopped  32 |  35 %   D   +3.0 (halves  +21.8,  -15.6)   rupees a sale   -197 |   -162   sales 3141 | 3141   days 46 | 46   thirds  27 /  35 /  38
+        SENSEX stopped  40 |  35 %   D   -4.5 (halves   -5.9,   -3.2)   rupees a sale   -644 |   -283   sales 2722 | 2719   days 40 | 40   thirds  35 /  39 /  37
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   G8   readings in a row with the same gamma sign
+        NIFTY  stopped  32 |  35 %   D   +2.4 (halves   +4.6,   +0.7)   rupees a sale   -168 |   -194   sales 3346 | 2998   days 46 | 44   thirds  32 /  34 /  34
+        SENSEX stopped  36 |  38 %   D   +2.1 (halves   +3.0,   +2.1)   rupees a sale   -361 |   -574   sales 2907 | 2590   days 40 | 39   thirds  37 /  35 /  41
+        strength 2.1; deals as strong 249 of 1000; matched by chance
+
+================ OPEN INTEREST
+   O1   index's distance from the largest open-interest strike on the strike's side, in units
+        NIFTY  stopped  37 |  29 %   D   -7.7 (halves  -15.4,   +0.9)   rupees a sale   -424 |     66   sales 3141 | 3141   days 46 | 46   thirds  42 /  26 /  32
+        SENSEX stopped  35 |  40 %   D   +4.4 (halves   +3.9,   -1.2)   rupees a sale   -445 |   -482   sales 2721 | 2720   days 40 | 39   thirds  35 /  40 /  37
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   O2   that strike is nearer the index than the sold strike (+), in units
+        NIFTY  stopped  32 |  35 %   D   +3.6 (halves   +7.5,   -1.9)   rupees a sale    -49 |   -316   sales 3214 | 3068   days 46 | 46   thirds  32 /  34 /  35
+        SENSEX stopped  43 |  32 %   D  -10.6 (halves  -16.6,   +0.6)   rupees a sale   -640 |   -282   sales 2752 | 2689   days 39 | 40   thirds  41 /  41 /  30
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   O3   open interest at that strike, change since the open
+        NIFTY  stopped  36 |  30 %   D   -6.3 (halves  -18.4,   +7.3)   rupees a sale   -283 |   -154   sales 1180 | 1156   days 46 | 40   thirds  38 /  28 /  34
+        SENSEX stopped  28 |  27 %   D   -1.1 (halves   +8.6,   +0.8)   rupees a sale   -131 |     94   sales  983 |  965   days 40 | 35   thirds  25 /  30 /  27
+        strength 1.1; deals as strong 385 of 1000; matched by chance
+   O4   open interest at that strike, change over 30 minutes
+        NIFTY  stopped  34 |  34 %   D   +0.2 (halves   -0.6,   +0.8)   rupees a sale   -201 |   -265   sales 2453 | 2439   days 46 | 46   thirds  36 /  32 /  36
+        SENSEX stopped  36 |  41 %   D   +4.8 (halves   +7.5,   +4.5)   rupees a sale   -365 |   -690   sales 2110 | 2092   days 40 | 40   thirds  35 /  39 /  41
+        strength 0.2; deals as strong 460 of 1000; matched by chance
+   O5   open interest within 5 % on the strike's side, change since the open
+        NIFTY  stopped  39 |  28 %   D  -10.6 (halves  -16.0,   -5.1)   rupees a sale   -364 |      5   sales 3141 | 3141   days 46 | 44   thirds  41 /  29 /  29
+        SENSEX stopped  34 |  41 %   D   +6.6 (halves   +5.2,   +8.2)   rupees a sale   -356 |   -571   sales 2721 | 2720   days 40 | 39   thirds  31 /  41 /  40
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   O6   open interest within 5 % on the other side, change since the open
+        NIFTY  stopped  29 |  37 %   D   +8.0 (halves  +11.2,   +5.0)   rupees a sale     63 |   -421   sales 3141 | 3141   days 46 | 44   thirds  27 /  33 /  39
+        SENSEX stopped  39 |  35 %   D   -4.1 (halves   -6.3,   -2.2)   rupees a sale   -617 |   -310   sales 2721 | 2720   days 40 | 39   thirds  39 /  36 /  36
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   O7   open interest within 5 % on the strike's side, change since the previous 15:10
+        NIFTY  stopped  38 |  29 %   D   -9.4 (halves  -20.4,   +1.9)   rupees a sale   -421 |     62   sales 3141 | 3141   days 41 | 40   thirds  38 /  35 /  26
+        SENSEX stopped  37 |  38 %   D   +0.4 (halves   +3.0,   -0.7)   rupees a sale   -441 |   -486   sales 2721 | 2720   days 40 | 34   thirds  40 /  30 /  42
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   O8   put over call open interest within 5 %, with the side (+)
+        NIFTY  stopped  40 |  27 %   D  -12.5 (halves  -33.4,   +8.1)   rupees a sale   -464 |    106   sales 3141 | 3141   days 46 | 46   thirds  40 /  31 /  29
+        SENSEX stopped  33 |  42 %   D   +9.4 (halves   +2.1,  +16.7)   rupees a sale   -194 |   -733   sales 2721 | 2720   days 40 | 40   thirds  35 /  38 /  40
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   O9   the largest open-interest strike on the strike's side, since the open: A unchanged | B moved
+        NIFTY  stopped  33 |  33 %   D   +0.4 (halves  -16.0,  +15.7)   rupees a sale   -156 |   -219   sales 3946 | 2336   days 44 | 46
+        SENSEX stopped  43 |  27 %   D  -15.4 (halves  -19.8,  -11.5)   rupees a sale   -711 |    -20   sales 3493 | 1948   days 39 | 40
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+
+================ BOARD
+   B1   index's distance from the wall on the strike's side, in units
+        NIFTY  stopped  33 |  33 %   D   -0.1 (halves   +7.8,   -3.3)   rupees a sale   -230 |   -123   sales 1646 | 1646   days 24 | 24   thirds  36 /  28 /  35
+        SENSEX stopped  43 |  38 %   D   -4.6 (halves   -3.5,   -9.3)   rupees a sale   -764 |   -464   sales 1572 | 1572   days 23 | 23   thirds  41 /  40 /  41
+        strength 0.1; deals as strong 483 of 1000; matched by chance
+   B2   that wall is nearer the index than the sold strike (+), in units
+        NIFTY  stopped  32 |  34 %   D   +1.6 (halves   -4.6,   +1.8)   rupees a sale    -89 |   -273   sales 1728 | 1564   days 24 | 24   thirds  34 /  30 /  34
+        SENSEX stopped  39 |  43 %   D   +4.4 (halves   +5.6,   +5.9)   rupees a sale   -468 |   -763   sales 1584 | 1560   days 23 | 23   thirds  40 /  38 /  44
+        strength 1.6; deals as strong 328 of 1000; matched by chance
+   B3   open interest at that wall, change since the open
+        NIFTY  stopped  35 |  40 %   D   +5.7 (halves  +10.6,   -6.7)   rupees a sale   -200 |   -774   sales  674 |  652   days 24 | 23   thirds  32 /  30 /  51
+        SENSEX stopped  33 |  38 %   D   +4.8 (halves   -2.7,   +8.4)   rupees a sale   -357 |   -559   sales  726 |  704   days 23 | 18   thirds  29 /  38 /  39
+        strength 4.8; deals as strong 226 of 1000; matched by chance
+   B4   that wall since the open: A unchanged | B moved
+        NIFTY  stopped  31 |  36 %   D   +6.7 (halves   +6.0,  +16.6)   rupees a sale    -27 |   -415   sales 2027 | 1265   days 23 | 24
+        SENSEX stopped  44 |  37 %   D   -7.9 (halves   -8.4,  -12.2)   rupees a sale   -687 |   -521   sales 1760 | 1384   days 23 | 23
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   B5   index against the flip: A above | B below
+        NIFTY  stopped  33 |  33 %   D   +8.3 (halves   +2.0,   +2.7)   rupees a sale   -176 |   -179   sales 3080 |  212   days 24 | 12
+        SENSEX stopped  41 |  39 %   D   -2.4 (halves   -4.1,   +4.2)   rupees a sale   -639 |   -426   sales 2780 |  364   days 23 | 13
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   B6   index above the flip, in units
+        NIFTY  stopped  36 |  30 %   D   -5.7 (halves   -2.5,   +6.4)   rupees a sale   -264 |    -88   sales 1654 | 1638   days 22 | 24   thirds  36 /  34 /  28
+        SENSEX stopped  43 |  38 %   D   -5.1 (halves   -5.9,   +3.4)   rupees a sale   -743 |   -484   sales 1582 | 1562   days 22 | 22   thirds  45 /  40 /  37
+        strength 5.1; deals as strong 23 of 1000; matched by chance
+   B7   the corridor between the walls: A index inside | B outside
+        NIFTY  stopped  28 |  33 %   D   +0.3 (halves   +0.7,   -3.6)   rupees a sale     22 |   -191   sales  448 | 2742   days 15 | 24
+        SENSEX stopped  49 |  40 %   D   -8.8 (halves   -7.8,   -3.5)   rupees a sale -1,048 |   -594   sales  196 | 2910   days  8 | 23
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   B8   place in the corridor, from the wall on the strike's side (0) to the other wall (1)
+        NIFTY  stopped  29 |  36 %   D   +6.9 (halves   +6.4,   +7.4)   rupees a sale    -38 |   -285   sales 1595 | 1595   days 24 | 24   thirds  28 /  36 /  33
+        SENSEX stopped  40 |  42 %   D   +1.7 (halves   +4.6,   -1.3)   rupees a sale   -643 |   -603   sales 1553 | 1553   days 23 | 23   thirds  43 /  39 /  40
+        strength 1.7; deals as strong 351 of 1000; matched by chance
+   B9   corridor width, in units
+        NIFTY  stopped  34 |  31 %   D   -3.1 (halves   +0.3,   -2.0)   rupees a sale   -269 |    -51   sales 1614 | 1576   days 24 | 23   thirds  35 /  34 /  29
+        SENSEX stopped  40 |  42 %   D   +1.7 (halves   +2.9,   -3.2)   rupees a sale   -548 |   -698   sales 1566 | 1540   days 20 | 23   thirds  42 /  37 /  43
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   B10  the pin lies away from the sold strike (+), in units
+        NIFTY  stopped  47 |  19 %   D  -28.6 (halves  -19.7,  -37.4)   rupees a sale   -987 |    635   sales 1646 | 1646   days 24 | 24   thirds  43 /  36 /  20
+        SENSEX stopped  48 |  33 %   D  -14.5 (halves  +11.6,  -42.4)   rupees a sale -1,208 |    -21   sales 1572 | 1572   days 23 | 23   thirds  46 /  40 /  36
+        strength 14.5; deals as strong 46 of 1000; matched by chance
+   B11  pin concentration
+        NIFTY  stopped  32 |  34 %   D   +2.2 (halves   +0.5,   +7.6)   rupees a sale    -71 |   -283   sales 1656 | 1636   days 23 | 24   thirds  33 /  28 /  38
+        SENSEX stopped  41 |  40 %   D   -0.6 (halves   +5.2,   -1.4)   rupees a sale   -685 |   -543   sales 1582 | 1562   days 22 | 23   thirds  42 /  40 /  40
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   B12  readings in a row with the same pin
+        NIFTY  stopped  34 |  33 %   D   -1.3 (halves  +24.3,   -2.0)   rupees a sale   -185 |   -175   sales 3422 | 2922   days 44 | 24   thirds  34 /  35 /  32
+        SENSEX stopped  33 |  42 %   D   +8.2 (halves   -3.9,   +2.5)   rupees a sale   -273 |   -669   sales 2885 | 2612   days 40 | 23   thirds  33 /  38 /  43
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+
+================ VOLATILITY
+   V1   the premium's expected move, in units
+        NIFTY  stopped  32 |  35 %   D   +3.6 (halves   +3.9,   +0.9)   rupees a sale    -49 |   -312   sales 3178 | 3166   days 36 | 36   thirds  35 /  29 /  36
+        SENSEX stopped  37 |  37 %   D   +0.3 (halves   -4.1,   -4.9)   rupees a sale   -470 |   -453   sales 2752 | 2743   days 30 | 34   thirds  36 /  39 /  37
+        strength 0.3; deals as strong 576 of 1000; matched by chance
+   V2   at-the-money implied volatility
+        NIFTY  stopped  34 |  33 %   D   -0.9 (halves   +1.6,   -1.1)   rupees a sale   -209 |   -152   sales 3178 | 3166   days 33 | 28   thirds  34 /  35 /  30
+        SENSEX stopped  38 |  36 %   D   -2.4 (halves  -18.1,   -7.9)   rupees a sale   -506 |   -417   sales 2752 | 2743   days 26 | 24   thirds  39 /  35 /  38
+        strength 0.9; deals as strong 554 of 1000; matched by chance
+   V3   implied less realised volatility
+        NIFTY  stopped  34 |  32 %   D   -1.9 (halves   -0.8,   -6.1)   rupees a sale   -230 |   -130   sales 3178 | 3166   days 30 | 33   thirds  36 /  33 /  32
+        SENSEX stopped  41 |  34 %   D   -6.6 (halves   -1.9,   -9.9)   rupees a sale   -651 |   -271   sales 2752 | 2743   days 31 | 32   thirds  42 /  37 /  32
+        strength 1.9; deals as strong 317 of 1000; matched by chance
+   V4   implied volatility, change since the open
+        NIFTY  stopped  32 |  35 %   D   +2.7 (halves   +6.9,   -2.9)   rupees a sale   -144 |   -217   sales 3208 | 3136   days 43 | 42   thirds  33 /  33 /  34
+        SENSEX stopped  38 |  37 %   D   -1.1 (halves   +3.6,   -2.8)   rupees a sale   -482 |   -440   sales 2762 | 2733   days 38 | 36   thirds  38 /  39 /  34
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   V5   implied volatility, change since the previous 15:10
+        NIFTY  stopped  31 |  35 %   D   +4.4 (halves   +3.9,   +2.1)   rupees a sale   -107 |   -224   sales 3108 | 3098   days 32 | 32   thirds  33 /  28 /  38
+        SENSEX stopped  37 |  37 %   D   +0.1 (halves   +1.2,   -8.7)   rupees a sale   -444 |   -479   sales 2752 | 2743   days 32 | 30   thirds  37 /  38 /  37
+        strength 0.1; deals as strong 544 of 1000; matched by chance
+   V6   VIX level
+        NIFTY  stopped  32 |  34 %   D   +2.2 (halves  +10.9,  +14.4)   rupees a sale   -123 |   -239   sales 3200 | 3144   days 28 | 26   thirds  35 /  31 /  34
+        SENSEX stopped  33 |  42 %   D   +8.5 (halves  -13.1,   -4.4)   rupees a sale   -238 |   -689   sales 2773 | 2720   days 23 | 22   thirds  36 /  36 /  40
+        strength 2.2; deals as strong 361 of 1000; matched by chance
+   V7   VIX against the previous close, per cent
+        NIFTY  stopped  29 |  38 %   D   +9.7 (halves   +8.1,  +12.3)   rupees a sale     31 |   -395   sales 3196 | 3148   days 38 | 34   thirds  28 /  33 /  40
+        SENSEX stopped  34 |  41 %   D   +6.7 (halves  +10.0,   +0.2)   rupees a sale   -342 |   -583   sales 2776 | 2717   days 37 | 33   thirds  32 /  38 /  42
+        strength 6.7; deals as strong 32 of 1000; matched by chance
+   V8   VIX on the day, with the side (+): down for a put spread, up for a call spread
+        NIFTY  stopped  25 |  42 %   D  +17.5 (halves  +12.7,  +22.4)   rupees a sale    245 |   -612   sales 3195 | 3149   days 46 | 46   thirds  26 /  30 /  44
+        SENSEX stopped  31 |  44 %   D  +12.7 (halves  +12.0,  +13.5)   rupees a sale   -114 |   -813   sales 2766 | 2727   days 40 | 40   thirds  32 /  36 /  44
+        strength 12.7; deals as strong 87 of 1000; matched by chance
+
+================ FUTURES
+   F1   last completed session: A fresh futures positions with the side | B fresh positions against
+        NIFTY  stopped  49 |  27 %   D  -22.0 (halves  -69.1,  +25.1)   rupees a sale -1,129 |    242   sales  828 |  828   days 12 | 12
+        SENSEX stopped  60 |  25 %   D  -34.1 (halves  -39.3,  -29.0)   rupees a sale -1,931 |    397   sales  827 |  824   days 12 | 12
+        strength 22.0; deals as strong 52 of 1000; matched by chance
+   F2   last completed session, change in futures open interest, per cent
+        NIFTY  stopped  35 |  33 %   D   -2.4 (halves   +0.1,   -5.6)   rupees a sale   -283 |   -172   sales 2898 | 2758   days 21 | 20   thirds  37 /  24 /  42
+        SENSEX stopped  39 |  35 %   D   -4.3 (halves   +4.8,   -1.5)   rupees a sale   -488 |   -355   sales 2630 | 2317   days 20 | 17   thirds  39 /  32 /  40
+        strength 2.4; deals as strong 293 of 1000; matched by chance
+   F3   basis
+        NIFTY  stopped  28 |  38 %   D  +10.1 (halves  +13.5,  +10.1)   rupees a sale     62 |   -398   sales 2838 | 2834   days 30 | 32   thirds  26 /  33 /  39
+        SENSEX stopped  34 |  40 %   D   +5.6 (halves  +20.2,   +3.1)   rupees a sale   -320 |   -565   sales 2567 | 2558   days 27 | 27   thirds  34 /  36 /  41
+        strength 5.6; deals as strong 54 of 1000; matched by chance
+   F4   basis since the open, with the side (+)
+        NIFTY  stopped  40 |  26 %   D  -14.2 (halves  -11.1,  -17.5)   rupees a sale   -537 |    212   sales 2878 | 2794   days 43 | 43   thirds  44 /  29 /  25
+        SENSEX stopped  38 |  36 %   D   -2.4 (halves  -10.2,   +5.7)   rupees a sale   -404 |   -482   sales 2601 | 2524   days 39 | 39   thirds  41 /  34 /  36
+        strength 2.4; deals as strong 428 of 1000; matched by chance
+   F5   futures open interest, change since the open
+        NIFTY  stopped  34 |  33 %   D   -0.8 (halves   +1.1,   -2.7)   rupees a sale   -234 |   -127   sales 3178 | 3166   days 46 | 40   thirds  33 /  33 /  34
+        SENSEX stopped  34 |  40 %   D   +6.1 (halves  +13.1,   +0.2)   rupees a sale   -321 |   -610   sales 2784 | 2687   days 40 | 32   thirds  35 /  35 /  42
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   F6   futures open interest, change over 30 minutes
+        NIFTY  stopped  32 |  34 %   D   +1.3 (halves   +5.9,   -4.1)   rupees a sale   -211 |   -135   sales 2902 | 2892   days 42 | 46   thirds  33 /  32 /  35
+        SENSEX stopped  36 |  39 %   D   +3.0 (halves   +8.2,   +0.3)   rupees a sale   -415 |   -555   sales 2516 | 2485   days 40 | 40   thirds  36 /  36 /  41
+        strength 1.3; deals as strong 260 of 1000; matched by chance
+   F7   futures since the open: A fresh positions with the side | B fresh positions against
+        NIFTY  stopped  37 |  28 %   D   -9.3 (halves  -11.3,   -7.0)   rupees a sale   -342 |     87   sales 2541 | 2541   days 44 | 44
+        SENSEX stopped  39 |  37 %   D   -1.8 (halves   +5.9,  -12.2)   rupees a sale   -669 |   -293   sales 1699 | 1702   days 33 | 33
+        strength 1.8; deals as strong 414 of 1000; matched by chance
+   F8   futures over 30 minutes: A fresh positions with the side | B fresh positions against
+        NIFTY  stopped  34 |  32 %   D   -1.7 (halves   -4.0,   +1.5)   rupees a sale   -216 |    -98   sales 2120 | 2120   days 46 | 46
+        SENSEX stopped  40 |  37 %   D   -3.2 (halves   -5.9,   -0.3)   rupees a sale   -652 |   -392   sales 1356 | 1359   days 40 | 40
+        strength 1.7; deals as strong 248 of 1000; matched by chance
+
+================ BREADTH
+   R1   net advances, with the side (+)
+        NIFTY  stopped  30 |  41 %   D  +10.5 (halves  +10.8,  +10.1)   rupees a sale   -115 |   -462   sales 2715 | 2715   days 40 | 40   thirds  30 /  33 /  44
+        SENSEX stopped  31 |  46 %   D  +15.0 (halves   -1.8,  +32.6)   rupees a sale   -227 |   -825   sales 2364 | 2363   days 35 | 35   thirds  29 /  35 /  52
+        strength 10.5; deals as strong 156 of 1000; matched by chance
+   R2   breadth score, with the side (+)
+        NIFTY  stopped  30 |  41 %   D  +10.5 (halves  +10.8,  +10.1)   rupees a sale   -115 |   -462   sales 2715 | 2715   days 40 | 40   thirds  30 /  33 /  44
+        SENSEX stopped  31 |  46 %   D  +15.0 (halves   -1.8,  +32.6)   rupees a sale   -227 |   -825   sales 2364 | 2363   days 35 | 35   thirds  29 /  35 /  52
+        strength 10.5; deals as strong 156 of 1000; matched by chance
+   R3   net advances, change over 30 minutes, with the side (+)
+        NIFTY  stopped  38 |  33 %   D   -5.2 (halves  -11.0,   +0.6)   rupees a sale   -421 |   -145   sales 2486 | 2466   days 40 | 40   thirds  38 /  38 /  31
+        SENSEX stopped  39 |  39 %   D   +0.0 (halves   -1.4,   +1.5)   rupees a sale   -621 |   -482   sales 2164 | 2143   days 35 | 35   thirds  37 /  39 /  40
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   R4   net advances, change since the open, with the side (+)
+        NIFTY  stopped  39 |  32 %   D   -6.8 (halves   -3.1,  -10.5)   rupees a sale   -534 |    -35   sales 2759 | 2671   days 40 | 40   thirds  46 /  36 /  25
+        SENSEX stopped  41 |  36 %   D   -4.5 (halves   +1.2,  -10.4)   rupees a sale   -764 |   -280   sales 2402 | 2325   days 35 | 35   thirds  38 /  39 /  38
+        strength 4.5; deals as strong 340 of 1000; matched by chance
+
+================ ALONE: THE LEADS, strongest first
+   P9   place in the ten-session range, from the strike's side (0) to the far side (1)
+        NIFTY  stopped  48 |  19 %   D  -29.0 (halves  -30.0,  -28.0)   rupees a sale   -983 |    622   sales 3172 | 3172   days 46 | 46   thirds  53 /  33 /  14
+        SENSEX stopped  50 |  24 %   D  -25.8 (halves  -41.0,  -10.7)   rupees a sale -1,278 |    355   sales 2749 | 2748   days 40 | 40   thirds  56 /  33 /  23
+        strength 25.8; deals as strong 0 of 1000; LEAD
+
+================ ALONE: THE TEN STRONGEST THAT AGREE ON BOTH INDICES, lead or not
+   P9   strength 25.8   D  -29.0 NIFTY,  -25.8 SENSEX   deals as strong    0   LEAD                               place in the ten-session range, from the strike's side (0) to the far side (1)
+   F1   strength 22.0   D  -22.0 NIFTY,  -34.1 SENSEX   deals as strong   52   matched by chance                  last completed session: A fresh futures positions with the side | B fresh positions against
+   E1   strength 15.6   D  -21.0 NIFTY,  -15.6 SENSEX   deals as strong   47   matched by chance                  first 45 minutes of the day: A with the side | B against
+   P7   strength 14.8   D  -14.8 NIFTY,  -23.0 SENSEX   deals as strong   48   matched by chance                  five-session return, with the side (+)
+   B10  strength 14.5   D  -28.6 NIFTY,  -14.5 SENSEX   deals as strong   46   matched by chance                  the pin lies away from the sold strike (+), in units
+   P1   strength 13.1   D  -19.0 NIFTY,  -13.1 SENSEX   deals as strong    7   not the same sign in both halves   room from the index to the sold strike, in units
+   V8   strength 12.7   D  +17.5 NIFTY,  +12.7 SENSEX   deals as strong   87   matched by chance                  VIX on the day, with the side (+): down for a put spread, up for a call spread
+   R1   strength 10.5   D  +10.5 NIFTY,  +15.0 SENSEX   deals as strong  156   matched by chance                  net advances, with the side (+)
+   R2   strength 10.5   D  +10.5 NIFTY,  +15.0 SENSEX   deals as strong  156   matched by chance                  breadth score, with the side (+)
+   V7   strength  6.7   D   +9.7 NIFTY,   +6.7 SENSEX   deals as strong   32   matched by chance                  VIX against the previous close, per cent
+
+================ ALONE: AGAINST CHANCE
+   readings judged 66 of 66; leads 1; one deal, read the same way, gives a median of 0 and a 95th of 3; deals giving 1 or more: 364 of 1000
+
+################################ PASS: BESIDE DIRECTION
+
+================ THE SALE
+   E2   index against the previous session's last point: A with the side | B against
+        NIFTY  stopped  38 |  28 %   D   +2.4 (halves   -2.7,   -4.6)   rupees a sale   -442 |    124   sales 2743 | 2743   days 45 | 45
+        SENSEX stopped  37 |  38 %   D  +20.3 (halves  +26.8,  +12.8)   rupees a sale   -468 |   -447   sales 2680 | 2683   days 44 | 44
+        strength 2.4; deals as strong 514 of 1000; matched by chance
+   E3   index since the day's first point, away from the strike (+), in day's moves
+        NIFTY  stopped  37 |  29 %   D   -7.5 (halves   -1.6,   +3.3)   rupees a sale   -321 |    -25   sales 2810 | 2800   days 46 | 46   thirds  36 /  31 /  32
+        SENSEX stopped  31 |  45 %   D  +13.9 (halves  +23.7,   +3.5)   rupees a sale   -234 |   -733   sales 2745 | 2740   days 45 | 45   thirds  30 /  35 /  49
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   E4   back from the day's extreme toward the strike, in day's moves
+        NIFTY  stopped  30 |  36 %   D   +6.0 (halves  +10.8,  -11.9)   rupees a sale    -75 |   -273   sales 2810 | 2800   days 46 | 46   thirds  33 /  30 /  37
+        SENSEX stopped  42 |  33 %   D   -9.0 (halves  -12.5,  -11.6)   rupees a sale   -629 |   -337   sales 2745 | 2740   days 45 | 45   thirds  46 /  37 /  31
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   E5   back from the week's extreme toward the strike, in day's moves
+        NIFTY  stopped  29 |  37 %   D   +8.5 (halves   +7.0,   +1.3)   rupees a sale      3 |   -351   sales 2810 | 2800   days 45 | 46   thirds  29 /  27 /  44
+        SENSEX stopped  41 |  34 %   D   -7.1 (halves   -0.2,  -13.9)   rupees a sale   -521 |   -445   sales 2745 | 2740   days 45 | 45   thirds  45 /  29 /  39
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   E6   credit as a share of the spread's width
+        NIFTY  stopped  35 |  31 %   D   -3.6 (halves   -7.1,   -0.2)   rupees a sale   -306 |    -39   sales 2820 | 2790   days 43 | 45   thirds  35 /  32 /  32
+        SENSEX stopped  40 |  36 %   D   -4.1 (halves  -13.3,   -3.6)   rupees a sale   -610 |   -355   sales 2747 | 2738   days 41 | 36   thirds  42 /  38 /  35
+        strength 3.6; deals as strong 185 of 1000; matched by chance
+   K1   skew: this side's credit share less the other side's at the same moment
+        NIFTY  stopped  34 |  33 %   D   -0.8 (halves  -12.3,   +3.6)   rupees a sale   -244 |   -103   sales 2812 | 2798   days 46 | 46   thirds  33 /  35 /  31
+        SENSEX stopped  44 |  32 %   D  -11.6 (halves   -7.0,   -9.7)   rupees a sale   -769 |   -198   sales 2744 | 2738   days 45 | 45   thirds  44 /  39 /  30
+        strength 0.8; deals as strong 524 of 1000; matched by chance
+
+================ PRICE
+   P1   room from the index to the sold strike, in units
+        NIFTY  stopped  43 |  24 %   D  -18.8 (halves  -34.7,   +0.8)   rupees a sale   -649 |    304   sales 2811 | 2799   days 45 | 46   thirds  48 /  30 /  21
+        SENSEX stopped  47 |  30 %   D  -16.6 (halves  -16.4,  -11.6)   rupees a sale   -992 |    -66   sales 2379 | 2374   days 38 | 39   thirds  50 /  37 /  28
+        strength 16.6; deals as strong 2 of 1000; not the same sign in both halves
+   P2   index since the previous 15:10, with the side (+), in units
+        NIFTY  stopped  34 |  32 %   D   -2.3 (halves   -5.7,  +10.9)   rupees a sale   -246 |   -101   sales 2810 | 2800   days 46 | 46   thirds  32 /  35 /  32
+        SENSEX stopped  35 |  42 %   D   +6.9 (halves  +18.6,   -5.9)   rupees a sale   -474 |   -585   sales 2379 | 2374   days 39 | 39   thirds  33 /  36 /  47
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   P3   the opening gap, with the side (+), in units
+        NIFTY  stopped  33 |  34 %   D   +0.8 (halves   +1.1,   -0.4)   rupees a sale   -214 |   -133   sales 2810 | 2800   days 46 | 46   thirds  34 /  34 /  31
+        SENSEX stopped  46 |  31 %   D  -15.0 (halves  -15.7,  -25.5)   rupees a sale   -977 |    -81   sales 2379 | 2374   days 39 | 39   thirds  39 /  35 /  41
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   P4   index over the last 30 minutes, with the side (+), in units
+        NIFTY  stopped  33 |  33 %   D   -0.7 (halves   -2.1,   +4.5)   rupees a sale   -201 |   -148   sales 2810 | 2798   days 46 | 46   thirds  34 /  32 /  33
+        SENSEX stopped  36 |  41 %   D   +4.6 (halves   +8.2,   +1.9)   rupees a sale   -458 |   -601   sales 2379 | 2372   days 39 | 39   thirds  36 /  38 /  41
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   P5   index over the last 60 minutes, with the side (+), in units
+        NIFTY  stopped  33 |  34 %   D   +1.2 (halves   -0.8,  +10.0)   rupees a sale   -149 |   -212   sales 2626 | 2614   days 46 | 46   thirds  32 /  34 /  34
+        SENSEX stopped  34 |  44 %   D   +9.9 (halves  +14.5,   +6.2)   rupees a sale   -358 |   -731   sales 2223 | 2216   days 39 | 39   thirds  32 /  39 /  44
+        strength 1.2; deals as strong 355 of 1000; matched by chance
+   P6   the day's range so far, in units
+        NIFTY  stopped  34 |  32 %   D   -1.7 (halves   +0.5,   -2.3)   rupees a sale   -206 |   -142   sales 2810 | 2800   days 37 | 36   thirds  32 /  37 /  30
+        SENSEX stopped  39 |  38 %   D   -0.5 (halves   -4.3,   -3.1)   rupees a sale   -593 |   -465   sales 2379 | 2374   days 28 | 31   thirds  37 /  42 /  36
+        strength 0.5; deals as strong 503 of 1000; matched by chance
+   P7   five-session return, with the side (+)
+        NIFTY  stopped  42 |  23 %   D  -19.4 (halves  -20.6,  -30.2)   rupees a sale   -696 |    449   sales 3049 | 2561   days 46 | 42   thirds  42 /  38 /  17
+        SENSEX stopped  48 |  28 %   D  -20.7 (halves  -42.8,   -3.4)   rupees a sale -1,197 |    182   sales 2451 | 2302   days 39 | 38   thirds  54 /  32 /  25
+        strength 19.4; deals as strong 28 of 1000; matched by chance
+   P8   previous session's return, with the side (+)
+        NIFTY  stopped  38 |  28 %   D  -10.1 (halves   -5.4,  -15.2)   rupees a sale   -517 |    235   sales 3049 | 2561   days 46 | 42   thirds  39 /  38 /  21
+        SENSEX stopped  45 |  32 %   D  -13.5 (halves  -11.8,   -0.9)   rupees a sale -1,012 |    -18   sales 2445 | 2308   days 39 | 38   thirds  48 /  38 /  27
+        strength 10.1; deals as strong 168 of 1000; matched by chance
+   P9   place in the ten-session range, from the strike's side (0) to the far side (1)
+        NIFTY  stopped  46 |  20 %   D  -26.3 (halves  -25.7,  -31.8)   rupees a sale   -897 |    555   sales 2816 | 2794   days 46 | 46   thirds  45 /  37 /  17
+        SENSEX stopped  53 |  23 %   D  -30.0 (halves  -42.4,  -20.4)   rupees a sale -1,433 |    377   sales 2379 | 2374   days 39 | 39   thirds  54 /  38 /  23
+        strength 26.3; deals as strong 0 of 1000; LEAD
+   P10  five-session realised volatility
+        NIFTY  stopped  31 |  35 %   D   +4.2 (halves  +16.8,   +3.3)   rupees a sale    -72 |   -295   sales 3048 | 2562   days 25 | 21   thirds  33 /  30 /  37
+        SENSEX stopped  37 |  40 %   D   +3.5 (halves   +4.5,   -5.5)   rupees a sale   -431 |   -635   sales 2456 | 2297   days 22 | 19   thirds  34 /  42 /  40
+        strength 3.5; deals as strong 247 of 1000; matched by chance
+
+================ GAMMA
+   G1   net gamma sign: A positive | B negative
+        NIFTY  stopped  26 |  35 %   D   +7.4 (halves   +6.4,   +0.5)   rupees a sale     43 |   -252   sales  874 | 3518   days 26 | 45
+        SENSEX stopped  34 |  42 %   D   +6.8 (halves   +4.8,   +6.2)   rupees a sale   -249 |   -791   sales 1612 | 2301   days 25 | 34
+        strength 6.8; deals as strong 40 of 1000; matched by chance
+   G2   net gamma over gross
+        NIFTY  stopped  30 |  36 %   D   +6.2 (halves   +8.0,   +4.3)   rupees a sale    -67 |   -280   sales 2810 | 2800   days 41 | 42   thirds  28 /  34 /  37
+        SENSEX stopped  37 |  40 %   D   +3.1 (halves   +4.0,   +1.3)   rupees a sale   -381 |   -678   sales 2379 | 2374   days 36 | 35   thirds  35 /  39 /  40
+        strength 3.1; deals as strong 195 of 1000; matched by chance
+   G3   gamma concentration (HHI)
+        NIFTY  stopped  31 |  36 %   D   +4.7 (halves   +5.6,   +3.3)   rupees a sale    -67 |   -281   sales 2810 | 2800   days 32 | 31   thirds  29 /  34 /  36
+        SENSEX stopped  41 |  35 %   D   -6.1 (halves   +5.4,   +0.4)   rupees a sale   -698 |   -360   sales 2379 | 2374   days 27 | 28   thirds  40 /  39 /  36
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   G4   the top strike's share of gamma
+        NIFTY  stopped  31 |  36 %   D   +4.7 (halves   +6.6,   +2.9)   rupees a sale    -47 |   -301   sales 2810 | 2800   days 34 | 35   thirds  31 /  31 /  37
+        SENSEX stopped  38 |  39 %   D   +0.3 (halves  +12.3,   +5.8)   rupees a sale   -506 |   -553   sales 2379 | 2374   days 30 | 34   thirds  38 /  42 /  35
+        strength 0.3; deals as strong 592 of 1000; matched by chance
+   G5   net over gross, change since the open
+        NIFTY  stopped  31 |  35 %   D   +3.7 (halves   -1.2,   +8.3)   rupees a sale    -96 |   -252   sales 2810 | 2800   days 39 | 38   thirds  31 /  32 /  37
+        SENSEX stopped  36 |  41 %   D   +4.4 (halves   +5.0,   +5.8)   rupees a sale   -409 |   -650   sales 2381 | 2372   days 31 | 27   thirds  35 /  38 /  42
+        strength 3.7; deals as strong 132 of 1000; matched by chance
+   G6   net over gross, change since the previous 15:10
+        NIFTY  stopped  31 |  36 %   D   +4.9 (halves   +7.9,   +2.1)   rupees a sale    -34 |   -314   sales 2810 | 2800   days 36 | 41   thirds  31 /  33 /  36
+        SENSEX stopped  39 |  37 %   D   -1.9 (halves   -2.4,   -0.4)   rupees a sale   -509 |   -550   sales 2379 | 2374   days 31 | 35   thirds  38 /  38 /  39
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   G7   the gamma peak strike lies away from the sold strike (+), in units
+        NIFTY  stopped  30 |  36 %   D   +6.7 (halves  +24.7,  -15.8)   rupees a sale    -50 |   -298   sales 2810 | 2800   days 46 | 46   thirds  31 /  32 /  37
+        SENSEX stopped  40 |  37 %   D   -3.7 (halves   -5.8,   +1.8)   rupees a sale   -681 |   -378   sales 2379 | 2374   days 39 | 39   thirds  40 /  40 /  35
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   G8   readings in a row with the same gamma sign
+        NIFTY  stopped  32 |  35 %   D   +2.8 (halves   +4.5,   +1.0)   rupees a sale   -150 |   -199   sales 2950 | 2660   days 43 | 42   thirds  31 /  34 /  34
+        SENSEX stopped  38 |  38 %   D   +0.1 (halves   +2.2,   -0.6)   rupees a sale   -468 |   -595   sales 2456 | 2297   days 36 | 38   thirds  39 /  35 /  41
+        strength 0.1; deals as strong 573 of 1000; matched by chance
+
+================ OPEN INTEREST
+   O1   index's distance from the largest open-interest strike on the strike's side, in units
+        NIFTY  stopped  37 |  30 %   D   -6.9 (halves  -11.1,   +0.9)   rupees a sale   -397 |     51   sales 2811 | 2799   days 46 | 45   thirds  41 /  27 /  31
+        SENSEX stopped  38 |  39 %   D   +1.0 (halves   +2.0,   -8.8)   rupees a sale   -591 |   -467   sales 2379 | 2374   days 37 | 37   thirds  40 /  39 /  36
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   O2   that strike is nearer the index than the sold strike (+), in units
+        NIFTY  stopped  32 |  35 %   D   +3.4 (halves   +4.8,   -1.7)   rupees a sale    -54 |   -301   sales 2896 | 2714   days 45 | 46   thirds  32 /  34 /  34
+        SENSEX stopped  43 |  34 %   D   -8.8 (halves   -6.6,   +3.7)   rupees a sale   -706 |   -351   sales 2382 | 2371   days 37 | 38   thirds  41 /  41 /  34
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   O3   open interest at that strike, change since the open
+        NIFTY  stopped  33 |  34 %   D   +0.2 (halves  -12.4,  +12.0)   rupees a sale   -169 |   -343   sales  993 |  958   days 34 | 30   thirds  33 /  33 /  35
+        SENSEX stopped  24 |  32 %   D   +7.2 (halves  +29.5,   -3.9)   rupees a sale     41 |   -185   sales  788 |  766   days 30 | 29   thirds  21 /  33 /  31
+        strength 0.2; deals as strong 443 of 1000; matched by chance
+   O4   open interest at that strike, change over 30 minutes
+        NIFTY  stopped  35 |  34 %   D   -0.8 (halves   -3.2,   +3.5)   rupees a sale   -232 |   -241   sales 2436 | 2398   days 46 | 46   thirds  36 /  32 /  35
+        SENSEX stopped  37 |  41 %   D   +3.8 (halves   +6.4,   +3.7)   rupees a sale   -446 |   -706   sales 2044 | 2010   days 39 | 39   thirds  35 /  40 /  42
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   O5   open interest within 5 % on the strike's side, change since the open
+        NIFTY  stopped  33 |  33 %   D   -0.1 (halves   -0.1,   +3.3)   rupees a sale    -89 |   -258   sales 2810 | 2800   days 43 | 45   thirds  37 /  25 /  37
+        SENSEX stopped  32 |  45 %   D  +12.9 (halves  +16.4,   +6.3)   rupees a sale   -260 |   -799   sales 2379 | 2374   days 34 | 38   thirds  30 /  38 /  47
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   O6   open interest within 5 % on the other side, change since the open
+        NIFTY  stopped  31 |  35 %   D   +3.7 (halves   +3.5,   +0.4)   rupees a sale    -61 |   -286   sales 2810 | 2800   days 43 | 45   thirds  29 /  38 /  32
+        SENSEX stopped  42 |  35 %   D   -7.3 (halves  -14.5,   +2.4)   rupees a sale   -781 |   -277   sales 2379 | 2374   days 34 | 38   thirds  43 /  39 /  33
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   O7   open interest within 5 % on the strike's side, change since the previous 15:10
+        NIFTY  stopped  36 |  30 %   D   -6.2 (halves  -17.8,   +7.8)   rupees a sale   -347 |      0   sales 2810 | 2800   days 40 | 38   thirds  35 /  34 /  30
+        SENSEX stopped  39 |  38 %   D   -0.8 (halves   +7.3,  -15.6)   rupees a sale   -576 |   -482   sales 2379 | 2374   days 37 | 32   thirds  37 /  34 /  44
+        strength 0.8; deals as strong 394 of 1000; matched by chance
+   O8   put over call open interest within 5 %, with the side (+)
+        NIFTY  stopped  37 |  29 %   D   -8.7 (halves  -37.0,  +23.5)   rupees a sale   -360 |     13   sales 2810 | 2800   days 46 | 46   thirds  38 /  30 /  31
+        SENSEX stopped  33 |  44 %   D  +11.1 (halves  +19.7,  +13.0)   rupees a sale   -216 |   -843   sales 2379 | 2374   days 39 | 39   thirds  32 /  37 /  46
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   O9   the largest open-interest strike on the strike's side, since the open: A unchanged | B moved
+        NIFTY  stopped  33 |  34 %   D   -7.2 (halves  -20.5,   +5.6)   rupees a sale   -130 |   -255   sales 3659 | 1951   days 44 | 41
+        SENSEX stopped  43 |  28 %   D  -20.3 (halves  -18.9,  -17.1)   rupees a sale   -752 |    -70   sales 3199 | 1554   days 38 | 37
+        strength 7.2; deals as strong 93 of 1000; matched by chance
+
+================ BOARD
+   B1   index's distance from the wall on the strike's side, in units
+        NIFTY  stopped  32 |  33 %   D   +0.9 (halves  +10.4,  -10.2)   rupees a sale   -205 |   -147   sales 1462 | 1448   days 23 | 24   thirds  33 /  29 /  36
+        SENSEX stopped  44 |  39 %   D   -4.6 (halves  +11.4,  -13.3)   rupees a sale   -844 |   -466   sales 1400 | 1382   days 23 | 23   thirds  46 /  36 /  41
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   B2   that wall is nearer the index than the sold strike (+), in units
+        NIFTY  stopped  33 |  32 %   D   -1.9 (halves   -9.2,   +8.1)   rupees a sale   -139 |   -217   sales 1538 | 1372   days 24 | 24   thirds  35 /  30 /  32
+        SENSEX stopped  40 |  43 %   D   +2.8 (halves   -6.6,   +1.4)   rupees a sale   -556 |   -759   sales 1403 | 1379   days 23 | 23   thirds  43 /  35 /  46
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   B3   open interest at that wall, change since the open
+        NIFTY  stopped  28 |  48 %   D  +19.4 (halves  +21.2,   +7.3)   rupees a sale     97 | -1,189   sales  565 |  540   days 16 | 22   thirds  26 /  33 /  57
+        SENSEX stopped  39 |  32 %   D   -7.0 (halves  -10.1,   -7.1)   rupees a sale   -604 |   -383   sales  617 |  588   days 18 | 18   thirds  40 /  35 /  30
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   B4   that wall since the open: A unchanged | B moved
+        NIFTY  stopped  31 |  37 %   D   -3.5 (halves   +4.7,   -1.2)   rupees a sale    -16 |   -463   sales 1868 | 1042   days 23 | 22
+        SENSEX stopped  44 |  37 %   D  -10.1 (halves  -11.1,  -25.0)   rupees a sale   -713 |   -576   sales 1633 | 1149   days 23 | 22
+        strength 3.5; deals as strong 273 of 1000; matched by chance
+   B5   index against the flip: A above | B below
+        NIFTY  stopped  33 |  33 %   D   +8.0 (halves   -2.8,   +1.3)   rupees a sale   -178 |   -150   sales 2704 |  206   days 24 | 10
+        SENSEX stopped  42 |  39 %   D   -3.2 (halves   -5.6,   +4.6)   rupees a sale   -686 |   -431   sales 2458 |  324   days 23 | 11
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   B6   index above the flip, in units
+        NIFTY  stopped  36 |  30 %   D   -6.0 (halves   -4.0,   +7.9)   rupees a sale   -262 |    -88   sales 1462 | 1448   days 22 | 24   thirds  37 /  34 /  28
+        SENSEX stopped  44 |  39 %   D   -5.4 (halves   -7.3,   +4.2)   rupees a sale   -794 |   -517   sales 1400 | 1382   days 21 | 22   thirds  45 /  41 /  38
+        strength 5.4; deals as strong 28 of 1000; matched by chance
+   B7   the corridor between the walls: A index inside | B outside
+        NIFTY  stopped  27 |  33 %   D   +0.7 (halves   -0.6,   -3.0)   rupees a sale     64 |   -200   sales  420 | 2394   days 15 | 24
+        SENSEX stopped  52 |  41 %   D  -10.8 (halves  -15.4,   -3.6)   rupees a sale -1,164 |   -624   sales  178 | 2594   days  7 | 23
+        strength 0.0; deals as strong 1000 of 1000; too few days
+   B8   place in the corridor, from the wall on the strike's side (0) to the other wall (1)
+        NIFTY  stopped  31 |  34 %   D   +2.8 (halves  +10.7,   -8.9)   rupees a sale   -136 |   -187   sales 1422 | 1392   days 24 | 24   thirds  28 /  35 /  35
+        SENSEX stopped  42 |  40 %   D   -2.3 (halves  +12.5,  -11.9)   rupees a sale   -843 |   -471   sales 1396 | 1376   days 23 | 23   thirds  45 /  40 /  38
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   B9   corridor width, in units
+        NIFTY  stopped  34 |  31 %   D   -3.2 (halves   +0.4,   -1.7)   rupees a sale   -276 |    -43   sales 1424 | 1390   days 22 | 22   thirds  35 /  34 /  28
+        SENSEX stopped  40 |  42 %   D   +2.0 (halves   +4.0,   -2.9)   rupees a sale   -569 |   -749   sales 1396 | 1376   days 20 | 19   thirds  43 /  37 /  44
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   B10  the pin lies away from the sold strike (+), in units
+        NIFTY  stopped  43 |  23 %   D  -20.4 (halves  -16.5,   -3.3)   rupees a sale   -705 |    358   sales 1462 | 1448   days 24 | 24   thirds  43 /  38 /  17
+        SENSEX stopped  44 |  38 %   D   -6.1 (halves  +16.8,  -16.5)   rupees a sale   -952 |   -357   sales 1400 | 1382   days 23 | 23   thirds  47 /  41 /  35
+        strength 6.1; deals as strong 180 of 1000; matched by chance
+   B11  pin concentration
+        NIFTY  stopped  32 |  34 %   D   +1.9 (halves   +0.2,   +8.2)   rupees a sale    -70 |   -283   sales 1464 | 1446   days 23 | 24   thirds  34 /  27 /  37
+        SENSEX stopped  42 |  41 %   D   -0.4 (halves   +6.0,   -1.8)   rupees a sale   -735 |   -577   sales 1400 | 1382   days 21 | 21   thirds  42 /  42 /  40
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   B12  readings in a row with the same pin
+        NIFTY  stopped  33 |  33 %   D   -0.8 (halves  +24.3,   -2.2)   rupees a sale   -168 |   -179   sales 2986 | 2624   days 41 | 24   thirds  33 /  35 /  31
+        SENSEX stopped  35 |  42 %   D   +7.6 (halves   +0.9,   +6.9)   rupees a sale   -352 |   -713   sales 2421 | 2332   days 33 | 23   thirds  34 /  39 /  43
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+
+================ VOLATILITY
+   V1   the premium's expected move, in units
+        NIFTY  stopped  31 |  35 %   D   +3.5 (halves   +4.2,   +0.5)   rupees a sale    -40 |   -307   sales 2810 | 2800   days 33 | 33   thirds  35 /  29 /  35
+        SENSEX stopped  39 |  38 %   D   -0.8 (halves   -5.0,   -4.4)   rupees a sale   -560 |   -499   sales 2379 | 2374   days 28 | 32   thirds  37 /  40 /  37
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   V2   at-the-money implied volatility
+        NIFTY  stopped  33 |  33 %   D   -0.0 (halves   -4.8,   +1.0)   rupees a sale   -181 |   -166   sales 2810 | 2800   days 32 | 27   thirds  33 /  36 /  30
+        SENSEX stopped  40 |  36 %   D   -3.9 (halves  -16.7,   -8.8)   rupees a sale   -607 |   -452   sales 2379 | 2374   days 22 | 23   thirds  41 /  36 /  38
+        strength 0.0; deals as strong 672 of 1000; matched by chance
+   V3   implied less realised volatility
+        NIFTY  stopped  34 |  32 %   D   -1.8 (halves   +0.1,   -6.9)   rupees a sale   -224 |   -123   sales 2810 | 2800   days 29 | 33   thirds  35 /  33 /  31
+        SENSEX stopped  42 |  34 %   D   -8.0 (halves   -3.6,  -11.0)   rupees a sale   -752 |   -306   sales 2379 | 2374   days 26 | 29   thirds  42 /  40 /  32
+        strength 1.8; deals as strong 323 of 1000; matched by chance
+   V4   implied volatility, change since the open
+        NIFTY  stopped  32 |  34 %   D   +2.5 (halves   +8.4,   -4.9)   rupees a sale   -156 |   -192   sales 2810 | 2800   days 37 | 34   thirds  33 /  32 /  34
+        SENSEX stopped  39 |  37 %   D   -1.9 (halves   +2.2,   -2.3)   rupees a sale   -574 |   -485   sales 2379 | 2374   days 29 | 30   thirds  39 /  41 /  35
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   V5   implied volatility, change since the previous 15:10
+        NIFTY  stopped  31 |  35 %   D   +4.3 (halves   +4.6,   +1.3)   rupees a sale   -110 |   -207   sales 2748 | 2740   days 31 | 28   thirds  33 /  29 /  37
+        SENSEX stopped  38 |  38 %   D   -0.1 (halves   +4.4,   -9.6)   rupees a sale   -512 |   -547   sales 2379 | 2374   days 29 | 28   thirds  39 /  40 /  36
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   V6   VIX level
+        NIFTY  stopped  31 |  35 %   D   +3.3 (halves  +11.6,  +17.8)   rupees a sale    -91 |   -257   sales 2824 | 2786   days 27 | 26   thirds  35 /  31 /  34
+        SENSEX stopped  35 |  42 %   D   +7.1 (halves   +4.3,   -4.2)   rupees a sale   -330 |   -732   sales 2394 | 2359   days 22 | 20   thirds  37 /  38 /  40
+        strength 3.3; deals as strong 266 of 1000; matched by chance
+   V7   VIX against the previous close, per cent
+        NIFTY  stopped  28 |  38 %   D   +9.6 (halves   +8.1,  +12.0)   rupees a sale     25 |   -376   sales 2826 | 2784   days 33 | 31   thirds  27 /  33 /  39
+        SENSEX stopped  35 |  41 %   D   +6.1 (halves   +9.8,   +1.0)   rupees a sale   -424 |   -637   sales 2396 | 2357   days 30 | 32   thirds  33 /  40 /  42
+        strength 6.1; deals as strong 62 of 1000; matched by chance
+   V8   VIX on the day, with the side (+): down for a put spread, up for a call spread
+        NIFTY  stopped  26 |  41 %   D  +15.3 (halves  +12.9,  +20.3)   rupees a sale    228 |   -581   sales 2827 | 2783   days 46 | 46   thirds  24 /  31 /  45
+        SENSEX stopped  33 |  44 %   D  +10.6 (halves  +24.2,   -0.7)   rupees a sale   -319 |   -744   sales 2396 | 2357   days 39 | 39   thirds  32 /  38 /  45
+        strength 10.6; deals as strong 107 of 1000; matched by chance
+
+================ FUTURES
+   F1   last completed session: A fresh futures positions with the side | B fresh positions against
+        NIFTY  stopped  47 |  27 %   D  -36.7 (halves  -85.2,  +11.8)   rupees a sale -1,063 |    207   sales  732 |  732   days 12 | 12
+        SENSEX stopped  62 |  24 %   D  -44.5 (halves  -56.4,      -)   rupees a sale -2,085 |    461   sales  732 |  729   days 12 | 12
+        strength 36.7; deals as strong 10 of 1000; not the same sign in both halves
+   F2   last completed session, change in futures open interest, per cent
+        NIFTY  stopped  35 |  33 %   D   -2.3 (halves   -0.5,   -4.3)   rupees a sale   -284 |   -169   sales 2562 | 2440   days 21 | 20   thirds  36 /  25 /  41
+        SENSEX stopped  41 |  35 %   D   -5.4 (halves   -1.3,   -2.5)   rupees a sale   -579 |   -408   sales 2318 | 1949   days 19 | 16   thirds  41 /  34 /  40
+        strength 2.3; deals as strong 326 of 1000; matched by chance
+   F3   basis
+        NIFTY  stopped  28 |  38 %   D   +9.9 (halves  +13.6,  +10.0)   rupees a sale     50 |   -392   sales 2624 | 2620   days 29 | 32   thirds  26 /  33 /  39
+        SENSEX stopped  35 |  41 %   D   +5.3 (halves  +20.0,   +3.0)   rupees a sale   -392 |   -611   sales 2317 | 2314   days 26 | 27   thirds  37 /  36 /  41
+        strength 5.3; deals as strong 71 of 1000; matched by chance
+   F4   basis since the open, with the side (+)
+        NIFTY  stopped  41 |  25 %   D  -15.4 (halves  -16.5,  -14.2)   rupees a sale   -593 |    252   sales 2624 | 2620   days 43 | 43   thirds  46 /  27 /  25
+        SENSEX stopped  38 |  38 %   D   +0.1 (halves  -11.9,  +12.6)   rupees a sale   -397 |   -606   sales 2317 | 2314   days 38 | 38   thirds  41 /  35 /  38
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   F5   futures open interest, change since the open
+        NIFTY  stopped  34 |  33 %   D   -1.0 (halves   +0.9,   -3.2)   rupees a sale   -234 |   -113   sales 2810 | 2800   days 31 | 31   thirds  33 /  33 /  34
+        SENSEX stopped  35 |  41 %   D   +6.0 (halves  +12.3,   +1.4)   rupees a sale   -383 |   -680   sales 2413 | 2340   days 25 | 28   thirds  35 /  37 /  43
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   F6   futures open interest, change over 30 minutes
+        NIFTY  stopped  32 |  34 %   D   +1.3 (halves   +6.0,   -4.1)   rupees a sale   -212 |   -135   sales 2810 | 2800   days 42 | 46   thirds  33 /  31 /  35
+        SENSEX stopped  36 |  40 %   D   +4.1 (halves   +8.3,   +1.5)   rupees a sale   -435 |   -625   sales 2390 | 2355   days 39 | 39   thirds  36 /  37 /  42
+        strength 1.3; deals as strong 243 of 1000; matched by chance
+   F7   futures since the open: A fresh positions with the side | B fresh positions against
+        NIFTY  stopped  37 |  28 %   D   -2.0 (halves  -13.3,  +15.0)   rupees a sale   -317 |     79   sales 2278 | 2278   days 42 | 42
+        SENSEX stopped  40 |  39 %   D  +11.9 (halves  +11.7,   +0.3)   rupees a sale   -715 |   -376   sales 1489 | 1492   days 29 | 29
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   F8   futures over 30 minutes: A fresh positions with the side | B fresh positions against
+        NIFTY  stopped  34 |  33 %   D   +2.0 (halves   -3.2,  +11.3)   rupees a sale   -189 |   -126   sales 2047 | 2047   days 46 | 46
+        SENSEX stopped  42 |  38 %   D   +1.4 (halves   +3.3,   +1.0)   rupees a sale   -720 |   -461   sales 1268 | 1271   days 39 | 39
+        strength 1.4; deals as strong 291 of 1000; matched by chance
+
+================ BREADTH
+   R1   net advances, with the side (+)
+        NIFTY  stopped  29 |  41 %   D  +12.1 (halves   +9.6,  +14.2)   rupees a sale    -14 |   -557   sales 2446 | 2432   days 40 | 40   thirds  29 /  32 /  45
+        SENSEX stopped  28 |  51 %   D  +23.2 (halves  +10.2,  +28.1)   rupees a sale   -135 | -1,062   sales 2078 | 2065   days 34 | 34   thirds  25 /  38 /  56
+        strength 12.1; deals as strong 84 of 1000; matched by chance
+   R2   breadth score, with the side (+)
+        NIFTY  stopped  29 |  42 %   D  +12.3 (halves   +9.6,  +14.4)   rupees a sale    -11 |   -561   sales 2450 | 2428   days 40 | 40   thirds  29 /  32 /  45
+        SENSEX stopped  28 |  51 %   D  +23.2 (halves  +10.2,  +28.1)   rupees a sale   -135 | -1,062   sales 2078 | 2065   days 34 | 34   thirds  25 /  38 /  56
+        strength 12.3; deals as strong 82 of 1000; matched by chance
+   R3   net advances, change over 30 minutes, with the side (+)
+        NIFTY  stopped  38 |  33 %   D   -4.5 (halves  -13.8,   +5.7)   rupees a sale   -402 |   -164   sales 2460 | 2414   days 40 | 40   thirds  37 /  38 /  31
+        SENSEX stopped  38 |  41 %   D   +2.8 (halves   +4.0,   +5.1)   rupees a sale   -575 |   -624   sales 2085 | 2054   days 34 | 34   thirds  38 /  39 /  42
+        strength 0.0; deals as strong 1000 of 1000; the two indices disagree
+   R4   net advances, change since the open, with the side (+)
+        NIFTY  stopped  40 |  30 %   D  -10.0 (halves  -16.5,   -2.6)   rupees a sale   -614 |     47   sales 2448 | 2430   days 40 | 40   thirds  45 /  35 /  26
+        SENSEX stopped  40 |  39 %   D   -1.7 (halves   -5.4,  +10.8)   rupees a sale   -711 |   -482   sales 2079 | 2064   days 34 | 34   thirds  38 /  42 /  39
+        strength 1.7; deals as strong 510 of 1000; matched by chance
+
+================ BESIDE DIRECTION: THE LEADS, strongest first
+   P9   place in the ten-session range, from the strike's side (0) to the far side (1)
+        NIFTY  stopped  46 |  20 %   D  -26.3 (halves  -25.7,  -31.8)   rupees a sale   -897 |    555   sales 2816 | 2794   days 46 | 46   thirds  45 /  37 /  17
+        SENSEX stopped  53 |  23 %   D  -30.0 (halves  -42.4,  -20.4)   rupees a sale -1,433 |    377   sales 2379 | 2374   days 39 | 39   thirds  54 /  38 /  23
+        strength 26.3; deals as strong 0 of 1000; LEAD
+
+================ BESIDE DIRECTION: THE TEN STRONGEST THAT AGREE ON BOTH INDICES, lead or not
+   F1   strength 36.7   D  -36.7 NIFTY,  -44.5 SENSEX   deals as strong   10   not the same sign in both halves   last completed session: A fresh futures positions with the side | B fresh positions against
+   P9   strength 26.3   D  -26.3 NIFTY,  -30.0 SENSEX   deals as strong    0   LEAD                               place in the ten-session range, from the strike's side (0) to the far side (1)
+   P7   strength 19.4   D  -19.4 NIFTY,  -20.7 SENSEX   deals as strong   28   matched by chance                  five-session return, with the side (+)
+   P1   strength 16.6   D  -18.8 NIFTY,  -16.6 SENSEX   deals as strong    2   not the same sign in both halves   room from the index to the sold strike, in units
+   R2   strength 12.3   D  +12.3 NIFTY,  +23.2 SENSEX   deals as strong   82   matched by chance                  breadth score, with the side (+)
+   R1   strength 12.1   D  +12.1 NIFTY,  +23.2 SENSEX   deals as strong   84   matched by chance                  net advances, with the side (+)
+   V8   strength 10.6   D  +15.3 NIFTY,  +10.6 SENSEX   deals as strong  107   matched by chance                  VIX on the day, with the side (+): down for a put spread, up for a call spread
+   P8   strength 10.1   D  -10.1 NIFTY,  -13.5 SENSEX   deals as strong  168   matched by chance                  previous session's return, with the side (+)
+   O9   strength  7.2   D   -7.2 NIFTY,  -20.3 SENSEX   deals as strong   93   matched by chance                  the largest open-interest strike on the strike's side, since the open: A unchanged | B moved
+   G1   strength  6.8   D   +7.4 NIFTY,   +6.8 SENSEX   deals as strong   40   matched by chance                  net gamma sign: A positive | B negative
+
+================ BESIDE DIRECTION: AGAINST CHANCE
+   readings judged 64 of 65; leads 1; one deal, read the same way, gives a median of 0 and a 95th of 2; deals giving 1 or more: 355 of 1000
+
+================ CHECKS
+   NIFTY: every sale has the table's row of its own day and time (6344 of 6344): YES; sales on a registered defect day or a day of frozen open interest, set aside as the text says: 0
+   SENSEX: every sale has the table's row of its own day and time (6325 of 6325): YES; sales on a registered defect day or a day of frozen open interest, set aside as the text says: 828
+   every reading appears once in each pass and was dealt 1000 times: YES
+   D worked straight from the sales equals D from the deal's tables with no day moved, every reading, pass and index: YES
+   no label moves when every outcome is turned over (a reading cannot see how a sale ended): YES
+   all checks pass

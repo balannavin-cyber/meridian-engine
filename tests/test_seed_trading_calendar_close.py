@@ -14,6 +14,8 @@ What each cell catches (CLAUDE.md rule 0):
   S4 a failing PATCH makes the run exit 1                                            -- red on main
   S5 the open-day upsert is unchanged (merge-duplicates, 26 Jan absent from it, 27 Jan present)
   S6 --dry-run writes nothing
+  S7 a failing PATCH does not stop the open-day upsert: the upsert still runs, then the run exits 1 (engine note (a),
+     28 Dec: otherwise a lasting PATCH fault would also stop new open days being seeded)  -- red on 5d36c3e
 Run: python3 tests/test_seed_trading_calendar_close.py   (exit 0 PASS, 1 FAIL)
 """
 import contextlib
@@ -86,11 +88,15 @@ ups = [c for c in calls if c[0] == "POST" and "merge-duplicates" in c[2]["Prefer
 if not (ups and rc == 0 and not any(r["trade_date"] == "2027-01-26" for r in ups[0][3])
         and any(r["trade_date"] == "2027-01-27" for r in ups[0][3])):
     fails.append("S5 open-day upsert changed (rc %s)" % rc)
+rc7, calls7, _ = run([], patch_code=500)
+up7 = [c for c in calls7 if c[0] == "POST" and "merge-duplicates" in c[2]["Prefer"]]
+if not (rc7 == 1 and up7 and any(r["trade_date"] == "2027-01-27" for r in up7[0][3])):
+    fails.append("S7 a failing PATCH stopped the open-day upsert (rc %s, upserts %d)" % (rc7, len(up7)))
 rcd, callsd, _ = run(["--dry-run"])
 if callsd or rcd != 0:
     fails.append("S6 --dry-run wrote: %s" % [c[0] for c in callsd])
 
 for f in fails:
     print("FAIL", f)
-print("SEED CLOSE PASS (6/6)" if not fails else "SEED CLOSE FAIL (%d)" % len(fails))
+print("SEED CLOSE PASS (7/7)" if not fails else "SEED CLOSE FAIL (%d)" % len(fails))
 sys.exit(1 if fails else 0)

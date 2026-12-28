@@ -57,7 +57,8 @@ the alerts routine and was wrong (AR D.65.21; TD-S110-NEW-10).
 CLAUDE.md **v1.83** (no rule changed; three lines proposed) · three digests. **Not done at this pass:** the
 tracker row; the Deployment Topology; the Experiment Compendium lines (the digest stands in for them); the
 intake of OFL10 and retail S14. **Done later on 28 Dec:** tracker v2.26, Topology §S110, the Compendium table and
-OFL10 (`docs/registers/intake/I007.md`; TD-S110-NEW-14). **Still owed:** retail S14.
+OFL10 (`docs/registers/intake/I007.md`; TD-S110-NEW-14); retail S14 taken from the
+lane's own note. Rulings since: `docs/research/s111/rulings_s111.md`.
 
 ## NEXT SESSION PICKS UP
 
@@ -76,7 +77,7 @@ OFL10 (`docs/registers/intake/I007.md`; TD-S110-NEW-14). **Still owed:** retail 
    project knowledge get broker-minus-computed differences only.
 7. **Owed by the engine:** DIM-2 (banded gamma sign, net on our own forward, per-strike readings; a deal that
    keeps runs of days together); the P9 test on the older year, which needs a sale-maker on the older vendor's
-   bars; the proposal for ENH-158 as an ADR; the intake of OFL10 and retail S14; the tracker and Topology.
+   bars; the proposal for ENH-158 as an ADR.
 8. **With the operator:** the rulings listed in the rulings digest, part 3; the Dhan subscription's new expiry
    date; whether the three proposed lines enter `CLAUDE.md` (close inputs §8).
 9. **After the merge:** the project-knowledge step from merged `main` (close inputs §7).
@@ -93,8 +94,8 @@ table is repeated here.
 | Lane | Series / open session | Latest close inputs |
 |---|---|---|
 | Engine (hub) | S / **S110** open (documentation cut-off 2026-12-28) | `docs/research/s110/S110_close_inputs.md`; intake `docs/registers/intake/I006.md` |
-| Order flow (tape) | MR-OFL / **OFL11** in session | `claude/ofl/MR_OFL10_close_inputs.md` (OFL10, 2026-12-09; not yet taken at intake) |
-| Retail | MR-S / **S15** in session | S14's close is in `retail-platform`; not yet taken at intake |
+| Order flow (tape) | MR-OFL / **OFL11** in session | `claude/ofl/MR_OFL10_close_inputs.md` (OFL10, 2026-12-09; taken 2026-12-28, I-007) |
+| Retail | MR-S / **S15** in session | S14's close is in `retail-platform`; taken 2026-12-28, I-007 |
 | Futures OI | MR-FOI / **FOI5** in session | `docs/research/futoi/MR_FOI4_close_inputs.md` (FOI4, 2026-12-09) |
 | Board pin | MR-PIN / **PIN4** in session | `docs/research/pin_proof/MR_PIN3_close_inputs.md` (PIN3, 2026-11-25) |
 | Parity (reference) | none — build closed 2026-10-09 (ADR-025) | `docs/research/parity_eval/` |

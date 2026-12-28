@@ -635,7 +635,7 @@ the doc-close that closes it, with one line in that close's status paragraph.
 | **Measured** | Live line read 2026-11-21: `45 0 * * 1-5` (06:15 IST Mon–Fri). If the MALPHA `.env` changed in the last 300 min it opens `ssh ssm-user@172.31.35.90` with `StrictHostKeyChecking=no`, writes `ZERODHA_ACCESS_TOKEN` to `/tmp/ztoken` on the engine box, `sed -i`s it into `~/meridian-engine/.env`, then removes the file. So: host-key checking off (a MITM on that hop is unauthenticated), the token transits a world-readable directory, `.env` is edited in place, and an empty value would blank the line rather than refuse. |
 | **Proper fix** | `StrictHostKeyChecking=yes` with the engine host key pinned on MALPHA; pass the token on stdin to a forced-command writer so it never touches `/tmp`; refuse an empty token; write via temp file + rename. Ruling R8 (I001 §1). |
 | **Home** | Engine lane; MALPHA is the retail lane's host (STREAMS §3 X5). Source: I001 A/D6. |
-| **Status** | **OPEN.** |
+| **Status** | **CLOSED 2026-12-28** (ruling S111-2). The push was retired, not repaired: its schedule line on MALPHA is off since 11:26 IST; 0 active push lines read back. The four weaknesses went with it. Topology §S111. |
 
 ### TD-S106-NEW-4 (S2 priority) — the production box's IAM role still carries `AmazonS3FullAccess` where a bucket-scoped policy would do
 
@@ -1529,6 +1529,16 @@ the doc-close that closes it, with one line in that close's status paragraph.
 | **Proper fix** | First count, on free days, real packets dropped as `volume_regression` just after a stale one. Fix only if that count is above zero. The recorder is not affected. |
 | **Home** | `docs/research/tape/ofl_to_engine_status_2026-12-11.md` §2. |
 | **Status** | **OPEN (MEASURE).** |
+
+### TD-S110-NEW-15 (S3 priority) — the Zerodha feed's pre-open alert names a fix that no longer works
+
+| Field | Value |
+|---|---|
+| **Filed** | 2026-12-28 (S111 chat, on the retirement of MALPHA's push) |
+| **Component** | `bin/wsfeed_preflight.sh`, line 26 |
+| **Measured** | The alert text ends "Fix: refresh_kite_token.py on MALPHA -> sync". That path was retired on 28 Dec 11:26 IST. On a morning with a bad token it would send the operator to the wrong machine. |
+| **Proper fix** | Name the present fix: log in to Kite again, which runs the callback; then restart the feed. Text only, with the wrapper's own test. |
+| **Status** | **OPEN.** Owner: the fix lane. |
 
 ### Lane items taken at intake I-006 (pointer rows; the home document holds the row)
 

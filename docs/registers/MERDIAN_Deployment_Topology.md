@@ -2427,3 +2427,19 @@ operator renewed it; the 09:15 cycle was good (TD-S110-NEW-10; access addendum 3
 | The settled-close capture (S109, line 35) | On hold since 7 Dec; the ADR-022 amendment is owed |
 
 **Not re-read for this section:** the live crontab, the units on either box, the security groups, Marketview's commit.
+
+## §S111 — Mon 28 Dec 2026, after the S110 documentation close
+
+Additive. **Where this section and §S110.D differ, this one is later.**
+
+| Change | State |
+|---|---|
+| **MALPHA's 06:15 IST Kite push** | **Retired 11:26 IST** on the operator's word. Its one schedule line is a comment on MALPHA (`ip-172-31-29-222`); read back: 0 active push lines, 0 active lines to the retail box. Undo: `crontab ~/crontab_backup_20261228T055648Z.txt` as `ubuntu` on MALPHA. MALPHA no longer feeds MERIDIAN |
+| MALPHA's SSH key on the production box | **Kept on purpose**: the first way in when the disk is full (`runbook_recover_disk_full_lockout.md`, step 0) |
+| MALPHA's sender line and security-group rule on the retail box | Removal passed to the retail lane 28 Dec; its read-back is owed |
+| Kite login | From **06:15 IST** (the 06:20 rule existed only because of the push) |
+| Crontab line 62, the end-of-day health check | Calls `bin/eod_health_run.sh` from **28 Dec 16:36 IST**; one line changed of 80; first run Tue 29 Dec 06:15 IST. Undo: `crontab ~/crontab_backup_20261228T110658Z.txt` on the production box |
+| Retail box reboots | Ruling S111-3: automatic reboot off; planned, at a weekend, the order-flow lane told first; the closed-day limit of §S110.B ends when FX-01 is installed |
+| Deploy tree | `b971071` read 28 Dec 16:33 IST |
+
+**Still open from §S110.D:** `aws_crontab.txt` is not a current copy; the settled-close capture is on hold.

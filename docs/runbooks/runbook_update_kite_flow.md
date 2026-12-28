@@ -1,5 +1,7 @@
 # RUNBOOK: Update Kite broker flow
 
+> **SUPERSEDED as the daily routine (2026-12-28).** Since 14 Dec 2026 the operator logs in to Kite once, from 06:15 IST, and the callback on the production box does the rest (Topology §S110.A). MALPHA's push was retired on 28 Dec 2026, so **steps that take the token from MALPHA no longer carry it anywhere.** Kept for its account of the token and of the feed restart. Placing a token by hand is the fallback if the callback fails.
+
 > **Status:** FILLED 2026-04-23 (Session 7) — seeded from AppendixV18H_v2 §7.1, Master V19 §5.1, and Session 7 incident response. **UPDATED 2026-05-14 (S29 firefighting)** — Step 2d added after partial-day outage where correctly-propagated token didn't recover because feeder held stale token in memory.
 
 ---

@@ -12,6 +12,7 @@ Beliefs are stated in the comments before they are measured; an expected number 
 import argparse
 import ast
 import contextlib
+import hashlib
 import io
 import itertools
 import json
@@ -326,6 +327,14 @@ def g_hb_null():
     cells = []
     a, b = omni(True, 6), score.run(build(G.omnibus(True, 6), True))
     cells.append(ok(dump(a) == dump(b), "two runs on one input: byte-identical (seeded from the sha256 of score.py)"))
+    # FX-66 (fix lane, 28 Dec 2026): the stream must be the one derived from sha256(score.py) and the symbol, not merely
+    # repeatable; recomputed here from its definition (a fixed or unseeded generator fails this on every run).
+    for s in ("NIFTY", "SENSEX"):
+        want = random.Random(int.from_bytes(hashlib.sha256(score.seed_bytes() + b"|" + s.encode()).digest()[:8], "big"))
+        got = score.stream(s)
+        cells.append(ok([got.random() for _ in range(16)] == [want.random() for _ in range(16)],
+                        "%s: the null stream is the one seeded from sha256(score.py | symbol)" % s))
+    cells.append(ok(score.stream("NIFTY").random() != score.stream("SENSEX").random(), "the two symbols draw different streams"))
     pl, nl = omni(False), omni(True)
     for s in ("NIFTY", "SENSEX"):
         h = pl["symbols"][s]["H_B"]

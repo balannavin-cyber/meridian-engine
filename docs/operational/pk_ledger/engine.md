@@ -194,3 +194,25 @@ Five engine files, each present at its mirror path after a fetch. Still-needed t
 | `claude/meridian_trade_experiment_register_2026-12-24_addendum122.md` | `docs/research/s110/meridian_trade_experiment_register_2026-12-24_addendum122.md` | 7280 (git) |
 | `claude/meridian_trade_experiment_register_2026-12-24_addendum123.md` | `docs/research/s110/meridian_trade_experiment_register_2026-12-24_addendum123.md` | 6865 (git) |
 | `claude/engine_q1r_access_record_addendum37_2026-12-28.md` | `docs/research/s110/engine_q1r_access_record_addendum37_2026-12-28.md` | 1684 (git) |
+
+## Sweep 5, Mon 28 Dec 2026, checked on `origin/main` `2966c1f` (PR #177)
+
+The fifteen dated rulings files of S110. Each was present at its mirror path after a fetch. They left on the operator's word of 28 Dec 2026, 10:47 IST ("remove the rulings"), which also sets aside Doc Protocol v5.1 Rule 15(b) for them; `rulings_s110_DIGEST.md` indexes them and stays in project knowledge. The deletions were made before this entry reached `main`, on that word. The pointer had said 17 files; 15 were in project knowledge and 15 are in git.
+
+| Project path | Git path | Bytes |
+|---|---|---|
+| `claude/rulings_s110_2026-12-10.md` | `docs/research/s110/rulings_s110_2026-12-10.md` | 4616 (git) |
+| `claude/rulings_s110_2026-12-11.md` | `docs/research/s110/rulings_s110_2026-12-11.md` | 8389 (git) |
+| `claude/rulings_s110_2026-12-11_part2.md` | `docs/research/s110/rulings_s110_2026-12-11_part2.md` | 2608 (git) |
+| `claude/rulings_s110_2026-12-12.md` | `docs/research/s110/rulings_s110_2026-12-12.md` | 3548 (git) |
+| `claude/rulings_s110_2026-12-12_part2.md` | `docs/research/s110/rulings_s110_2026-12-12_part2.md` | 3672 (git) |
+| `claude/rulings_s110_2026-12-12_part3.md` | `docs/research/s110/rulings_s110_2026-12-12_part3.md` | 4131 (git) |
+| `claude/rulings_s110_2026-12-12_part4.md` | `docs/research/s110/rulings_s110_2026-12-12_part4.md` | 5454 (git) |
+| `claude/rulings_s110_2026-12-12_part5.md` | `docs/research/s110/rulings_s110_2026-12-12_part5.md` | 3232 (git) |
+| `claude/rulings_s110_2026-12-13.md` | `docs/research/s110/rulings_s110_2026-12-13.md` | 5053 (git) |
+| `claude/rulings_s110_2026-12-13_part2.md` | `docs/research/s110/rulings_s110_2026-12-13_part2.md` | 3694 (git) |
+| `claude/rulings_s110_2026-12-15.md` | `docs/research/s110/rulings_s110_2026-12-15.md` | 1900 (git) |
+| `claude/rulings_s110_2026-12-15_part2.md` | `docs/research/s110/rulings_s110_2026-12-15_part2.md` | 1181 (git) |
+| `claude/rulings_s110_2026-12-15_part3.md` | `docs/research/s110/rulings_s110_2026-12-15_part3.md` | 383 (git) |
+| `claude/rulings_s110_2026-12-16.md` | `docs/research/s110/rulings_s110_2026-12-16.md` | 573 (git) |
+| `claude/rulings_s110_2026-12-16_part2.md` | `docs/research/s110/rulings_s110_2026-12-16_part2.md` | 4403 (git) |

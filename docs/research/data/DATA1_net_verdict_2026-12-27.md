@@ -65,3 +65,28 @@ Days on which the front option and a future expire together. Separate verdicts f
 - N1 and G4 accepted as recorded, 8 of 8. N2 on V accepted. N2 on Q: PASS on ordinary days from 10:00, FAIL before 10:00 and on expiry days. No line changes.
 - **Accepted as methods, NIFTY, on our own forward: net gamma (with `NET_SMALL`) and DEX.** Older year: all four groups, once the spot check is done. September to November 2026: ordinary days from 10:00 only; the other rows are built with a label (`FWD_NOT_PROVEN`).
 - The diagnosis of N2's miss is allowed, with two additions: strikes below and above the forward apart, and the gap against hours to expiry (plan, section 15.2).
+
+## 5. Diagnosis of N2's miss (Mon 28 Dec 2026): the two markets stood apart; no fault found on our side
+
+`data1_fwd_diag.py` sha256 `132db642...` at `5c9242e`, box, read-only, 07:59 to 08:01 IST. It judges nothing: **N2's verdict on Q stays FAIL.** What each answer would mean was written before the run, at the head of the script. Full output: `DATA1_fwd_diag_output_2026-12-28.txt`. Gap = our forward less the future, in points.
+
+| | Median gap | Band width | Future inside the band | Future above / below it, runs | Size of gap at N2's minute | Strikes above less below |
+|---|---|---|---|---|---|---|
+| 23 Sep | +2.3 | 0.5 | 1.4 % | 21 / 49 | 3.0 | +0.1 |
+| 24 Sep | +1.4 | 0.5 | 7.0 % | 23 / 43 | 2.8 | +0.0 |
+| 25 Sep | -0.8 | 0.5 | 5.6 % | 40 / 27 | 2.1 | +0.3 |
+| **28 Sep** | **-6.8** | 0.4 | 2.8 % | **58 / 11** | 6.8 | -0.1 |
+| **29 Sep, expiry** | **-5.3** | 0.3 | 0.0 % | **54 / 15** | 5.4 | +0.2 |
+| **18 Nov** | **-5.2** | 0.7 | 2.8 % | **53 / 16** | 6.1 | +0.3 |
+| 19 Nov | +1.7 | 0.6 | 5.6 % | 20 / 47 | 2.5 | +0.1 |
+| 20 Nov | -2.3 | 0.5 | 7.0 % | 48 / 18 | 3.2 | +0.1 |
+| **23 Nov, expiry** | **-8.5** | 0.3 | 0.0 % | **59 / 10** | 8.5 | -0.0 |
+
+1. **Not the options' spread.** The options place the forward within 0.3 to 0.7 points, and the future is outside that on 93 % of runs or more, every day. On the four days in bold it is mostly above.
+2. **Not a clock error.** The gap is smallest, or level with the smallest, at the minute N2 used on eight of nine days. The exception is 28 September (5.6 three minutes before, 6.8 at N2's). Runs were stamped 7 seconds after the mark in the middle, 16 at most.
+3. **Not one side's quotes** (the engine's addition). Strikes below and above our forward agree within 0.3 points on every day.
+4. **Not a carry, and not a fixed difference** (the engine's addition). On expiry days the gap wanders from hour to hour: 29 September -5.3, -5.3, -4.9, -1.3, -11.7, -6.0, -0.4; 23 November -10.8, -5.0, -4.7, -11.9, -10.8, -9.0, -5.4 (from 6 to 7 hours before the stop down to the last hour, which holds four runs).
+
+**Reading, by the rule written beforehand:** the future outside on one side with a right clock means the two markets really stood apart. Our forward is the one the options trade on, to within a point. On those days the future was dearer.
+
+**What it does not show:** why the future was dearer; what the future's own bid and ask were (only its last trades are held); and whether the future or the options' forward is the better one for a gamma. **The day that missed before 10:00 is 28 September**, at -8.3 points against a line of about 8.

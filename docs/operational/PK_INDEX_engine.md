@@ -2,7 +2,7 @@
 
 # Engine lane: pointer (what is in project knowledge, and where everything else is)
 
-One file, replaced in place. Last sweep: Sat 26 Dec 2026, checked against `origin/main` `551822d` (PR #130); section 5 added the same day. It replaces the three index notes of 26 Nov, 16 Dec and 26 Dec, which are in git at `docs/operational/PK_moved_to_git_INDEX*.md`.
+One file, replaced in place. Last sweep: Mon 28 Dec 2026 (sweep 4), checked against `origin/main` `4e95baa` (PR #176, the S110 documentation close). Earlier sweeps: Sat 26 Dec 2026; section 5 added that day. It replaces the three index notes of 26 Nov, 16 Dec and 26 Dec, which are in git at `docs/operational/PK_moved_to_git_INDEX*.md`.
 
 Repository: `https://github.com/balannavin-cyber/meridian-engine`. Read a moved file with `git show origin/main:<path>`.
 
@@ -14,8 +14,8 @@ An engine file `claude/<name>` lives in git at `docs/research/s110/<name>`, with
 
 | Group | In git at |
 |---|---|
-| Experiment register: the first register of 13 Dec, its v2, and addenda 1 to 123 except 114, 119, 122 and 123 | `docs/research/s110/` |
-| Q1-R access register: addenda 2 to 33 (the base record and its first addendum of 5 Dec are in `docs/research/s109/`) | `docs/research/s110/` |
+| Experiment register: the first register of 13 Dec, its v2, and addenda 1 to 126 (114, 119, 122 and 123 left on 28 Dec; 124 to 126 are not held here) | `docs/research/s110/` |
+| Q1-R access register: addenda 2 to 38 (37 left on 28 Dec; the base record and its first addendum of 5 Dec are in `docs/research/s109/`) | `docs/research/s110/` |
 | Experiment definitions and drafts: X1, H1, PA-1, CO-1, READ-1, CARRY-1, PIN-1, S1, S2a, ENTRY-1, RAND-1, SXDIAG, PM-1, RE-1, SPOT-1, SPOT-1b, OPEN-1, OPEN-1X, OPEN-1G, OPEN-READ-1, OPEN-READ-2F, READ-2, MP-1, MP-1P, MP-1PM, ET-1 | `docs/research/s110/` |
 | Results: X1, X4/X3/R3/DIAG-1, PA-1, PA-1a, PA-1b, CO-1, build 1, M1, M2, S0 reads | `docs/research/s110/` |
 | Strategy architecture v1 to v1.3; SC-1, SC-2, SC-3 texts and candidates; increment-2 design | `docs/research/s110/` |
@@ -47,9 +47,9 @@ The row-by-row ledger is in git: `docs/operational/pk_ledger/engine.md`.
 | File | Why it is held | Leaves when |
 |---|---|---|
 | `S110_session_prompt.md`, the hand-over of 21 Dec and its addenda 1 to 3 | The session's standing rules and state | S110 closes and S111's prompt exists |
-| `rulings_s110_*` (17 files) | Rulings of the current session; no digest yet | A rulings digest is written |
-| Register addenda 114, 119, 122, 123 | MP-1 result; the synthesis of what held; ET-1 result; DIM-1 registered | A register digest is written |
-| `meridian_trade_CTX1_context_framework_v0.1_DESIGN_2026-12-24.md`, `meridian_trade_DIM1_readings_against_stops_v0.1_FOR_FREEZE_2026-12-24.md` | Live designs | DIM-1's result is recorded; CTX-1 is superseded |
+| `rulings_s110_*` (17 files) | Rulings of the current session (Doc Protocol v5.1, Rule 15(b)); the digest `rulings_s110_DIGEST.md` now indexes them | S110 closes, or the operator says sooner |
+| `S110_close_inputs.md`, `S110_experiment_register_DIGEST.md`, `S110_q1r_access_record_DIGEST.md`, `rulings_s110_DIGEST.md` (added 28 Dec from `4e95baa`) | The close record and the three digests; a chat that needs a result starts here | Replaced from git when they change; the digests stay while S110 results are in use |
+| `meridian_trade_CTX1_context_framework_v0.1_DESIGN_2026-12-24.md`, `meridian_trade_DIM1_readings_against_stops_v0.1_FOR_FREEZE_2026-12-24.md` | Live designs; DIM-1's result is recorded (addendum 125) but DIM-1R re-checks it | DIM-1R's result is recorded; CTX-1 is superseded |
 | `MERIDIAN_TRADE_governing_framework_2026-12-10.md`, strategy architecture v1.4 and amendment A1, `ADR-034-*` | In force | Superseded |
 | `engine_deferred_items_register_S110_*` (2), `engine_hub_tracker_S110_2026-12-12_recut.md`, `engine_not_behaving_as_built_list_2026-12-18.md` | Open-item lists | Carried into the close inputs |
 | `MR_DATA1_brief_and_session_prompt_2026-12-24.md`, `engine_decision_note_FX23b_*` | Briefs other lanes are working from | Those lanes report done |
@@ -69,6 +69,10 @@ The git copy differs from the old project copy only where the name stood. The co
 
 Also moved on 26 Dec: `muhurat_2026-11-08_checklist.md`, an order-flow lane checklist for the special session of 8 Nov that sat in the root. It is in git at `docs/research/tape/`. The three `parity_eval` files left project knowledge on the operator's approval of 26 Dec; they are at `docs/research/parity_eval/`.
 
-## 6. Owed
+## 6. Digests (PK Protocol v1.2, rule H2)
 
-A register digest, an access-register digest and a rulings digest for S110 (PK Protocol v1.2, rule H2; adopted 26 Dec 2026). Until they exist, a chat that needs a result reads its addendum from git.
+Written at the S110 documentation close and held in project knowledge since 28 Dec 2026: the experiment-register digest, the access-register digest and the rulings digest, each at `docs/research/s110/` in git. Nothing is owed under H2. Work after the close's cut-off (`3eaa9cb`) is not in the digests; read its addendum from git.
+
+## 7. Refreshed from git on 28 Dec 2026 (`4e95baa`)
+
+Replaced in place, not moved: `CURRENT.md`, `CLAUDE.md`, `CLAUDE_history.md`, `claude/session_log.md`, `tech_debt_LATEST.md`, `MERDIAN_Assumption_Register.md`, `MERDIAN_Enhancement_Register_LATEST.md`, `MERDIAN_Decision_Index.md`, `merdian_reference_LATEST.json`, `STREAMS.md`, `MERDIAN_System_Map.md`, `MERDIAN_Data_Inventory.md`. The trimmed copies are made by `docs/research/s100/pk_extract_s100.py`. `MERDIAN_Deployment_Topology.md` was not changed by the close and was not refreshed.

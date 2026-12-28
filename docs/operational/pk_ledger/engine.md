@@ -182,3 +182,15 @@ The first three left on the operator's approval (parity lane's folder). The next
 | `claude/board_accuracy_discrepancies_2026-11-19.md` | `docs/research/s106/board_accuracy_discrepancies_2026-11-19.md` | 15054 (git) |
 | `claude/intake/engine_intake_I001_2026-11-21.md` | `docs/registers/intake/engine_intake_I001_2026-11-21.md` | 14610 (git) |
 | `claude/muhurat_2026-11-08_checklist.md` | `docs/research/tape/muhurat_2026-11-08_checklist.md` | 4456 (git) |
+
+## Sweep 4, Mon 28 Dec 2026, checked on `origin/main` `4e95baa` (PR #176)
+
+Five engine files, each present at its mirror path after a fetch. Still-needed test: the four register addenda are carried by `S110_experiment_register_DIGEST.md` and the access addendum by `S110_q1r_access_record_DIGEST.md`, both held in project knowledge since this date. Standing approval of 26 Dec 2026. Each row is deleted from project knowledge only after this ledger is on `main`.
+
+| Project path | Git path | Bytes |
+|---|---|---|
+| `claude/meridian_trade_experiment_register_2026-12-23_addendum114.md` | `docs/research/s110/meridian_trade_experiment_register_2026-12-23_addendum114.md` | 5913 (git) |
+| `claude/meridian_trade_experiment_register_2026-12-24_addendum119.md` | `docs/research/s110/meridian_trade_experiment_register_2026-12-24_addendum119.md` | 8734 (git) |
+| `claude/meridian_trade_experiment_register_2026-12-24_addendum122.md` | `docs/research/s110/meridian_trade_experiment_register_2026-12-24_addendum122.md` | 7280 (git) |
+| `claude/meridian_trade_experiment_register_2026-12-24_addendum123.md` | `docs/research/s110/meridian_trade_experiment_register_2026-12-24_addendum123.md` | 6865 (git) |
+| `claude/engine_q1r_access_record_addendum37_2026-12-28.md` | `docs/research/s110/engine_q1r_access_record_addendum37_2026-12-28.md` | 1684 (git) |

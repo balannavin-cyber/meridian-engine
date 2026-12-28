@@ -21,7 +21,9 @@ What each cell would catch (CLAUDE.md rule 0):
   R6 the run ends with current pointing at the new build, and both checks named the build they expected
   R7 a rollback.sh that reports OK without repointing `current` makes the rehearsal refuse (exit 2): the check reads
      where `current` points, not only the SESSION line, which the two builds share (both close 15:45, stop 15:55)
-Last line: "TAPE FX-01 REHEARSAL PASS (7/7)" or "... FAIL". Exit 0 / 1.
+  R8 the box x5 list (tests/rehearsal/box_x5.sh) runs the FX-01 suite, this file and tests/tape_fx01_mutants.py
+     --repeat 5, and every file it names exists (review change 3; run_offline.sh's list is pinned by T0.2)
+Last line: "TAPE FX-01 REHEARSAL PASS (8/8)" or "... FAIL". Exit 0 / 1.
 """
 import argparse
 import os
@@ -132,6 +134,14 @@ try:
                   "rc=%s last=%r" % (rc, last)))
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
+
+x5 = os.path.join(REPO, "tests", "rehearsal", "box_x5.sh")
+src = open(x5, encoding="utf-8").read() if os.path.exists(x5) else ""
+named = re.findall(r"tests/[A-Za-z0-9_./]+\.py", src)
+need = ["tests/test_tape_fx01_calendar_gate.py", "tests/test_tape_fx01_rehearsal.py", "tests/tape_fx01_mutants.py",
+        "tests/tape_mutants.py"]
+cells.append(("R8", bool(named) and all(n in named for n in need) and all(os.path.exists(os.path.join(REPO, n)) for n in named)
+              and '--repeat 5' in src, "named=%s" % named))
 
 ok = sum(1 for c in cells if c[1])
 for name, good, info in cells:

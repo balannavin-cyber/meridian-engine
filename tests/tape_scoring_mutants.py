@@ -51,9 +51,11 @@ M = [
     ("M-SC-E1-MATCHES-T3", "hb-match-kinds", SC, '    "E1": frozenset(("T1", "T2")),\n', '    "E1": frozenset(("T1", "T2", "T3")),\n'),
     ("M-SC-LEAD-EARLIEST", "hb-lead-nearest", SC, "    best = max(cands, key=lambda e: e[0])\n", "    best = min(cands, key=lambda e: e[0])\n"),
     ("M-SC-WINDOW-IGNORED", "hb-window", SC, "        if K not in win:\n", "        if False:\n"),
+    # FX-66 (fix lane, 28 Dec 2026): was random.Random() (unseeded), which a run could fail to catch by chance (39/40 on
+    # the box, 28 Dec). A fixed seed that is not the derived one is the same defect, and it behaves the same on every run.
     ("M-SC-NULL-UNSEEDED", "hb-null", SC,
      '    return random.Random(int.from_bytes(hashlib.sha256(seed_bytes() + b"|" + sym.encode()).digest()[:8], "big"))\n',
-     "    return random.Random()\n"),
+     "    return random.Random(0)\n"),
     ("M-SC-NULL-50-DRAWS", "hb-null", SC, '    "null_draws": 100,\n', '    "null_draws": 50,\n'),
     ("M-SC-MARGINAL-AS-YES", "hb-decision", SC, '    return "MARGINAL", []\n', '    return "YES", []\n'),
     ("M-SC-N-299-OK", "hb-decision", SC, '    "hb_min_events": 300,\n', '    "hb_min_events": 299,\n'),

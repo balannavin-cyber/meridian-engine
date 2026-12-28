@@ -23,6 +23,6 @@ then
 else
     ts=$(date -u +%FT%TZ)
     # S100_WSFEED_RETRY: the retry timer re-runs this every 5 min while the token is bad -> one page per 30 min.
-    WSFEED_DEDUPE_S=1800 bash bin/wsfeed_alert.sh "wsfeed PREFLIGHT FAILED $ts - Zerodha token invalid. Feed NOT started. Fix: refresh_kite_token.py on MALPHA -> sync; the feed retries every 5 min until 15:25 IST (no restart needed)"
+    WSFEED_DEDUPE_S=1800 bash bin/wsfeed_alert.sh "wsfeed PREFLIGHT FAILED $ts - Zerodha token invalid. Feed NOT started. Fix: log in to Kite again (the callback places the token), then restart the feed."
     exit 1
 fi

@@ -301,7 +301,7 @@ Verdicts before and from 10:00; blanks over 10 % are INCONCLUSIVE; the next sess
 | # | Ruling | Effect |
 |---|---|---|
 | 1 | **N1 and G4: PASS, 8 of 8, accepted.** N2 on V: PASS, 4 of 4, accepted. N2 on Q: PASS on ordinary days from 10:00, FAIL before 10:00 and on expiry days. No line changes | `DATA1_net_verdict_2026-12-27.md` |
-| 2 | **Accepted as methods, NIFTY, on our own forward: net gamma (with `NET_SMALL`) and DEX.** Older year: all four groups, once the spot check is done. September to November 2026: ordinary days from 10:00 only | There, rows before 10:00 and on expiry days are built and carry the label **`FWD_NOT_PROVEN`** (this lane's name for it) |
+| 2 | **Accepted as methods, NIFTY, on our own forward: net gamma (with `NET_SMALL`) and DEX.** Older year: all four groups, once the spot check is done. September to November 2026: ordinary days from 10:00 only | There, rows before 10:00 and on expiry days are built and carry the label **`FWD_NOT_PROVEN`** (accepted by the engine, ~07:20 IST, as the one name) |
 | 3 | **DEX's sign line proved nothing in the two weeks of 2 to 13 November:** the control had every sign right too. The size of the gap carried the result | Said wherever DEX is cited |
 | 4 | **G1c: PASS, front and next, accepted.** The older vendor's bars are accepted for NIFTY open interest and prices. G1b's NIFTY verdict stays FAIL on record | - |
 | 5 | **The leads are a trace.** The older year uses the bar finished one minute before the mark, as elsewhere | **Limit, to be written into the rebuilt series:** on about 0.13 % of leg readings the older vendor's open interest may be up to one minute ahead of Fyers'; which vendor has the right minute is not shown |
@@ -309,7 +309,9 @@ Verdicts before and from 10:00; blanks over 10 % are INCONCLUSIVE; the next sess
 | 7 | Lost contracts: closed. 22,459 asked, none lost, the SENSEX pull of 15 Dec included | - |
 | 8 | **Order from here:** the spot-source definitions, then the diagnosis definitions, both to the engine before any run. Step 5 (NIFTY, June 2025 first, one month) may be proposed once the spot check has run. **Nothing is built before that word** | Below |
 
-### 15.1 Gate SP1: the older year's spot source. Written 28 Dec 2026, before any comparison. WAITS FOR THE ENGINE'S WORD
+### 15.1 Gate SP1: the older year's spot source. Written 28 Dec 2026, before any comparison. ACCEPTED by the engine as written, 28 Dec, ~07:20 IST
+
+**Result, 28 Dec: PASS, NIFTY and SENSEX** (`DATA1_SP1_verdict_2026-12-28.md`). No day named. SENSEX has no stored spot on 28 April 2025. To the engine.
 
 `hist_spot_bars_1m` against Fyers' own 1-minute candles of the two indices, 1 April 2025 to 27 March 2026 (30 March begins the reserve). NIFTY and SENSEX, separate verdicts. Exact text: the head of `data1_spot.py`.
 
@@ -328,7 +330,9 @@ A day with fewer than 30 marks on both sides is not judged; over 5 % of such day
 
 **The reference:** `data1_spot_pull.py`, about 10 calls through `data1_pull.py`, outside market hours. It keeps only the closes the check needs (three minutes a mark) in one small file. That file goes to the box through git, `docs/research/data/spot_fyers.csv.gz`, with its sha256: no table, no role. If Fyers does not serve index candles for this year the pull says NOT COMPLETE, and we come back with another reference.
 
-### 15.2 Diagnosis of N2's miss on our own quotes. Allowed by the engine 28 Dec 2026; definitions written before the run. WAITS FOR THE ENGINE'S WORD
+### 15.2 Diagnosis of N2's miss on our own quotes. Allowed by the engine 28 Dec 2026; definitions written before the run. ACCEPTED as written, 28 Dec, ~07:20 IST
+
+**Run 28 Dec** (`DATA1_net_verdict_2026-12-27.md`, section 5): not the options' spread, not the clock, not one side's quotes, not a carry. The two markets stood apart. N2's verdict on Q stays FAIL.
 
 NIFTY, the nine days of source Q (23 to 29 September, 18 to 23 November 2026). It judges nothing and changes no line. Exact text, with what each answer would mean: the head of `data1_fwd_diag.py`.
 

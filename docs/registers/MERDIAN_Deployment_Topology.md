@@ -2375,3 +2375,55 @@ logged; its stderr only when the step fails. The gamma script's `gamma_v2_status
 
 **Still owed:** the box measurement in a live session (`free -m; uptime; ps … --sort=-rss | head -8`), Mon 7 Dec,
 10:00–15:00 IST, for the second ruling under S108-J.
+
+## §S110 — Session 110 (2026-12-07 → documentation cut-off 12-28): the morning automation, the Kite callback, the recorder to 15:45, two housekeeping timers
+
+Additive. Nothing above is edited. Built from the records named in each row, not from a fresh read of the boxes;
+what was not re-read is listed at the end.
+
+**Deploy tree.** `/home/ssm-user/meridian-engine` was at **`608a53e`** when last read (Mon 28 Dec 08:21 IST).
+
+### S110.A — Production box (`i-0878c118835386ec2`, `ip-172-31-35-90`)
+
+| Object | Change | Record |
+|---|---|---|
+| Morning readiness (`morning_readiness.py`) | Six crontab lines first installed 10 Dec 16:51 IST. The file in git, `deploy/cron/morning_readiness.cron`, now holds eight lines: Kite reminder 08:00, 08:15, 08:30; Dhan token 08:25; retail adoption 08:32; retail verify 08:43; tape runner 08:52; first cycle 09:25; summary 09:30 IST. Each under `ulimit -v 700000` and `timeout 120`; log `logs/morning_readiness.log` | rulings 10 and 11 Dec |
+| `kite-callback.service` | The operator's one Kite login lands on `https://marketview.meridianalpha.in/kite/callback`: nginx, behind the Board's Google sign-in, to 127.0.0.1:8765. It exchanges the code, checks the user, writes the engine `.env` in place (mode 600), sends a `kite` drop to the retail box, and sends one Telegram message. First real login Sat 12 Dec; first trading morning Mon 14 Dec. Market-hours guard to 16:00. **Undo:** the old redirect URL in the Kite console, and remove `runtime/morning_readiness/kite_callback.live` | `engine_kite_first_real_login_record_2026-12-12.md` |
+| `.env` | New key `ZERODHA_API_SECRET` (name only; typed by the operator at a hidden prompt) | plan A, D4 |
+| `apt-daily-upgrade.timer` | Moved from 06:00 UTC (inside market hours) to 17:30 UTC, 23:00 IST, random delay 30 min, `Persistent=false`, from Fri 11 Dec 05:39 IST. Undo: remove the drop-in, `daemon-reload` | rulings 11 Dec |
+| `tape-live.service` | Pin **`9d3b224`** from Fri 11 Dec (item 7a, the slow re-send stop, compares `wall_s − chain_wait_s`). `MemoryMax=900M`. Previous pin `d1f9ba2` kept | `tape_7a_install_record_2026-12-11.md` |
+| `tape-live-raw-prune.timer` | New, Fri 25 Dec 07:47 IST: 16:30 IST on weekdays; deletes only `<day>/raw`, only after each file is found in S3 with the same size. Disk 88 % to 56 % on its first pass. **The script and units are not in git** | `ofl_to_engine_raw_prune_2026-12-25.md` |
+| `futoi-1m`, `futoi-eod.timer` | The futures lane's writer and its end-of-day loader (first automatic run 9 Dec, 17:15 to 20:00 IST; the window's end was moved to 21:00 by PR #120) | ENH-153; `MR_FOI4_close_inputs.md` |
+| Futures snapshot job | Runs 09:30 to 15:25 every five minutes, then 15:30, 15:35, 15:40 and **15:45** IST (crontab lines 9, 10, 44, 45, read 23 Dec) | fix register, FX-52 |
+
+### S110.B — Retail and tape box (`i-0246c770d9d55685f`, `ip-172-31-30-166`)
+
+| Object | Change | Record |
+|---|---|---|
+| `tape-runner` | Build **`f6c3b7e`** installed Sat 12 Dec about 06:30 IST: records to **15:45**, stops **15:55**; on a contract's expiry day the expiring contracts stop at 15:30. Previous app `9107c793f041` kept. Rollback, refused Mon to Fri 08:30 to 16:00: `sudo bash /var/lib/tape/app/current/services/tape_runner/rollback.sh 9107c793f041` | `tape_saturday_record_2026-12-12.md` |
+| Kite adoption | The `kite` drop is adopted, `/etc/tape/kite_token.env` is written and checked, and a verify runs at 08:40 IST. First live morning 14 Dec: every step `ok` | `claude/retail/rulings_mr_s15.md` |
+| Gateway window | Ends 15:55 IST (was 15:45), from Thu 10 Dec 18:45 IST | the same lane's S15 prompt |
+| Kernel | `7.0.0-1021-aws` after the reboot of Sat 12 Dec 11:49 IST | `engine_retail_box_reboot_record_2026-12-12.md` |
+| No calendar gate yet | The recorder does not know weekends or holidays. **Until FX-01 is installed:** no Kite login on the morning of a weekday holiday, and no reboot of this box 08:50 to 15:55 IST on a closed day with a valid token on it. Next weekday holiday: Tue 26 Jan 2027 | `engine_to_ofl_reboot_decision_2026-12-12.md` |
+
+### S110.C — Supabase, Local, outside services
+
+- **`pg_cron`:** 25 inactive jobs removed Sat 19 Dec, then `gross_pin_parity` the same day (12:36 IST). By those two
+  records three remain: 39 (12:05 UTC weekdays), 46 `prune-market-ticks`, 47 `p3b_invariants`.
+- **Local token refresh is retired.** The Dhan token is minted on the production box at 08:20 IST only (ADR-006).
+  `refresh_dhan_token.py` still sits on Local and fails if run by hand instead of saying so (TD-S109-NEW-2, OPEN).
+- **Dhan data-API subscription:** an outside dependency with an expiry date that nothing in the system holds.
+
+**Outage.** Mon 28 Dec 08:30 to 09:10 IST: that subscription had lapsed; chain capture failed with `401`; the
+operator renewed it; the 09:15 cycle was good (TD-S110-NEW-10; access addendum 38).
+
+### S110.D — Ruled or planned, with no record that it was done
+
+| Item | State |
+|---|---|
+| MALPHA's 06:15 IST token push, its sender line on the retail box and the security-group rule | To be retired after five clean automatic mornings (earliest Fri 18 Dec). **No record of the word "retire" or of the removal** (deferred item D15; TD-S106-NEW-3 stays OPEN) |
+| Crontab line 62, the end-of-day health check | FX-11 needs it to call `bin/eod_health_run.sh`. **No record of the edit** |
+| `docs/registers/aws_crontab.txt` | Not a current copy: it lacks the 15:45 futures run and the S109 changes. A new capture is owed |
+| The settled-close capture (S109, line 35) | On hold since 7 Dec; the ADR-022 amendment is owed |
+
+**Not re-read for this section:** the live crontab, the units on either box, the security groups, Marketview's commit.

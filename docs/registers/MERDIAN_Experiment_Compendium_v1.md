@@ -8,7 +8,7 @@
 |---|---|
 | Document | MERDIAN_Experiment_Compendium_v1.md |
 | Created | 2026-04-12 |
-| Last updated | 2026-05-03 (Session 17 — TD-058 BEAR_FVG live emission RESOLVED, BEAR_FVG live cohort first measured, cluster direction-asymmetry finding logged as ENH-90 CANDIDATE) |
+| Last updated | 2026-12-28 (Session 110 — MERIDIAN TRADE summary table; Sessions 18 to 109 are not summarised here). Before that: 2026-05-03 (Session 17 — TD-058 BEAR_FVG live emission RESOLVED, BEAR_FVG live cohort first measured, cluster direction-asymmetry finding logged as ENH-90 CANDIDATE) |
 | Period covered | Apr 2025 – Apr 2026 (full backtest year) |
 | Dataset | 262 NIFTY sessions, 261 SENSEX sessions, 18,895 / 18,870 regular-session 5m bars |
 | Purpose | Single authoritative reference: all experiments run, findings, and live system builds that arise |
@@ -30,6 +30,40 @@ Experiments are ordered by number. Most recent experiments at top.
 Update note 2026-05-02 (Session 15): registered metadata also at top — period covered now extends Apr 2025 → Apr 2026 (full backfill on patched zone builders, 264 NIFTY + 263 SENSEX trading days, 40,384 zone rows in `hist_ict_htf_zones`, 7,484 signal rows in `hist_pattern_signals` after the BEAR_FVG fix shipped this session). All Session 15 experiments below were run on this dataset. Note: Exp 50 / Exp 50b results recorded here are BULL-only (the bug-discovery vehicle for the BEAR_FVG defect closed this session) — expected to be re-run on now-symmetric data in Session 16.
 
 Update note 2026-05-03 (Session 16): six Session 16 entries added at top below this note. Headline finding: **Exp 15 framework (1m live-detector path) replicates within 2-3pp of original Compendium claims on current code with current data — combined NIFTY+SENSEX ₹4L → ₹11.7L (+193.4%) full year, BEAR_OB 92.0% (vs 94.4%), BULL_OB 83.7% (vs 86.4%), BULL_FVG 50.3% (vs 50.3%).** Per-cell deep audit (Wilson 95% CIs on N=231 trades) revealed BULL_FVG is statistical coin flip standalone but +12.8pp lift with recent BULL_OB cluster (90-min lookback, N=64); MTF context hierarchy is INVERTED from claim (LOW outperforms HIGH on OB patterns); edge concentrates in top 7/57 sessions = 80% P&L (event-dependent). Session 15 Exp 50 / Exp 50b BULL-only verdicts re-tested on bidirectional `hist_pattern_signals` (Items 3-4 of carry-forward) — included as separate v2 entries below. Live-cohort verification of clustering done in Section 18 of `analyze_exp15_trades.py` and reported in the Exp 15 framework replication entry. **Provenance note for Apr-12 Compendium entry on Exp 15:** the original execution log of `experiment_15_pure_ict_compounding.py` is a 427-byte SyntaxError crash; no successful execution log of that exact script exists anywhere in `C:\GammaEnginePython\logs\`. Apr-13 commit `c78b6ea` modified both the experiment script and `detect_ict_patterns.py.get_mtf_context`, silently relabeling MTF tier vocabulary (pre-Apr-13: HIGH=W, MEDIUM=D; post-Apr-13: VERY_HIGH=W, HIGH=D, MEDIUM=H). Apr-12 entry uses post-Apr-13 vocabulary. Session 16 replication is therefore the audit-grade execution; published headlines are not refuted but the original measurement is not directly auditable. TD-057 captures the broader provenance gap.
+
+---
+
+## Session 110 (2026-12-13 to 12-28) — MERIDIAN TRADE: selling weekly option spreads
+
+**The plain answer.** Selling a 1 %-wide credit spread on both sides at every entry lost money: on the thirteen weeks of 26 Aug to 26 Nov 2026 (−20,857 rupees, one lot, 184 positions) and on the unseen year April 2025 to March 2026 (−119,083, 759 positions). What moved the stop rate on both indices was the index's direction against the position. No gamma-sign, wall, pin or open-interest reading passed a test as an entry or holding signal on both indices. One price reading leads and is being re-checked: the index's place in its ten-session range (P9).
+
+**Status of all rows: exploratory. No row authorises a trade.** Every result but OPEN-1X and OPEN-1G's year is on the same thirteen used weeks. Rupees are one lot, after costs. The record is the addendum named (`docs/research/s110/`, index `S110_experiment_register_DIGEST.md`); a row here is a pointer.
+
+| Experiment | Question | Result | Record |
+|---|---|---|---|
+| X1 | Does a put spread below the Board's put wall beat one 1 % below spot? | No clear advantage: hold, NIFTY 4,173 worse, SENSEX 3,254 better (7 and 6 weeks) | X1 result note |
+| PA-1b | Does closing or hedging on warning signs help? | On NIFTY every such arm made less than the plain 2× stop; SENSEX mixed | PA-1b result note |
+| CO-1 | Does selling a call spread rescue a losing put spread? | **No.** Holding beat closing, and closing beat both overlay arms, in all four groups | CO-1 result note |
+| PIN-1 | Does a firm pin at 10:00 on expiry day mean a quieter day? | **NOT SHOWN** on both indices | add. 22 |
+| CARRY-1 | Does any of four readings mark bad nights to hold? | **NOT SHOWN** for the main reading, on every side | add. 27 |
+| LIFE-1 | Where does the money go? | Held without a stop: −151,122 on 184 positions; decay collected about 225,000, movement paid about 339,000 | add. 29 |
+| S1 | Do tighter stops help? | Not in total: 2× stop −35,022; the tighter two about −79,000. They did cut the worst weeks | add. 31 |
+| S2a | Leave expiry day at 13:30, not 14:30? | Better by 14,166 in all; not on every side | add. 33 |
+| ENTRY-1, RAND-1 | Do frozen MERIDIAN entry rules pick better entries? | +5,928 on 21 positions against −20,857 blind, but **not told apart from random** on both together; NIFTY above most draws, SENSEX not | add. 45, 51 |
+| SX-DIAG | Why does SENSEX lose? | Loss sits in put spreads sold with two or one sessions left (seen after the fact) | add. 54, 55 |
+| PM-1 stage 2 | Which readings mark positions going bad? | 6 leads on both indices against a chance 95th of 3. The first 45 minutes against the position is the strongest | add. 82 |
+| OPEN-1 | Sell the side the first 45 minutes supports? | +62,678 on the thirteen weeks | add. 85 |
+| OPEN-1X | The same rule on the unseen year | **MIXED.** −14,814 against −119,083 blind: most of the loss removed, no profit. Strong first half, reversed second half | add. 94 |
+| OPEN-1G | Does gamma's sign say when the open carries? | **MIXED** | add. 97 |
+| OPEN-READ-1 | Does a four-family score say it? | **MIXED** | add. 100 |
+| READ-2 | What does each reading say about the index's next move? | Candidates only. A put-side wall ended a fall 20 times of 39 (11 expected); no wall is shown to turn the index back | add. 108, 110, 111 |
+| MP-1 | One position a side at a time | Every arm lost on both indices; margin fell to about a third | add. 114 |
+| MP-1P, MP-1PM | Sell again only after a pull-back? | No gain by itself. Not re-selling a stopped side: +2,177 against −35,755 for the reference | add. 119 |
+| ET-1 | Does the time of sale matter? | No start time of 69 made money on both indices together | add. 122 |
+| DIM-1 | Which of 66 readings at the sale separates stops? | **One lead, P9**: stopped about one time in five on its good side, one in two on the other. One lead is also what chance gives; P9's size is not | add. 125 |
+| DIM-1R | Does P9 stand on four stricter lines? | Registered. **Not frozen, not run** | add. 126 |
+
+**Method lessons kept.** An effect found among many cells was six to eight times larger per entry than on unseen data (add. 94). A one-index lead is what noise gives (add. 81). **Builds:** none in the live system.
 
 ---
 

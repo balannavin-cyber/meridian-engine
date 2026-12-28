@@ -1519,6 +1519,17 @@ the doc-close that closes it, with one line in that close's status paragraph.
 | **Proper fix** | The operator rules keep or delete on the 17; one line `!docs/research/data/` in `.gitignore`. |
 | **Status** | **OPEN.** |
 
+### TD-S110-NEW-14 (S3 priority) — the tape replay can release a stale packet before a real earlier one
+
+| Field | Value |
+|---|---|
+| **Filed** | 2026-12-28 (after the S110 documentation close; intake I-007, row 7) |
+| **Component** | `replay.py` reorder heap (exchange time, receive time, digest; 600 s watermark). Engine-owned |
+| **Measured** | By the order-flow lane, 11 Dec, on 2026-11-02 with one planted packet (exchange 15:29:58, received 15:40:30): 2 of 55,338 offline rows before 15:30 differed, the futures 15:29 row of each index. With clean data the replays matched. Whether a real packet was ever displaced is **not measured**. |
+| **Proper fix** | First count, on free days, real packets dropped as `volume_regression` just after a stale one. Fix only if that count is above zero. The recorder is not affected. |
+| **Home** | `docs/research/tape/ofl_to_engine_status_2026-12-11.md` §2. |
+| **Status** | **OPEN (MEASURE).** |
+
 ### Lane items taken at intake I-006 (pointer rows; the home document holds the row)
 
 | ID | One line | Home | Status |

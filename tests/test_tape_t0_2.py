@@ -819,13 +819,18 @@ def g_rollback():
                   "this build SESSION line (close stop): %s (want 15:45 15:55, expiring_end=15:30)" % profile_of(new)))
     reh = _read("tests/rehearsal/rollback_rehearsal.sh") or ""
     blk = run_weekday_block(reh, "1/1559")
-    cells.append(('PREV="${1:-bedced5}"' in reh and "R=/var/lib/tape/rehearsal_apps" in reh
-                  and 'TAPE_APP_ROOT="$R" bash "$R/$NSHA/services/tape_runner/rollback.sh" "$PSHA"' in reh
-                  and '*" close=15:30 "*" stop=15:40"*' in reh and '*" close=15:45 "*" stop=15:55 "*' in reh
+    # FX-01 (order-flow review, 28 Dec 2026): the rehearsal's previous build is the running f6c3b7e, both builds are
+    # archived from install.sh's own path list, and each step checks where `current` points and that build's own
+    # close/stop (derived from its config.py). Behaviour is exercised by tests/test_tape_fx01_rehearsal.py (R1-R8).
+    cells.append(('PREV="${1:-f6c3b7e}"' in reh and 'VAR="${TAPE_REHEARSAL_VAR:-/var/lib/tape}"' in reh
+                  and 'R="$VAR/rehearsal_apps"' in reh
+                  and 'TAPE_APP_ROOT="$R" TAPE_VENV_PY="$VENV_PY" bash "$R/$NSHA/services/tape_runner/rollback.sh" "$PSHA"' in reh
+                  and 'expect "ROLLED BACK" "$PSHA"' in reh and 'expect "ROLLED FWD " "$NSHA"' in reh
+                  and '[ "$got" = "$want" ] || die' in reh and "IMPORT OK" in reh
                   and not any("/var/lib/tape/app" in x for x in reh.splitlines() if not x.lstrip().startswith("#"))
                   and blk == "REFUSED",
-                  "rollback_rehearsal.sh: bedced5 default, rehearsal prefix only, this build's rollback.sh, both SESSION checks, "
-                  "refuses Mon 15:59 (%s)" % blk))
+                  "rollback_rehearsal.sh: f6c3b7e default, rehearsal prefix only, this build's rollback.sh, current and "
+                  "per-build SESSION checks, import check, refuses Mon 15:59 (%s)" % blk))
     inc = os.path.join(app, "0123456789ab")
     shutil.copytree(old, inc)
     os.remove(os.path.join(inc, "services", "tape_runner", "session.py"))

@@ -67,7 +67,10 @@ DEST="$APP_ROOT/$SHA"
 install -d -o root -g root -m 755 "$APP_ROOT"
 if [ ! -d "$DEST" ]; then
   install -d -o root -g root -m 755 "$DEST.tmp"
-  "${G[@]}" archive HEAD services/__init__.py services/tape_runner | tar -x -C "$DEST.tmp"
+  # FX-01: the calendar gate reads trading_calendar.json through the V18E rule engine (trading_calendar.py), shipped
+  # beside services/ so `import trading_calendar` resolves at $APP_ROOT/current and finds its json next to it.
+  "${G[@]}" archive HEAD services/__init__.py services/tape_runner trading_calendar.py trading_calendar.json \
+    | tar -x -C "$DEST.tmp"
   chown -R root:root "$DEST.tmp"; chmod -R u=rwX,go=rX "$DEST.tmp"
   mv "$DEST.tmp" "$DEST"
 fi
@@ -78,6 +81,18 @@ ln -sfn "$DEST" "$APP_ROOT/current.new" && mv -T "$APP_ROOT/current.new" "$APP_R
 echo "app $APP_ROOT/current -> $(readlink "$APP_ROOT/current")"
 sudo -u tape env PYTHONPATH="$APP_ROOT/current" "$VENV_PY" -c "import services.tape_runner.recorder" \
   || die "the installed code does not import as user tape"
+# FX-01: report the shipped holiday list's span; a list with no holiday this year (or next, in December) is stale.
+sudo -u tape env PYTHONPATH="$APP_ROOT/current" "$VENV_PY" - "$IST_DATE" <<'PY' || echo "WARN: calendar check could not run"
+import json, os, sys
+import trading_calendar as tc
+day = sys.argv[1]
+years = sorted({h["date"][:4] for h in json.load(open(tc.CALENDAR_FILE))["holidays"]})
+need = [day[:4]] + ([str(int(day[:4]) + 1)] if day[5:7] == "12" else [])
+miss = [y for y in need if y not in years]
+print("calendar holiday years %s; today reads %s" % (",".join(years), "open" if tc.get_session_config_for_date(day).is_open else "CLOSED"))
+if miss:
+    print("WARN: trading_calendar.json has no holiday for %s -- the recorder will record those holidays (fail-open)" % ",".join(miss))
+PY
 
 # 4. working directories
 for d in spool state manifest; do

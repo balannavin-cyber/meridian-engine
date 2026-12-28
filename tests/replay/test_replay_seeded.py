@@ -440,14 +440,15 @@ check("8 CONTROL seeded + clamp ON  -> MISSING at 15:20 and 15:25 (the clamp doe
 check("8 CONTROL seeded + clamp OFF -> MISSING at 15:20 and 15:25 (the seeded verdict is "
       "independent of the clamp)", pair_row("seeded", "off") == ["MISSING", "MISSING"], pair_got("seeded", "off"))
 
-# 8b. the 15:30 cycle. The merged plan states it is CLOSED, never MISSING: replay reads a cycle
-#     at cycle + 4 min, so 15:30 is read at 15:34, past SESSION_CLOSE 15:30, and the calendar
-#     branch (:274) returns before any read happens. Asserted rather than assumed, because it
-#     is a real property — the LAST cycle of the day cannot report a feed death.
-for label, cl in (("seeded-dead", sb8), ("clean", clean8)):
+# 8b. the 15:30 cycle (FX-65, engine ruling 28 Dec 2026: re-pin, E1b stands). Replay reads a cycle at cycle + 4 min,
+#     so 15:30 is read at 15:34. Since E1b (8a5c17d) the session test uses the cycle's 5-minute mark (15:30), not the
+#     wall clock, and 15:30 <= SESSION_CLOSE 15:30 on these days, so the LAST cycle of the day is judged and CAN
+#     report a feed death -- which is the point of E1b (before it, the day's last cycle was always read CLOSED).
+#     Clean feed: OK. Seeded-dead feed: MISSING.
+for label, cl, want in (("seeded-dead", sb8, "MISSING"), ("clean", clean8, "OK")):
     _, own, detail = score(cl, as_of("15:30"))
-    check(f"8b the 15:30 cycle is CLOSED, not MISSING ({label}) — read at 15:34 > SESSION_CLOSE",
-          own[SPOT][0] == "CLOSED" and detail[SPOT] == {"calendar": "closed"},
+    check(f"8b the 15:30 cycle is judged ({label} -> {want}) -- read at 15:34, mark 15:30 <= SESSION_CLOSE",
+          own[SPOT][0] == want and detail[SPOT].get("calendar") != "closed",
           f"{own[SPOT][0]} {detail[SPOT]}")
 
 # Case 9 contrasts its presence-MISSING against case 8's freshness-MISSING. Capture the

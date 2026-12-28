@@ -299,7 +299,7 @@ cycle_ist,product,status,own,reason
 15:25,gex_strike_snapshots:SENSEX,OK,OK,
 15:25,market_spot_snapshots:SENSEX,OK,OK,
 15:25,option_chain_snapshots:SENSEX,OK,OK,
-15:30,gamma_metrics:SENSEX,CLOSED,CLOSED,outside session or closed day
-15:30,gex_strike_snapshots:SENSEX,CLOSED,CLOSED,outside session or closed day
-15:30,market_spot_snapshots:SENSEX,CLOSED,CLOSED,outside session or closed day
-15:30,option_chain_snapshots:SENSEX,CLOSED,CLOSED,outside session or closed day
+15:30,gamma_metrics:SENSEX,MISSING,MISSING,newest row 14 min old (SLA 10)
+15:30,gex_strike_snapshots:SENSEX,MISSING,MISSING,newest row 14 min old (SLA 10)
+15:30,market_spot_snapshots:SENSEX,OK,OK,
+15:30,option_chain_snapshots:SENSEX,OK,OK,

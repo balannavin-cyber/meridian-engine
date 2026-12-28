@@ -13,14 +13,15 @@ die() { echo "ROLLBACK REHEARSAL REFUSED: $*" >&2; exit 2; }
 ist=$(TZ=Asia/Kolkata date +%u/%H%M); dow=${ist%%/*}; hhmm=$((10#${ist##*/}))
 if [ "$dow" -le 5 ] && [ "$hhmm" -ge 830 ] && [ "$hhmm" -lt 1600 ]; then die "market hours (Mon-Fri 08:30-16:00 IST)"; fi
 id tape >/dev/null 2>&1 || die "user tape does not exist"
-VENV_PY=/var/lib/tape/venv/bin/python
+VAR="${TAPE_REHEARSAL_VAR:-/var/lib/tape}"   # override: tests only (FX-01, fix lane)
+VENV_PY="$VAR/venv/bin/python"
 [ -x "$VENV_PY" ] || die "missing $VENV_PY"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(git -C "$HERE" rev-parse --show-toplevel)"
 G=(git -c safe.directory="$REPO" -C "$REPO")
 [ -z "$("${G[@]}" status --porcelain -- services tests/rehearsal)" ] || die "uncommitted changes under services/ or tests/rehearsal/"
 PREV="${1:-bedced5}"
-R=/var/lib/tape/rehearsal_apps
+R="$VAR/rehearsal_apps"
 PSHA="$("${G[@]}" rev-parse --short=12 "$PREV")"
 NSHA="$("${G[@]}" rev-parse --short=12 HEAD)"
 [ "$PSHA" != "$NSHA" ] || die "previous and new build are the same commit ($NSHA)"
@@ -36,10 +37,10 @@ cp "$HERE/session_line.py" "$R/session_line.py"; chmod 644 "$R/session_line.py"
 ln -sfn "$R/$NSHA" "$R/current"
 line() { sudo -u tape "$VENV_PY" -I "$R/session_line.py" "$(readlink "$R/current")"; }
 echo "BEFORE      current -> $(readlink "$R/current"): $(line)"
-TAPE_APP_ROOT="$R" bash "$R/$NSHA/services/tape_runner/rollback.sh" "$PSHA"
+TAPE_APP_ROOT="$R" TAPE_VENV_PY="$VENV_PY" bash "$R/$NSHA/services/tape_runner/rollback.sh" "$PSHA"
 L="$(line)"; echo "ROLLED BACK current -> $(readlink "$R/current"): $L"
 case "$L" in *" close=15:30 "*" stop=15:40"*) ;; *) die "rolled-back SESSION line is not close=15:30 ... stop=15:40: $L" ;; esac
-TAPE_APP_ROOT="$R" bash "$R/$NSHA/services/tape_runner/rollback.sh" "$NSHA"
+TAPE_APP_ROOT="$R" TAPE_VENV_PY="$VENV_PY" bash "$R/$NSHA/services/tape_runner/rollback.sh" "$NSHA"
 L="$(line)"; echo "ROLLED FWD  current -> $(readlink "$R/current"): $L"
 case "$L" in *" close=15:45 "*" stop=15:55 "*) ;; *) die "rolled-forward SESSION line is not close=15:45 ... stop=15:55: $L" ;; esac
 echo "ROLLBACK REHEARSAL OK prev=$PSHA new=$NSHA"

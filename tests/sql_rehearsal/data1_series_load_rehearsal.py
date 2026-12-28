@@ -46,13 +46,17 @@ def main(host, port):
     o = []; done = L.load(con(), "a.csv.gz", sha, n, out=o.append); want[0] = n
     if not done or count() != n or "A3  rows: file %d, added %d, table %d.  Only in the file 0, only in the table 0   ok" % (n, n, n) not in "\n".join(o): bad.append("the good file: %s" % o[-3:])
     refuse("the same month again", "already holds", "a.csv.gz", sha, n)
+    # engine, 28 Dec: the same month under a second build_id is refused too
+    refuse("the same month, another build", "already holds", *spoil(lambda r: [x.__setitem__(c(r, "build_id"), "data1-v2") for x in r[1:]]))
+    # one day of the month only, another build: still those days of that index
+    refuse("one day of it, another build", "already holds", *spoil(lambda r: r.__setitem__(slice(1, None), [x[:c(r, "build_id")] + ["data1-v3"] + x[c(r, "build_id") + 1:] for x in r[1:] if x[c(r, "trade_date")] == r[1][c(r, "trade_date")]])))
     ist = timezone(timedelta(hours=5, minutes=30))
     for t, ok in ((datetime(2026, 12, 28, 8, 29, tzinfo=ist), 1), (datetime(2026, 12, 28, 8, 30, tzinfo=ist), 0), (datetime(2026, 12, 28, 15, 44, tzinfo=ist), 0), (datetime(2026, 12, 28, 15, 45, tzinfo=ist), 1), (datetime(2026, 12, 27, 11, 0, tzinfo=ist), 1)):
         try: L.check_hours(t); got = 1
         except SystemExit: got = 0
         if got != ok: bad.append("hours %s" % t)
     k.execute("drop table public.data1_series_5m; alter role data1_w nologin")
-    print("\n".join(o[-3:]) + "\n" + "\n".join(bad) + "\nDATA1-SERIES-LOAD %s: 1 good load, 9 refusals that leave the table as it was, 5 clock readings" % ("PASS" if not bad else "FAIL"))
+    print("\n".join(o[-3:]) + "\n" + "\n".join(bad) + "\nDATA1-SERIES-LOAD %s: 1 good load, 11 refusals that leave the table as it was, 5 clock readings" % ("PASS" if not bad else "FAIL"))
     return bool(bad)
 
 

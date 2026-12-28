@@ -9,7 +9,7 @@ ONE transaction. Everything below holds, or nothing is written:
   loading  the rows go into a temporary table with the real table's own types, and from there into the real table, whose rules refuse a bad row
   A3       the table holds what the file holds: for this build and these days the same number of rows, no row in one that is not in the other, every column
            compared; and the sum of every number column, printed for both
-Rows already there are never changed: if any row of this build and month is in the table, the load stops. Weekdays 08:30 to 15:45 IST it refuses to start.
+Rows already there are never changed: if the table holds ANY row of this index and these days, of whatever build, the load stops (engine, 28 Dec 2026). Weekdays 08:30 to 15:45 IST it refuses to start.
 The password is typed at a hidden prompt and kept nowhere. The role's 120-second limit stays.
 """
 import argparse
@@ -57,10 +57,10 @@ def load(conn, path, sha, rows, out=print):
         if [n for n, _ in cols] != head:
             raise SystemExit("STOPPED: the file's columns are not the table's")
         names, mine = ", ".join(head), "build_id = %s and symbol = %s and trade_date between %s and %s"
-        c.execute("select count(*) from %s where %s" % (TABLE, mine), (build, sym, a, b))
-        there = c.fetchone()[0]
+        c.execute("select count(*), string_agg(distinct build_id, ', ') from %s where symbol = %%s and trade_date between %%s and %%s" % TABLE, (sym, a, b))
+        there, whose = c.fetchone()
         if there:
-            raise SystemExit("STOPPED: the table already holds %d rows of build %s, %s to %s. Nothing was changed" % (there, build, a, b))
+            raise SystemExit("STOPPED: the table already holds %d rows of %s, %s to %s (build %s). Nothing was changed" % (there, sym, a, b, whose))
         c.execute("create temp table stage on commit drop as select %s from %s where false" % (names, TABLE))
         c.copy_expert("copy stage (%s) from stdin with (format csv, header true, null '')" % names, io.StringIO(text))
         c.execute("insert into %s (%s) select %s from stage" % (TABLE, names, names))

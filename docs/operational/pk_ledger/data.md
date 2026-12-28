@@ -91,3 +91,12 @@ Project files of the data lane: 10.
 | `claude/data/DATA1_step5_proposal_2026-12-28.md` | ADDED | git `docs/research/data/`, in the same pull request |
 
 Project files of the data lane: 11.
+
+## Addition, Mon 28 Dec 2026, evening
+
+| Project path | Action | Note |
+|---|---|---|
+| `claude/data/DATA1_step5_build_report_2026-12-28.md` | ADDED | git `docs/research/data/`, on `main` by pull request #186 (`bf425b6`) |
+| `claude/data/DATA1_W1_verdict_2026-12-28.md` | TO BE ADDED on the merge | git `docs/research/data/`, in the same pull request |
+
+Project files of the data lane: 13 with both.

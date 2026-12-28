@@ -1,0 +1,22 @@
+START Mon Dec 28 14:43:23 UTC 2026
+SCOPE: NIFTY, 2 to 13 November 2026, Fyers bars, stored spot. Walls on a window from OUR ATM IV against the stored walls.
+W1 front, ordinary days   PASS       runs  497  walls the same  99.40 % (98)   from 10:00  99.77 %   control  11.92 %   no stored window 0   window against stored: median 2.90 %, largest 11.93 %
+      misses 3, of which right with the stored window: 3
+      2026-11-02 15:00 2026-11-03: ours (23000.0, 23300.0), stored ((23200.0, None), (23300.0, None))
+      2026-11-05 09:25 2026-11-09: ours (23700.0, 25000.0), stored ((23700.0, 24300.0), (24500.0, None))
+      2026-11-05 09:40 2026-11-09: ours (24300.0, 25000.0), stored ((24300.0, None), (24500.0, None))
+W1 front, expiry days     PASS       runs  138  walls the same 100.00 % (98)   from 10:00 100.00 %   control   1.45 %   no stored window 0   window against stored: median 60.57 %, largest 203.97 %
+      misses 0, of which right with the stored window: 0
+W1 next                   PASS       runs  639  walls the same  98.44 % (98)   from 10:00  98.59 %   control  51.49 %   no stored window 0   window against stored: median 1.48 %, largest 2.93 %
+      misses 10, of which right with the stored window: 10
+      2026-11-06 09:25 2026-11-17: ours (23500.0, 25700.0), stored ((23500.0, None), (25000.0, None))
+      2026-11-06 09:30 2026-11-17: ours (23500.0, 25700.0), stored ((23500.0, None), (25000.0, None))
+      2026-11-06 13:20 2026-11-17: ours (24000.0, 26000.0), stored ((24000.0, None), (25000.0, None))
+      2026-11-06 13:25 2026-11-17: ours (24000.0, 26000.0), stored ((24000.0, None), (25000.0, None))
+      2026-11-06 13:40 2026-11-17: ours (24000.0, 26000.0), stored ((24000.0, None), (25000.0, None))
+      2026-11-09 10:50 2026-11-17: ours (24000.0, 26000.0), stored ((24000.0, None), (25000.0, None))
+      2026-11-09 11:00 2026-11-17: ours (24000.0, 26000.0), stored ((24000.0, None), (25000.0, 25500.0))
+      2026-11-09 13:20 2026-11-17: ours (24000.0, 26000.0), stored ((24000.0, None), (25000.0, 25500.0))
+      2026-11-09 13:25 2026-11-17: ours (24000.0, 26000.0), stored ((24000.0, None), (25000.0, 25500.0))
+      2026-11-09 13:30 2026-11-17: ours (24000.0, 26000.0), stored ((24000.0, None), (25000.0, 25500.0))
+EXIT 0 Mon Dec 28 14:47:36 UTC 2026

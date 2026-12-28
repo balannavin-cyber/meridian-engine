@@ -2,7 +2,7 @@
 
 # Engine lane: pointer (what is in project knowledge, and where everything else is)
 
-One file, replaced in place. Last sweep: Mon 28 Dec 2026 (sweep 4), checked against `origin/main` `4e95baa` (PR #176, the S110 documentation close). Earlier sweeps: Sat 26 Dec 2026; section 5 added that day. It replaces the three index notes of 26 Nov, 16 Dec and 26 Dec, which are in git at `docs/operational/PK_moved_to_git_INDEX*.md`.
+One file, replaced in place. Last sweep: Mon 28 Dec 2026 (sweep 5), checked against `origin/main` `2966c1f` (PR #177); sweep 4 the same day against `4e95baa` (PR #176, the S110 documentation close). Earlier sweeps: Sat 26 Dec 2026; section 5 added that day. It replaces the three index notes of 26 Nov, 16 Dec and 26 Dec, which are in git at `docs/operational/PK_moved_to_git_INDEX*.md`.
 
 Repository: `https://github.com/balannavin-cyber/meridian-engine`. Read a moved file with `git show origin/main:<path>`.
 
@@ -23,6 +23,7 @@ An engine file `claude/<name>` lives in git at `docs/research/s110/<name>`, with
 | Notes to and reviews for other lanes (order flow, futures, retail, margin, expiry, consultant), 8 to 18 Dec | `docs/research/s110/` |
 | Hub tracker of 12 Dec (first cut); Kite cut-over and login records; box reboot record; wall-window switch steps; morning automation plan; H1b acceptance package | `docs/research/s110/` |
 | FX-23 review; Q1-R reserved days and tape note | `docs/research/s110/` |
+| Rulings of S110: the fifteen dated files `rulings_s110_2026-12-10.md` to `rulings_s110_2026-12-16_part2.md` (left on 28 Dec on the operator's word, "remove the rulings"); the digest stays in project knowledge | `docs/research/s110/` |
 
 The row-by-row ledger is in git: `docs/operational/pk_ledger/engine.md`.
 
@@ -47,7 +48,7 @@ The row-by-row ledger is in git: `docs/operational/pk_ledger/engine.md`.
 | File | Why it is held | Leaves when |
 |---|---|---|
 | `S110_session_prompt.md`, the hand-over of 21 Dec and its addenda 1 to 3 | The session's standing rules and state | S110 closes and S111's prompt exists |
-| `rulings_s110_*` (17 files) | Rulings of the current session (Doc Protocol v5.1, Rule 15(b)); the digest `rulings_s110_DIGEST.md` now indexes them | S110 closes, or the operator says sooner |
+| `S111_session_prompt.md` (a starter, written 28 Dec while S110 was open; replaced in place if S110 does more) | The next engine chat starts from it | S111 closes |
 | `S110_close_inputs.md`, `S110_experiment_register_DIGEST.md`, `S110_q1r_access_record_DIGEST.md`, `rulings_s110_DIGEST.md` (added 28 Dec from `4e95baa`) | The close record and the three digests; a chat that needs a result starts here | Replaced from git when they change; the digests stay while S110 results are in use |
 | `meridian_trade_CTX1_context_framework_v0.1_DESIGN_2026-12-24.md`, `meridian_trade_DIM1_readings_against_stops_v0.1_FOR_FREEZE_2026-12-24.md` | Live designs; DIM-1's result is recorded (addendum 125) but DIM-1R re-checks it | DIM-1R's result is recorded; CTX-1 is superseded |
 | `MERIDIAN_TRADE_governing_framework_2026-12-10.md`, strategy architecture v1.4 and amendment A1, `ADR-034-*` | In force | Superseded |

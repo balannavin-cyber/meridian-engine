@@ -281,6 +281,43 @@ def count_rows(url, headers, table, ts_col, lo, hi, sym_col=None, sym=None):
     return int(data[0]["count"]) if data else 0
 
 
+# Engine, 29 Dec 2026 (FIX1): the day's option_chain_snapshots count took 8.44 s, then 7.97 s on the retry,
+# against the API's 8 s statement_timeout. It is counted in time windows and summed instead; every other
+# table keeps its one whole-day count. Belief, to be read off the next runs' "read retry" lines: the chain's
+# rows sit in about 7 hours (03:45-10:10 UTC), so a 60-minute window holds about a seventh of the day's rows
+# and should take about 1.2 s, well under 8 s; windows outside the session are empty.
+CHAIN_WINDOW_MIN = 60
+WINDOWED_COUNT_TABLES = {"option_chain_snapshots": CHAIN_WINDOW_MIN}
+
+
+def _as_utc(v):
+    d = datetime.fromisoformat(str(v))
+    return d if d.tzinfo else d.replace(tzinfo=UTC)
+
+
+def count_windows(lo, hi, step_min):
+    """Consecutive [a, b) windows from lo to hi, each at most step_min minutes: no gap, no overlap.
+    lo / hi are the day's bounds as main() passes them ('YYYY-MM-DD', midnight UTC)."""
+    a, end, step = _as_utc(lo), _as_utc(hi), timedelta(minutes=step_min)
+    out = []
+    while a < end:
+        b = min(a + step, end)
+        out.append((a.isoformat(), b.isoformat()))
+        a = b
+    return out
+
+
+def count_day(url, headers, table, ts_col, lo, hi, sym_col=None, sym=None):
+    """The day's row count. A table in WINDOWED_COUNT_TABLES is counted window by window and summed;
+    each window goes through count_rows and so _get (one retry on a 5xx or a requests error). A window that
+    fails raises ReadError and the count stops there: the caller never sees a smaller total."""
+    step = WINDOWED_COUNT_TABLES.get(table)
+    if not step:
+        return count_rows(url, headers, table, ts_col, lo, hi, sym_col, sym)
+    return sum(count_rows(url, headers, table, ts_col, a, b, sym_col, sym)
+               for a, b in count_windows(lo, hi, step))
+
+
 def edge_ts(url, headers, table, ts_col, lo, hi, order, sym_col=None, sym=None):
     qs = [(ts_col, f"gte.{lo}"), (ts_col, f"lt.{hi}"),
           ("select", ts_col), ("order", f"{ts_col}.{order}"), ("limit", "1")]
@@ -573,7 +610,7 @@ def main():
     breadth_rows = 0
     for table, tsc, minrows, tail_utc, symcol, note in PRIMARY:
         try:
-            n = count_rows(url, headers, table, tsc, lo, hi)
+            n = count_day(url, headers, table, tsc, lo, hi)
             first = parse(edge_ts(url, headers, table, tsc, lo, hi, "asc"))
             last = parse(edge_ts(url, headers, table, tsc, lo, hi, "desc"))
             v = OK
@@ -602,7 +639,7 @@ def main():
             parity_note = ""
             if symcol and n > 0:
                 try:
-                    per = {s: count_rows(url, headers, table, tsc, lo, hi, symcol, s)
+                    per = {s: count_day(url, headers, table, tsc, lo, hi, symcol, s)
                            for s in SYMBOLS}
                     tot = sum(per.values())
                     if tot == 0:

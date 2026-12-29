@@ -53,7 +53,7 @@ REPO = Path(__file__).resolve().parents[1]
 SRC = REPO / "scripts" / "fx24_conviction_correct.py"
 IST = ZoneInfo("Asia/Kolkata")
 sys.path.insert(0, str(REPO))
-from merdian_compute.cycle import conviction_for  # noqa: E402
+from merdian_compute.cycle import _norm_frac, conviction_for  # noqa: E402
 
 
 def load(src_text: str):
@@ -64,7 +64,9 @@ def load(src_text: str):
 
 
 def _p(v):
-    return datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+    # The fake database's own parser. It pads the fraction like the script does, or on the box's
+    # Python 3.10 the fake itself raises on a trimmed stamp (engine review, 29 Dec).
+    return datetime.fromisoformat(_norm_frac(str(v).replace("Z", "+00:00")))
 
 
 class Res:

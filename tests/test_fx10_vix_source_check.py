@@ -13,6 +13,8 @@ What each cell would catch (CLAUDE.md rule 0):
   V9 a Dhan refusal prints its HTTP status and code, exits 2, and prints no credential
   V10 a stored WEEKEND date that Dhan lacks (a special session such as Muhurat, Sun 8 Nov 2026) is listed and does
       not FAIL the check; a stored weekday that Dhan lacks still FAILs (V4). The table holds 7 weekend rows (read 29 Dec)
+  V11 the request ends on 27 Nov because Dhan leaves the end date out (as in the CAS-close job); a candle Dhan returns
+      for a date after 26 Nov is dropped before the "daily candles" count is printed and is never compared (engine, 29 Dec)
 Run: python3 tests/test_fx10_vix_source_check.py   (exit 0 PASS, 1 FAIL)
 """
 import importlib.util
@@ -129,7 +131,14 @@ if not (rc == 0 and "stored only, weekend: 2026-11-08" in o and "stored only 0" 
     fails.append("V10 a stored weekend date failed the check or was not listed: rc=%s" % rc)
 del STORED[date(2026, 11, 8)]
 
+d11 = dict(same); d11[date(2026, 11, 27)] = 15.0
+n_in = len([d for d in same if date(2026, 3, 11) <= d <= date(2026, 11, 26)])
+f11 = Fake(d11); rc, o = run(f11)
+if not (rc == 0 and f"Dhan HTTP 200, {n_in} daily candles" in o and "2026-11-27" not in o
+        and f11.posts[0]["toDate"] == "2026-11-27"):
+    fails.append("V11 a candle after 26 Nov was counted or compared: rc=%s %s" % (rc, o.splitlines()[0] if o else o))
+
 for x in fails:
     print("FAIL", x)
-print("FX10 SOURCE CHECK TEST PASS (10/10)" if not fails else "FX10 SOURCE CHECK TEST FAIL (%d)" % len(fails))
+print("FX10 SOURCE CHECK TEST PASS (11/11)" if not fails else "FX10 SOURCE CHECK TEST FAIL (%d)" % len(fails))
 sys.exit(1 if fails else 0)

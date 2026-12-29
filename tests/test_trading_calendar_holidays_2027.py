@@ -4,7 +4,8 @@
 Source: NSE circular NSE/FAOP/78112 (22 Dec 2026, equity derivatives; the same ten weekdays in NSE/CMTR/78111) and
 BSE notice 20261222-8 (22 Dec 2026, equity and equity derivatives): ten weekday holidays. The nine holidays that
 fall on a Saturday or Sunday need no entry (the weekend rule closes them). Muhurat trading on Fri 29 Oct 2027 is
-NOT entered: its times are not yet notified (a special_sessions row is owed when they are).
+NOT entered, and by ruling no special_sessions row is added for it (engine, 29 Dec 2026: MERIDIAN does not
+capture Muhurat; tests/test_trading_calendar_muhurat_2027.py pins the day closed).
 Until this change the file held no 2027 date, so 26 Jan 2027 (Republic Day) read as a trading day.
 
 What each cell would catch (Rule 0):

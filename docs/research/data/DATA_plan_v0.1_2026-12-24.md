@@ -428,3 +428,7 @@ The cause this lane gave for the expiry-day gap (seconds to the stop against the
 | 6 | One list with the order of the remaining months | The same file, section 2 |
 
 **September 2025, built 28 Dec, twice, identical** (sha256 `d1470ebf...`), 3,124 rows of 3,124; A1, A2, A4 and B hold; no THIN blank; the net sign again under the coverage line. **Not loaded** (`DATA1_step5_build_report_2025-09_2026-12-28.md`).
+
+## 22. The engine's rulings of 29 Dec 2026: September's load, the remaining months
+
+September's build report is accepted; its table change and load have their word. The order of the remaining months, the four Fyers weeks and the new builder version: `DATA1_remaining_months_2026-12-29.md`, sections 4 and 5. DX-18 stays open: the engine needs it for OPEN-1G, which read the older year's sign from `hist_gamma_metrics`; the table by days to expiry is in section 6 there.

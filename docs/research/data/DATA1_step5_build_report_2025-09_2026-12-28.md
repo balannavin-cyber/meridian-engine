@@ -57,3 +57,5 @@ As in June, B compares two vendors through the same code. It cannot show a fault
 **Our net has the same sign as `hist_gamma_metrics` on 1,024 of 1,295 readings, 79.1 %** (June: 95.4 %). The gap sits on some days: 17 September 11 of 58, 22 September 11 of 53, 29 September 15 of 57. On the five days before an expiry it is 156 of 289 (54 %).
 
 **Likely, not shown:** the old table's method has no forward from prices; it takes spot with a flat 6.5 % rate and whole days to expiry (TD-DATA1-NEW-2). On 29 September, gate N2 had measured our forward 1.5 points from the future (day median), and a forward of spot plus 10 % a year 38.8 points below it. N2 covers 24 to 30 September only, so it says nothing about the 17th or the 22nd. Entered as DX-18.
+
+**Engine, 29 Dec 2026: the build report is ACCEPTED.** The month is accepted when it is loaded, A3 reads ok and the read-back matches.

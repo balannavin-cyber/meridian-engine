@@ -415,3 +415,16 @@ The cause this lane gave for the expiry-day gap (seconds to the stop against the
 **The load: A3 holds**, and the read-back equals the engine's scratch load on every figure (build report, section 7). `data1_w` is off. The month is accepted when the engine says so.
 
 **Proposed next: NIFTY September 2025** (`DATA1_step5_proposal_2025-09_2026-12-28.md`), because its Fyers week is held and the weekly expiry had moved to Tuesday. The builder and the checks stay unchanged; `data1_month.py` hands them the month. Table change: `DATA1_step5_window_2025-09_PROPOSED.sql`. **Nothing is built before the engine's word.** Asked: what replaces check B in the four months without a Fyers week (April, July, October 2025, February 2026).
+
+## 21. The engine's rulings of 28 Dec 2026, 21:35 IST, and September 2025
+
+| # | Ruling | State |
+|---|---|---|
+| 1 | **June 2025, NIFTY: ACCEPTED**, for registered experiments only, with its limits | Build report, sections 6 and 7 |
+| 2 | September 2025 next; `data1_month.py` hands the month to the unchanged code | Built |
+| 3 | B: expected runs stated before the run; under 90 % judged is INCONCLUSIVE | 284 and 284, all judged |
+| 4 | The table change for September: accepted as written. It and the load: each on a separate word | On hold |
+| 5 | The four months without a Fyers week: one week each is pulled; check B is not waived | `DATA1_remaining_months_2026-12-29.md`, section 1 |
+| 6 | One list with the order of the remaining months | The same file, section 2 |
+
+**September 2025, built 28 Dec, twice, identical** (sha256 `d1470ebf...`), 3,124 rows of 3,124; A1, A2, A4 and B hold; no THIN blank; the net sign again under the coverage line. **Not loaded** (`DATA1_step5_build_report_2025-09_2026-12-28.md`).

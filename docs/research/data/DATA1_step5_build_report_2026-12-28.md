@@ -76,3 +76,4 @@ Our net beside `hist_gamma_metrics` (another method and unit): the same sign on 
 - **A3 holds:** file 2,982, added 2,982, table 2,982; no row only in the file, none only in the table; the sums of all 32 number columns equal.
 - `data1_w` off again, read back `false`. The S3 copy is deleted and the folder lists nothing.
 - **Read-back by SQL, equal to the engine's scratch load on every figure:** 2,982 rows; 21 days, 2 to 30 June 2025; 2,982 pairs of mark and expiry rank; 1,149 rows with a net sign; `NET_SMALL` on 231 ordinary-day and 111 expiry-day rows; one build, `data1-v1`; one code, `c2254df5`.
+**June 2025, NIFTY: ACCEPTED by the engine, 28 Dec 2026, 21:35 IST.** It may be used in a registered experiment only, with the limits of section 6; DEX, skew and the walls to the stop on expiry days stay unchecked.

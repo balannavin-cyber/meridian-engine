@@ -39,4 +39,6 @@ Never in project knowledge, git only: the checks and their SQL, the pull, cut an
 | `DATA1_step5_build_report_2026-12-28.md` | The first month's build: checks, coverage, limits, the load | The month is accepted and later work cites it from git |
 | `DATA1_step5_proposal_2025-09_2026-12-28.md` | The second month, proposed | The month is accepted and its record holds it |
 | `DATA1_W1_verdict_2026-12-28.md` | The walls on our own window, passed; its three limits | The month is accepted and its record cites it from git |
+| `DATA1_step5_build_report_2025-09_2026-12-28.md` | The second month's build: checks, coverage; not loaded | The month is accepted and later work cites it from git |
+| `DATA1_remaining_months_2026-12-29.md` | The four weeks to pull, the order of the months, three special cases | Its last month is built |
 | `PK_INDEX_data.md` (this file) | The pointer | Never; replaced in place |

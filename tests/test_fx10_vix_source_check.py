@@ -11,6 +11,8 @@ What each cell would catch (CLAUDE.md rule 0):
   V7 Dhan timestamps are read as IST dates (a 00:00 IST candle is 18:30 UTC the day before)
   V8 11 Mar is reported on its own and kept out of the bar (a large 11 Mar difference still PASSes)
   V9 a Dhan refusal prints its HTTP status and code, exits 2, and prints no credential
+  V10 a stored WEEKEND date that Dhan lacks (a special session such as Muhurat, Sun 8 Nov 2026) is listed and does
+      not FAIL the check; a stored weekday that Dhan lacks still FAILs (V4). The table holds 7 weekend rows (read 29 Dec)
 Run: python3 tests/test_fx10_vix_source_check.py   (exit 0 PASS, 1 FAIL)
 """
 import importlib.util
@@ -121,7 +123,13 @@ rc, o = run(Fake(same, status=429))
 if not (rc == 2 and "HTTP 429" in o and "DH-904" in o and not re.search(r"secret", o)):
     fails.append("V9 refusal: rc=%s out=%r" % (rc, o[-120:]))
 
+STORED[date(2026, 11, 8)] = 12.3456                 # a Sunday session row (Muhurat 2026), absent at Dhan
+rc, o = run(Fake(same))
+if not (rc == 0 and "stored only, weekend: 2026-11-08" in o and "stored only 0" in o):
+    fails.append("V10 a stored weekend date failed the check or was not listed: rc=%s" % rc)
+del STORED[date(2026, 11, 8)]
+
 for x in fails:
     print("FAIL", x)
-print("FX10 SOURCE CHECK TEST PASS (9/9)" if not fails else "FX10 SOURCE CHECK TEST FAIL (%d)" % len(fails))
+print("FX10 SOURCE CHECK TEST PASS (10/10)" if not fails else "FX10 SOURCE CHECK TEST FAIL (%d)" % len(fails))
 sys.exit(1 if fails else 0)

@@ -3,7 +3,7 @@
 
 **Contamination register, read 28 Dec 2026, 21:30 IST, before the build: 6 rows, none overlapping 14 August to 30 September 2025 for any table or index. No affected day.**
 
-**Result: A1, A2, A4 and B hold. Nothing is loaded.** Output: `DATA1_step5_build_output_2025-09_2026-12-28.txt`.
+**Result: A1, A2, A4 and B hold. LOADED 29 Dec, A3 holds, ACCEPTED by the engine (section 6).** Output: `DATA1_step5_build_output_2025-09_2026-12-28.txt`.
 
 ## 1. The runs
 
@@ -59,3 +59,11 @@ As in June, B compares two vendors through the same code. It cannot show a fault
 **Likely, not shown:** the old table's method has no forward from prices; it takes spot with a flat 6.5 % rate and whole days to expiry (TD-DATA1-NEW-2). On 29 September, gate N2 had measured our forward 1.5 points from the future (day median), and a forward of spot plus 10 % a year 38.8 points below it. N2 covers 24 to 30 September only, so it says nothing about the 17th or the 22nd. Entered as DX-18.
 
 **Engine, 29 Dec 2026: the build report is ACCEPTED.** The month is accepted when it is loaded, A3 reads ok and the read-back matches.
+
+## 6. The load, 29 Dec 2026, finished before 07:20 IST, from the Local PC
+
+- The table held June alone, 2,982 rows; the table change `9f8878ba...` applied once; loader `3b50733b...`, run once.
+- **A3 holds:** file 3,124, added 3,124, table 3,124; none only in the file or the table; all 32 sums equal. `data1_w` off, read back `false`. The S3 copy is deleted.
+- **Read-back:** September 3,124 rows, 22 days, 3,124 pairs, 1,295 with a net sign, `NET_SMALL` 164 and 103; June unchanged on every figure. Both `data1-v1`, `c2254df5`.
+- A password made for `data1_w` came into the chat through an error text. It had never been set on the role; another was used, and the role has none now.
+- **September 2025, NIFTY: ACCEPTED by the engine, 29 Dec 2026**, with the same limits of use as June.

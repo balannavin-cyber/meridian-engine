@@ -98,15 +98,15 @@ Project files of the data lane: 11.
 |---|---|---|
 | `claude/data/DATA1_step5_build_report_2026-12-28.md` | ADDED | git `docs/research/data/`, on `main` by pull request #186 (`bf425b6`) |
 | `claude/data/DATA1_W1_verdict_2026-12-28.md` | ADDED | git `docs/research/data/`, on `main` by pull request #188 (`57c23c7`) |
-| `claude/data/DATA1_step5_proposal_2025-09_2026-12-28.md` | TO BE ADDED on the merge | git `docs/research/data/`, in the same pull request |
+| `claude/data/DATA1_step5_proposal_2025-09_2026-12-28.md` | NOT ADDED | The month was accepted before it was due; git `docs/research/data/` |
 
-Project files of the data lane: 14 with all three.
+Project files of the data lane: 13.
 
 ## Addition, Tue 29 Dec 2026
 
 | Project path | Action | Note |
 |---|---|---|
-| `claude/data/DATA1_step5_build_report_2025-09_2026-12-28.md` | TO BE ADDED on the merge | git `docs/research/data/`, in the same pull request |
-| `claude/data/DATA1_remaining_months_2026-12-29.md` | TO BE ADDED on the merge | git `docs/research/data/`, in the same pull request |
+| `claude/data/DATA1_step5_build_report_2025-09_2026-12-28.md` | ADDED | git `docs/research/data/`, on `main` at `1696e83` |
+| `claude/data/DATA1_remaining_months_2026-12-29.md` | ADDED | git `docs/research/data/`, on `main` at `1696e83` |
 
-Project files of the data lane: 16 with both.
+Project files of the data lane: 15.

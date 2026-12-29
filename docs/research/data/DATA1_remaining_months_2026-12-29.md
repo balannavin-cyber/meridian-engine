@@ -90,4 +90,24 @@ Two months only; the later months are added as they are built. Expiry day is 0.
 
 **Tests:** `tests/test_data1_weeks.py`, 12 of 12, each caught on a broken copy, with the real puller, pull and cut scripts against a stand-in for Fyers. The load: `tests/sql_rehearsal/data1_weeks_load_rehearsal.py`, on a scratch PostgreSQL 16 with the accepted table and all its changes: one load, three wrong ones refused.
 
-After the load a small change takes December out of the waiting list of `data1_month.py` and enters July.
+December and July need no further change to the list: section 8.
+
+## 8. The second builder version, `data1_build2.py`. Written 29 Dec 2026, for the engine's reading. NOT RUN
+
+It imports the first builder unchanged and differs from it in the three points of section 4 and in nothing else:
+
+| Point | How |
+|---|---|
+| Sessions from the table's days | Every calendar day is asked for; a day without bars is no session. Check A4 likewise |
+| `SHORT_CARRY` | On every row of a session with fewer than ten sessions before it in the table. That is 1 to 16 April 2025; the table's own rule demands it on those days and on no other |
+| `SPECIAL_SESSION` | On every row of 21 October 2025; the table's rule demands it there and nowhere else |
+
+**Its code sha256** covers the first builder's code and the new file. `data1_month.py` uses it for October, February and April only, and stops if it is not the accepted one. July and all earlier months keep the first version.
+
+**The proof the engine asked for:** `data1_month.py compare 2025-06 OUT` and `compare 2025-09 OUT` rebuild a loaded month with the second version and hold it against the file in git, column by column: equal in all but `code_sha256`, or it fails. The rebuilt files are not loaded. About 10 minutes each.
+
+**A month waits until its Fyers week is loaded.** `data1_month.py` now asks the table before a build: all five days of the week must be there, and for December the four lost contracts that are known by name. This replaces the fixed refusal of December, so no further change to the list is needed.
+
+**Table:** `DATA1_step5_window_last_four_PROPOSED.sql`: 1 April 2025 to 27 March 2026 without a gap, the two labels, and the two rules. Rehearsed with both real files: of every day of 2025 and 2026, both indices, only these 361 days, NIFTY, are taken, each with exactly the label its rule demands. It refuses to run before the six-months change.
+
+**Tests:** `tests/test_data1_month.py`, 16 of 16, each caught on a broken copy. Among them: on the artificial market no figure differs between the versions; a Sunday session that the first version loses is built, carried from, and confirmed by A4; one changed figure makes the comparison fail.

@@ -49,7 +49,7 @@ from zoneinfo import ZoneInfo
 REPO = Path(__file__).resolve().parents[1]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
-from merdian_compute.cycle import conviction_for, trading_days_between  # noqa: E402
+from merdian_compute.cycle import _norm_frac, conviction_for, trading_days_between  # noqa: E402
 
 IST = ZoneInfo("Asia/Kolkata")
 TABLE = "gex_cycle_history"
@@ -75,7 +75,11 @@ class Refused(Exception):
 
 
 def _dt(s: str) -> datetime:
-    return datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+    """Parse a stamp as PostgREST sends it. It trims trailing zeros from the fraction, and the box's
+    Python 3.10 fromisoformat takes exactly 3 or 6 digits, so the fraction is padded first with the
+    repo's own normaliser (merdian_compute.cycle._norm_frac). Used for reading only: the key sent back
+    in an update is always the raw ts string as read."""
+    return datetime.fromisoformat(_norm_frac(str(s).replace("Z", "+00:00")))
 
 
 def ist_minute(ts: str) -> str:

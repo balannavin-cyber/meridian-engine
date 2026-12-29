@@ -77,3 +77,17 @@ The runs B should judge follow one rule: the week's first day is not judged, nor
 | 6 | 165 of 174, 95 % | 150 of 219, 68 % | 315 of 393, 80 % |
 
 Two months only; the later months are added as they are built. Expiry day is 0.
+
+## 7. The tool for the four weeks and December: `data1_weeks.py`. Written 29 Dec 2026, for the engine's reading. NOT RUN
+
+**December is pulled whole a second time, not by name.** The first pull lost five NIFTY contracts of December; four are known by name, the fifth is not (`DATA1_G1b_verdict_2026-12-26.md`, section 5). Only asking for all of them again can find it: about 1,411 more calls, 6 minutes. In all about 7,100 calls, 30 minutes, one login.
+
+| Step | What it does | When it stops |
+|---|---|---|
+| `pull` | Prints what Fyers lists, by week: expiries and contract counts. Then pulls through `data1_pull.py` and the shared puller | A week with other expiries than expected is left out and named. Over 8,500 contracts nothing is pulled. The first rate-limit answer ends the pull. A contract refused three times is named; its week is NOT COMPLETE |
+| `cut` | Part B's rows, columns and moments, by `data1_cut.py` unchanged. December is held against the file loaded on 26 Dec | A week not complete; a loaded December row that is missing or not equal; a new row of a contract that was already loaded. Only rows of contracts the loaded file lacks altogether are written, and their contracts named |
+| `load` | By `data1_load.py` unchanged: adds, changes nothing. On a separate word, after the table change | Before: any row of the four weeks already there, or December not as loaded. After: the counts must be the files' |
+
+**Tests:** `tests/test_data1_weeks.py`, 12 of 12, each caught on a broken copy, with the real puller, pull and cut scripts against a stand-in for Fyers. The load: `tests/sql_rehearsal/data1_weeks_load_rehearsal.py`, on a scratch PostgreSQL 16 with the accepted table and all its changes: one load, three wrong ones refused.
+
+After the load a small change takes December out of the waiting list of `data1_month.py` and enters July.

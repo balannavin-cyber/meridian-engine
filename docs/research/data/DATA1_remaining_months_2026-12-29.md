@@ -1,7 +1,7 @@
 <!-- pk: lane=data; git=meridian-engine:docs/research/data/DATA1_remaining_months_2026-12-29.md -->
-# The four missing Fyers weeks, and the order of the remaining NIFTY months. PROPOSAL, 29 Dec 2026
+# The four missing Fyers weeks, and the order of the remaining NIFTY months. ACCEPTED with changes, 29 Dec 2026
 
-Answers points 6 and 7 of the engine's message of 28 Dec, 21:35 IST. **Nothing is pulled or built.**
+Answers points 6 and 7 of the engine's message of 28 Dec, 21:35 IST. **Nothing is pulled or built.** The engine's rulings are in section 4; they override what is above them.
 
 ## 1. Four weeks for check B
 
@@ -41,3 +41,39 @@ The runs B should judge follow one rule: the week's first day is not judged, nor
 1. **Sunday, 1 February 2026 (TD-DATA1-NEW-19).** A full session: our table holds 186,770 NIFTY option bars, 09:15 to 15:30. **The builder, and check A4, look at weekdays only, so both would skip it**, and the change since the previous close on 2 February would start from 30 January. No other weekend session in the older year (SP1's reference list). June and September are not touched, nor is any other month: March's ten carry sessions begin after it. **Proposed:** February waits for a builder that takes the days from the table; June and September are rebuilt with it and must be equal in every column but the code's sha256.
 2. **Tuesday, 21 October 2025, Muhurat.** Bars only from 13:45. The builder makes rows for its marks and names the missing ones. **Proposed:** rows kept, used by nobody; the change on 23 October then starts from the Muhurat close, the true previous close.
 3. **1 to 16 April 2025.** The history begins on 1 April, so these ten sessions have fewer than ten to carry from. **Proposed:** a label `SHORT_CARRY` on every row of those days, demanded by the table's own rule; open-interest totals of those days may miss contracts that had not yet traded. 1 April has no previous close at all: `NO_PREV_CLOSE` fires there already.
+
+## 4. The engine's rulings, 29 Dec 2026
+
+1. **The order: accepted, with December moved behind March.** B is not run against bars known to be incomplete: the contracts lost in the first pull are asked for again, in the same sitting as the four weeks, and December is built after that. Until then `data1_month.py` refuses it.
+2. **One ruling for May, August, November 2025, January, March 2026 and December 2025:** one change to the list, one table change (`DATA1_step5_window_six_months_PROPOSED.sql`), each month built twice, checked and reported by itself. Evenings, on the engine's word, one at a time, ended by 05:45 IST. A month whose check misses stops there; the others go on.
+3. **The four weeks and their SQL: accepted.** Nothing is applied or pulled before the engine has read the pull and cut scripts with their tests. One login for all of it.
+4. **The three special cases: one new builder version, not three.** (a) Sessions come from the table's days, in check A4 likewise. (b) `SHORT_CARRY` on 1 to 16 April 2025, demanded by the table's rule. (c) 21 October 2025: rows kept, with a label `SPECIAL_SESSION`, demanded by the table's rule. June and September are rebuilt with it and must equal the loaded rows in every column but the code's sha256; compared, not loaded. October, February and April use it; July does not need it.
+
+## 5. How the six months run
+
+`data1_month_run.sh` takes the months in order. A month starts only between 15:55 and 05:00 IST, under 80 % disk, one run at a time, and never over files that exist. `data1_month.py check` prints the runs B should judge before it starts, and holds the count against them: under 90 % in either group stops the month. The judged days were checked against the outputs of gates G1b and G1c for the same weeks.
+
+| Month | Sessions | Rows expected | Carry from |
+|---|---|---|---|
+| May 2025 | 21 | 2,982 | April 2025 |
+| August 2025 | 19 | 2,698 | July 2025 |
+| November 2025 | 19 | 2,698 | October 2025 |
+| January 2026 | 20 | 2,840 | December 2025 |
+| March 2026, to the 27th | 18 | 2,556 | February 2026 |
+| December 2025, later | 22 | 3,124 | November 2025 |
+
+**Contamination register, as read 28 Dec, 21:30 IST:** the first range begins on 27 March 2026, 09:45 (`BREADTH-STALE-REF-2026-03-27`). It touches March's last day in time, but none of the tables the builder or the checks read (`hist_option_bars_1m`, `hist_spot_bars_1m`, `hist_gamma_metrics`, `data1_overlap_bars`). No affected day in any of the six months. The register is read again before the evening's run.
+
+## 6. DX-18: our net's sign against `hist_gamma_metrics`, by calendar days to expiry (asked by the engine, no line)
+
+| Days to expiry | June 2025 (Thursday) | September 2025 (Tuesday) | Both |
+|---|---|---|---|
+| 0 | 162 of 173, 94 % | 229 of 252, 91 % | 391 of 425, 92 % |
+| 1 | 229 of 240, 95 % | 156 of 289, 54 % | 385 of 529, 73 % |
+| 2 | 247 of 264, 94 % | no session | 247 of 264, 94 % |
+| 3 | 293 of 298, 98 % | no session | 293 of 298, 98 % |
+| 4 | no session | 272 of 277, 98 % | 272 of 277, 98 % |
+| 5 | no session | 217 of 258, 84 % | 217 of 258, 84 % |
+| 6 | 165 of 174, 95 % | 150 of 219, 68 % | 315 of 393, 80 % |
+
+Two months only; the later months are added as they are built. Expiry day is 0.

@@ -26,8 +26,13 @@ What each cell would catch (CLAUDE.md rule 0):
       00:00:00 exactly) are never returned to the script
   C13 refuses Mon-Fri 08:30-15:55 IST
   C14 nothing printed carries a conviction or ratio figure
+  C15 PostgREST trims trailing zeros, so ts and created_at arrive with fractions of 1, 2, 4 or 5 digits.
+      Under a parser that, like Python 3.10's fromisoformat, takes only 0, 3 or 6 digits, check and apply
+      still reach BEFORE and DONE; every string handed to the parser has 0, 3 or 6 fraction digits (so the
+      cell fails on any Python if the normaliser is missing); and the ts sent back in each update's filter
+      is the raw string as read
 Mutants, each must fail at least one cell: tolerance compare; extra payload key; old-value filter dropped;
-t_old = t_now; minute test by full time; lt -> lte on the 24 Dec bound.
+t_old = t_now; minute test by full time; lt -> lte on the 24 Dec bound; the fraction normaliser removed.
 Run: python3 tests/test_fx24_conviction_correct.py   (exit 0 PASS, 1 FAIL)
 """
 from __future__ import annotations
@@ -172,6 +177,40 @@ def states(m, db):
     rows = [r for r in db.tables["gex_cycle_history"] if not r.get("planted")]
     cls = [m.classify(r, 3, 4) for r in rows]
     return m.state_of(rows, cls), cls.count("TARGET"), cls.count("CORRECT"), cls.count("OTHER")
+
+
+def trimmed(dt: datetime) -> str:
+    """As PostgREST sends it: UTC ISO with the fraction's trailing zeros trimmed (none if all zero)."""
+    s = dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+    frac = f"{dt.microsecond:06d}".rstrip("0")
+    return s + ("." + frac if frac else "") + "+00:00"
+
+
+WIDTH_MICROS = [100000, 120000, 123400, 123450]   # trimmed to 1, 2, 4 and 5 digits
+
+
+def day_trimmed():
+    rows = day()
+    for i, r in enumerate(rows):
+        r["ts"] = trimmed(_p(r["ts"]).replace(microsecond=WIDTH_MICROS[i % 4]))
+        r["created_at"] = trimmed(_p(r["created_at"]).replace(microsecond=WIDTH_MICROS[(i + 1) % 4]))
+    return rows
+
+
+_FRACW = re.compile(r"\.(\d+)(?=[+-]\d{2}:?\d{2}$|Z$|$)")
+
+
+def strict_datetime(seen):
+    """A datetime whose fromisoformat behaves like Python 3.10's: a fraction of exactly 3 or 6 digits, or none."""
+    class D(datetime):
+        @classmethod
+        def fromisoformat(cls, s):
+            seen.append(s)
+            mm = _FRACW.search(s)
+            if mm and len(mm.group(1)) not in (3, 6):
+                raise ValueError("Invalid isoformat string: %r" % s)
+            return datetime.fromisoformat(s)
+    return D
 
 
 def cells(m) -> list[str]:
@@ -324,6 +363,26 @@ def cells(m) -> list[str]:
             fails.append("C14 figures printed: %s" % figs[:3])
     cell_fns.append(('C14', c14))
 
+    # C15 fractions of 1, 2, 4 and 5 digits, under a 3.10-like parser
+    def c15():
+        seen = []
+        real_dt = m.datetime
+        m.datetime = strict_datetime(seen)
+        try:
+            rows = day_trimmed(); raw_ts = {r["ts"] for r in rows}; rb = tmp / "c15.json"; db = DB(rows, CAL, rb)
+            rc1, o1 = run(m, ["--check"], db, rb)
+            rc2, o2 = run(m, ["--apply"], db, rb)
+        finally:
+            m.datetime = real_dt
+        bad = [x for x in seen if _FRACW.search(x) and len(_FRACW.search(x).group(1)) not in (3, 6)]
+        sent = [next(v for op, c, v in f if c == "ts") for _, f, _ in db.updates]
+        widths = {len(_FRACW.search(r).group(1)) for r in raw_ts if _FRACW.search(r)}
+        if not (rc1 == 0 and "state=BEFORE" in o1 and rc2 == 0 and "read-back state=DONE" in o2 and not bad
+                and len(sent) == 9 and all(x in raw_ts for x in sent) and widths >= {1, 2, 4, 5}):
+            fails.append("C15 trimmed fractions: rc=%s/%s bad=%d sent_raw=%s widths=%s"
+                         % (rc1, rc2, len(bad), all(x in raw_ts for x in sent), sorted(widths)))
+    cell_fns.append(('C15', c15))
+
     for name, fn in cell_fns:
         try:
             fn()
@@ -350,6 +409,8 @@ MUTANTS = [
     ("t_old = t_now", "return t_now, t_now + 1", "return t_now, t_now"),
     ("minute test by full time", 'strftime("%H:%M")', 'strftime("%H:%M:%S")'),
     ("lt -> lte on the 24 Dec bound", '.lt("ts", HI.isoformat())', '.lte("ts", HI.isoformat())'),
+    ("fraction normaliser removed", 'datetime.fromisoformat(_norm_frac(str(s).replace("Z", "+00:00")))',
+     'datetime.fromisoformat(str(s).replace("Z", "+00:00"))'),
 ]
 caught = 0
 for name, a, b in MUTANTS:
@@ -364,5 +425,5 @@ for name, a, b in MUTANTS:
     else:
         fails.append("mutant %r not caught" % name)
 print("mutants caught %d/%d" % (caught, len(MUTANTS)))
-print("FX24 ALL PASS (14 cells, %d mutants)" % caught if not fails else "FX24 FAIL (%d)" % len(fails))
+print("FX24 ALL PASS (15 cells, %d mutants)" % caught if not fails else "FX24 FAIL (%d)" % len(fails))
 sys.exit(1 if fails else 0)

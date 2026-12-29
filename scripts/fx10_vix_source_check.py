@@ -11,8 +11,10 @@ that passes on no common day would assert nothing (CLAUDE.md rule 0). A stored W
 special session such as Muhurat, Sun 8 Nov 2026) is listed and is not a FAIL; a stored weekday that Dhan lacks is.
 11 Mar is reported on its own line (the flagged row; ruling 2f leaves it as it is) and is not part of the bar.
 
-Prints dates, counts and differences only; never a VIX value. All dates are 26 Nov 2026 or earlier, so no Q1-R
-reserved day is asked for. Refused Mon-Fri 08:30-15:55 IST.
+Prints dates, counts and differences only; never a VIX value. The request names 27 Nov 2026 as its toDate because
+Dhan leaves the end date out (the CAS-close job asks the same way), so the last day it can return is 26 Nov. Any
+candle dated after 26 Nov is dropped before anything is counted, compared or printed, so no Q1-R reserved day is
+used. Refused Mon-Fri 08:30-15:55 IST.
 
 Run on the production box, as the engine user, from a checkout's root, after 15:55 IST:
   ( ulimit -v 700000; python3 -B scripts/fx10_vix_source_check.py )
@@ -58,6 +60,7 @@ def dhan_daily(post: Callable, token: str, client_id: str) -> tuple[dict[date, f
     body = r.json()
     out = {datetime.fromtimestamp(t, IST).date(): float(c)
            for t, c in zip(body.get("timestamp", []), body.get("close", []))}
+    out = {d: v for d, v in out.items() if d <= TO}     # toDate is exclusive at Dhan; nothing after 26 Nov is used
     return out, f"Dhan HTTP 200, {len(out)} daily candles"
 
 

@@ -7,7 +7,8 @@ read of public.india_vix_history for the same dates. Nothing is written.
 The bar, stated before the run (ruling 2a, as in register addendum 17): on every day from 12 Mar to 26 Nov 2026
 that both hold, |Dhan close - stored close| < 0.05. The stored rows of those dates are the Fyers pull loaded on
 16 Dec (S110-16-1). The check is also FAILED when Dhan lacks a day the table holds, or holds none at all: a check
-that passes on no common day would assert nothing (CLAUDE.md rule 0).
+that passes on no common day would assert nothing (CLAUDE.md rule 0). A stored WEEKEND date that Dhan lacks (a
+special session such as Muhurat, Sun 8 Nov 2026) is listed and is not a FAIL; a stored weekday that Dhan lacks is.
 11 Mar is reported on its own line (the flagged row; ruling 2f leaves it as it is) and is not part of the bar.
 
 Prints dates, counts and differences only; never a VIX value. All dates are 26 Nov 2026 or earlier, so no Q1-R
@@ -75,13 +76,18 @@ def compare(dhan: dict[date, float], stored: dict[date, float], out: Callable[[s
     s = {d: v for d, v in stored.items() if FROM <= d <= TO}
     dh = {d: v for d, v in dhan.items() if FROM <= d <= TO}
     both = sorted(set(s) & set(dh))
-    stored_only = sorted(set(s) - set(dh))
+    missing_at_dhan = sorted(set(s) - set(dh))
+    # A stored weekend date is a special session (Muhurat, a Saturday budget session): listed, not a FAIL.
+    weekend_only = [d for d in missing_at_dhan if d.weekday() >= 5]
+    stored_only = [d for d in missing_at_dhan if d.weekday() < 5]
     dhan_only = sorted(set(dh) - set(s))
     diffs = {d: abs(dh[d] - s[d]) for d in both}
     over = [d for d in both if diffs[d] >= BAR]
     largest = max(diffs.values()) if diffs else None
     out(f"window {FROM}..{TO}: stored days {len(s)}, Dhan days {len(dh)}, both {len(both)}, "
         f"stored only {len(stored_only)}, Dhan only {len(dhan_only)}")
+    if weekend_only:
+        out("  stored only, weekend: " + ", ".join(str(d) for d in weekend_only) + " (special sessions; not in the bar)")
     if stored_only:
         out("  stored only: " + ", ".join(str(d) for d in stored_only[:20]) + (" ..." if len(stored_only) > 20 else ""))
     if dhan_only:

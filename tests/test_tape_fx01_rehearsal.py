@@ -23,7 +23,12 @@ What each cell would catch (CLAUDE.md rule 0):
      where `current` points, not only the SESSION line, which the two builds share (both close 15:45, stop 15:55)
   R8 the box x5 list (tests/rehearsal/box_x5.sh) runs the FX-01 suite, this file and tests/tape_fx01_mutants.py
      --repeat 5, and every file it names exists (review change 3; run_offline.sh's list is pinned by T0.2)
-Last line: "TAPE FX-01 REHEARSAL PASS (8/8)" or "... FAIL". Exit 0 / 1.
+  R9 box_x5.sh refuses (exit 2, before any suite runs) while another heavy job is running -- a stand-in process
+     named data1_month.py, the data lane's runner (engine, 29 Dec 2026) -- and runs to TAPE X5 PASS when none is,
+     having really invoked python3 on every suite five times and on every harness once (40 calls; found 29 Dec: the
+     run() helper executed its LABEL as the command, so every run was "No such file", rc 127, and nothing was tested).
+     Run with a `python3` shim on PATH that names the file it was given, and a Saturday-noon `date` shim.
+Last line: "TAPE FX-01 REHEARSAL PASS (9/9)" or "... FAIL". Exit 0 / 1.
 """
 import argparse
 import os
@@ -142,6 +147,40 @@ need = ["tests/test_tape_fx01_calendar_gate.py", "tests/test_tape_fx01_rehearsal
         "tests/tape_mutants.py"]
 cells.append(("R8", bool(named) and all(n in named for n in need) and all(os.path.exists(os.path.join(REPO, n)) for n in named)
               and '--repeat 5' in src, "named=%s" % named))
+
+# R9 heavy-job refusal in box_x5.sh
+tmp9 = tempfile.mkdtemp(prefix="tape_x5_busy_")
+stand_in = None
+try:
+    shim = os.path.join(tmp9, "shim"); os.makedirs(shim)
+    with open(os.path.join(shim, "python3"), "w") as fh:
+        fh.write('#!/bin/sh\necho "shim ran $1"\nexit 0\n')
+    with open(os.path.join(shim, "date"), "w") as fh:
+        fh.write(SHIMS["date"])
+    for f in ("python3", "date"):
+        os.chmod(os.path.join(shim, f), 0o755)
+    env9 = dict(os.environ, PATH=shim + os.pathsep + os.environ.get("PATH", ""), HOME=tmp9)
+
+    def x5run():
+        r = subprocess.run(["bash", x5], cwd=REPO, env=env9, capture_output=True, text=True, timeout=120)
+        return r.returncode, r.stdout + r.stderr
+
+    rc_free, out_free = x5run()
+    job = os.path.join(tmp9, "data1_month.py")
+    with open(job, "w") as fh:
+        fh.write("import time\ntime.sleep(60)\n")
+    stand_in = subprocess.Popen([sys.executable, job])
+    import time as _t
+    _t.sleep(0.5)
+    rc_busy, out_busy = x5run()
+    calls = out_free.count("shim ran tests/")
+    cells.append(("R9", rc_free == 0 and "TAPE X5 PASS" in out_free and calls == 40
+                  and rc_busy == 2 and "X5 REFUSED" in out_busy and "data1_month" in out_busy and "rc=" not in out_busy,
+                  "free rc=%s calls=%d busy rc=%s busy_out=%r" % (rc_free, calls, rc_busy, out_busy.strip()[-120:])))
+finally:
+    if stand_in is not None:
+        stand_in.kill(); stand_in.wait()
+    shutil.rmtree(tmp9, ignore_errors=True)
 
 ok = sum(1 for c in cells if c[1])
 for name, good, info in cells:

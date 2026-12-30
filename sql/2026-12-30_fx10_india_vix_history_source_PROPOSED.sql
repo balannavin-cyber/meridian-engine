@@ -1,0 +1,97 @@
+-- =====================================================================================================================
+-- FX-10 (fix lane, FIX1), 30 Dec 2026: india_vix_history gets a source column and a unique index on trade_date.
+-- STATUS: PROPOSED. Not applied. The engine reviews it; the operator runs it, in the Supabase SQL editor, one
+-- statement (or one DO block) per run, only on the engine's word, and BEFORE capture_india_vix_close.py first runs
+-- with --apply (its insert names on_conflict=trade_date and fails without the index).
+--
+-- Engine rulings 29-30 Dec 2026: 2c the source column, the 1,782 rows before 12 Mar 2026 stay NULL ("origin not
+-- recorded"); the unique index in the same DDL; 2f table comments retiring india_vix_daily and
+-- vix_percentile_reference (not dropped); the 11 Mar row unchanged here (FX-34 is separate); the DDL states whether
+-- id and created_at have defaults, and the writer never leaves created_at empty.
+-- Read 29 Dec: columns id bigint NOT NULL, trade_date date NOT NULL, vix_value numeric NOT NULL, created_at
+-- timestamptz NULL; only index india_vix_history_pkey (id); RLS off; no table comments; 1,957 rows 2019-01-01 to
+-- 2026-11-26; duplicate trade_date 0; weekend-dated rows 7; created_at NULL on 0 rows.
+-- =====================================================================================================================
+
+-- ---------------------------------------------------------------------------------------------------------------------
+-- STEP 0. READ ONLY. Do id and created_at have defaults? (decides STEP 1b)
+-- ---------------------------------------------------------------------------------------------------------------------
+SELECT column_name, column_default, is_identity, identity_generation
+FROM information_schema.columns
+WHERE table_schema = 'public' AND table_name = 'india_vix_history' AND column_name IN ('id', 'created_at')
+ORDER BY column_name;
+
+-- ---------------------------------------------------------------------------------------------------------------------
+-- STEP 1a. ONE DO block. The column, the index, the 175 Fyers rows marked, the comments. It raises (and so writes
+-- nothing) if the Fyers range does not hold exactly 175 rows or any trade_date is held twice.
+-- ---------------------------------------------------------------------------------------------------------------------
+DO $fx10$
+DECLARE
+  n_dup  int;
+  n_fy   int;
+BEGIN
+  SELECT count(*) - count(DISTINCT trade_date) INTO n_dup FROM public.india_vix_history;
+  IF n_dup <> 0 THEN
+    RAISE EXCEPTION 'FX-10 DDL: % trade_date(s) held twice; nothing changed', n_dup;
+  END IF;
+
+  ALTER TABLE public.india_vix_history ADD COLUMN source text;
+  CREATE UNIQUE INDEX india_vix_history_trade_date_key ON public.india_vix_history (trade_date);
+
+  UPDATE public.india_vix_history
+     SET source = 'fyers_history_daily (S110-16-1, loaded 16 Dec 2026)'
+   WHERE trade_date BETWEEN DATE '2026-03-12' AND DATE '2026-11-26';
+  GET DIAGNOSTICS n_fy = ROW_COUNT;
+  IF n_fy <> 175 THEN
+    RAISE EXCEPTION 'FX-10 DDL: % rows in 12 Mar to 26 Nov 2026, want 175; nothing changed', n_fy;
+  END IF;
+
+  COMMENT ON COLUMN public.india_vix_history.source IS
+    'Where the close came from. NULL = one-off load before 12 Mar 2026, origin not recorded. '
+    'fyers_history_daily (S110-16-1, loaded 16 Dec 2026) = 12 Mar to 26 Nov 2026, Fyers daily history. '
+    'dhan_charts_historical_daily = capture_india_vix_close.py (FX-10), Dhan /v2/charts/historical IDX_I 21, '
+    'adopted 30 Dec 2026 on a 175-day check against Fyers (0 days over 0.05).';
+  COMMENT ON TABLE public.india_vix_history IS
+    'Official India VIX close, one row per trading day (unique trade_date). Written by capture_india_vix_close.py '
+    'at 08:53 IST Mon-Fri for the previous trading day; insert-only. Read live by compute_volatility_metrics_local.py '
+    '(vix_percentile). The 2026-03-11 row differs from Dhan and Fyers by 0.145 (FX-34).';
+  COMMENT ON TABLE public.india_vix_daily IS
+    'RETIRED (FX-10, 30 Dec 2026): never written; 0 rows. The official close is in india_vix_history. Not dropped.';
+  COMMENT ON TABLE public.vix_percentile_reference IS
+    'RETIRED (FX-10, 30 Dec 2026): never written; 0 rows. vix_percentile is computed from india_vix_history. Not dropped.';
+END
+$fx10$;
+
+-- ---------------------------------------------------------------------------------------------------------------------
+-- STEP 1b. ONLY IF STEP 0 shows no default. Run each line that applies, as its own statement.
+--   created_at with column_default NULL: the writer sets it on every row, and this makes any other insert set it too.
+--     ALTER TABLE public.india_vix_history ALTER COLUMN created_at SET DEFAULT now();
+--   id with no column_default and is_identity = 'NO': the writer omits id, so its insert would fail. Then:
+--     ALTER TABLE public.india_vix_history ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY;
+--     SELECT setval(pg_get_serial_sequence('public.india_vix_history', 'id'),
+--                   (SELECT max(id) FROM public.india_vix_history));
+--   (Written as comments on purpose: which of them runs depends on STEP 0's answer.)
+-- ---------------------------------------------------------------------------------------------------------------------
+
+-- ---------------------------------------------------------------------------------------------------------------------
+-- STEP 2. READ BACK, one statement per run. Expected: 1,957 / 175 / 1,782 / 0; the index exists; four comments.
+-- ---------------------------------------------------------------------------------------------------------------------
+SELECT count(*) AS n,
+       count(*) FILTER (WHERE source LIKE 'fyers_history_daily%') AS fyers,
+       count(*) FILTER (WHERE source IS NULL) AS no_source,
+       count(*) FILTER (WHERE source = 'dhan_charts_historical_daily') AS dhan
+FROM public.india_vix_history;
+
+SELECT indexname FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'india_vix_history' ORDER BY 1;
+
+SELECT c.relname, obj_description(c.oid, 'pg_class') IS NOT NULL AS has_comment
+FROM pg_class c
+WHERE c.oid IN ('public.india_vix_history'::regclass, 'public.india_vix_daily'::regclass,
+                'public.vix_percentile_reference'::regclass);
+
+-- ---------------------------------------------------------------------------------------------------------------------
+-- ROLLBACK of STEP 1a, for the record only. Not to be run unless the engine says so, and then as its own run:
+--   DROP INDEX public.india_vix_history_trade_date_key; ALTER TABLE public.india_vix_history DROP COLUMN source;
+--   COMMENT ON TABLE public.india_vix_history IS NULL; COMMENT ON TABLE public.india_vix_daily IS NULL;
+--   COMMENT ON TABLE public.vix_percentile_reference IS NULL;
+-- ---------------------------------------------------------------------------------------------------------------------

@@ -1,0 +1,785 @@
+START 29 Dec 19:10:04 IST  19d7787 Merge pull request #197 from balannavin-cyber/fix/muhurat-2027-guard
+
+########## MONTH 2025-05  29 Dec 19:10:04 IST  disk 55 %
+sessions before the month, for carried open interest: 10, from 2025-04-16 to 2025-04-30
+2025-05-02  rows 142 of 142   OPENING 16  NEAR_TIE 8  WALL_NEAR_TIE 5  NET_SMALL 1
+2025-05-05  rows 142 of 142   OPENING 16  NEAR_TIE 2  WALL_NEAR_TIE 16  NET_SMALL 3
+2025-05-06  rows 142 of 142   OPENING 16  NEAR_TIE 2  WALL_NEAR_TIE 18
+2025-05-07  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 6  NET_SMALL 35
+2025-05-08  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  WALL_NEAR_TIE 29  NET_SMALL 8  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-05-09  rows 142 of 142   OPENING 16  NEAR_TIE 1  WALL_NEAR_TIE 20  NET_SMALL 16
+2025-05-12  rows 142 of 142   OPENING 16  NEAR_TIE 33  WALL_NEAR_TIE 60
+2025-05-13  rows 142 of 142   OPENING 16  NEAR_TIE 22  WALL_NEAR_TIE 24  NET_SMALL 2
+2025-05-14  rows 142 of 142   OPENING 16  NEAR_TIE 4  WALL_NEAR_TIE 46
+2025-05-15  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 4  WALL_NEAR_TIE 11  NET_SMALL 16  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-05-16  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 5
+2025-05-19  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 5
+2025-05-20  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 41
+2025-05-21  rows 142 of 142   OPENING 16  NEAR_TIE 23  WALL_NEAR_TIE 10  NET_SMALL 10
+2025-05-22  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 1  WALL_NEAR_TIE 5  NET_SMALL 26  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-05-23  rows 142 of 142   OPENING 16  NEAR_TIE 9  WALL_NEAR_TIE 21  NET_SMALL 48
+2025-05-26  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 17
+2025-05-27  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 11  NET_SMALL 3
+2025-05-28  rows 142 of 142   OPENING 16  NEAR_TIE 3  WALL_NEAR_TIE 16
+2025-05-29  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 4  WALL_NEAR_TIE 18  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-05-30  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 20
+sessions 21   rows 2982 of 2982   marks without a row 0
+code sha256 c2254df5b4bac8c1560e24179f7c96af3f570a978eb7ddc3c731dccd687f74ed
+runtime/data1_2025-05_a.csv.gz  bytes 327415  sha256 9bfd20d6f42e9d868658c95110a4e75b4a0be16fb7b3e5f8e16b2d5667b3b1e3
+BUILD COMPLETE
+FIRST BUILD DONE 29 Dec 19:20:15 IST
+sessions before the month, for carried open interest: 10, from 2025-04-16 to 2025-04-30
+2025-05-02  rows 142 of 142   OPENING 16  NEAR_TIE 8  WALL_NEAR_TIE 5  NET_SMALL 1
+2025-05-05  rows 142 of 142   OPENING 16  NEAR_TIE 2  WALL_NEAR_TIE 16  NET_SMALL 3
+2025-05-06  rows 142 of 142   OPENING 16  NEAR_TIE 2  WALL_NEAR_TIE 18
+2025-05-07  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 6  NET_SMALL 35
+2025-05-08  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  WALL_NEAR_TIE 29  NET_SMALL 8  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-05-09  rows 142 of 142   OPENING 16  NEAR_TIE 1  WALL_NEAR_TIE 20  NET_SMALL 16
+2025-05-12  rows 142 of 142   OPENING 16  NEAR_TIE 33  WALL_NEAR_TIE 60
+2025-05-13  rows 142 of 142   OPENING 16  NEAR_TIE 22  WALL_NEAR_TIE 24  NET_SMALL 2
+2025-05-14  rows 142 of 142   OPENING 16  NEAR_TIE 4  WALL_NEAR_TIE 46
+2025-05-15  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 4  WALL_NEAR_TIE 11  NET_SMALL 16  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-05-16  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 5
+2025-05-19  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 5
+2025-05-20  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 41
+2025-05-21  rows 142 of 142   OPENING 16  NEAR_TIE 23  WALL_NEAR_TIE 10  NET_SMALL 10
+2025-05-22  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 1  WALL_NEAR_TIE 5  NET_SMALL 26  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-05-23  rows 142 of 142   OPENING 16  NEAR_TIE 9  WALL_NEAR_TIE 21  NET_SMALL 48
+2025-05-26  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 17
+2025-05-27  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 11  NET_SMALL 3
+2025-05-28  rows 142 of 142   OPENING 16  NEAR_TIE 3  WALL_NEAR_TIE 16
+2025-05-29  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 4  WALL_NEAR_TIE 18  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-05-30  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 20
+sessions 21   rows 2982 of 2982   marks without a row 0
+code sha256 c2254df5b4bac8c1560e24179f7c96af3f570a978eb7ddc3c731dccd687f74ed
+runtime/data1_2025-05_b.csv.gz  bytes 327415  sha256 9bfd20d6f42e9d868658c95110a4e75b4a0be16fb7b3e5f8e16b2d5667b3b1e3
+BUILD COMPLETE
+SECOND BUILD DONE 29 Dec 19:30:16 IST
+9bfd20d6f42e9d868658c95110a4e75b4a0be16fb7b3e5f8e16b2d5667b3b1e3  runtime/data1_2025-05_a.csv.gz
+9bfd20d6f42e9d868658c95110a4e75b4a0be16fb7b3e5f8e16b2d5667b3b1e3  runtime/data1_2025-05_b.csv.gz
+CHECK B SHOULD JUDGE: front 284, next 213
+SCOPE: NIFTY, 2025-05, 2982 rows. File sha256s are printed by the builder.
+A1  sessions 21  rows 2982 of 2982  twice 0  without a row 0   ok
+A2  the two files are the same; the code is the one here   ok
+
+B   THE SAME CODE ON FYERS' BARS, 2025-05-19 to 2025-05-23. Runs judged: front 284, next 213. Runs the file lacks: 0. Runs Fyers lacks: 0
+B   front walls              284  same 100.00 % (98)                                             ok
+B   front max pain           284  same 99.30 % (95), furthest 1 strikes (1)                      ok
+B   front change             504  within 0.6 %: 100.00 % (95)                                    ok
+B   front gross              284  median 0.000 % (5), within 10 %: 100.00 % (90)                 ok
+B   front pin                284  same 100.00 % (95)                                             ok
+B   front top share          284  median 0.000 points (1)                                        ok
+B   front net                284  inside 100.00 % (95)                                           ok
+B   front DEX                213  within 3 %: 100.00 % (95), median 0.013                        ok
+B   front ATM IV             284  median 0.000 % (2), within 5 %: 100.00 % (95)                  ok
+B   front skew, put          213  median 0.000 points (0.5)                                      ok
+B   front skew, call         213  median 0.000 points (0.5)                                      ok
+B   front front less next    284  median 0.000 points (0.5)                                      ok
+B   next  walls              213  same 100.00 % (98)                                             ok
+B   next  max pain           213  same 100.00 % (95), furthest 0 strikes (1)                     ok
+B   next  change             378  within 0.6 %: 100.00 % (95)                                    ok
+B   next  DEX                213  within 3 %: 100.00 % (95), median 0.122                        ok
+B   next  ATM IV             213  median 0.000 % (2), within 5 %: 100.00 % (95)                  ok
+B   next  skew, put          213  median 0.000 points (0.5)                                      ok
+B   next  skew, call         213  median 0.000 points (0.5)                                      ok
+
+C   COVERAGE. usable = the reading exists on 90 % of runs on 90 % of days. Open-interest change: runs from 10:00. Walls to the stop: expiry days only
+C   open interest          front  runs  1491 of  1491  100.00 %   days 21 of 21   usable
+C   open interest          next   runs  1491 of  1491  100.00 %   days 21 of 21   usable
+C   open-interest change   front  runs  1323 of  1323  100.00 %   days 21 of 21   usable
+C   open-interest change   next   runs  1323 of  1323  100.00 %   days 21 of 21   usable
+C   max pain               front  runs  1491 of  1491  100.00 %   days 21 of 21   usable
+C   max pain               next   runs  1491 of  1491  100.00 %   days 21 of 21   usable
+C   walls                  front  runs  1491 of  1491  100.00 %   days 21 of 21   usable
+C   walls                  next   runs  1491 of  1491  100.00 %   days 21 of 21   usable
+C   walls to the stop      front  runs   272 of   284   95.77 %   days  4 of  4   usable
+C   gross, pin, top share  front  runs  1491 of  1491  100.00 %   days 21 of 21   usable
+C   net gamma              front  runs  1491 of  1491  100.00 %   days 21 of 21   usable
+C   net sign               front  runs  1323 of  1491   88.73 %   days 14 of 21   NOT USABLE, thin
+C   DEX                    front  runs  1491 of  1491  100.00 %   days 21 of 21   usable
+C   DEX                    next   runs  1491 of  1491  100.00 %   days 21 of 21   usable
+C   ATM IV                 front  runs  1491 of  1491  100.00 %   days 21 of 21   usable
+C   ATM IV                 next   runs  1491 of  1491  100.00 %   days 21 of 21   usable
+C   skew, put side         front  runs  1491 of  1491  100.00 %   days 21 of 21   usable
+C   skew, put side         next   runs  1491 of  1491  100.00 %   days 21 of 21   usable
+C   skew, call side        front  runs  1491 of  1491  100.00 %   days 21 of 21   usable
+C   skew, call side        next   runs  1491 of  1491  100.00 %   days 21 of 21   usable
+C   front less next        front  runs  1491 of  1491  100.00 %   days 21 of 21   usable
+C   expected move          front  runs  1491 of  1491  100.00 %   days 21 of 21   usable
+C   expected move          next   runs  1491 of  1491  100.00 %   days 21 of 21   usable
+
+C   LABELS, rows that carry each
+                                      front, before 10    front, from 10      front expiry, before 10front expiry, from 10next, before 10     next, from 10
+    rows                              136                 1071                32                  252                 168                 1323
+    OPENING                           136 (100.0 %)       0 (0.0 %)           32 (100.0 %)        0 (0.0 %)           168 (100.0 %)       0 (0.0 %)
+    LATE_EXPIRY                       0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           12 (4.8 %)          0 (0.0 %)           0 (0.0 %)
+    THIN                              0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    THIN_FWD                          0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    THIN_ATM                          0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    FILLED_HIGH                       0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    NEAR_TIE                          17 (12.5 %)         90 (8.4 %)          0 (0.0 %)           9 (3.6 %)           0 (0.0 %)           0 (0.0 %)
+    WALL_NEAR_TIE                     15 (11.0 %)         130 (12.1 %)        4 (12.5 %)          13 (5.2 %)          18 (10.7 %)         224 (16.9 %)
+    NET_SMALL                         9 (6.6 %)           109 (10.2 %)        5 (15.6 %)          45 (17.9 %)         0 (0.0 %)           0 (0.0 %)
+    SKEW_NOT_CHECKED                  0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        252 (100.0 %)       0 (0.0 %)           0 (0.0 %)
+    DEX_NOT_CHECKED                   0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        252 (100.0 %)       0 (0.0 %)           0 (0.0 %)
+    WALL_STOP_NOT_CHECKED             0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        240 (95.2 %)        0 (0.0 %)           0 (0.0 %)
+    FWD_NOT_PROVEN                    0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    NO_PREV_CLOSE                     0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    stop walls: LATE_EXPIRY           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           12 (4.8 %)          0 (0.0 %)           0 (0.0 %)
+    stop walls: OK                    0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        240 (95.2 %)        0 (0.0 %)           0 (0.0 %)
+
+C   EVERY THIN BLANK: 0
+C   carried open interest, front  median 0.023 %  largest 1.296 %   oldest 2025-04-21
+C   carried open interest, next   median 0.078 %  largest 5.382 %   oldest 2025-04-17
+
+D   OUR NET BESIDE hist_gamma_metrics (another method and unit; no line)
+D   2025-05-02  readings with a sign of ours and an old value: 70   same sign 66
+D   2025-05-05  readings with a sign of ours and an old value: 68   same sign 68
+D   2025-05-06  readings with a sign of ours and an old value: 71   same sign 71
+D   2025-05-07  readings with a sign of ours and an old value: 36   same sign 28
+D   2025-05-08  readings with a sign of ours and an old value: 63   same sign 57
+D   2025-05-09  readings with a sign of ours and an old value: 55   same sign 52
+D   2025-05-12  readings with a sign of ours and an old value: 71   same sign 71
+D   2025-05-13  readings with a sign of ours and an old value: 69   same sign 69
+D   2025-05-14  readings with a sign of ours and an old value: 71   same sign 71
+D   2025-05-15  readings with a sign of ours and an old value: 55   same sign 55
+D   2025-05-16  readings with a sign of ours and an old value: 71   same sign 71
+D   2025-05-19  readings with a sign of ours and an old value: 71   same sign 71
+D   2025-05-20  readings with a sign of ours and an old value: 71   same sign 71
+D   2025-05-21  readings with a sign of ours and an old value: 61   same sign 56
+D   2025-05-22  readings with a sign of ours and an old value: 45   same sign 44
+D   2025-05-23  readings with a sign of ours and an old value: 23   same sign 19
+D   2025-05-26  readings with a sign of ours and an old value: 71   same sign 71
+D   2025-05-27  readings with a sign of ours and an old value: 68   same sign 61
+D   2025-05-28  readings with a sign of ours and an old value: 71   same sign 71
+D   2025-05-29  readings with a sign of ours and an old value: 71   same sign 70
+D   2025-05-30  readings with a sign of ours and an old value: 71   same sign 71
+D   all  1284 of 1323 the same sign, 97.1 %
+
+A4  open interest by another road: 84 of 84 readings equal to the unit   ok
+CHECKS  A1, A2 ok   A4 ok   B ok   ALL HOLD: to the engine
+CHECK B JUDGED: front 284 of 284, next 213 of 213   enough
+MONTH 2025-05 EXIT 0  29 Dec 19:37:38 IST
+
+########## MONTH 2025-08  29 Dec 19:37:38 IST  disk 55 %
+sessions before the month, for carried open interest: 10, from 2025-07-18 to 2025-07-31
+2025-08-01  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 37  NET_SMALL 7
+2025-08-04  rows 142 of 142   OPENING 16  NEAR_TIE 13  WALL_NEAR_TIE 4  NET_SMALL 1
+2025-08-05  rows 142 of 142   OPENING 16  NEAR_TIE 12  WALL_NEAR_TIE 25  NET_SMALL 2
+2025-08-06  rows 142 of 142   OPENING 16  NEAR_TIE 3  WALL_NEAR_TIE 10
+2025-08-07  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 11  WALL_NEAR_TIE 8  NET_SMALL 13  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-08-08  rows 142 of 142   OPENING 16  NEAR_TIE 1  WALL_NEAR_TIE 29  NET_SMALL 4
+2025-08-11  rows 142 of 142   OPENING 16  NEAR_TIE 9  WALL_NEAR_TIE 22  NET_SMALL 5
+2025-08-12  rows 142 of 142   OPENING 16  NEAR_TIE 8  WALL_NEAR_TIE 27  NET_SMALL 6
+2025-08-13  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 14  NET_SMALL 16
+2025-08-14  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 12  WALL_NEAR_TIE 2  NET_SMALL 35  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-08-18  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 6  NET_SMALL 11
+2025-08-19  rows 142 of 142   OPENING 16  NEAR_TIE 4  NET_SMALL 12
+2025-08-20  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 9  NET_SMALL 3
+2025-08-21  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 2  WALL_NEAR_TIE 17  NET_SMALL 33  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-08-22  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 9  NET_SMALL 1
+2025-08-25  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 2  NET_SMALL 3
+2025-08-26  rows 142 of 142   OPENING 16  NEAR_TIE 1  WALL_NEAR_TIE 1
+2025-08-28  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 4  WALL_NEAR_TIE 15  NET_SMALL 22  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-08-29  rows 142 of 142   OPENING 16  NEAR_TIE 2  WALL_NEAR_TIE 5
+sessions 19   rows 2698 of 2698   marks without a row 0
+code sha256 c2254df5b4bac8c1560e24179f7c96af3f570a978eb7ddc3c731dccd687f74ed
+runtime/data1_2025-08_a.csv.gz  bytes 295377  sha256 6d5269cb80d7bf29142e3a12767f3cb48ce58da187934aeb9928fb8d55c16dfa
+BUILD COMPLETE
+FIRST BUILD DONE 29 Dec 19:46:26 IST
+sessions before the month, for carried open interest: 10, from 2025-07-18 to 2025-07-31
+2025-08-01  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 37  NET_SMALL 7
+2025-08-04  rows 142 of 142   OPENING 16  NEAR_TIE 13  WALL_NEAR_TIE 4  NET_SMALL 1
+2025-08-05  rows 142 of 142   OPENING 16  NEAR_TIE 12  WALL_NEAR_TIE 25  NET_SMALL 2
+2025-08-06  rows 142 of 142   OPENING 16  NEAR_TIE 3  WALL_NEAR_TIE 10
+2025-08-07  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 11  WALL_NEAR_TIE 8  NET_SMALL 13  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-08-08  rows 142 of 142   OPENING 16  NEAR_TIE 1  WALL_NEAR_TIE 29  NET_SMALL 4
+2025-08-11  rows 142 of 142   OPENING 16  NEAR_TIE 9  WALL_NEAR_TIE 22  NET_SMALL 5
+2025-08-12  rows 142 of 142   OPENING 16  NEAR_TIE 8  WALL_NEAR_TIE 27  NET_SMALL 6
+2025-08-13  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 14  NET_SMALL 16
+2025-08-14  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 12  WALL_NEAR_TIE 2  NET_SMALL 35  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-08-18  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 6  NET_SMALL 11
+2025-08-19  rows 142 of 142   OPENING 16  NEAR_TIE 4  NET_SMALL 12
+2025-08-20  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 9  NET_SMALL 3
+2025-08-21  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 2  WALL_NEAR_TIE 17  NET_SMALL 33  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-08-22  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 9  NET_SMALL 1
+2025-08-25  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 2  NET_SMALL 3
+2025-08-26  rows 142 of 142   OPENING 16  NEAR_TIE 1  WALL_NEAR_TIE 1
+2025-08-28  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 4  WALL_NEAR_TIE 15  NET_SMALL 22  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-08-29  rows 142 of 142   OPENING 16  NEAR_TIE 2  WALL_NEAR_TIE 5
+sessions 19   rows 2698 of 2698   marks without a row 0
+code sha256 c2254df5b4bac8c1560e24179f7c96af3f570a978eb7ddc3c731dccd687f74ed
+runtime/data1_2025-08_b.csv.gz  bytes 295377  sha256 6d5269cb80d7bf29142e3a12767f3cb48ce58da187934aeb9928fb8d55c16dfa
+BUILD COMPLETE
+SECOND BUILD DONE 29 Dec 19:55:15 IST
+6d5269cb80d7bf29142e3a12767f3cb48ce58da187934aeb9928fb8d55c16dfa  runtime/data1_2025-08_a.csv.gz
+6d5269cb80d7bf29142e3a12767f3cb48ce58da187934aeb9928fb8d55c16dfa  runtime/data1_2025-08_b.csv.gz
+CHECK B SHOULD JUDGE: front 284, next 213
+SCOPE: NIFTY, 2025-08, 2698 rows. File sha256s are printed by the builder.
+A1  sessions 19  rows 2698 of 2698  twice 0  without a row 0   ok
+A2  the two files are the same; the code is the one here   ok
+
+B   THE SAME CODE ON FYERS' BARS, 2025-08-18 to 2025-08-22. Runs judged: front 284, next 213. Runs the file lacks: 0. Runs Fyers lacks: 0
+B   front walls              284  same 100.00 % (98)                                             ok
+B   front max pain           284  same 100.00 % (95), furthest 0 strikes (1)                     ok
+B   front change             504  within 0.6 %: 99.01 % (95)                                     ok
+B   front gross              284  median 0.000 % (5), within 10 %: 99.30 % (90)                  ok
+B   front pin                284  same 100.00 % (95)                                             ok
+B   front top share          284  median 0.000 points (1)                                        ok
+B   front net                284  inside 99.30 % (95)                                            ok
+B   front DEX                213  within 3 %: 100.00 % (95), median 0.001                        ok
+B   front ATM IV             284  median 0.000 % (2), within 5 %: 99.30 % (95)                   ok
+B   front skew, put          213  median 0.000 points (0.5)                                      ok
+B   front skew, call         213  median 0.000 points (0.5)                                      ok
+B   front front less next    284  median 0.000 points (0.5)                                      ok
+B   next  walls              213  same 100.00 % (98)                                             ok
+B   next  max pain           213  same 100.00 % (95), furthest 0 strikes (1)                     ok
+B   next  change             378  within 0.6 %: 100.00 % (95)                                    ok
+B   next  DEX                213  within 3 %: 100.00 % (95), median 0.000                        ok
+B   next  ATM IV             213  median 0.000 % (2), within 5 %: 100.00 % (95)                  ok
+B   next  skew, put          213  median 0.000 points (0.5)                                      ok
+B   next  skew, call         213  median 0.000 points (0.5)                                      ok
+
+C   COVERAGE. usable = the reading exists on 90 % of runs on 90 % of days. Open-interest change: runs from 10:00. Walls to the stop: expiry days only
+C   open interest          front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   open interest          next   runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   open-interest change   front  runs  1197 of  1197  100.00 %   days 19 of 19   usable
+C   open-interest change   next   runs  1197 of  1197  100.00 %   days 19 of 19   usable
+C   max pain               front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   max pain               next   runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   walls                  front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   walls                  next   runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   walls to the stop      front  runs   272 of   284   95.77 %   days  4 of  4   usable
+C   gross, pin, top share  front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   net gamma              front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   net sign               front  runs  1175 of  1349   87.10 %   days 12 of 19   NOT USABLE, thin
+C   DEX                    front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   DEX                    next   runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   ATM IV                 front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   ATM IV                 next   runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   skew, put side         front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   skew, put side         next   runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   skew, call side        front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   skew, call side        next   runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   front less next        front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   expected move          front  runs  1346 of  1349   99.78 %   days 19 of 19   usable
+C   expected move          next   runs  1349 of  1349  100.00 %   days 19 of 19   usable
+
+C   LABELS, rows that carry each
+                                      front, before 10    front, from 10      front expiry, before 10front expiry, from 10next, before 10     next, from 10
+    rows                              120                 945                 32                  252                 152                 1197
+    OPENING                           120 (100.0 %)       0 (0.0 %)           32 (100.0 %)        0 (0.0 %)           152 (100.0 %)       0 (0.0 %)
+    LATE_EXPIRY                       0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           12 (4.8 %)          0 (0.0 %)           0 (0.0 %)
+    THIN                              0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    THIN_FWD                          0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    THIN_ATM                          0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    FILLED_HIGH                       0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    NEAR_TIE                          12 (10.0 %)         41 (4.3 %)          3 (9.4 %)           26 (10.3 %)         0 (0.0 %)           0 (0.0 %)
+    WALL_NEAR_TIE                     5 (4.2 %)           96 (10.2 %)         2 (6.2 %)           25 (9.9 %)          25 (16.4 %)         89 (7.4 %)
+    NET_SMALL                         15 (12.5 %)         56 (5.9 %)          19 (59.4 %)         84 (33.3 %)         0 (0.0 %)           0 (0.0 %)
+    SKEW_NOT_CHECKED                  0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        252 (100.0 %)       0 (0.0 %)           0 (0.0 %)
+    DEX_NOT_CHECKED                   0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        252 (100.0 %)       0 (0.0 %)           0 (0.0 %)
+    WALL_STOP_NOT_CHECKED             0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        240 (95.2 %)        0 (0.0 %)           0 (0.0 %)
+    FWD_NOT_PROVEN                    0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    NO_PREV_CLOSE                     0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    stop walls: LATE_EXPIRY           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           9 (3.6 %)           0 (0.0 %)           0 (0.0 %)
+    stop walls: NO_USABLE_QUOTE       0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           3 (1.2 %)           0 (0.0 %)           0 (0.0 %)
+    stop walls: OK                    0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        240 (95.2 %)        0 (0.0 %)           0 (0.0 %)
+
+C   EVERY THIN BLANK: 0
+C   carried open interest, front  median 0.009 %  largest 0.501 %   oldest 2025-07-28
+C   carried open interest, next   median 0.045 %  largest 2.389 %   oldest 2025-07-29
+
+D   OUR NET BESIDE hist_gamma_metrics (another method and unit; no line)
+D   2025-08-01  readings with a sign of ours and an old value: 64   same sign 59
+D   2025-08-04  readings with a sign of ours and an old value: 70   same sign 70
+D   2025-08-05  readings with a sign of ours and an old value: 69   same sign 69
+D   2025-08-06  readings with a sign of ours and an old value: 71   same sign 71
+D   2025-08-07  readings with a sign of ours and an old value: 58   same sign 58
+D   2025-08-08  readings with a sign of ours and an old value: 67   same sign 67
+D   2025-08-11  readings with a sign of ours and an old value: 66   same sign 66
+D   2025-08-12  readings with a sign of ours and an old value: 65   same sign 65
+D   2025-08-13  readings with a sign of ours and an old value: 55   same sign 24
+D   2025-08-14  readings with a sign of ours and an old value: 36   same sign 35
+D   2025-08-18  readings with a sign of ours and an old value: 60   same sign 49
+D   2025-08-19  readings with a sign of ours and an old value: 59   same sign 55
+D   2025-08-20  readings with a sign of ours and an old value: 68   same sign 68
+D   2025-08-21  readings with a sign of ours and an old value: 38   same sign 36
+D   2025-08-22  readings with a sign of ours and an old value: 70   same sign 70
+D   2025-08-25  readings with a sign of ours and an old value: 68   same sign 68
+D   2025-08-26  readings with a sign of ours and an old value: 71   same sign 71
+D   2025-08-28  readings with a sign of ours and an old value: 49   same sign 44
+D   2025-08-29  readings with a sign of ours and an old value: 71   same sign 71
+D   all  1116 of 1175 the same sign, 95.0 %
+
+A4  open interest by another road: 76 of 76 readings equal to the unit   ok
+CHECKS  A1, A2 ok   A4 ok   B ok   ALL HOLD: to the engine
+CHECK B JUDGED: front 284 of 284, next 213 of 213   enough
+MONTH 2025-08 EXIT 0  29 Dec 20:02:08 IST
+
+########## MONTH 2025-11  29 Dec 20:02:08 IST  disk 55 %
+sessions before the month, for carried open interest: 10, from 2025-10-17 to 2025-10-31
+2025-11-03  rows 142 of 142   OPENING 16  NEAR_TIE 19  WALL_NEAR_TIE 12  NET_SMALL 4
+2025-11-04  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 2  WALL_NEAR_TIE 17  NET_SMALL 13  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-11-06  rows 142 of 142   OPENING 16  NEAR_TIE 5  WALL_NEAR_TIE 32
+2025-11-07  rows 142 of 142   OPENING 16  NEAR_TIE 6  WALL_NEAR_TIE 30  NET_SMALL 8
+2025-11-10  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 15  NET_SMALL 20
+2025-11-11  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 9  WALL_NEAR_TIE 10  NET_SMALL 14  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-11-12  rows 142 of 142   OPENING 16  NEAR_TIE 8  WALL_NEAR_TIE 12  NET_SMALL 11
+2025-11-13  rows 142 of 142   OPENING 16  NEAR_TIE 10  WALL_NEAR_TIE 47  NET_SMALL 14
+2025-11-14  rows 142 of 142   OPENING 16  NEAR_TIE 21  WALL_NEAR_TIE 3
+2025-11-17  rows 142 of 142   OPENING 16  NET_SMALL 7
+2025-11-18  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 7  WALL_NEAR_TIE 4  NET_SMALL 29  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-11-19  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 3  NET_SMALL 14
+2025-11-20  rows 142 of 142   OPENING 16  NEAR_TIE 4  WALL_NEAR_TIE 27  NET_SMALL 13
+2025-11-21  rows 142 of 142   OPENING 16  NEAR_TIE 14  WALL_NEAR_TIE 1  NET_SMALL 20
+2025-11-24  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 23
+2025-11-25  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  WALL_NEAR_TIE 34  NET_SMALL 31  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-11-26  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 13  NET_SMALL 1
+2025-11-27  rows 142 of 142   OPENING 16  NEAR_TIE 10  WALL_NEAR_TIE 12  NET_SMALL 18
+2025-11-28  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 47  NET_SMALL 24
+sessions 19   rows 2698 of 2698   marks without a row 0
+code sha256 c2254df5b4bac8c1560e24179f7c96af3f570a978eb7ddc3c731dccd687f74ed
+runtime/data1_2025-11_a.csv.gz  bytes 297369  sha256 b9de89f5c99aa4825b9c607efa9f6975356f01a3e5b1131adecca928a148bad3
+BUILD COMPLETE
+FIRST BUILD DONE 29 Dec 20:10:53 IST
+sessions before the month, for carried open interest: 10, from 2025-10-17 to 2025-10-31
+2025-11-03  rows 142 of 142   OPENING 16  NEAR_TIE 19  WALL_NEAR_TIE 12  NET_SMALL 4
+2025-11-04  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 2  WALL_NEAR_TIE 17  NET_SMALL 13  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-11-06  rows 142 of 142   OPENING 16  NEAR_TIE 5  WALL_NEAR_TIE 32
+2025-11-07  rows 142 of 142   OPENING 16  NEAR_TIE 6  WALL_NEAR_TIE 30  NET_SMALL 8
+2025-11-10  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 15  NET_SMALL 20
+2025-11-11  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 9  WALL_NEAR_TIE 10  NET_SMALL 14  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-11-12  rows 142 of 142   OPENING 16  NEAR_TIE 8  WALL_NEAR_TIE 12  NET_SMALL 11
+2025-11-13  rows 142 of 142   OPENING 16  NEAR_TIE 10  WALL_NEAR_TIE 47  NET_SMALL 14
+2025-11-14  rows 142 of 142   OPENING 16  NEAR_TIE 21  WALL_NEAR_TIE 3
+2025-11-17  rows 142 of 142   OPENING 16  NET_SMALL 7
+2025-11-18  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 7  WALL_NEAR_TIE 4  NET_SMALL 29  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-11-19  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 3  NET_SMALL 14
+2025-11-20  rows 142 of 142   OPENING 16  NEAR_TIE 4  WALL_NEAR_TIE 27  NET_SMALL 13
+2025-11-21  rows 142 of 142   OPENING 16  NEAR_TIE 14  WALL_NEAR_TIE 1  NET_SMALL 20
+2025-11-24  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 23
+2025-11-25  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  WALL_NEAR_TIE 34  NET_SMALL 31  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2025-11-26  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 13  NET_SMALL 1
+2025-11-27  rows 142 of 142   OPENING 16  NEAR_TIE 10  WALL_NEAR_TIE 12  NET_SMALL 18
+2025-11-28  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 47  NET_SMALL 24
+sessions 19   rows 2698 of 2698   marks without a row 0
+code sha256 c2254df5b4bac8c1560e24179f7c96af3f570a978eb7ddc3c731dccd687f74ed
+runtime/data1_2025-11_b.csv.gz  bytes 297369  sha256 b9de89f5c99aa4825b9c607efa9f6975356f01a3e5b1131adecca928a148bad3
+BUILD COMPLETE
+SECOND BUILD DONE 29 Dec 20:19:34 IST
+b9de89f5c99aa4825b9c607efa9f6975356f01a3e5b1131adecca928a148bad3  runtime/data1_2025-11_a.csv.gz
+b9de89f5c99aa4825b9c607efa9f6975356f01a3e5b1131adecca928a148bad3  runtime/data1_2025-11_b.csv.gz
+CHECK B SHOULD JUDGE: front 284, next 284
+SCOPE: NIFTY, 2025-11, 2698 rows. File sha256s are printed by the builder.
+A1  sessions 19  rows 2698 of 2698  twice 0  without a row 0   ok
+A2  the two files are the same; the code is the one here   ok
+
+B   THE SAME CODE ON FYERS' BARS, 2025-11-10 to 2025-11-14. Runs judged: front 284, next 284. Runs the file lacks: 0. Runs Fyers lacks: 0
+B   front walls              284  same 100.00 % (98)                                             ok
+B   front max pain           284  same 100.00 % (95), furthest 0 strikes (1)                     ok
+B   front change             504  within 0.6 %: 100.00 % (95)                                    ok
+B   front gross              284  median 0.000 % (5), within 10 %: 100.00 % (90)                 ok
+B   front pin                284  same 100.00 % (95)                                             ok
+B   front top share          284  median 0.000 points (1)                                        ok
+B   front net                284  inside 100.00 % (95)                                           ok
+B   front DEX                213  within 3 %: 100.00 % (95), median 0.000                        ok
+B   front ATM IV             284  median 0.000 % (2), within 5 %: 100.00 % (95)                  ok
+B   front skew, put          213  median 0.000 points (0.5)                                      ok
+B   front skew, call         213  median 0.000 points (0.5)                                      ok
+B   front front less next    284  median 0.000 points (0.5)                                      ok
+B   next  walls              284  same 100.00 % (98)                                             ok
+B   next  max pain           284  same 100.00 % (95), furthest 0 strikes (1)                     ok
+B   next  change             504  within 0.6 %: 100.00 % (95)                                    ok
+B   next  DEX                284  within 3 %: 100.00 % (95), median 0.001                        ok
+B   next  ATM IV             284  median 0.000 % (2), within 5 %: 100.00 % (95)                  ok
+B   next  skew, put          284  median 0.000 points (0.5)                                      ok
+B   next  skew, call         284  median 0.000 points (0.5)                                      ok
+
+C   COVERAGE. usable = the reading exists on 90 % of runs on 90 % of days. Open-interest change: runs from 10:00. Walls to the stop: expiry days only
+C   open interest          front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   open interest          next   runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   open-interest change   front  runs  1197 of  1197  100.00 %   days 19 of 19   usable
+C   open-interest change   next   runs  1197 of  1197  100.00 %   days 19 of 19   usable
+C   max pain               front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   max pain               next   runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   walls                  front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   walls                  next   runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   walls to the stop      front  runs   272 of   284   95.77 %   days  4 of  4   usable
+C   gross, pin, top share  front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   net gamma              front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   net sign               front  runs  1108 of  1349   82.13 %   days  6 of 19   NOT USABLE, thin
+C   DEX                    front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   DEX                    next   runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   ATM IV                 front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   ATM IV                 next   runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   skew, put side         front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   skew, put side         next   runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   skew, call side        front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   skew, call side        next   runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   front less next        front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   expected move          front  runs  1349 of  1349  100.00 %   days 19 of 19   usable
+C   expected move          next   runs  1349 of  1349  100.00 %   days 19 of 19   usable
+
+C   LABELS, rows that carry each
+                                      front, before 10    front, from 10      front expiry, before 10front expiry, from 10next, before 10     next, from 10
+    rows                              120                 945                 32                  252                 152                 1197
+    OPENING                           120 (100.0 %)       0 (0.0 %)           32 (100.0 %)        0 (0.0 %)           152 (100.0 %)       0 (0.0 %)
+    LATE_EXPIRY                       0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           12 (4.8 %)          0 (0.0 %)           0 (0.0 %)
+    THIN                              0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    THIN_FWD                          0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    THIN_ATM                          0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    FILLED_HIGH                       0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    NEAR_TIE                          21 (17.5 %)         76 (8.0 %)          6 (18.8 %)          12 (4.8 %)          0 (0.0 %)           0 (0.0 %)
+    WALL_NEAR_TIE                     16 (13.3 %)         149 (15.8 %)        2 (6.2 %)           20 (7.9 %)          20 (13.2 %)         135 (11.3 %)
+    NET_SMALL                         19 (15.8 %)         135 (14.3 %)        10 (31.2 %)         77 (30.6 %)         0 (0.0 %)           0 (0.0 %)
+    SKEW_NOT_CHECKED                  0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        252 (100.0 %)       0 (0.0 %)           0 (0.0 %)
+    DEX_NOT_CHECKED                   0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        252 (100.0 %)       0 (0.0 %)           0 (0.0 %)
+    WALL_STOP_NOT_CHECKED             0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        240 (95.2 %)        0 (0.0 %)           0 (0.0 %)
+    FWD_NOT_PROVEN                    0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    NO_PREV_CLOSE                     0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    stop walls: LATE_EXPIRY           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           12 (4.8 %)          0 (0.0 %)           0 (0.0 %)
+    stop walls: OK                    0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        240 (95.2 %)        0 (0.0 %)           0 (0.0 %)
+
+C   EVERY THIN BLANK: 0
+C   carried open interest, front  median 0.005 %  largest 0.294 %   oldest 2025-10-28
+C   carried open interest, next   median 0.038 %  largest 2.422 %   oldest 2025-10-30
+
+D   OUR NET BESIDE hist_gamma_metrics (another method and unit; no line)
+D   2025-11-03  readings with a sign of ours and an old value: 67   same sign 34
+D   2025-11-04  readings with a sign of ours and an old value: 58   same sign 56
+D   2025-11-06  readings with a sign of ours and an old value: 71   same sign 71
+D   2025-11-07  readings with a sign of ours and an old value: 63   same sign 63
+D   2025-11-10  readings with a sign of ours and an old value: 51   same sign 48
+D   2025-11-11  readings with a sign of ours and an old value: 57   same sign 54
+D   2025-11-12  readings with a sign of ours and an old value: 60   same sign 52
+D   2025-11-13  readings with a sign of ours and an old value: 57   same sign 49
+D   2025-11-14  readings with a sign of ours and an old value: 71   same sign 70
+D   2025-11-17  readings with a sign of ours and an old value: 64   same sign 46
+D   2025-11-18  readings with a sign of ours and an old value: 42   same sign 37
+D   2025-11-19  readings with a sign of ours and an old value: 57   same sign 57
+D   2025-11-20  readings with a sign of ours and an old value: 58   same sign 58
+D   2025-11-21  readings with a sign of ours and an old value: 51   same sign 50
+D   2025-11-24  readings with a sign of ours and an old value: 71   same sign 68
+D   2025-11-25  readings with a sign of ours and an old value: 40   same sign 37
+D   2025-11-26  readings with a sign of ours and an old value: 70   same sign 68
+D   2025-11-27  readings with a sign of ours and an old value: 53   same sign 53
+D   2025-11-28  readings with a sign of ours and an old value: 47   same sign 46
+D   all  1017 of 1108 the same sign, 91.8 %
+
+A4  open interest by another road: 76 of 76 readings equal to the unit   ok
+CHECKS  A1, A2 ok   A4 ok   B ok   ALL HOLD: to the engine
+CHECK B JUDGED: front 284 of 284, next 284 of 284   enough
+MONTH 2025-11 EXIT 0  29 Dec 20:26:01 IST
+
+########## MONTH 2026-01  29 Dec 20:26:01 IST  disk 55 %
+sessions before the month, for carried open interest: 10, from 2025-12-17 to 2025-12-31
+2026-01-01  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 18  NET_SMALL 37
+2026-01-02  rows 142 of 142   OPENING 16  NEAR_TIE 8  WALL_NEAR_TIE 6  NET_SMALL 1
+2026-01-05  rows 142 of 142   OPENING 16  NEAR_TIE 8  WALL_NEAR_TIE 36  NET_SMALL 6
+2026-01-06  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 4  WALL_NEAR_TIE 37  NET_SMALL 25  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2026-01-07  rows 142 of 142   OPENING 16  NEAR_TIE 3  WALL_NEAR_TIE 7  NET_SMALL 13
+2026-01-08  rows 142 of 142   OPENING 16  NEAR_TIE 5  WALL_NEAR_TIE 43
+2026-01-09  rows 142 of 142   OPENING 16  NEAR_TIE 8  WALL_NEAR_TIE 5  NET_SMALL 2
+2026-01-12  rows 142 of 142   OPENING 16  NEAR_TIE 6  WALL_NEAR_TIE 23  NET_SMALL 20
+2026-01-13  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 3  WALL_NEAR_TIE 9  NET_SMALL 17  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2026-01-14  rows 142 of 142   OPENING 16  NEAR_TIE 15  WALL_NEAR_TIE 13  NET_SMALL 28
+2026-01-16  rows 142 of 142   OPENING 16  NEAR_TIE 17  WALL_NEAR_TIE 18  NET_SMALL 10
+2026-01-19  rows 142 of 142   OPENING 16  NEAR_TIE 9  WALL_NEAR_TIE 11  NET_SMALL 11
+2026-01-20  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 9  WALL_NEAR_TIE 24  NET_SMALL 9  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2026-01-21  rows 142 of 142   OPENING 16  NEAR_TIE 15  WALL_NEAR_TIE 2  NET_SMALL 14
+2026-01-22  rows 142 of 142   OPENING 16  NEAR_TIE 30  WALL_NEAR_TIE 1  NET_SMALL 7
+2026-01-23  rows 142 of 142   OPENING 16  NEAR_TIE 23  WALL_NEAR_TIE 16  NET_SMALL 1
+2026-01-27  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 10  WALL_NEAR_TIE 12  NET_SMALL 31  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2026-01-28  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 6
+2026-01-29  rows 142 of 142   OPENING 16  NEAR_TIE 9  WALL_NEAR_TIE 12  NET_SMALL 1
+2026-01-30  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 55  NET_SMALL 1
+sessions 20   rows 2840 of 2840   marks without a row 0
+code sha256 c2254df5b4bac8c1560e24179f7c96af3f570a978eb7ddc3c731dccd687f74ed
+runtime/data1_2026-01_a.csv.gz  bytes 315774  sha256 f05e337a05dec683ff0634860c66bef84f483bb1d2ac7e4a12a9b1a12427042e
+BUILD COMPLETE
+FIRST BUILD DONE 29 Dec 20:35:20 IST
+sessions before the month, for carried open interest: 10, from 2025-12-17 to 2025-12-31
+2026-01-01  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 18  NET_SMALL 37
+2026-01-02  rows 142 of 142   OPENING 16  NEAR_TIE 8  WALL_NEAR_TIE 6  NET_SMALL 1
+2026-01-05  rows 142 of 142   OPENING 16  NEAR_TIE 8  WALL_NEAR_TIE 36  NET_SMALL 6
+2026-01-06  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 4  WALL_NEAR_TIE 37  NET_SMALL 25  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2026-01-07  rows 142 of 142   OPENING 16  NEAR_TIE 3  WALL_NEAR_TIE 7  NET_SMALL 13
+2026-01-08  rows 142 of 142   OPENING 16  NEAR_TIE 5  WALL_NEAR_TIE 43
+2026-01-09  rows 142 of 142   OPENING 16  NEAR_TIE 8  WALL_NEAR_TIE 5  NET_SMALL 2
+2026-01-12  rows 142 of 142   OPENING 16  NEAR_TIE 6  WALL_NEAR_TIE 23  NET_SMALL 20
+2026-01-13  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 3  WALL_NEAR_TIE 9  NET_SMALL 17  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2026-01-14  rows 142 of 142   OPENING 16  NEAR_TIE 15  WALL_NEAR_TIE 13  NET_SMALL 28
+2026-01-16  rows 142 of 142   OPENING 16  NEAR_TIE 17  WALL_NEAR_TIE 18  NET_SMALL 10
+2026-01-19  rows 142 of 142   OPENING 16  NEAR_TIE 9  WALL_NEAR_TIE 11  NET_SMALL 11
+2026-01-20  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 9  WALL_NEAR_TIE 24  NET_SMALL 9  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2026-01-21  rows 142 of 142   OPENING 16  NEAR_TIE 15  WALL_NEAR_TIE 2  NET_SMALL 14
+2026-01-22  rows 142 of 142   OPENING 16  NEAR_TIE 30  WALL_NEAR_TIE 1  NET_SMALL 7
+2026-01-23  rows 142 of 142   OPENING 16  NEAR_TIE 23  WALL_NEAR_TIE 16  NET_SMALL 1
+2026-01-27  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 10  WALL_NEAR_TIE 12  NET_SMALL 31  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2026-01-28  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 6
+2026-01-29  rows 142 of 142   OPENING 16  NEAR_TIE 9  WALL_NEAR_TIE 12  NET_SMALL 1
+2026-01-30  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 55  NET_SMALL 1
+sessions 20   rows 2840 of 2840   marks without a row 0
+code sha256 c2254df5b4bac8c1560e24179f7c96af3f570a978eb7ddc3c731dccd687f74ed
+runtime/data1_2026-01_b.csv.gz  bytes 315774  sha256 f05e337a05dec683ff0634860c66bef84f483bb1d2ac7e4a12a9b1a12427042e
+BUILD COMPLETE
+SECOND BUILD DONE 29 Dec 20:44:39 IST
+f05e337a05dec683ff0634860c66bef84f483bb1d2ac7e4a12a9b1a12427042e  runtime/data1_2026-01_a.csv.gz
+f05e337a05dec683ff0634860c66bef84f483bb1d2ac7e4a12a9b1a12427042e  runtime/data1_2026-01_b.csv.gz
+CHECK B SHOULD JUDGE: front 284, next 213
+SCOPE: NIFTY, 2026-01, 2840 rows. File sha256s are printed by the builder.
+A1  sessions 20  rows 2840 of 2840  twice 0  without a row 0   ok
+A2  the two files are the same; the code is the one here   ok
+
+B   THE SAME CODE ON FYERS' BARS, 2026-01-19 to 2026-01-23. Runs judged: front 284, next 213. Runs the file lacks: 0. Runs Fyers lacks: 0
+B   front walls              284  same 100.00 % (98)                                             ok
+B   front max pain           284  same 100.00 % (95), furthest 0 strikes (1)                     ok
+B   front change             504  within 0.6 %: 100.00 % (95)                                    ok
+B   front gross              284  median 0.000 % (5), within 10 %: 100.00 % (90)                 ok
+B   front pin                284  same 100.00 % (95)                                             ok
+B   front top share          284  median 0.000 points (1)                                        ok
+B   front net                284  inside 100.00 % (95)                                           ok
+B   front DEX                213  within 3 %: 100.00 % (95), median 0.000                        ok
+B   front ATM IV             284  median 0.000 % (2), within 5 %: 100.00 % (95)                  ok
+B   front skew, put          213  median 0.000 points (0.5)                                      ok
+B   front skew, call         213  median 0.000 points (0.5)                                      ok
+B   front front less next    284  median 0.000 points (0.5)                                      ok
+B   next  walls              213  same 100.00 % (98)                                             ok
+B   next  max pain           213  same 100.00 % (95), furthest 0 strikes (1)                     ok
+B   next  change             378  within 0.6 %: 100.00 % (95)                                    ok
+B   next  DEX                213  within 3 %: 100.00 % (95), median 0.000                        ok
+B   next  ATM IV             213  median 0.000 % (2), within 5 %: 100.00 % (95)                  ok
+B   next  skew, put          213  median 0.000 points (0.5)                                      ok
+B   next  skew, call         213  median 0.000 points (0.5)                                      ok
+
+C   COVERAGE. usable = the reading exists on 90 % of runs on 90 % of days. Open-interest change: runs from 10:00. Walls to the stop: expiry days only
+C   open interest          front  runs  1420 of  1420  100.00 %   days 20 of 20   usable
+C   open interest          next   runs  1420 of  1420  100.00 %   days 20 of 20   usable
+C   open-interest change   front  runs  1260 of  1260  100.00 %   days 20 of 20   usable
+C   open-interest change   next   runs  1260 of  1260  100.00 %   days 20 of 20   usable
+C   max pain               front  runs  1420 of  1420  100.00 %   days 20 of 20   usable
+C   max pain               next   runs  1420 of  1420  100.00 %   days 20 of 20   usable
+C   walls                  front  runs  1420 of  1420  100.00 %   days 20 of 20   usable
+C   walls                  next   runs  1420 of  1420  100.00 %   days 20 of 20   usable
+C   walls to the stop      front  runs   272 of   284   95.77 %   days  4 of  4   usable
+C   gross, pin, top share  front  runs  1420 of  1420  100.00 %   days 20 of 20   usable
+C   net gamma              front  runs  1420 of  1420  100.00 %   days 20 of 20   usable
+C   net sign               front  runs  1186 of  1420   83.52 %   days  9 of 20   NOT USABLE, thin
+C   DEX                    front  runs  1420 of  1420  100.00 %   days 20 of 20   usable
+C   DEX                    next   runs  1420 of  1420  100.00 %   days 20 of 20   usable
+C   ATM IV                 front  runs  1420 of  1420  100.00 %   days 20 of 20   usable
+C   ATM IV                 next   runs  1420 of  1420  100.00 %   days 20 of 20   usable
+C   skew, put side         front  runs  1420 of  1420  100.00 %   days 20 of 20   usable
+C   skew, put side         next   runs  1420 of  1420  100.00 %   days 20 of 20   usable
+C   skew, call side        front  runs  1420 of  1420  100.00 %   days 20 of 20   usable
+C   skew, call side        next   runs  1420 of  1420  100.00 %   days 20 of 20   usable
+C   front less next        front  runs  1420 of  1420  100.00 %   days 20 of 20   usable
+C   expected move          front  runs  1420 of  1420  100.00 %   days 20 of 20   usable
+C   expected move          next   runs  1420 of  1420  100.00 %   days 20 of 20   usable
+
+C   LABELS, rows that carry each
+                                      front, before 10    front, from 10      front expiry, before 10front expiry, from 10next, before 10     next, from 10
+    rows                              128                 1008                32                  252                 160                 1260
+    OPENING                           128 (100.0 %)       0 (0.0 %)           32 (100.0 %)        0 (0.0 %)           160 (100.0 %)       0 (0.0 %)
+    LATE_EXPIRY                       0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           12 (4.8 %)          0 (0.0 %)           0 (0.0 %)
+    THIN                              0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    THIN_FWD                          0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    THIN_ATM                          0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    FILLED_HIGH                       0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    NEAR_TIE                          6 (4.7 %)           150 (14.9 %)        0 (0.0 %)           26 (10.3 %)         0 (0.0 %)           0 (0.0 %)
+    WALL_NEAR_TIE                     9 (7.0 %)           163 (16.2 %)        2 (6.2 %)           24 (9.5 %)          15 (9.4 %)          141 (11.2 %)
+    NET_SMALL                         24 (18.8 %)         128 (12.7 %)        7 (21.9 %)          75 (29.8 %)         0 (0.0 %)           0 (0.0 %)
+    SKEW_NOT_CHECKED                  0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        252 (100.0 %)       0 (0.0 %)           0 (0.0 %)
+    DEX_NOT_CHECKED                   0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        252 (100.0 %)       0 (0.0 %)           0 (0.0 %)
+    WALL_STOP_NOT_CHECKED             0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        240 (95.2 %)        0 (0.0 %)           0 (0.0 %)
+    FWD_NOT_PROVEN                    0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    NO_PREV_CLOSE                     0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    stop walls: LATE_EXPIRY           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           12 (4.8 %)          0 (0.0 %)           0 (0.0 %)
+    stop walls: OK                    0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        240 (95.2 %)        0 (0.0 %)           0 (0.0 %)
+
+C   EVERY THIN BLANK: 0
+C   carried open interest, front  median 0.004 %  largest 0.305 %   oldest 2025-12-30
+C   carried open interest, next   median 0.028 %  largest 1.898 %   oldest 2025-12-31
+
+D   OUR NET BESIDE hist_gamma_metrics (another method and unit; no line)
+D   2026-01-01  readings with a sign of ours and an old value: 34   same sign 31
+D   2026-01-02  readings with a sign of ours and an old value: 70   same sign 70
+D   2026-01-05  readings with a sign of ours and an old value: 65   same sign 62
+D   2026-01-06  readings with a sign of ours and an old value: 46   same sign 41
+D   2026-01-07  readings with a sign of ours and an old value: 58   same sign 57
+D   2026-01-08  readings with a sign of ours and an old value: 71   same sign 71
+D   2026-01-09  readings with a sign of ours and an old value: 69   same sign 63
+D   2026-01-12  readings with a sign of ours and an old value: 51   same sign 46
+D   2026-01-13  readings with a sign of ours and an old value: 54   same sign 51
+D   2026-01-14  readings with a sign of ours and an old value: 43   same sign 36
+D   2026-01-16  readings with a sign of ours and an old value: 61   same sign 56
+D   2026-01-19  readings with a sign of ours and an old value: 60   same sign 55
+D   2026-01-20  readings with a sign of ours and an old value: 62   same sign 61
+D   2026-01-21  readings with a sign of ours and an old value: 57   same sign 56
+D   2026-01-22  readings with a sign of ours and an old value: 64   same sign 64
+D   2026-01-23  readings with a sign of ours and an old value: 70   same sign 70
+D   2026-01-27  readings with a sign of ours and an old value: 40   same sign 30
+D   2026-01-28  readings with a sign of ours and an old value: 71   same sign 71
+D   2026-01-29  readings with a sign of ours and an old value: 70   same sign 70
+D   2026-01-30  readings with a sign of ours and an old value: 70   same sign 70
+D   all  1131 of 1186 the same sign, 95.4 %
+
+A4  open interest by another road: 80 of 80 readings equal to the unit   ok
+CHECKS  A1, A2 ok   A4 ok   B ok   ALL HOLD: to the engine
+CHECK B JUDGED: front 284 of 284, next 213 of 213   enough
+MONTH 2026-01 EXIT 0  29 Dec 20:51:49 IST
+
+########## MONTH 2026-03  29 Dec 20:51:49 IST  disk 55 %
+sessions before the month, for carried open interest: 10, from 2026-02-16 to 2026-02-27
+2026-03-02  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 12  WALL_NEAR_TIE 21  NET_SMALL 6  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2026-03-04  rows 142 of 142   OPENING 16  NEAR_TIE 2  WALL_NEAR_TIE 3  NET_SMALL 1
+2026-03-05  rows 142 of 142   OPENING 16  NEAR_TIE 1  WALL_NEAR_TIE 21  NET_SMALL 37
+2026-03-06  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 7  NET_SMALL 16
+2026-03-09  rows 142 of 142   OPENING 16  NEAR_TIE 14  WALL_NEAR_TIE 16
+2026-03-10  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 1  WALL_NEAR_TIE 45  NET_SMALL 29  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2026-03-11  rows 142 of 142   OPENING 16  NEAR_TIE 20  WALL_NEAR_TIE 59
+2026-03-12  rows 142 of 142   OPENING 16  NEAR_TIE 21  WALL_NEAR_TIE 13  NET_SMALL 34
+2026-03-13  rows 142 of 142   OPENING 16  NEAR_TIE 14  NET_SMALL 8
+2026-03-16  rows 142 of 142   OPENING 16  NEAR_TIE 20  NET_SMALL 30
+2026-03-17  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 5  WALL_NEAR_TIE 16  NET_SMALL 22  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2026-03-18  rows 142 of 142   OPENING 16  NEAR_TIE 20  WALL_NEAR_TIE 17  NET_SMALL 27
+2026-03-19  rows 142 of 142   OPENING 16  NEAR_TIE 1  WALL_NEAR_TIE 45  NET_SMALL 5
+2026-03-20  rows 142 of 142   OPENING 16  NEAR_TIE 14  WALL_NEAR_TIE 12  NET_SMALL 27
+2026-03-23  rows 142 of 142   OPENING 16  NEAR_TIE 11  WALL_NEAR_TIE 5  NET_SMALL 11
+2026-03-24  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 6  WALL_NEAR_TIE 2  NET_SMALL 24  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2026-03-25  rows 142 of 142   OPENING 16  NEAR_TIE 5  WALL_NEAR_TIE 5  NET_SMALL 16
+2026-03-27  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 13  NET_SMALL 42
+sessions 18   rows 2556 of 2556   marks without a row 0
+code sha256 c2254df5b4bac8c1560e24179f7c96af3f570a978eb7ddc3c731dccd687f74ed
+runtime/data1_2026-03_a.csv.gz  bytes 284024  sha256 bf1d5d75ca9e593cf74d9e4a8461e315ed646278361b6cf8c2b2e7b2c59b2dfd
+BUILD COMPLETE
+FIRST BUILD DONE 29 Dec 21:01:07 IST
+sessions before the month, for carried open interest: 10, from 2026-02-16 to 2026-02-27
+2026-03-02  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 12  WALL_NEAR_TIE 21  NET_SMALL 6  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2026-03-04  rows 142 of 142   OPENING 16  NEAR_TIE 2  WALL_NEAR_TIE 3  NET_SMALL 1
+2026-03-05  rows 142 of 142   OPENING 16  NEAR_TIE 1  WALL_NEAR_TIE 21  NET_SMALL 37
+2026-03-06  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 7  NET_SMALL 16
+2026-03-09  rows 142 of 142   OPENING 16  NEAR_TIE 14  WALL_NEAR_TIE 16
+2026-03-10  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 1  WALL_NEAR_TIE 45  NET_SMALL 29  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2026-03-11  rows 142 of 142   OPENING 16  NEAR_TIE 20  WALL_NEAR_TIE 59
+2026-03-12  rows 142 of 142   OPENING 16  NEAR_TIE 21  WALL_NEAR_TIE 13  NET_SMALL 34
+2026-03-13  rows 142 of 142   OPENING 16  NEAR_TIE 14  NET_SMALL 8
+2026-03-16  rows 142 of 142   OPENING 16  NEAR_TIE 20  NET_SMALL 30
+2026-03-17  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 5  WALL_NEAR_TIE 16  NET_SMALL 22  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2026-03-18  rows 142 of 142   OPENING 16  NEAR_TIE 20  WALL_NEAR_TIE 17  NET_SMALL 27
+2026-03-19  rows 142 of 142   OPENING 16  NEAR_TIE 1  WALL_NEAR_TIE 45  NET_SMALL 5
+2026-03-20  rows 142 of 142   OPENING 16  NEAR_TIE 14  WALL_NEAR_TIE 12  NET_SMALL 27
+2026-03-23  rows 142 of 142   OPENING 16  NEAR_TIE 11  WALL_NEAR_TIE 5  NET_SMALL 11
+2026-03-24  rows 142 of 142   OPENING 16  LATE_EXPIRY 3  NEAR_TIE 6  WALL_NEAR_TIE 2  NET_SMALL 24  SKEW_NOT_CHECKED 71  DEX_NOT_CHECKED 71  WALL_STOP_NOT_CHECKED 68
+2026-03-25  rows 142 of 142   OPENING 16  NEAR_TIE 5  WALL_NEAR_TIE 5  NET_SMALL 16
+2026-03-27  rows 142 of 142   OPENING 16  WALL_NEAR_TIE 13  NET_SMALL 42
+sessions 18   rows 2556 of 2556   marks without a row 0
+code sha256 c2254df5b4bac8c1560e24179f7c96af3f570a978eb7ddc3c731dccd687f74ed
+runtime/data1_2026-03_b.csv.gz  bytes 284024  sha256 bf1d5d75ca9e593cf74d9e4a8461e315ed646278361b6cf8c2b2e7b2c59b2dfd
+BUILD COMPLETE
+SECOND BUILD DONE 29 Dec 21:10:19 IST
+bf1d5d75ca9e593cf74d9e4a8461e315ed646278361b6cf8c2b2e7b2c59b2dfd  runtime/data1_2026-03_a.csv.gz
+bf1d5d75ca9e593cf74d9e4a8461e315ed646278361b6cf8c2b2e7b2c59b2dfd  runtime/data1_2026-03_b.csv.gz
+CHECK B SHOULD JUDGE: front 284, next 213
+SCOPE: NIFTY, 2026-03, 2556 rows. File sha256s are printed by the builder.
+A1  sessions 18  rows 2556 of 2556  twice 0  without a row 0   ok
+A2  the two files are the same; the code is the one here   ok
+
+B   THE SAME CODE ON FYERS' BARS, 2026-03-09 to 2026-03-13. Runs judged: front 284, next 213. Runs the file lacks: 0. Runs Fyers lacks: 0
+B   front walls              284  same 100.00 % (98)                                             ok
+B   front max pain           284  same 100.00 % (95), furthest 0 strikes (1)                     ok
+B   front change             504  within 0.6 %: 100.00 % (95)                                    ok
+B   front gross              284  median 0.000 % (5), within 10 %: 100.00 % (90)                 ok
+B   front pin                284  same 100.00 % (95)                                             ok
+B   front top share          284  median 0.000 points (1)                                        ok
+B   front net                284  inside 100.00 % (95)                                           ok
+B   front DEX                213  within 3 %: 100.00 % (95), median 0.000                        ok
+B   front ATM IV             284  median 0.000 % (2), within 5 %: 100.00 % (95)                  ok
+B   front skew, put          213  median 0.000 points (0.5)                                      ok
+B   front skew, call         213  median 0.000 points (0.5)                                      ok
+B   front front less next    284  median 0.000 points (0.5)                                      ok
+B   next  walls              213  same 100.00 % (98)                                             ok
+B   next  max pain           213  same 100.00 % (95), furthest 0 strikes (1)                     ok
+B   next  change             378  within 0.6 %: 100.00 % (95)                                    ok
+B   next  DEX                213  within 3 %: 100.00 % (95), median 0.002                        ok
+B   next  ATM IV             213  median 0.000 % (2), within 5 %: 100.00 % (95)                  ok
+B   next  skew, put          213  median 0.000 points (0.5)                                      ok
+B   next  skew, call         213  median 0.000 points (0.5)                                      ok
+
+C   COVERAGE. usable = the reading exists on 90 % of runs on 90 % of days. Open-interest change: runs from 10:00. Walls to the stop: expiry days only
+C   open interest          front  runs  1278 of  1278  100.00 %   days 18 of 18   usable
+C   open interest          next   runs  1278 of  1278  100.00 %   days 18 of 18   usable
+C   open-interest change   front  runs  1134 of  1134  100.00 %   days 18 of 18   usable
+C   open-interest change   next   runs  1134 of  1134  100.00 %   days 18 of 18   usable
+C   max pain               front  runs  1278 of  1278  100.00 %   days 18 of 18   usable
+C   max pain               next   runs  1278 of  1278  100.00 %   days 18 of 18   usable
+C   walls                  front  runs  1278 of  1278  100.00 %   days 18 of 18   usable
+C   walls                  next   runs  1278 of  1278  100.00 %   days 18 of 18   usable
+C   walls to the stop      front  runs   272 of   284   95.77 %   days  4 of  4   usable
+C   gross, pin, top share  front  runs  1278 of  1278  100.00 %   days 18 of 18   usable
+C   net gamma              front  runs  1278 of  1278  100.00 %   days 18 of 18   usable
+C   net sign               front  runs   943 of  1278   73.79 %   days  5 of 18   NOT USABLE, thin
+C   DEX                    front  runs  1278 of  1278  100.00 %   days 18 of 18   usable
+C   DEX                    next   runs  1278 of  1278  100.00 %   days 18 of 18   usable
+C   ATM IV                 front  runs  1278 of  1278  100.00 %   days 18 of 18   usable
+C   ATM IV                 next   runs  1278 of  1278  100.00 %   days 18 of 18   usable
+C   skew, put side         front  runs  1278 of  1278  100.00 %   days 18 of 18   usable
+C   skew, put side         next   runs  1278 of  1278  100.00 %   days 18 of 18   usable
+C   skew, call side        front  runs  1278 of  1278  100.00 %   days 18 of 18   usable
+C   skew, call side        next   runs  1278 of  1278  100.00 %   days 18 of 18   usable
+C   front less next        front  runs  1278 of  1278  100.00 %   days 18 of 18   usable
+C   expected move          front  runs  1278 of  1278  100.00 %   days 18 of 18   usable
+C   expected move          next   runs  1278 of  1278  100.00 %   days 18 of 18   usable
+
+C   LABELS, rows that carry each
+                                      front, before 10    front, from 10      front expiry, before 10front expiry, from 10next, before 10     next, from 10
+    rows                              112                 882                 32                  252                 144                 1134
+    OPENING                           112 (100.0 %)       0 (0.0 %)           32 (100.0 %)        0 (0.0 %)           144 (100.0 %)       0 (0.0 %)
+    LATE_EXPIRY                       0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           12 (4.8 %)          0 (0.0 %)           0 (0.0 %)
+    THIN                              0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    THIN_FWD                          0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    THIN_ATM                          0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    FILLED_HIGH                       0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    NEAR_TIE                          11 (9.8 %)          132 (15.0 %)        6 (18.8 %)          18 (7.1 %)          0 (0.0 %)           0 (0.0 %)
+    WALL_NEAR_TIE                     15 (13.4 %)         116 (13.2 %)        4 (12.5 %)          33 (13.1 %)         7 (4.9 %)           125 (11.0 %)
+    NET_SMALL                         28 (25.0 %)         226 (25.6 %)        4 (12.5 %)          77 (30.6 %)         0 (0.0 %)           0 (0.0 %)
+    SKEW_NOT_CHECKED                  0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        252 (100.0 %)       0 (0.0 %)           0 (0.0 %)
+    DEX_NOT_CHECKED                   0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        252 (100.0 %)       0 (0.0 %)           0 (0.0 %)
+    WALL_STOP_NOT_CHECKED             0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        240 (95.2 %)        0 (0.0 %)           0 (0.0 %)
+    FWD_NOT_PROVEN                    0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    NO_PREV_CLOSE                     0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)
+    stop walls: LATE_EXPIRY           0 (0.0 %)           0 (0.0 %)           0 (0.0 %)           12 (4.8 %)          0 (0.0 %)           0 (0.0 %)
+    stop walls: OK                    0 (0.0 %)           0 (0.0 %)           32 (100.0 %)        240 (95.2 %)        0 (0.0 %)           0 (0.0 %)
+
+C   EVERY THIN BLANK: 0
+C   carried open interest, front  median 0.007 %  largest 1.876 %   oldest 2026-02-24
+C   carried open interest, next   median 0.053 %  largest 23.447 %   oldest 2026-02-24
+
+D   OUR NET BESIDE hist_gamma_metrics (another method and unit; no line)
+D   2026-03-02  readings with a sign of ours and an old value: 65   same sign 47
+D   2026-03-04  readings with a sign of ours and an old value: 70   same sign 70
+D   2026-03-05  readings with a sign of ours and an old value: 34   same sign 31
+D   2026-03-06  readings with a sign of ours and an old value: 55   same sign 53
+D   2026-03-09  readings with a sign of ours and an old value: 71   same sign 71
+D   2026-03-10  readings with a sign of ours and an old value:  0   same sign  0
+D   2026-03-11  readings with a sign of ours and an old value: 71   same sign 71
+D   2026-03-12  readings with a sign of ours and an old value: 37   same sign 36
+D   2026-03-13  readings with a sign of ours and an old value: 63   same sign 63
+D   2026-03-16  readings with a sign of ours and an old value: 41   same sign 41
+D   2026-03-17  readings with a sign of ours and an old value: 49   same sign 49
+D   2026-03-18  readings with a sign of ours and an old value: 44   same sign 34
+D   2026-03-19  readings with a sign of ours and an old value: 66   same sign 63
+D   2026-03-20  readings with a sign of ours and an old value: 44   same sign 44
+D   2026-03-23  readings with a sign of ours and an old value: 60   same sign 59
+D   2026-03-24  readings with a sign of ours and an old value: 47   same sign 47
+D   2026-03-25  readings with a sign of ours and an old value: 55   same sign 55
+D   2026-03-27  readings with a sign of ours and an old value: 29   same sign 29
+D   all  863 of 901 the same sign, 95.8 %
+
+A4  open interest by another road: 72 of 72 readings equal to the unit   ok
+CHECKS  A1, A2 ok   A4 ok   B ok   ALL HOLD: to the engine
+CHECK B JUDGED: front 284 of 284, next 213 of 213   enough
+MONTH 2026-03 EXIT 0  29 Dec 21:17:16 IST
+
+ALL ENDED 29 Dec 21:17:16 IST

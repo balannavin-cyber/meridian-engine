@@ -16,6 +16,12 @@ What it does NOT page on: whether the pre-open print has landed. At 09:09 it may
 window is 09:08-09:12), so that line is information only -- NIFTY / SENSEX LTP against the previous close --
 in the message and the ledger notes. Data-freshness alarms belong to the contract check, not here.
 
+Paid-until notice (TD-S110-NEW-10 part 1; engine rulings 30 Dec 2026): the Dhan data-API subscription's last paid
+day is held in merdian_parameters as PAID_UNTIL_KEY (text, ISO date). From NOTICE_DAYS before it, the probe sends a
+WARN once per run; past it, a WARN "out of date, enter the new one" if this run's Dhan checks all passed (the operator
+has renewed and the row is old), and otherwise the text "lapsed N days ago" joins the probe's own CRITICAL. A missing
+or unreadable date sends a WARN: a lost row must not read as fine. The notice never changes the exit or the verdict.
+
 Ledger: one script_execution_log row per run (SUCCESS / HOLIDAY_GATE exit 0; TOKEN_EXPIRED or DATA_ERROR
 exit 1). Sender: telegram_utils.send_critical, which since S97-I (44b8b96) delivers and logs any refusal.
 Nothing here prints an environment value (Rule 19); broker error text is truncated and never includes a
@@ -26,7 +32,7 @@ from __future__ import annotations
 import os
 import sys
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Callable, Optional
 
 SCRIPT_NAME = "preopen_probe.py"
@@ -34,6 +40,8 @@ IST = timezone(timedelta(hours=5, minutes=30))
 INDEX = {"NIFTY": 13, "SENSEX": 51}          # Dhan IDX_I security ids (ingest_option_chain_local UNDERLYING_MAP)
 RETRY_S = 5
 MAX_ERR = 200
+PAID_UNTIL_KEY = "dhan.data_api.paid_until"
+NOTICE_DAYS = 7
 
 
 def classify(err: Exception) -> str:
@@ -46,6 +54,26 @@ def classify(err: Exception) -> str:
             or ("token" in low and ("invalid" in low or "expired" in low))):
         return "TOKEN"
     return "ERROR"
+
+
+def subscription_notice(today: date, paid_until: Any, dhan_ok: bool) -> tuple[Optional[str], str]:
+    """(level, text): level None (nothing to send), 'WARN' or 'CRITICAL'. CRITICAL only past the date with Dhan
+    access refused or unchecked (engine ruling b, 30 Dec 2026)."""
+    try:
+        d = date.fromisoformat(str(paid_until).strip()) if paid_until else None
+    except ValueError:
+        d = None
+    if d is None:
+        return "WARN", f"Dhan data API end date not set ({PAID_UNTIL_KEY})."
+    left = (d - today).days
+    if left > NOTICE_DAYS:
+        return None, f"Dhan data API paid until {d}, {left} days left"
+    if left >= 0:
+        return "WARN", f"Dhan data API paid until {d}: {left} days left. Renew before then."
+    if dhan_ok:
+        return "WARN", (f"Dhan data API paid until {d} is {-left} days past, but access works: the end date is out "
+                        f"of date, enter the new one ({PAID_UNTIL_KEY}).")
+    return "CRITICAL", f"Dhan data API paid until {d}: lapsed {-left} days ago."
 
 
 def _attempt(fn: Callable[[], Any], sleep: Callable[[float], None]) -> tuple[bool, Any, str]:
@@ -76,7 +104,9 @@ def _ltp_of(resp: dict, sec_id: int) -> Optional[float]:
 def run(now_utc: datetime, *, dhan_factory: Callable[[], Any], kite_factory: Callable[[], Any],
         send: Callable[[str, dict], bool], is_trading_day: Callable[[], bool],
         prev_trading_day: Callable[[str], str], log: Any,
-        sleep: Callable[[float], None] = time.sleep) -> int:
+        sleep: Callable[[float], None] = time.sleep,
+        read_paid_until: Optional[Callable[[], Any]] = None,
+        warn: Optional[Callable[[str, dict], bool]] = None) -> int:
     """Return the process exit code. Every path ends in exactly one ledger finalisation."""
     ist = now_utc.astimezone(IST)
     try:
@@ -137,14 +167,30 @@ def run(now_utc: datetime, *, dhan_factory: Callable[[], Any], kite_factory: Cal
         results["Kite token (profile)"] = (False, f"{cls}: {str(e)[:MAX_ERR]}"); classes.append(cls)
 
     failed = {k: v for k, (ok, v) in results.items() if not ok}
+
+    # ---- paid-until notice (TD-S110-NEW-10 part 1): never changes the exit or the verdict ----
+    notice_level, notice_text = None, ""
+    if read_paid_until is not None:
+        try:
+            paid_until = read_paid_until()
+        except Exception:                                     # noqa: BLE001 -- a missing row reads as "not set"
+            paid_until = None
+        dhan_ok = dhan is not None and all(ok for k, (ok, _) in results.items() if k.startswith("Dhan"))
+        notice_level, notice_text = subscription_notice(ist.date(), paid_until, dhan_ok)
+        info.append(notice_text)
     lines = [f"{k}: {'OK' if ok else 'FAIL - ' + v}" for k, (ok, v) in results.items()]
     summary = "; ".join(lines + info)
     print(f"[PROBE] {ist:%Y-%m-%d %H:%M} IST  " + summary)
     if not failed:
+        if notice_level and warn is not None:
+            delivered_w = warn(notice_text, {"key": PAID_UNTIL_KEY})
+            print(f"[SENT] WARN paid-until notice (delivered={bool(delivered_w)})")
         return log.complete(notes=summary[:1000])
 
     head = (f"Pre-open access check {ist:%H:%M} IST FAILED: {', '.join(failed)}. "
             "The 09:15 session will not capture from a failed broker.")
+    if notice_level:
+        head += f" {notice_text}"
     delivered = send(head, {"checks": " | ".join(lines), "info": " | ".join(info) or "-"})
     print(f"[SENT] CRITICAL pre-open probe (delivered={bool(delivered)})")
     reason = ("TOKEN_EXPIRED" if "TOKEN" in classes                 # S100_SUBSCRIPTION_LAPSED: token first --
@@ -160,7 +206,11 @@ def main() -> int:
     from core.execution_log import ExecutionLog
     from core.dhan_client import DhanClient
     from core.trading_calendar_gate import is_trading_day_today, previous_trading_day
-    from telegram_utils import send_critical
+    from telegram_utils import send_critical, send_warning
+    from core.parameters import get_parameter_text
+
+    def read_paid_until():
+        return get_parameter_text(PAID_UNTIL_KEY)
 
     def kite_factory():
         from kiteconnect import KiteConnect
@@ -177,11 +227,13 @@ def main() -> int:
                 return exit_code
         return run(datetime.now(timezone.utc), dhan_factory=DhanClient, kite_factory=kite_factory,
                    send=lambda m, c: print(f"[CHECK] would page: {m} | {c}") or True,
-                   is_trading_day=lambda: True, prev_trading_day=lambda d: previous_trading_day(d)[0], log=_Print())
+                   is_trading_day=lambda: True, prev_trading_day=lambda d: previous_trading_day(d)[0], log=_Print(),
+                   read_paid_until=read_paid_until, warn=lambda m, c: print(f"[CHECK] would warn: {m}") or True)
     log = ExecutionLog(script_name=SCRIPT_NAME, expected_writes={})
     return run(datetime.now(timezone.utc), dhan_factory=DhanClient, kite_factory=kite_factory,
                send=lambda m, c: send_critical(m, context=c), is_trading_day=is_trading_day_today,
-               prev_trading_day=lambda d: previous_trading_day(d)[0], log=log)
+               prev_trading_day=lambda d: previous_trading_day(d)[0], log=log,
+               read_paid_until=read_paid_until, warn=lambda m, c: send_warning(m, context=c))
 
 
 if __name__ == "__main__":

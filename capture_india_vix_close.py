@@ -22,15 +22,20 @@ Refusals and checks:
   * after the write the window is read back: a trading day still missing prints 'VIX CLOSE MISSING <dates>' and
     exits 1, so the cron line's alert fires;
   * a Dhan refusal prints the HTTP status and Dhan's errorCode (no body, no credential) and exits 1, with the
-    ledger reason SUBSCRIPTION_LAPSED (806 / DH-902) or TOKEN_EXPIRED (401) or DATA_ERROR.
+    ledger reason SUBSCRIPTION_LAPSED (806 / DH-902) or TOKEN_EXPIRED (401) or DATA_ERROR;
+  * no reply (a connection error or a timeout) from Dhan or from the table prints where and the error TYPE only,
+    exits 1 and closes the ledger with DATA_ERROR;
+  * a null close in Dhan's answer is a day missing at Dhan: named, not written.
 Dry run unless --apply. Backfill: --from YYYY-MM-DD --to YYYY-MM-DD (each a date the table should hold); refused
 Mon-Fri 08:30-15:55 IST, so it never lands between two cycles of one session (ruling 2g). The daily run is refused
 Mon-Fri 09:15-15:55 IST.
 
 What changes downstream when rows land (ruling 2g): compute_volatility_metrics_local.py reads this table live in
-every cycle (load_vix_history_rows -> compute_vix_percentile), so from the first cycle after a write the stored
-columns vix_percentile, vix_percentile_regime and vix_context_regime (volatility_snapshots, and the copies in the
-signal path) are computed against the longer history. Rows already stored are not recomputed.
+every cycle (load_vix_history_rows -> compute_vix_percentile and nearest_prior_history_value), so from the first
+cycle after a write these EIGHT stored columns (volatility_snapshots, and the copies in the signal path) are computed
+against the history as written: vix_percentile, vix_percentile_regime, vix_context_regime (from the percentile);
+vix_change_1d, vix_change_3d, vix_change_5d, vix_pct_change_1d and vix_interday_velocity (from the prior 1, 3 and
+5-day closes). Rows already stored are not recomputed. (The read itself is bounded and ordered from TD-S71-NEW-3.)
 
 Run (box, from the repo root, under the engine's .env):
   ( ulimit -v 700000; python3 -B capture_india_vix_close.py )                 daily, dry run
@@ -90,11 +95,21 @@ def previous_trading_day(today: date, is_open: Callable[[str], bool]) -> date:
     raise Refused("no trading day in the 15 days before today")
 
 
-def fetch_dhan(post: Callable, token: str, cid: str, frm: date, to_excl: date) -> dict[date, float]:
-    r = post(DHAN_URL, timeout=30, json={"securityId": "21", "exchangeSegment": "IDX_I", "instrument": "INDEX",
-                                        "fromDate": frm.isoformat(), "toDate": to_excl.isoformat()},
-             headers={"Accept": "application/json", "Content-Type": "application/json",
-                      "access-token": token, "client-id": cid})
+def _no_reply(where: str, e: BaseException) -> Refused:
+    """A connection error or a timeout (requests' errors are OSErrors): the error TYPE only, never its text, which
+    can carry the address and request details."""
+    return Refused(f"{where}: no reply ({type(e).__name__})")
+
+
+def fetch_dhan(post: Callable, token: str, cid: str, frm: date, to_excl: date,
+               out: Callable[[str], None] = print) -> dict[date, float]:
+    try:
+        r = post(DHAN_URL, timeout=30, json={"securityId": "21", "exchangeSegment": "IDX_I", "instrument": "INDEX",
+                                            "fromDate": frm.isoformat(), "toDate": to_excl.isoformat()},
+                 headers={"Accept": "application/json", "Content-Type": "application/json",
+                          "access-token": token, "client-id": cid})
+    except OSError as e:
+        raise _no_reply("Dhan /v2/charts/historical", e)
     if r.status_code != 200:
         code, text = "", ""
         try:
@@ -107,23 +122,37 @@ def fetch_dhan(post: Callable, token: str, cid: str, frm: date, to_excl: date) -
                   else "TOKEN_EXPIRED" if r.status_code == 401 else "DATA_ERROR")
         raise Refused(f"Dhan refused /v2/charts/historical: HTTP {r.status_code} code={code or '-'}", reason)
     body = r.json()
-    return {datetime.fromtimestamp(t, IST).date(): float(c)
-            for t, c in zip(body.get("timestamp", []), body.get("close", []))}
+    closes, nulls = {}, []
+    for t, c in zip(body.get("timestamp", []), body.get("close", [])):
+        d = datetime.fromtimestamp(t, IST).date()
+        if c is None:
+            nulls.append(d)          # a null close is a day missing at Dhan: named, never written
+        else:
+            closes[d] = float(c)
+    if nulls:
+        out("Dhan null close: " + ", ".join(map(str, sorted(nulls))) + " (not written)")
+    return closes
 
 
 def held_dates(get: Callable, url: str, key: str, frm: date, to: date) -> set[date]:
-    r = get(f"{url}/rest/v1/{TABLE}", timeout=30, headers={"apikey": key, "Authorization": f"Bearer {key}"},
-            params=[("select", "trade_date"), ("trade_date", f"gte.{frm}"), ("trade_date", f"lte.{to}"),
-                    ("limit", "1000")])
+    try:
+        r = get(f"{url}/rest/v1/{TABLE}", timeout=30, headers={"apikey": key, "Authorization": f"Bearer {key}"},
+                params=[("select", "trade_date"), ("trade_date", f"gte.{frm}"), ("trade_date", f"lte.{to}"),
+                        ("limit", "1000")])
+    except OSError as e:
+        raise _no_reply(f"{TABLE} read", e)
     if r.status_code != 200:
         raise Refused(f"{TABLE} read HTTP {r.status_code}")
     return {date.fromisoformat(str(x["trade_date"])[:10]) for x in r.json()}
 
 
 def insert_rows(post: Callable, url: str, key: str, rows: list[dict[str, Any]]) -> int:
-    r = post(f"{url}/rest/v1/{TABLE}?on_conflict=trade_date", timeout=30, json=rows,
-             headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json",
-                      "Prefer": "resolution=ignore-duplicates,return=representation"})
+    try:
+        r = post(f"{url}/rest/v1/{TABLE}?on_conflict=trade_date", timeout=30, json=rows,
+                 headers={"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                          "Prefer": "resolution=ignore-duplicates,return=representation"})
+    except OSError as e:
+        raise _no_reply(f"{TABLE} insert", e)
     if r.status_code not in (200, 201):
         code = ""
         try:
@@ -153,7 +182,7 @@ def run(args, post, get, is_open, now, env, out, log) -> int:
         lo = today - timedelta(days=WINDOW_DAYS)
     want = [lo + timedelta(days=i) for i in range((hi - lo).days + 1)]
     want = [d for d in want if is_open(d.isoformat())]
-    dh = fetch_dhan(post, env["DHAN_API_TOKEN"], env["DHAN_CLIENT_ID"], lo, hi + timedelta(days=1))
+    dh = fetch_dhan(post, env["DHAN_API_TOKEN"], env["DHAN_CLIENT_ID"], lo, hi + timedelta(days=1), out)
     dh = {d: v for d, v in dh.items() if d < today and lo <= d <= hi}
     closed = sorted(d for d in dh if not is_open(d.isoformat()))
     bad = sorted(d for d, v in dh.items() if not (VIX_MIN <= v <= VIX_MAX))

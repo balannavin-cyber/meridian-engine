@@ -28,6 +28,15 @@ IST = timezone(timedelta(hours=5, minutes=30))
 LOGIN_ATTEMPT_STAMP = BASE_DIR / "logs" / "dhan_login_attempt.stamp"
 LOGIN_ATTEMPT_SPACING_S = 300
 
+# TD-S109-NEW-1 gap b (fix lane FIX1, engine GO 30 Dec 2026): on "Invalid TOTP" only, up to TOTP_ATTEMPTS requests
+# in one run, each with a code made after a TOTP_RETRY_WAIT_S wait -- a 30 s wait always lands in the next 30 s TOTP
+# window. Worst case 4 x 30 s request timeout + 3 x 30 s wait = 210 s: the 08:20 run ends by 08:23:30, before the
+# 08:25 morning check judges it. Any other answer stops the run at once (retail spec section 7). Dhan's own text
+# limits a token to "once every 2 minutes"; whether a TOTP-rejected attempt counts is not known (S106 E2), and no
+# lockout count for Invalid TOTP is recorded anywhere in the repo.
+TOTP_ATTEMPTS = 4
+TOTP_RETRY_WAIT_S = 30
+
 
 def _now_ist() -> datetime:
     return datetime.now(IST)
@@ -221,46 +230,36 @@ def main() -> int:
     totp_code = generate_totp(totp_seed)
 
     try:
-        try:
-            token_response = request_dhan_token(client_id, pin, totp_code)
-        except RuntimeError as e:
-            error_msg = str(e)
-            # If Invalid TOTP, try next code window
-            if "Invalid TOTP" in error_msg:
-                import time as _time
-                # OI-21 fix 2026-04-22: was sleep(120) which matched
-                # Dhan's 2-minute rate-limit window exactly and caused
-                # the retry to fail with "Token can be generated once
-                # every 2 minutes". TOTP windows are 30 seconds wide;
-                # one window is sufficient.
-                print("WARNING: Invalid TOTP on first attempt. Waiting 30s for next window...")
-                _time.sleep(30)
-                totp_code = generate_totp(totp_seed)
-                try:
-                    token_response = request_dhan_token(client_id, pin, totp_code)
-                except RuntimeError as retry_e:
-                    retry_msg = str(retry_e)
-                    if "once every 2 minutes" in retry_msg:
-                        # Another caller (or a prior invocation of ours)
-                        # refreshed within 2 minutes. Dhan rejected our
-                        # retry but the live token is already valid.
-                        # Not a real failure.
-                        print(f"INFO: rate-limit hit on retry; token was refreshed elsewhere within 2min. "
-                              f"Exiting cleanly. ({retry_msg})")
-                        write_token_status(False, "", f"rate_limited_after_totp_retry: {retry_msg}")
-                        return 2
-                    write_token_status(False, "", retry_msg)
-                    _send_dhan_login_status(False)
-                    raise
-            elif "once every 2 minutes" in error_msg:
-                # OI-21 fix: first-attempt rate-limit means someone
-                # else just refreshed (likely us within the last 2 min
-                # from a concurrent invocation). Token in .env is good.
-                print(f"INFO: rate-limit hit on first attempt; token refreshed elsewhere within 2min. "
-                      f"Exiting cleanly. ({error_msg})")
-                write_token_status(False, "", f"rate_limited: {error_msg}")
-                return 2
-            else:
+        attempt = 1
+        while True:
+            try:
+                token_response = request_dhan_token(client_id, pin, totp_code)
+                break
+            except RuntimeError as e:
+                error_msg = str(e)
+                # Invalid TOTP: a new code in the next window, up to TOTP_ATTEMPTS requests (TD-S109-NEW-1 gap b).
+                # OI-21 fix 2026-04-22: the wait was once sleep(120), which matched Dhan's 2-minute window and
+                # made the retry fail with "Token can be generated once every 2 minutes". TOTP windows are 30 s.
+                if "Invalid TOTP" in error_msg and attempt < TOTP_ATTEMPTS:
+                    import time as _time
+                    print(f"WARNING: Invalid TOTP on attempt {attempt} of {TOTP_ATTEMPTS}. "
+                          f"Waiting {TOTP_RETRY_WAIT_S}s for the next code window...")
+                    _time.sleep(TOTP_RETRY_WAIT_S)
+                    totp_code = generate_totp(totp_seed)
+                    attempt += 1
+                    continue
+                # "once every 2 minutes": another caller (or a prior invocation of ours) refreshed within 2
+                # minutes; the live token is already valid. Not a real failure.
+                if "once every 2 minutes" in error_msg and attempt > 1:
+                    print(f"INFO: rate-limit hit on retry; token was refreshed elsewhere within 2min. "
+                          f"Exiting cleanly. ({error_msg})")
+                    write_token_status(False, "", f"rate_limited_after_totp_retry: {error_msg}")
+                    return 2
+                if "once every 2 minutes" in error_msg:
+                    print(f"INFO: rate-limit hit on first attempt; token refreshed elsewhere within 2min. "
+                          f"Exiting cleanly. ({error_msg})")
+                    write_token_status(False, "", f"rate_limited: {error_msg}")
+                    return 2
                 write_token_status(False, "", error_msg)
                 _send_dhan_login_status(False)
                 raise

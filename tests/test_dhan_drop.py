@@ -732,15 +732,16 @@ def main():
     )
 
     # M3: drop written on rate-limit (first attempt). This branch sits inside the outer
-    # try added for the broad non-RuntimeError except, so it is at 16 spaces, not 12 --
+    # try added for the broad non-RuntimeError except, so it is at 16 spaces, not 12; and 20 since the
+    # four-attempt loop (TD-S109-NEW-1 gap b, fix lane 30 Dec 2026) put it inside while/try --
     # mutate()'s count==1 assertion is what would catch a future indentation drift here.
     mutate(
         "M3 drop written on rate-limit", rdt_src,
-        '                write_token_status(False, "", f"rate_limited: {error_msg}")\n'
-        '                return 2',
-        '                write_token_status(False, "", f"rate_limited: {error_msg}")\n'
-        '                _send_dhan_drop(access_token if "access_token" in dir() else "LEAK", "", client_id)\n'
-        '                return 2',
+        '                    write_token_status(False, "", f"rate_limited: {error_msg}")\n'
+        '                    return 2',
+        '                    write_token_status(False, "", f"rate_limited: {error_msg}")\n'
+        '                    _send_dhan_drop(access_token if "access_token" in dir() else "LEAK", "", client_id)\n'
+        '                    return 2',
         "rdt",
     )
 

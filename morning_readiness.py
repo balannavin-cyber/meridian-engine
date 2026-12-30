@@ -179,7 +179,8 @@ def check_dhan(env: dict, http_status_fn, data_fn=None) -> list[str]:
     except Exception as e:  # noqa: BLE001
         return [f"dhan: profile call failed ({type(e).__name__})"]
     if status != 200:
-        return [f"dhan: profile answered HTTP {status}: token rejected (the 08:20 mint failed?)"]
+        return [f"dhan: profile answered HTTP {status}: token rejected (the 08:20 mint failed?)."
+                " Run bin/dhan_login.sh once now; do not run it again within five minutes."]
     if data_fn is None:
         return []
     try:

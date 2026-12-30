@@ -28,14 +28,14 @@ IST = timezone(timedelta(hours=5, minutes=30))
 LOGIN_ATTEMPT_STAMP = BASE_DIR / "logs" / "dhan_login_attempt.stamp"
 LOGIN_ATTEMPT_SPACING_S = 300
 
-# TD-S109-NEW-1 gap b (fix lane FIX1, engine GO 30 Dec 2026): on "Invalid TOTP" only, up to TOTP_ATTEMPTS requests
-# in one run, each with a code made after a TOTP_RETRY_WAIT_S wait -- a 30 s wait always lands in the next 30 s TOTP
-# window. Worst case 4 x 30 s request timeout + 3 x 30 s wait = 210 s: the 08:20 run ends by 08:23:30, before the
-# 08:25 morning check judges it. Any other answer stops the run at once (retail spec section 7). Dhan's own text
-# limits a token to "once every 2 minutes"; whether a TOTP-rejected attempt counts is not known (S106 E2), and no
-# lockout count for Invalid TOTP is recorded anywhere in the repo.
-TOTP_ATTEMPTS = 4
-TOTP_RETRY_WAIT_S = 30
+# TD-S109-NEW-1 gap b (fix lane FIX1; engine ruling 30 Dec 2026 ~16:35 IST): on "Invalid TOTP" only, up to
+# TOTP_ATTEMPTS requests in one run, each with a new code: the second 30 s after the first fails, the third 130 s
+# after the second (not 120: OI-21, 22 Apr, showed 120 meets Dhan's two-minute limit exactly). Dhan publishes no
+# attempt limit and a blocked account costs the day, so time, not tries: on 3 Dec two codes 30 s apart both failed
+# and one ~20 minutes later worked. Worst case 3 x 30 s request timeout + 30 s + 130 s = 250 s: the 08:20 run ends
+# by 08:24:10, before the 08:25 morning check judges it. Any other answer stops the run at once.
+TOTP_ATTEMPTS = 3
+TOTP_RETRY_WAITS_S = (30, 130)
 
 
 def _now_ist() -> datetime:
@@ -242,9 +242,10 @@ def main() -> int:
                 # made the retry fail with "Token can be generated once every 2 minutes". TOTP windows are 30 s.
                 if "Invalid TOTP" in error_msg and attempt < TOTP_ATTEMPTS:
                     import time as _time
+                    wait_s = TOTP_RETRY_WAITS_S[attempt - 1]
                     print(f"WARNING: Invalid TOTP on attempt {attempt} of {TOTP_ATTEMPTS}. "
-                          f"Waiting {TOTP_RETRY_WAIT_S}s for the next code window...")
-                    _time.sleep(TOTP_RETRY_WAIT_S)
+                          f"Waiting {wait_s}s for a new code window...")
+                    _time.sleep(wait_s)
                     totp_code = generate_totp(totp_seed)
                     attempt += 1
                     continue

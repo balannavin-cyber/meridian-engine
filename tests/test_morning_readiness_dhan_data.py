@@ -17,13 +17,19 @@ What each cell would catch (Rule 0):
   DD6 the run sends more than one message, or none, for a data refusal
   DD7 the classification is not the shared one: DH-901 must read TOKEN_EXPIRED, 500 DATA_ERROR
   DD8 main() does not pass the data call to check_dhan: the check is built but never runs on the box
-  DD9 a rejected token does not tell the operator what to do: run bin/dhan_login.sh once, not again within five
-      minutes (engine ruling 30 Dec ~16:35 IST); and a data refusal with a good token says no such thing
+  DD9 a rejected token does not tell the operator what to do: run bin/dhan_login.sh once AT A TIME, not again within
+      five minutes (engine rulings 30 Dec ~16:35 and ~16:42 IST); and a data refusal with a good token says no such thing
+  DD10 the time is not the last login stamp + 300 s rounded up to the next minute: stamp 08:23:40 must give 08:29
+      (the engine's case), 08:23:00 gives 08:28, an unreadable / naive / missing stamp gives 08:29, and a stamp so
+      old that its time has passed gives the current time rounded up (never a time already gone)
+  DD11 the 300 s here is not the 300 s of refresh_dhan_token.LOGIN_ATTEMPT_SPACING_S (a parity claim, tested)
+  DD12 main() does not pass the stamp-based time to check_dhan
 Run: python3 tests/test_morning_readiness_dhan_data.py   (exit 0 PASS, 1 FAIL)
 """
 from __future__ import annotations
 
 import ast
+import re
 import sys
 import types
 from datetime import datetime, timedelta, timezone
@@ -87,11 +93,36 @@ def cells(m) -> dict[str, bool]:
     r1, _ = chk(m, 200, (401, '{"errorCode":"DH-901","errorMessage":"invalid token"}'))
     r2, _ = chk(m, 200, (500, '{"errorCode":"DH-908"}'))
     c["DD7"] = (len(r1) == 1 and "TOKEN_EXPIRED" in r1[0]) and (len(r2) == 1 and "DATA_ERROR" in r2[0])
-    r_tok, _ = chk(m, 401, OK_LIST)
+    try:
+        r_tok = m.check_dhan(ENV, lambda a, b: 401, lambda a, b: OK_LIST, lambda: "08:29")
+    except TypeError:
+        r_tok = [""]
     r_sub, _ = chk(m, 200, (401, BODY))
-    c["DD9"] = (len(r_tok) == 1 and "bin/dhan_login.sh once" in r_tok[0] and "five minutes" in r_tok[0]
+    c["DD9"] = (len(r_tok) == 1 and "bin/dhan_login.sh once at 08:29" in r_tok[0] and "five minutes" in r_tok[0]
                 and "dhan_login.sh" not in r_sub[0])
+    f = getattr(m, "dhan_login_time", None)
+    now = datetime(2026, 12, 28, 8, 25, 5, tzinfo=IST)
+    if f is None:
+        c["DD10"] = False
+    else:
+        c["DD10"] = (f("2026-12-28T08:23:40+05:30", now) == "08:29"
+                     and f("2026-12-28T08:23:00+05:30", now) == "08:28"
+                     and f(None, now) == "08:29" and f("garbage", now) == "08:29"
+                     and f("2026-12-28T08:23:40", now) == "08:29"
+                     and f("2026-12-27T08:20:00+05:30", now) == "08:26")
+    rdt = (REPO / "refresh_dhan_token.py").read_text(encoding="utf-8")
+    mm = re.search(r"^LOGIN_ATTEMPT_SPACING_S = (\d+)$", rdt, re.M)
+    c["DD11"] = bool(mm) and getattr(m, "LOGIN_SPACING_S", None) == int(mm.group(1))
     return c
+
+
+def wiring_login(src: str) -> bool:
+    tree = ast.parse(src)
+    mains = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "main"]
+    calls = [x for mn in mains for x in ast.walk(mn) if isinstance(x, ast.Call)
+             and isinstance(x.func, ast.Name) and x.func.id == "check_dhan"]
+    uses = lambda node: any(isinstance(y, ast.Name) and y.id == "dhan_login_time" for y in ast.walk(node))
+    return bool(calls) and all(len(x.args) >= 4 and uses(x.args[3]) for x in calls) and "dhan_login_attempt.stamp" in src
 
 
 def wiring(src: str) -> bool:
@@ -111,10 +142,13 @@ MUTANTS = {
     "Q2 fixed reason": ('    reason = classify_dhan_failure(status, text)\n', '    reason = "SUBSCRIPTION_LAPSED"\n', ["DD7"]),
     "Q3 body echoed": ('on {DHAN_EXPIRY_PATH} ({reason})', 'on {DHAN_EXPIRY_PATH} ({reason}) {text}', ["DD2"]),
     "Q4 data after a dead token": ('        return [f"dhan: profile answered HTTP {status}: token rejected (the 08:20 mint failed?)."\n'
-                                   '                " Run bin/dhan_login.sh once now; do not run it again within five minutes."]\n',
+                                   '                f" Run bin/dhan_login.sh once at {when}; do not run it again within five minutes."]\n',
                                    '        pass\n', ["DD3"]),
     "Q5 empty list passes": ('    if not lst:\n', '    if False:\n', ["DD5"]),
-    "Q6 no operator step": (' Run bin/dhan_login.sh once now; do not run it again within five minutes.', '', ["DD9"]),
+    "Q6 no operator step": (' Run bin/dhan_login.sh once at {when}; do not run it again within five minutes.', '', ["DD9"]),
+    "Q7 no rounding up": ('    if t.second or t.microsecond:\n', '    if False:\n', ["DD10"]),
+    "Q8 no spacing added": ('    t = last + timedelta(seconds=LOGIN_SPACING_S)\n', '    t = last\n', ["DD10"]),
+    "Q9 a time already gone": ('    t = max(t, now)\n', '    pass\n', ["DD10"]),
 }
 
 
@@ -124,6 +158,7 @@ def main() -> int:
     except Exception as e:  # noqa: BLE001
         res = {f"DD* load ({type(e).__name__})": False}
     res["DD8"] = wiring(SRC)
+    res["DD12"] = wiring_login(SRC)
     for k, v in res.items():
         print(("PASS  " if v else "FAIL  ") + k)
     bad = [k for k, v in res.items() if not v]

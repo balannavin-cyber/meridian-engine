@@ -25,6 +25,11 @@ What each cell would catch (Rule 0):
   R6 the constants are not 3 attempts and waits (30, 130), or the computed worst case is not under 285 s
   R7 a retry line prints the reply text, the PIN or the seed (names and statuses only)
   R8 a retry is made without writing the login-attempt stamp first (E10 / D2)
+  R9  a hand run (--manual) makes more than ONE attempt, or waits (engine, 30 Dec ~16:42: the operator's run after a
+      failed 08:20 must not send three more codes -- six in ten minutes)
+  R10 bin/dhan_login.sh does not pass --manual, so the operator's command would retry
+  R11 the dashboard's "Refresh Dhan Token" button does not pass --manual (it counts as a hand run)
+  How the two are told apart: the flag. Cron's line has none and keeps three attempts; the crontab is unchanged.
 Run: python3 tests/test_dhan_mint_retries.py   (exit 0 PASS, 1 FAIL)
 """
 from __future__ import annotations
@@ -51,7 +56,7 @@ def rate_limited():
     return G.FakeResponse(400, {}, "Token can be generated once every 2 minutes")
 
 
-def run(src, seq):
+def run(src, seq, argv=None):
     tmp = Path(tempfile.mkdtemp(prefix="fix1_mint_"))
     post = G.make_recording_post(list(seq))
     with G.patched_sleep() as sleeps, G.rdt_env():
@@ -61,7 +66,12 @@ def run(src, seq):
         stamps = []
         real_stamp = mod._write_login_attempt_stamp
         mod._write_login_attempt_stamp = lambda: (stamps.append(len(post.calls)), real_stamp())[1]
-        rc, exc, out = G.run_main(mod)
+        if argv is None:
+            rc, exc, out = G.run_main(mod)
+        else:
+            real_main = mod.main
+            mod.main = lambda: real_main(argv)
+            rc, exc, out = G.run_main(mod)
     env = (root / ".env").read_text(encoding="utf-8")
     return {"rc": rc, "exc": exc, "out": out, "calls": post.calls, "sleeps": sleeps, "statuses": statuses,
             "env": env, "stamps": stamps, "mod": mod}
@@ -92,16 +102,28 @@ def cells(src) -> dict[str, bool]:
     c["R7"] = (len(retry_lines) == 2 and all("supplied" not in ln for ln in retry_lines)
                and PIN not in r7["out"] and SEED not in r7["out"])
     c["R8"] = r["stamps"] == [0, 1, 2]
+    try:
+        r = run(src, [inv(), ok()], argv=["--manual"])
+        c["R9"] = (isinstance(r["exc"], RuntimeError) and len(r["calls"]) == 1 and r["sleeps"] == []
+                   and r["statuses"] == [False])
+    except TypeError:
+        c["R9"] = False
+    sh = (G.REPO / "bin" / "dhan_login.sh").read_text(encoding="utf-8")
+    c["R10"] = bool(re.search(r"^/usr/bin/python3 refresh_dhan_token\.py --manual$", sh, re.M))
+    dash = (G.REPO / "merdian_live_dashboard.py").read_text(encoding="utf-8")
+    c["R11"] = '"cmd": [sys.executable, str(BASE_DIR / "refresh_dhan_token.py"), "--manual"],' in dash
     return c
 
 
 MUTANTS = {
     "Q1 four attempts": ("TOTP_ATTEMPTS = 3\n", "TOTP_ATTEMPTS = 4\n", ["R2", "R6"]),
     "Q6 second wait 120 (OI-21)": ("TOTP_RETRY_WAITS_S = (30, 130)\n", "TOTP_RETRY_WAITS_S = (30, 120)\n", ["R1", "R6"]),
-    "Q2 retry on any error": ('                if "Invalid TOTP" in error_msg and attempt < TOTP_ATTEMPTS:\n',
-                              '                if attempt < TOTP_ATTEMPTS and "once every" not in error_msg:\n', ["R3"]),
+    "Q2 retry on any error": ('                if "Invalid TOTP" in error_msg and attempt < attempts:\n',
+                              '                if attempt < attempts and "once every" not in error_msg:\n', ["R3"]),
     "Q3 old code re-sent": ("                    totp_code = generate_totp(totp_seed)\n", "                    pass\n", ["R5"]),
     "Q4 no wait": ("                    _time.sleep(wait_s)\n", "                    pass\n", ["R1"]),
+    "Q7 --manual ignored": ('    attempts = 1 if "--manual" in argv else TOTP_ATTEMPTS\n',
+                            '    attempts = TOTP_ATTEMPTS\n', ["R9"]),
     "Q5 reply text printed": ('Waiting {wait_s}s for a new code window...")',
                               'Waiting {wait_s}s for a new code window... {error_msg}")', ["R7"]),
 }

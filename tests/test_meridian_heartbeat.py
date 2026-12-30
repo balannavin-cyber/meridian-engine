@@ -18,6 +18,8 @@ What each cell would catch (Rule 0):
   H9  the address reaches a subprocess argument (the process list); the agent check gets only the unit name
   H10 the constants are not: ping timeout 10 s, lookup and agent 5 s each, so a run ends inside 25 s
   H11 the lookup name and the agent unit are not taken from the command line (engine a, b: settings per box)
+  H12 an address that does not begin with https:// is used (engine, 30 Dec ~18:33 IST); the one exception is
+      http://127.0.0.1, for this test's local servers -- and a host that only starts with 127.0.0.1 is not it
 Run: python3 tests/test_meridian_heartbeat.py   (exit 0 PASS, 1 FAIL)
 """
 from __future__ import annotations
@@ -219,6 +221,18 @@ def cells(m) -> dict[str, bool]:
     c["H10"] = (real_timeout == 10 and getattr(m, "LOOKUP_TIMEOUT_S", None) == 5
                 and getattr(m, "AGENT_TIMEOUT_S", None) == 5 and 10 + 5 + 5 < 25)
     c["H11"] = looked == ["ssm.eu-north-1.amazonaws.com"]
+
+    sent = []
+    def rec(target, body, timeout):
+        sent.append(target)
+    outs = {}
+    for name, addr in (("https", "https://hc-ping.example/" + SECRET), ("http", "http://hc-ping.example/" + SECRET),
+                       ("lookalike", "http://127.0.0.1.example/" + SECRET), ("ftp", "ftp://hc-ping.example/x")):
+        p = addr_file(addr)
+        outs[name] = go(m, base + ["--address-file", str(p)], resolve=yes, agent_active=agent(True), ping=rec)
+    c["H12"] = (outs["https"][0] == 0 and sent == ["https://hc-ping.example/" + SECRET]
+                and all(outs[k][0] == 2 and outs[k][1].strip() == "fail address-file"
+                        for k in ("http", "lookalike", "ftp")))
     return c
 
 
@@ -232,6 +246,8 @@ MUTANTS = {
     "Q6 no lock": ("        fcntl.flock(lock_fh, fcntl.LOCK_EX | fcntl.LOCK_NB)\n", "        pass\n", ["H7"]),
     "Q7 error text printed": ('        print(f"fail ping ({type(e).__name__})"', '        print(f"fail ping ({type(e).__name__}) {e}"',
                               ["H8"]),
+    "Q9 any http allowed": ('    if not (u.scheme == "https" or (u.scheme == "http" and u.hostname == "127.0.0.1")):\n',
+                            '    if u.scheme not in ("https", "http"):\n', ["H12"]),
     "Q8 body carries more": ('    body = b"" if step is None else step.encode("ascii")\n',
                              '    body = b"" if step is None else (step + " " + socket.gethostname()).encode("ascii")\n',
                              ["H2"]),

@@ -5,8 +5,9 @@ suspended, is reported by Telegram from OUTSIDE AWS. Every alarm MERIDIAN sends 
 
 One run, from cron every 5 minutes on each box:
   1. take a lock; if another run holds it, print "skip: another run holds the lock" and exit 0 (runs never overlap);
-  2. read the service address from ~/.meridian_heartbeat (ruling D3): it must exist, be owned by this user and be
-     readable by no one else (mode 600); otherwise print "fail address-file[-mode|-owner]" and exit 2 -- no ping can be
+  2. read the service address from ~/.meridian_heartbeat (ruling D3): it must exist, be owned by this user, be
+     readable by no one else (mode 600) and begin with https:// (http only to 127.0.0.1, for the offline test);
+     otherwise print "fail address-file[-mode|-owner]" and exit 2 -- no ping can be
      sent, so the service alarms on silence;
   3. resolve --lookup NAME (the box's own SSM endpoint, a setting per box: ruling a), 5 s;
   4. unless --no-agent-check, ask systemd whether --agent-unit is active (ruling b), 5 s;
@@ -34,6 +35,7 @@ import socket
 import subprocess
 import sys
 import threading
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Callable, Optional
@@ -58,7 +60,14 @@ def read_address(path: Path, uid: int) -> tuple[Optional[str], Optional[str]]:
         url = path.read_text(encoding="utf-8").strip()
     except OSError:
         return None, "address-file"
-    if not url.startswith(("https://", "http://")) or any(ch.isspace() for ch in url):
+    if any(ch.isspace() for ch in url):
+        return None, "address-file"
+    try:
+        u = urllib.parse.urlsplit(url)
+    except ValueError:
+        return None, "address-file"
+    # https only (engine, 30 Dec 2026 ~18:33 IST); plain http only to 127.0.0.1, for the offline test's servers
+    if not (u.scheme == "https" or (u.scheme == "http" and u.hostname == "127.0.0.1")):
         return None, "address-file"
     return url, None
 

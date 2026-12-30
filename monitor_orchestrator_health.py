@@ -415,7 +415,8 @@ class HealthMonitor:
                  window: Optional[Window] = None,
                  state_path: Optional[Path | str] = None,
                  fetch_rows: Optional[Callable[[], list]] = None,
-                 fetch_hung_rows: Optional[Callable[[], list]] = None):
+                 fetch_hung_rows: Optional[Callable[[], list]] = None,
+                 fetch_refusals: Optional[Callable[[], list]] = None):
         self.now = now_utc or datetime.now(timezone.utc)
         self.ts = self.now                                    # log() format, unchanged
         self._send = send if send is not None else _default_send
@@ -432,6 +433,14 @@ class HealthMonitor:
             self._fetch_hung_rows = lambda: []
         else:
             self._fetch_hung_rows = self._fetch_hung_rows_http
+        # TD-S110-NEW-10 part 2: the ledger rows that name a Dhan refusal. Off (no rows) when the look-back ledger
+        # is injected and this is not, so a test never reaches the network.
+        if fetch_refusals is not None:
+            self._fetch_refusals = fetch_refusals
+        elif fetch_rows is not None:
+            self._fetch_refusals = lambda: []
+        else:
+            self._fetch_refusals = self._fetch_refusals_http
         self.alerts: list[dict[str, str]] = []
         self.sent: list[tuple[str, str]] = []                 # (level, message) actually sent
 
@@ -467,6 +476,19 @@ class HealthMonitor:
         if resp.status_code != 200:
             raise QueryFailed(str(resp.status_code))
         return resp.json()
+
+    def _fetch_refusals_http(self) -> list:
+        from core.dhan_refusal import fetch_refusal_rows
+        return fetch_refusal_rows(SUPABASE_URL, _headers(), self.now, requests.get)
+
+    def dhan_cause(self) -> Optional[str]:
+        """TD-S110-NEW-10 part 2: one line naming a current Dhan refusal, or None. A failed read is no cause."""
+        try:
+            from core.dhan_refusal import refusal_cause
+            return refusal_cause(self._fetch_refusals(), self.now)
+        except Exception as e:                                # noqa: BLE001
+            self.log('ERROR', f'Dhan-refusal lookup failed: {type(e).__name__}')
+            return None
 
     def check_hung_runs(self) -> tuple[dict[str, tuple[str, str, dict]], bool]:
         """S100_R3_HUNG. Observe, do not send. (conditions, probe_ok) as the look-back check."""
@@ -544,6 +566,9 @@ class HealthMonitor:
             if row.get('exit_code') != 0:
                 msg = (f"Orchestrator FAILED: exit_code={row.get('exit_code')}, "
                        f"duration={row.get('duration_ms')}ms")
+                cause = self.dhan_cause()                     # TD-S110-NEW-10 part 2
+                if cause:
+                    msg = f"{msg}; {cause}"
                 self.log('CRITICAL', msg)
                 conditions[CONDITION_KEY] = ('CRITICAL', msg, {
                     'variant': 'failed',

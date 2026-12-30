@@ -184,6 +184,17 @@ class ContractValidator:
     def log(self, level: str, msg: str):
         print(f"[{self.ts.strftime('%H:%M:%S')}] {level}: {msg}")
     
+    def _dhan_cause(self):
+        """TD-S110-NEW-10 part 2: one line naming a current Dhan refusal from the ledger, or None.
+        A failed read is no cause: the warning goes out as before."""
+        try:
+            from core.dhan_refusal import fetch_refusal_rows, refusal_cause
+            now = self.ts.replace(tzinfo=_timezone.utc)
+            return refusal_cause(fetch_refusal_rows(SUPABASE_URL, headers, now, requests.get), now)
+        except Exception as e:  # noqa: BLE001
+            self.log('ERROR', f'Dhan-refusal lookup failed: {type(e).__name__}')
+            return None
+
     def check_option_chain_fresh(self) -> bool:
         """Verify option_chain data exists and is <5 min old."""
         five_min_ago = (self.ts - timedelta(minutes=5)).isoformat()
@@ -201,6 +212,9 @@ class ContractValidator:
             rows = resp.json()
             if not rows:
                 msg = "Contract VIOLATED: no option_chain data in last 5 minutes"
+                cause = self._dhan_cause()                    # TD-S110-NEW-10 part 2
+                if cause:
+                    msg = f"{msg}; {cause}"
                 self.log('WARNING', msg)
                 self.violations.append(msg)
                 _send_deduped(self.state, 'contract_option_chain_stale',

@@ -11,8 +11,13 @@ This module holds:
   * refusal_cause(rows, now) -- one line for an alert, from ledger rows: HTTP status and Dhan path (by regex from
     error_message), the ledger reason, since when (IST) and how many failed runs. Never the message text itself, so
     no response body (which can carry a client id) and no address reaches an alert.
-  * fetch_refusal_rows(...) -- today's ledger rows whose exit_reason is SUBSCRIPTION_LAPSED or TOKEN_EXPIRED.
-A cause is reported only while the newest refusal is at most ACTIVE_MIN minutes old.
+  * fetch_refusal_rows(...) -- today's ledger rows whose exit_reason is SUBSCRIPTION_LAPSED or TOKEN_EXPIRED,
+    NEWEST first, at most FETCH_LIMIT (engine review 30 Dec: an ascending read keeps the oldest rows and loses the
+    outage in progress once a day passes the limit).
+A cause is reported only while the newest refusal is at most ACTIVE_MIN minutes old. "since" and the count are the
+CURRENT run's: walking back from the newest refusal, a gap of more than ACTIVE_MIN minutes ends the run, so an
+earlier outage the same day is not counted (engine review 30 Dec). If the run reaches the oldest row read and the
+read was full, the line says "since before" and "at least" -- it does not state a start or a count it did not see.
 """
 from __future__ import annotations
 
@@ -25,6 +30,7 @@ from zoneinfo import ZoneInfo
 IST = ZoneInfo("Asia/Kolkata")
 REFUSAL_REASONS = ("SUBSCRIPTION_LAPSED", "TOKEN_EXPIRED")
 ACTIVE_MIN = 10                   # a 5-minute cycle plus margin: the outage is current
+FETCH_LIMIT = 500
 _SUBSCRIPTION = re.compile(r"(?<![\d.])806(?![\d.])|DH-902|not subscribed", re.IGNORECASE)
 _STATUS = re.compile(r"status=(\d{3})")
 _PATH = re.compile(r"path=(/[A-Za-z0-9/_-]+)")
@@ -59,15 +65,26 @@ def refusal_cause(rows: Iterable[dict], now: datetime) -> Optional[str]:
     if not rows:
         return None
     rows.sort(key=lambda r: _ts(r["created_at"]))
-    newest, first = rows[-1], rows[0]
+    newest = rows[-1]
     if (now - _ts(newest["created_at"])) > timedelta(minutes=ACTIVE_MIN):
         return None
+    start = len(rows) - 1                       # walk back to the start of the current run
+    while start > 0 and (_ts(rows[start]["created_at"]) - _ts(rows[start - 1]["created_at"])
+                         <= timedelta(minutes=ACTIVE_MIN)):
+        start -= 1
+    cut = start == 0 and len(rows) >= FETCH_LIMIT
+    total = len(rows)
+    rows = rows[start:]
+    first = rows[0]
     msg = str(newest.get("error_message") or "")
     status = (_STATUS.search(msg) or [None, "?"])[1]
     path = (_PATH.search(msg) or [None, "an unknown path"])[1]
     scripts = Counter(r.get("script_name") or "?" for r in rows)
     who = ", ".join(f"{n} x{c}" for n, c in sorted(scripts.items()))
     since = _ts(first["created_at"]).astimezone(IST).strftime("%H:%M")
+    if cut:
+        return (f"Dhan refused: HTTP {status} on {path} ({newest['exit_reason']}) since before {since} IST, "
+                f"at least {total} failed runs ({who})")
     return (f"Dhan refused: HTTP {status} on {path} ({newest['exit_reason']}) since {since} IST, "
             f"{len(rows)} failed runs ({who})")
 
@@ -78,7 +95,7 @@ def fetch_refusal_rows(url: str, headers: dict, now: datetime, get: Callable, ti
     resp = get(f"{url}/rest/v1/script_execution_log", headers=headers, timeout=timeout,
                params=[("select", "script_name,exit_reason,error_message,created_at"),
                        ("exit_reason", "in.(SUBSCRIPTION_LAPSED,TOKEN_EXPIRED)"),
-                       ("created_at", f"gte.{day0}"), ("order", "created_at.asc"), ("limit", "500")])
+                       ("created_at", f"gte.{day0}"), ("order", "created_at.desc"), ("limit", str(FETCH_LIMIT))])
     if resp.status_code != 200:
         raise RuntimeError(f"script_execution_log read HTTP {resp.status_code}")
     return resp.json() or []

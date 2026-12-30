@@ -21,6 +21,10 @@ What each cell would catch (CLAUDE.md rule 0):
   W12 backfill --from/--to inserts the missing trading days of that range only, and refuses a range ending today
   W13 Monday 28 Dec's run writes Thu 24 Dec's close (the previous TRADING day; 25 Dec a holiday) and its window
       ends there
+  W14 a connection error at Dhan: a printed line naming the error type only, exit 1, the ledger closed (DATA_ERROR),
+      no traceback, no insert (engine review 30 Dec: this morning's outage)
+  W15 a timeout reading india_vix_history: the same, naming the table
+  W16 a null close in Dhan's answer: that day is treated as missing at Dhan, named, not written; no TypeError
 Run: python3 tests/test_capture_india_vix_close.py   (exit 0 PASS, 1 FAIL)
 """
 import importlib.util
@@ -220,7 +224,49 @@ ins = [r["trade_date"] for _, _, rows in w.inserts for r in rows]
 if not (rc == 0 and ins == ["2026-12-24"] and "window 2026-12-13..2026-12-24:" in o):
     fails.append("W13 Monday writes the previous trading day: %s" % ins)
 
+# W14 / W15 connection error and timeout
+class Boom(World):
+    def __init__(self, *a, where="dhan", **k):
+        super().__init__(*a, **k); self.where = where
+
+    def post(self, url, json=None, timeout=None, headers=None):
+        if self.where == "dhan" and "charts/historical" in url:
+            raise ConnectionError("Max retries exceeded with url: https://api.dhan.co/v2/charts/historical (token tok-secret)")
+        return super().post(url, json=json, timeout=timeout, headers=headers)
+
+    def get(self, url, timeout=None, headers=None, params=None):
+        if self.where == "table":
+            raise TimeoutError("read timed out https://x/rest/v1/india_vix_history")
+        return super().get(url, timeout=timeout, headers=headers, params=params)
+
+
+for where, name in (("dhan", "W14"), ("table", "W15")):
+    w = Boom(ALL, before, where=where)
+    try:
+        rc, o, lg = go(w, ["--apply"], TUE)
+        crashed = None
+    except Exception as e:  # noqa: BLE001
+        rc, o, lg, crashed = None, "", Log(), type(e).__name__
+    ok = (crashed is None and rc == 1 and lg.reason == "DATA_ERROR" and not w.inserts
+          and ("ConnectionError" in o if where == "dhan" else "TimeoutError" in o)
+          and ("india_vix_history" in o if where == "table" else "Dhan" in o)
+          and "secret" not in o and "http" not in o)
+    if not ok:
+        fails.append("%s no reply at %s: crashed=%s rc=%s reason=%s out=%r" % (name, where, crashed, rc, lg.reason, o[-120:]))
+
+# W16 a null close
+nul = dict(ALL); nul[date(2026, 12, 28)] = None
+w = World(nul, before)
+try:
+    rc, o, lg = go(w, ["--apply"], TUE); crashed = None
+except Exception as e:  # noqa: BLE001
+    rc, o, crashed = None, "", type(e).__name__
+ins = [r["trade_date"] for _, _, rows in w.inserts for r in rows]
+if not (crashed is None and rc == 1 and "Dhan null close: 2026-12-28" in o and "VIX CLOSE MISSING 2026-12-28" in o
+        and "2026-12-28" not in ins):
+    fails.append("W16 null close: crashed=%s rc=%s" % (crashed, rc))
+
 for x in fails:
     print("FAIL", x)
-print("VIX CLOSE WRITER PASS (13/13)" if not fails else "VIX CLOSE WRITER FAIL (%d)" % len(fails))
+print("VIX CLOSE WRITER PASS (16/16)" if not fails else "VIX CLOSE WRITER FAIL (%d)" % len(fails))
 sys.exit(1 if fails else 0)

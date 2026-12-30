@@ -17,6 +17,8 @@ What each cell would catch (Rule 0):
   DD6 the run sends more than one message, or none, for a data refusal
   DD7 the classification is not the shared one: DH-901 must read TOKEN_EXPIRED, 500 DATA_ERROR
   DD8 main() does not pass the data call to check_dhan: the check is built but never runs on the box
+  DD9 a rejected token does not tell the operator what to do: run bin/dhan_login.sh once, not again within five
+      minutes (engine ruling 30 Dec ~16:35 IST); and a data refusal with a good token says no such thing
 Run: python3 tests/test_morning_readiness_dhan_data.py   (exit 0 PASS, 1 FAIL)
 """
 from __future__ import annotations
@@ -85,6 +87,10 @@ def cells(m) -> dict[str, bool]:
     r1, _ = chk(m, 200, (401, '{"errorCode":"DH-901","errorMessage":"invalid token"}'))
     r2, _ = chk(m, 200, (500, '{"errorCode":"DH-908"}'))
     c["DD7"] = (len(r1) == 1 and "TOKEN_EXPIRED" in r1[0]) and (len(r2) == 1 and "DATA_ERROR" in r2[0])
+    r_tok, _ = chk(m, 401, OK_LIST)
+    r_sub, _ = chk(m, 200, (401, BODY))
+    c["DD9"] = (len(r_tok) == 1 and "bin/dhan_login.sh once" in r_tok[0] and "five minutes" in r_tok[0]
+                and "dhan_login.sh" not in r_sub[0])
     return c
 
 
@@ -104,9 +110,11 @@ MUTANTS = {
     "Q1 no data call": ('    if data_fn is None:\n        return []\n', '    return []\n', ["DD2", "DD4", "DD5"]),
     "Q2 fixed reason": ('    reason = classify_dhan_failure(status, text)\n', '    reason = "SUBSCRIPTION_LAPSED"\n', ["DD7"]),
     "Q3 body echoed": ('on {DHAN_EXPIRY_PATH} ({reason})', 'on {DHAN_EXPIRY_PATH} ({reason}) {text}', ["DD2"]),
-    "Q4 data after a dead token": ('        return [f"dhan: profile answered HTTP {status}: token rejected (the 08:20 mint failed?)"]\n',
+    "Q4 data after a dead token": ('        return [f"dhan: profile answered HTTP {status}: token rejected (the 08:20 mint failed?)."\n'
+                                   '                " Run bin/dhan_login.sh once now; do not run it again within five minutes."]\n',
                                    '        pass\n', ["DD3"]),
     "Q5 empty list passes": ('    if not lst:\n', '    if False:\n', ["DD5"]),
+    "Q6 no operator step": (' Run bin/dhan_login.sh once now; do not run it again within five minutes.', '', ["DD9"]),
 }
 
 

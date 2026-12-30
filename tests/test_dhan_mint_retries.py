@@ -1,25 +1,28 @@
 #!/usr/bin/env python3
 """TD-S109-NEW-1 gap b (fix lane FIX1; engine GO 30 Dec 2026 ~16:23 IST): the 08:20 Dhan token mint
-(refresh_dhan_token.py, crontab `50 2 * * *` UTC, read on the box 30 Dec 16:22 IST) tries up to four times on
-"Invalid TOTP", each with a code made in a new 30 s window, and stops at once on any other answer.
+(refresh_dhan_token.py, crontab `50 2 * * *` UTC, read on the box 30 Dec 16:22 IST) tries up to THREE times on
+"Invalid TOTP" (engine ruling 30 Dec ~16:35 IST): the second after 30 s, the third 130 s after the second fails
+(not 120: OI-21, 22 Apr, showed 120 meets Dhan's two-minute limit exactly), each with a new code; any other answer
+stops at once. Reason given: Dhan publishes no attempt limit, a blocked account costs the day, and on 3 Dec two
+codes 30 s apart both failed while one ~20 minutes later worked -- more time helps more than more tries.
 
 Measured 3 Dec 2026 (TD-S109-NEW-1): the mint failed twice with "Invalid TOTP" (once at once, once after its 30 s
 wait) and gave up; the operator minted by hand at ~08:42; three pre-open cycles were lost.
 
-Time bound, derived before the build: the request timeout is 30 s and the wait 30 s, so four attempts take at most
-4 x 30 + 3 x 30 = 210 s from 08:20:00, i.e. end by 08:23:30, before the 08:25 morning check (engine: "ended by
-08:24"). A 30 s wait always lands in the next 30 s TOTP window, whatever the phase.
+Time bound, from the ruling: 3 x 30 s request timeout + 30 s + 130 s waits = 250 s from 08:20:00, so the run ends
+by 08:24:10, before the 08:25 morning check; the test computes it from the constants and requires < 285 s.
+A wait of 30 s or more always lands in a later 30 s TOTP window, whatever the phase.
 
 Offline: refresh_dhan_token.py loaded from source with the harness of tests/test_dhan_login_guard.py (temp BASE_DIR,
 recording requests.post, sleep patched). No network, no real .env, no real login.
 
 What each cell would catch (Rule 0):
-  R1 three Invalid TOTP then a token: still gives up after two, or does not wait 30 s between tries
-  R2 four Invalid TOTP: tries a fifth time, or does not fail (status, login-status False, exception)
+  R1 two Invalid TOTP then a token: gives up after two, or the waits are not 30 s then 130 s
+  R2 three Invalid TOTP: tries a fourth time, or does not fail (status, login-status False, exception)
   R3 Invalid TOTP then another error: keeps trying on an answer that is not Invalid TOTP
   R4 Invalid TOTP then "once every 2 minutes": not the existing clean exit 2
   R5 a retry re-sends the old code instead of a new one
-  R6 the worst case can run past 08:24 (attempts, wait or timeout raised)
+  R6 the constants are not 3 attempts and waits (30, 130), or the computed worst case is not under 285 s
   R7 a retry line prints the reply text, the PIN or the seed (names and statuses only)
   R8 a retry is made without writing the login-attempt stamp first (E10 / D2)
 Run: python3 tests/test_dhan_mint_retries.py   (exit 0 PASS, 1 FAIL)
@@ -67,39 +70,40 @@ def run(src, seq):
 def cells(src) -> dict[str, bool]:
     c = {}
     inv, ok = G.invalid_totp_resp, G.ok_resp
-    r = run(src, [inv(), inv(), inv(), ok(token="TOK_FOURTH")])
-    c["R1"] = (r["rc"] == 0 and r["exc"] is None and len(r["calls"]) == 4 and r["sleeps"] == [30, 30, 30]
-               and "TOK_FOURTH" in r["env"])
-    r = run(src, [inv(), inv(), inv(), inv(), ok()])
-    c["R2"] = (isinstance(r["exc"], RuntimeError) and len(r["calls"]) == 4 and r["sleeps"] == [30, 30, 30]
+    r = run(src, [inv(), inv(), ok(token="TOK_THIRD")])
+    c["R1"] = (r["rc"] == 0 and r["exc"] is None and len(r["calls"]) == 3 and r["sleeps"] == [30, 130]
+               and "TOK_THIRD" in r["env"])
+    r = run(src, [inv(), inv(), inv(), ok()])
+    c["R2"] = (isinstance(r["exc"], RuntimeError) and len(r["calls"]) == 3 and r["sleeps"] == [30, 130]
                and r["statuses"] == [False] and "OLD_TOKEN" in r["env"])
     r7 = r
     r = run(src, [inv(), other_fail(), ok()])
     c["R3"] = isinstance(r["exc"], RuntimeError) and len(r["calls"]) == 2 and r["statuses"] == [False]
     r = run(src, [inv(), rate_limited(), ok()])
     c["R4"] = r["rc"] == 2 and r["exc"] is None and len(r["calls"]) == 2
-    r = run(src, [inv(), inv(), inv(), ok()])
-    c["R5"] = [p.get("totp") for p in r["calls"]] == ["C1", "C2", "C3", "C4"]
+    r = run(src, [inv(), inv(), ok()])
+    c["R5"] = [p.get("totp") for p in r["calls"]] == ["C1", "C2", "C3"]
     m = r["mod"]
-    att, wait = getattr(m, "TOTP_ATTEMPTS", 0), getattr(m, "TOTP_RETRY_WAIT_S", 999)
+    att, waits = getattr(m, "TOTP_ATTEMPTS", 0), tuple(getattr(m, "TOTP_RETRY_WAITS_S", (999,)))
     timeout = int(re.search(r"timeout=(\d+),\n    \)\n\n    if resp.status_code >= 300", src).group(1)) \
         if re.search(r"timeout=(\d+),\n    \)\n\n    if resp.status_code >= 300", src) else 999
-    c["R6"] = att == 4 and wait == 30 and att * timeout + (att - 1) * wait <= 240
+    c["R6"] = att == 3 and waits == (30, 130) and len(waits) == att - 1 and att * timeout + sum(waits) < 285
     retry_lines = [ln for ln in r7["out"].splitlines() if "Invalid TOTP on attempt" in ln]
-    c["R7"] = (len(retry_lines) == 3 and all("supplied" not in ln for ln in retry_lines)
+    c["R7"] = (len(retry_lines) == 2 and all("supplied" not in ln for ln in retry_lines)
                and PIN not in r7["out"] and SEED not in r7["out"])
-    c["R8"] = r["stamps"] == [0, 1, 2, 3]
+    c["R8"] = r["stamps"] == [0, 1, 2]
     return c
 
 
 MUTANTS = {
-    "Q1 two attempts": ("TOTP_ATTEMPTS = 4\n", "TOTP_ATTEMPTS = 2\n", ["R1", "R6"]),
+    "Q1 four attempts": ("TOTP_ATTEMPTS = 3\n", "TOTP_ATTEMPTS = 4\n", ["R2", "R6"]),
+    "Q6 second wait 120 (OI-21)": ("TOTP_RETRY_WAITS_S = (30, 130)\n", "TOTP_RETRY_WAITS_S = (30, 120)\n", ["R1", "R6"]),
     "Q2 retry on any error": ('                if "Invalid TOTP" in error_msg and attempt < TOTP_ATTEMPTS:\n',
                               '                if attempt < TOTP_ATTEMPTS and "once every" not in error_msg:\n', ["R3"]),
     "Q3 old code re-sent": ("                    totp_code = generate_totp(totp_seed)\n", "                    pass\n", ["R5"]),
-    "Q4 no wait": ("                    _time.sleep(TOTP_RETRY_WAIT_S)\n", "                    pass\n", ["R1"]),
-    "Q5 reply text printed": ('Waiting {TOTP_RETRY_WAIT_S}s for the next code window...")',
-                              'Waiting {TOTP_RETRY_WAIT_S}s for the next code window... {error_msg}")', ["R7"]),
+    "Q4 no wait": ("                    _time.sleep(wait_s)\n", "                    pass\n", ["R1"]),
+    "Q5 reply text printed": ('Waiting {wait_s}s for a new code window...")',
+                              'Waiting {wait_s}s for a new code window... {error_msg}")', ["R7"]),
 }
 
 

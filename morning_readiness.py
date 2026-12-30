@@ -6,7 +6,8 @@ Plan: docs/research/s110/engine_morning_automation_plan_A_2026-12-09.md (v2, app
 checks cover only what the login does not cause, plus a reminder that starts at 08:00 IST.
 
     python3 morning_readiness.py kite_remind   # 08:00, 08:15, 08:30 IST: the engine's Kite token works today?
-    python3 morning_readiness.py dhan          # 08:25: Dhan profile answers 200 with the engine's token
+    python3 morning_readiness.py dhan          # 08:25: Dhan profile answers 200 with the engine's token, and the
+                                               #   NIFTY expiry list answers (data API; TD-S109-NEW-1 gap a)
     python3 morning_readiness.py retail_adopt  # 08:32: retail box adopted today's Kite token (after cutover)
     python3 morning_readiness.py retail_verify # 08:43: retail box's 08:40 verify passed (after cutover)
     python3 morning_readiness.py tape_live     # 08:52: tape-live.service armed (OFL rules 2a, 9 Dec)
@@ -162,7 +163,14 @@ def check_kite(env: dict, profile_fn) -> list[str]:
     return []
 
 
-def check_dhan(env: dict, http_status_fn) -> list[str]:
+DHAN_EXPIRY_PATH = "/v2/optionchain/expirylist"
+
+
+def check_dhan(env: dict, http_status_fn, data_fn=None) -> list[str]:
+    """[] when the token answers /v2/profile AND the data API answers the NIFTY expiry list; else ONE reason.
+    TD-S109-NEW-1 gap a (engine GO 30 Dec 2026): on 28 Dec the token was good and the data-API subscription was not.
+    A refusal is named through core.dhan_refusal (status, path, ledger reason) -- never the reply text. A rejected
+    token stops before the data call: one cause, one reason."""
     cid, tok = env.get("DHAN_CLIENT_ID", ""), env.get("DHAN_API_TOKEN", "")
     if not cid or not tok:
         return ["dhan: client id or token missing from the engine .env"]
@@ -172,6 +180,23 @@ def check_dhan(env: dict, http_status_fn) -> list[str]:
         return [f"dhan: profile call failed ({type(e).__name__})"]
     if status != 200:
         return [f"dhan: profile answered HTTP {status}: token rejected (the 08:20 mint failed?)"]
+    if data_fn is None:
+        return []
+    try:
+        status, text = data_fn(cid, tok)
+    except Exception as e:  # noqa: BLE001
+        return [f"dhan: data call {DHAN_EXPIRY_PATH} failed ({type(e).__name__})"]
+    if status != 200:
+        from core.dhan_refusal import classify_dhan_failure
+        reason = classify_dhan_failure(status, text)
+        return [f"dhan: token OK but the data API refused: HTTP {status} on {DHAN_EXPIRY_PATH} ({reason})"]
+    try:
+        import json as _json
+        lst = (_json.loads(text) or {}).get("data")
+    except Exception:  # noqa: BLE001
+        lst = None
+    if not lst:
+        return [f"dhan: data API answered HTTP 200 on {DHAN_EXPIRY_PATH} with an empty expiry list"]
     return []
 
 
@@ -358,6 +383,16 @@ def dhan_profile_status(cid: str, tok: str) -> int:
     return r.status_code
 
 
+def dhan_expiry_status(cid: str, tok: str) -> tuple[int, str]:
+    """One data-API call: the NIFTY (13, IDX_I) option-chain expiry list. (status, reply text); the text is used only
+    to classify, never printed."""
+    import requests
+    r = requests.post(f"https://api.dhan.co{DHAN_EXPIRY_PATH}",
+                      headers={"access-token": tok, "client-id": cid, "Content-Type": "application/json"},
+                      json={"UnderlyingScrip": 13, "UnderlyingSeg": "IDX_I"}, timeout=10)
+    return r.status_code, r.text
+
+
 def first_cycle_rows(env: dict, now: datetime) -> list[dict]:
     import requests
     lo = datetime.combine(now.date(), time(9, 15), IST).astimezone(timezone.utc)
@@ -440,7 +475,7 @@ def main(argv: list[str]) -> int:
     env = load_env()
     probes = {
         "kite_remind": lambda: check_kite(env, kite_profile),
-        "dhan": lambda: check_dhan(env, dhan_profile_status),
+        "dhan": lambda: check_dhan(env, dhan_profile_status, dhan_expiry_status),
         "retail_adopt": lambda: check_retail("adopt", now, lambda: retail_status_fetch(env)),
         "retail_verify": lambda: check_retail("verify", now, lambda: retail_status_fetch(env)),
         "tape_live": lambda: check_tape_live(now),

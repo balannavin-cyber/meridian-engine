@@ -54,7 +54,7 @@ _action_lock = threading.Lock()
 ACTIONS = {
     "refresh_token": {
         "label": "Refresh Dhan Token",
-        "cmd": [sys.executable, str(BASE_DIR / "refresh_dhan_token.py")],
+        "cmd": [sys.executable, str(BASE_DIR / "refresh_dhan_token.py"), "--manual"],  # a hand run: one attempt
         "confirm": "Refresh Dhan API token now?",
         "timeout": 90,
         "aws": False,

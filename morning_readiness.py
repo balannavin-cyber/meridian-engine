@@ -164,9 +164,38 @@ def check_kite(env: dict, profile_fn) -> list[str]:
 
 
 DHAN_EXPIRY_PATH = "/v2/optionchain/expirylist"
+# The operator's login waits for refresh_dhan_token.py's spacing guard: its LOGIN_ATTEMPT_SPACING_S (300 s) from the
+# last stamp. tests/test_morning_readiness_dhan_data.py DD11 asserts the two numbers agree.
+LOGIN_SPACING_S = 300
+LOGIN_STAMP = REPO / "logs" / "dhan_login_attempt.stamp"
+LOGIN_TIME_FALLBACK = "08:29"
 
 
-def check_dhan(env: dict, http_status_fn, data_fn=None) -> list[str]:
+def dhan_login_time(stamp_text: Optional[str], now: datetime) -> str:
+    """HH:MM IST at which bin/dhan_login.sh will not be refused: the last login stamp + LOGIN_SPACING_S, rounded up to
+    the next minute, and never a time already gone. An unreadable, naive or missing stamp gives LOGIN_TIME_FALLBACK
+    (engine ruling 30 Dec 2026 ~16:42 IST: after three failed attempts the last stamp is 08:22:40 to 08:23:40)."""
+    try:
+        last = datetime.fromisoformat(str(stamp_text).strip())
+    except (TypeError, ValueError):
+        return LOGIN_TIME_FALLBACK
+    if last.tzinfo is None:
+        return LOGIN_TIME_FALLBACK
+    t = last + timedelta(seconds=LOGIN_SPACING_S)
+    t = max(t, now)
+    if t.second or t.microsecond:
+        t = t.replace(second=0, microsecond=0) + timedelta(minutes=1)
+    return t.astimezone(IST).strftime("%H:%M")
+
+
+def read_login_stamp() -> Optional[str]:
+    try:
+        return LOGIN_STAMP.read_text(encoding="utf-8")
+    except OSError:
+        return None
+
+
+def check_dhan(env: dict, http_status_fn, data_fn=None, login_at=None) -> list[str]:
     """[] when the token answers /v2/profile AND the data API answers the NIFTY expiry list; else ONE reason.
     TD-S109-NEW-1 gap a (engine GO 30 Dec 2026): on 28 Dec the token was good and the data-API subscription was not.
     A refusal is named through core.dhan_refusal (status, path, ledger reason) -- never the reply text. A rejected
@@ -179,8 +208,12 @@ def check_dhan(env: dict, http_status_fn, data_fn=None) -> list[str]:
     except Exception as e:  # noqa: BLE001
         return [f"dhan: profile call failed ({type(e).__name__})"]
     if status != 200:
+        try:
+            when = login_at() if login_at is not None else LOGIN_TIME_FALLBACK
+        except Exception:  # noqa: BLE001
+            when = LOGIN_TIME_FALLBACK
         return [f"dhan: profile answered HTTP {status}: token rejected (the 08:20 mint failed?)."
-                " Run bin/dhan_login.sh once now; do not run it again within five minutes."]
+                f" Run bin/dhan_login.sh once at {when}; do not run it again within five minutes."]
     if data_fn is None:
         return []
     try:
@@ -476,7 +509,8 @@ def main(argv: list[str]) -> int:
     env = load_env()
     probes = {
         "kite_remind": lambda: check_kite(env, kite_profile),
-        "dhan": lambda: check_dhan(env, dhan_profile_status, dhan_expiry_status),
+        "dhan": lambda: check_dhan(env, dhan_profile_status, dhan_expiry_status,
+                                   lambda: dhan_login_time(read_login_stamp(), now)),
         "retail_adopt": lambda: check_retail("adopt", now, lambda: retail_status_fetch(env)),
         "retail_verify": lambda: check_retail("verify", now, lambda: retail_status_fetch(env)),
         "tape_live": lambda: check_tape_live(now),

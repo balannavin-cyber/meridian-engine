@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Dict
@@ -36,6 +37,9 @@ LOGIN_ATTEMPT_SPACING_S = 300
 # by 08:24:10, before the 08:25 morning check judges it. Any other answer stops the run at once.
 TOTP_ATTEMPTS = 3
 TOTP_RETRY_WAITS_S = (30, 130)
+# A hand run (bin/dhan_login.sh, the dashboard button) passes --manual and makes ONE attempt: after a failed 08:20
+# cron run, a second three-attempt run would send six codes in ten minutes (engine, 30 Dec 2026 ~16:42 IST). Cron's
+# line has no flag and keeps TOTP_ATTEMPTS; the crontab is unchanged.
 
 
 def _now_ist() -> datetime:
@@ -203,7 +207,9 @@ def _idempotency_skip() -> bool:
     return False
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    attempts = 1 if "--manual" in argv else TOTP_ATTEMPTS
     load_dotenv(dotenv_path=ENV_PATH)
 
     # E10 / D2: 300s login-attempt spacing guard. Runs before the OI-21
@@ -240,10 +246,10 @@ def main() -> int:
                 # Invalid TOTP: a new code in the next window, up to TOTP_ATTEMPTS requests (TD-S109-NEW-1 gap b).
                 # OI-21 fix 2026-04-22: the wait was once sleep(120), which matched Dhan's 2-minute window and
                 # made the retry fail with "Token can be generated once every 2 minutes". TOTP windows are 30 s.
-                if "Invalid TOTP" in error_msg and attempt < TOTP_ATTEMPTS:
+                if "Invalid TOTP" in error_msg and attempt < attempts:
                     import time as _time
                     wait_s = TOTP_RETRY_WAITS_S[attempt - 1]
-                    print(f"WARNING: Invalid TOTP on attempt {attempt} of {TOTP_ATTEMPTS}. "
+                    print(f"WARNING: Invalid TOTP on attempt {attempt} of {attempts}. "
                           f"Waiting {wait_s}s for a new code window...")
                     _time.sleep(wait_s)
                     totp_code = generate_totp(totp_seed)

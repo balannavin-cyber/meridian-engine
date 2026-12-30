@@ -22,6 +22,14 @@ What each cell would catch (CLAUDE.md rule 0):
      none do                                                                                         -- red on main
   A5 the CAS-close job: a 401 with DH-902 from /charts/historical ends SUBSCRIPTION_LAPSED (not DATA_ERROR) with
      error_message "Dhan HTTP error | status=401 | path=/v2/charts/historical", no response body     -- red on main
+  A6 (engine review 30 Dec, a) fetch_refusal_rows reads NEWEST first: against a fake ledger that applies order and
+     limit as PostgREST does, a full day of refusals (more rows than the read limit) still yields a cause at the end
+     of the outage. An ascending read keeps the oldest 500 and loses it                            -- red on c189a01
+  A7 (engine review 30 Dec, b) "since" and the count belong to the CURRENT run of refusals: after an outage that
+     ended, a second one the same day reads its own start and count; a gap of more than ACTIVE_MIN minutes between
+     two refusals starts a new run                                                                  -- red on c189a01
+  A8 when the read limit cuts into the current run, the line says so ("since before", "at least") rather than
+     state a start and a count it did not see                                                       -- red on c189a01
 Run: python3 tests/test_dhan_refusal_alerts.py   (exit 0 PASS, 1 FAIL)
 """
 from __future__ import annotations
@@ -207,5 +215,54 @@ cell("A5 the CAS-close job classifies a Dhan refusal",
      reason == 'SUBSCRIPTION_LAPSED' and 'status=401' in msg and 'path=/v2/charts/historical' in msg
      and '1100123456' not in msg and 'errorType' not in msg, f"reason={reason} msg={msg[:120]!r}")
 
-print("DHAN REFUSAL ALERTS PASS (6/6)" if not fails else f"DHAN REFUSAL ALERTS FAIL ({len(fails)})")
+# ---- A6 / A7 / A8 (engine review 30 Dec) -------------------------------------------------------------------------
+def refusal(t, script='ingest_option_chain_local.py'):
+    return {'script_name': script, 'exit_reason': 'SUBSCRIPTION_LAPSED',
+            'error_message': ('get_expiry_list failed: Dhan HTTP error | status=401 | '
+                              'path=/v2/optionchain/expirylist'), 'created_at': t.isoformat()}
+
+
+class _Ledger:
+    """PostgREST stand-in: applies order (created_at asc|desc) and limit, as the server does."""
+
+    def __init__(self, rows):
+        self.rows = rows
+
+    def __call__(self, url, headers=None, timeout=None, params=None):
+        q = dict(params)
+        rows = sorted(self.rows, key=lambda r: r['created_at'], reverse=q.get('order', '').endswith('.desc'))
+        return _Resp(rows[:int(q.get('limit', 10 ** 9))])
+
+
+day = datetime(2026, 12, 28, 3, 0, 4, tzinfo=UTC)                  # 08:30:04 IST
+full = [refusal(day + timedelta(minutes=m)) for m in range(0, 375)]  # one a minute, 08:30 to 14:44 IST
+full += [refusal(day + timedelta(minutes=m, seconds=30), 'preopen_probe.py') for m in range(0, 375)]
+end = day + timedelta(minutes=375)                                  # 14:45 IST, outage still on
+if R is None:
+    cell("A6 newest-first read", False, "module missing")
+    cell("A7 current run only", False, "module missing")
+    cell("A8 a cut run says so", False, "module missing")
+else:
+    rows6 = R.fetch_refusal_rows('https://x.invalid', {}, end, _Ledger(full))
+    c6 = R.refusal_cause(rows6, end)
+    cell("A6 a full day of refusals (750 rows) still names the outage at its end", bool(c6), f"cause={c6!r}")
+
+    first = [refusal(day + timedelta(minutes=5 * i)) for i in range(9)]          # 08:30 to 09:10 IST
+    t2 = datetime(2026, 12, 28, 7, 30, 4, tzinfo=UTC)                           # 13:00:04 IST
+    second = [refusal(t2 + timedelta(minutes=5 * i)) for i in range(3)]          # 13:00 to 13:10 IST
+    c7 = R.refusal_cause(first + second, t2 + timedelta(minutes=12))
+    edge = [refusal(day), refusal(day + timedelta(minutes=10)), refusal(day + timedelta(minutes=20))]  # gaps of exactly 10
+    c7b = R.refusal_cause(edge, day + timedelta(minutes=21))
+    over = [refusal(day), refusal(day + timedelta(minutes=10, seconds=1))]                                # a gap of 10:01
+    c7c = R.refusal_cause(over, day + timedelta(minutes=11))
+    cell("A7 since and count are the current run's; a gap of exactly ACTIVE_MIN joins, a longer one starts a new run",
+         bool(c7) and "since 13:00 IST" in c7 and "3 failed runs" in c7
+         and bool(c7b) and "since 08:30 IST" in c7b and "3 failed runs" in c7b
+         and bool(c7c) and "since 08:40 IST" in c7c and "1 failed runs" in c7c, f"{c7!r} / {c7b!r} / {c7c!r}")
+
+    c8 = R.refusal_cause(rows6, end)
+    cell("A8 when the read limit cuts the current run, the line says 'since before' and 'at least'",
+         bool(c8) and "since before" in c8 and "at least 500 failed runs" in c8, f"{c8!r}")
+
+print("DHAN REFUSAL ALERTS PASS (9/9)" if not fails else f"DHAN REFUSAL ALERTS FAIL ({len(fails)})")
 sys.exit(1 if fails else 0)

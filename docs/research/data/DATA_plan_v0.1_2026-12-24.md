@@ -434,3 +434,11 @@ The cause this lane gave for the expiry-day gap (seconds to the stop against the
 September's build report is accepted; its table change and load have their word. The order of the remaining months, the four Fyers weeks and the new builder version: `DATA1_remaining_months_2026-12-29.md`, sections 4 and 5. DX-18 stays open: the engine needs it for OPEN-1G, which read the older year's sign from `hist_gamma_metrics`; the table by days to expiry is in section 6 there.
 
 **September 2025: loaded 29 Dec, A3 holds, ACCEPTED** (its report, section 6). **Evening of 29 Dec: May, August, November 2025, January and March 2026 have their word to be built, in that order, in one run.** The table change for the six months is accepted and is applied with the first load. Loads wait for the reports. The tool for the missing weeks is written: `DATA1_remaining_months_2026-12-29.md`, section 7.
+
+## 23. 29 and 30 Dec 2026: five months built, the missing weeks pulled
+
+**May, August, November 2025, January and March 2026: built 29 Dec, all checks hold, NOT LOADED** (`DATA1_five_months_report_2026-12-30.md`). The net sign misses the coverage line in every month. Two things to know: carried open interest of the next expiry on 25 and 27 March 2026, and three late marks of 21 August 2025.
+
+**The four Fyers weeks and December: pulled and cut 29 Dec, complete; accepted by the engine 30 Dec.** 7,181 contracts, none refused or lost. 806,119 rows (sha256 `6197fd5a...`) and 682 rows of December's lost contracts (`1e15b6e3...`): 16 Dec 27,400 call and put, 27,450 call; 30 Dec 17,000 call. All 195,165 rows loaded before are there again and equal. **The fifth lost contract is recorded as "no bars at Fyers, by exclusion"**: every contract of its expiry was asked for without an error, and none with bars is missing; a contract wrongly answered as "no data" would leave no trace. The engine's condition on December is met.
+
+**Order set by the engine for the evening of 30 Dec, each step on its word:** the overlap change and the load of both files; the merge of pull request #198; the June and September comparisons; December's build, only if both read EQUAL.

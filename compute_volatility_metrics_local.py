@@ -226,8 +226,15 @@ VIX_HISTORY_MAX_AGE_DAYS = 7
 # parameter. A candidate reporting exactly this count was truncated.
 VIX_PAGE_CAP = 1000
 
+# TD-S71-NEW-3 (S2 from 30 Dec 2026). What the calculation needs, read from the code: compute_vix_percentile takes
+# the last 252 rows dated on or before the cycle's date, and nearest_prior_history_value(date - 1, 3, 5 days) takes
+# the newest row on or before each, all inside those 252. So the read is exactly that: rows dated on or before the
+# cycle's date, newest first, at most VIX_HISTORY_NEED, returned ascending. The old read asked for limit=5000 with
+# no order and got the first 1,000 rows in physical order -- right only by accident of row order.
+VIX_HISTORY_NEED = 252
 
-def load_vix_history_rows(sb: SupabaseClient) -> List[Tuple[date, float]]:
+
+def load_vix_history_rows(sb: SupabaseClient, as_of: Optional[date] = None) -> List[Tuple[date, float]]:
     # S71 (TD-S70-NEW-5): a source-selection function must record which source
     # answered and how many rows it returned. Selection logic below is
     # UNCHANGED -- this is observability, not behaviour.
@@ -238,11 +245,15 @@ def load_vix_history_rows(sb: SupabaseClient) -> List[Tuple[date, float]]:
     capped: List[str] = []
 
     for table_name in candidates:
+        _bound = (as_of or date.today()).isoformat()
         try:
             rows = retry_call(
                 lambda: sb.select(
                     table=table_name,
-                    limit=5000,
+                    filters={"trade_date": f"lte.{_bound}"},
+                    order="trade_date",
+                    ascending=False,
+                    limit=VIX_HISTORY_NEED,
                 ),
                 attempts=3,
                 delay_seconds=2.0,
@@ -602,7 +613,7 @@ def main() -> int:
             error_message="India VIX missing after fetch/fallback",
         )
 
-    history_rows = load_vix_history_rows(sb)
+    history_rows = load_vix_history_rows(sb, as_of=ts_value.date())
     vix_percentile = compute_vix_percentile(history_rows, ts_value.date(), india_vix)
     vix_percentile_regime = classify_percentile_regime(vix_percentile)
     vix_context_regime = classify_context_regime(vix_percentile)

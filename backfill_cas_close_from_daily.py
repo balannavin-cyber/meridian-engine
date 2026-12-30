@@ -205,6 +205,15 @@ def fetch_existing_close_bars(frm: ddate, to: ddate) -> Dict[Tuple[str, str], fl
 
 # ── Dhan daily fetch ──────────────────────────────────────────────────────────
 
+class DhanFetchError(RuntimeError):
+    """TD-S110-NEW-10 part 2: a Dhan HTTP refusal, with the ledger reason from the shared classifier
+    (core.dhan_refusal) and a message of status and path only -- never the response body."""
+
+    def __init__(self, message: str, reason: str):
+        super().__init__(message)
+        self.reason = reason
+
+
 def fetch_daily_closes(symbol: str, frm: ddate, to: ddate) -> Dict[str, float]:
     """
     Authoritative settled close per trade_date from Dhan's daily endpoint.
@@ -245,8 +254,9 @@ def fetch_daily_closes(symbol: str, frm: ddate, to: ddate) -> Dict[str, float]:
             time.sleep(backoff)
             backoff *= 2
             continue
-        raise RuntimeError(f"Dhan /charts/historical {symbol} "
-                           f"HTTP {r.status_code}: {r.text[:300]}")
+        from core.dhan_refusal import classify_dhan_failure
+        raise DhanFetchError(f"Dhan HTTP error | status={r.status_code} | path=/v2/charts/historical | {symbol}",
+                             classify_dhan_failure(r.status_code, r.text))
 
     raise RuntimeError(f"Dhan fetch_daily_closes({symbol}) failed after retries")
 
@@ -387,7 +397,7 @@ def main() -> int:
             print(f"  {symbol}: {len(daily[symbol])} daily closes fetched")
         except Exception as e:
             print(f"[ERROR] {symbol} daily fetch failed: {e}", file=sys.stderr)
-            return log.exit_with_reason("DATA_ERROR", exit_code=1,
+            return log.exit_with_reason(getattr(e, "reason", "DATA_ERROR"), exit_code=1,
                                         error_message=str(e)[:2000])
 
     # ── Classify ──────────────────────────────────────────────────────────────

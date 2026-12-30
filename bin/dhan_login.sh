@@ -14,7 +14,8 @@ cd "$ENGINE_DIR" || exit 1
 
 # /usr/bin/python3, matching the interpreter cron uses for this same script
 # (docs/registers/aws_crontab.txt: "50 2 * * 1-5 ... /usr/bin/python3 refresh_dhan_token.py").
-/usr/bin/python3 refresh_dhan_token.py
+# --manual: one attempt, no in-run retry (TD-S109-NEW-1; engine 30 Dec 2026). The 08:20 cron run makes up to three.
+/usr/bin/python3 refresh_dhan_token.py --manual
 rc=$?
 
 case "$rc" in

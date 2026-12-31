@@ -454,4 +454,4 @@ September's build report is accepted; its table change and load have their word.
 
 The last five months are accepted and loaded (`DATA1_last_five_months_report_2026-12-31.md`, section 8). The table holds twelve months, 34,824 rows, 246 sessions; what it holds, its labels and the limits on its use are in the register, sections 5 and 6.
 
-**Next, each on the engine's word:** the page for DX-18, written before anything is looked at; the drop of the proof rows of `data1_overlap_bars` (part C stays); step 4, SENSEX's own gates.
+**Next, each on the engine's word:** the page for DX-18 (`DATA1_DX18_test_2026-12-31.md`); then step 4, SENSEX, as a page: gates, periods, pass lines, closed days. No SENSEX figure is read before the engine accepts it. The proof rows stay until SENSEX's gates are closed.

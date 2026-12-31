@@ -133,3 +133,9 @@ Git path of every row: `docs/research/data/`, same file name.
 Not added after all: the reports on the ten months of 30 and 31 Dec, and the September proposal; git holds them, the register carries what is needed.
 
 Project files of the data lane after this sweep: 5, and the brief, which is the engine's.
+
+**Done 31 Dec 2026, by 06:45 IST.** Each of the ten was read in project knowledge and held against git at `55ef651` first: 93 passages looked for, 92 found word for word; the last, a sentence of `DATA1_remaining_months_2026-12-29.md`, had been replaced on purpose by a later version. Nothing was kept back.
+
+| Project path | Action | Note |
+|---|---|---|
+| `claude/data/DATA1_DX18_test_2026-12-31.md` | ADDED on the merge | git `docs/research/data/`, in the same pull request |

@@ -4,7 +4,7 @@ Data lane (MR-DATA), session DATA1. Run on Thu 31 Dec 2026, 17:26 to 19:16 IST, 
 
 ## 1. The verdict
 
-**THE ROADS DISAGREE, row 5 in both months. L4 stays. Accepted by the engine as it fell, 31 Dec 2026, 19:49 IST; DX-18 is closed**, subject to its reading of the whole output. No line was moved.
+**THE ROADS DISAGREE, row 5 in both months. L4 stays. Accepted by the engine as it fell, 31 Dec 2026, 19:49 IST; DX-18 is closed**, without condition since 20:38 IST, when the engine had read the whole output. No line was moved.
 
 | Same sign, % | R0, as stored | F, our forward in the old method | B, the 6.5 % forward in our method | L, the last bars in the old method | FL | D, the control |
 |---|---|---|---|---|---|---|
@@ -28,5 +28,5 @@ What had to hold, held: the page's sessions, readings and same signs came out ag
 
 ## 4. What follows (*engine*)
 
-- **No new study takes net gamma or its sign from `hist_gamma_metrics`.** Where an older one did, its result carries the note "DX-18: flat 6.5 % forward"; the engine puts it there.
+- **No new study takes net gamma or its sign from `hist_gamma_metrics`.** Where an older one did, its result carries the note "DX-18: flat 6.5 % forward"; the engine puts it there. The note goes on results from all twelve months: the disagreement goes with the distance between the two forwards (*engine, 20:38 IST, a caution and not a finding*).
 - **For the rebuilt series L1 stays as it is:** net sign is not usable by itself.

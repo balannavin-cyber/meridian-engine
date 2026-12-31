@@ -636,6 +636,7 @@ def build_signal_replay(symbol: str, replay_ts: datetime) -> tuple[dict, dict]:
         _allocated = _eff_capital * _kelly_frac
         _lot_cost = estimate_lot_cost(
             symbol, float(spot or 0), float(atm_iv_avg or 16.0), float(dte or 2),
+            expiry=expiry_date,
         )
         _active_lots = out.get("ict_lots_t1") or out.get("ict_lots_t2") or out.get("ict_lots_t3")
         _capital_ok = True

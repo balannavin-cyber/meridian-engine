@@ -56,7 +56,7 @@ from detect_ict_patterns import (
 from build_ict_htf_zones import detect_1h_zones, upsert_zones
 from merdian_utils import (  # ENH-38v2, OI-26 fix
     effective_sizing_capital, compute_kelly_lots,
-    get_nearest_expiry, LOT_SIZES,
+    get_nearest_expiry, lot_size_for,
 )
 
 # ENH-72 write-contract layer. See docs/MERDIAN_Master_V19.docx governance
@@ -591,7 +591,10 @@ def main(symbol: str, log_handle: ExecutionLog) -> int:
     # Dhan already computes including NSE holiday-driven expiry shifts.
     kelly_failed = False
     try:
-        # Get days to next expiry for lot cost estimation
+        # Get days to next expiry for lot cost estimation. The expiry also sets the
+        # lot size (FX-67): with no expiry, compute_kelly_lots raises UnknownLotSize,
+        # this block logs it, and no lots are written.
+        _next_exp = None
         try:
             _next_exp = get_nearest_expiry(sb, symbol)
             _dte_days = (_next_exp - trade_date).days if _next_exp else 2
@@ -606,11 +609,14 @@ def main(symbol: str, log_handle: ExecutionLog) -> int:
         _atm_iv_pct = atm_iv if atm_iv else 0.0   # None -> 0 triggers fallback
 
         _lots_t1 = compute_kelly_lots(_current_capital, 'TIER1', symbol,
-                                      current_spot, _atm_iv_pct, _dte_days)
+                                      current_spot, _atm_iv_pct, _dte_days,
+                                      expiry=_next_exp)
         _lots_t2 = compute_kelly_lots(_current_capital, 'TIER2', symbol,
-                                      current_spot, _atm_iv_pct, _dte_days)
+                                      current_spot, _atm_iv_pct, _dte_days,
+                                      expiry=_next_exp)
         _lots_t3 = compute_kelly_lots(_current_capital, 'TIER3', symbol,
-                                      current_spot, _atm_iv_pct, _dte_days)
+                                      current_spot, _atm_iv_pct, _dte_days,
+                                      expiry=_next_exp)
 
         fetch_with_retry(lambda: (
             sb.table('ict_zones')
@@ -624,7 +630,7 @@ def main(symbol: str, log_handle: ExecutionLog) -> int:
             .eq('status', 'ACTIVE')
             .execute()
         ))
-        _lot_size = LOT_SIZES.get(symbol, 65)
+        _lot_size = lot_size_for(symbol, _next_exp)
         log(f'  Kelly lots (lot_size={_lot_size}, dte={_dte_days}d, '
             f'iv={_atm_iv_pct:.1f}%, spot={current_spot:,.0f}) '
             f'T1:{_lots_t1} T2:{_lots_t2} T3:{_lots_t3} '

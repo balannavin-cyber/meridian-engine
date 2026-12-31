@@ -18,9 +18,14 @@
 --            bars. The difference of the two changes at most 0.6 % of the side's stored open interest at the mark. At least 95 % of run-sides over all judged
 --            sessions together. By session: shown. 09:20 to 09:55: shown.
 -- JUDGED     a session counts if our own 15:40 run of C holds X, if Fyers has a bar of X finished between 15:35 and 15:40 on C, and if at least 57 of the 63 marks of F
---            have a stored run. AT LEAST FIVE SESSIONS, otherwise NO VERDICT: shown, and the change stays blank on such days.
+--            have a stored run. A session that fails one of these is NOT JUDGED on either line, and is named with its reason. EXPECTED: six sessions, 756 run-sides.
+--            A mark without a stored run within 60 seconds is not a run: counted, not judged. AT LEAST FIVE SESSIONS, otherwise NO VERDICT: shown, and the change stays blank on such days.
 -- CONTROL    the bars' last reading of X on the session before C in place of that of C. It must miss both lines: on every judged session at least one side over 0.6 %, and
 --            the change under 95 %. If it does not, there is no verdict.
+--            THE SESSION BEFORE C is taken from our own chain, for the stored side and for the bars alike: 7, 14, 19 and 28 October, 4 and 11 November. For C = 22 October
+--            it is THE 19TH (engine, 31 Dec): our capture failed on 21 October (FX-15). Fyers' bars of the 21st, if there are any, are used nowhere in this gate, neither
+--            in the control nor as "an earlier pulled session" under BARS. The change on 23 October starts from the 22nd and is not affected.
+--            The bars' last reading of an October session before C is that of 15:30, of 4 and 11 November that of 15:40: those October minutes were not pulled.
 -- SHOWN      how much open interest stands on legs of X without a bar on C; the last bar's time; the gap at 15:30 beside the gap at 15:40 for the four October days.
 -- VERDICT    PASS only if both lines hold and the control misses both. A MISS leaves the change of a new front's first session blank for good; no line moves.
 -- WHAT A PASS COVERS: the change since the previous close on the first session of a new SENSEX front, from 10:00, built from Fyers bars that run to the contract's stop.

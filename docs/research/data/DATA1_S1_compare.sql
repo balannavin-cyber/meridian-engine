@@ -9,6 +9,9 @@
 -- FRONT      the nearest expiry of the stored run of that day, the expiring contract on its own day.
 -- RUN        a stored chain within 60 seconds after a 5-minute mark, 09:20 to 15:10 (to 15:00 on the expiry day); and the 15:40 run.
 --            EXPECTED: 7 ordinary days x 71 = 497 runs, 2 expiry days x 69 = 138. Under 90 % of either judged: that group is INCONCLUSIVE.
+-- NOT JUDGED a mark without a stored run within 60 seconds: no run, counted. A day without our own 15:40 run, or without a Fyers bar finished between 15:35 and 15:40: its closing
+--            is not judged, nor the change of the session after it, and the day is named. The closing line then has no verdict for that group: it asks for EVERY day.
+--            30 October counts with the ordinary days.
 -- BAR OI     Fyers' last finished bar of that day at the mark; else the leg's last reading of an earlier pulled session; else 0. The strikes are those of our own
 --            stored run. Open interest that Fyers holds on a strike we do not store is counted and shown, not judged.
 -- LINES, each for ordinary days and for expiry days apart:

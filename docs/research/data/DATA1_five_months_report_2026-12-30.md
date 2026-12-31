@@ -82,3 +82,9 @@ The six-months table change `522be8fc...` first, then the five files, one by one
 | 2026-03 | 2,556 | 18 | 2 Mar, 27 Mar | 943 | 254, 81 |
 
 June (2,982) and September (3,124) stay as they are.
+
+## 7. LOADED 30 Dec 2026, and ACCEPTED by the engine the same day
+
+The table change, then the five loads, one by one: A3 ok on each, 13,774 rows added, none only in the file, none only in the table. The read-back equals the table in section 6 on every figure; June and September unchanged; 19,880 rows together. `data1_w` off, read back `false`. One sum differs in its last printed digit (January, `carried_oi_pct`, 122.716 and 122.717): the order of adding floating numbers; the row-by-row comparison finds no difference.
+
+The same afternoon the overlap table took the four weeks and December's lost contracts: 806,119 and 682 rows, read back by week, 5 sessions and 3 expiries each.

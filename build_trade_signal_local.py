@@ -1022,7 +1022,7 @@ def build_signal(symbol: str) -> tuple[dict[str, Any], dict[str, bool]]:
     try:
         from merdian_utils import (
             effective_sizing_capital, estimate_lot_cost,
-            LOT_SIZES, KELLY_FRACTIONS_C as _KF
+            KELLY_FRACTIONS_C as _KF
         )
         _cap_rows = (SUPABASE.table("capital_tracker")
                      .select("capital")
@@ -1039,6 +1039,7 @@ def build_signal(symbol: str) -> tuple[dict[str, Any], dict[str, bool]]:
             float(spot or 0),
             float(atm_iv_avg or 16.0),
             float(dte or 2),
+            expiry=expiry_date,
         )
         _active_lots = out.get("ict_lots_t1") or out.get("ict_lots_t2") or out.get("ict_lots_t3")
         _capital_ok  = True

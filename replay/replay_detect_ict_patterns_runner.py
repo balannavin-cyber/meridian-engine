@@ -17,7 +17,7 @@ Differences from detect_ict_patterns_runner.py:
 
 REUSED LIBRARIES (no replay version):
   - detect_ict_patterns.{ICTDetector, Bar, HTFZone}: pure detection logic
-  - merdian_utils.{compute_kelly_lots, LOT_SIZES, effective_sizing_capital}: pure
+  - merdian_utils.{compute_kelly_lots, lot_size_for, effective_sizing_capital}: pure
   - capital_tracker LIVE read for Kelly: replay uses today's capital (not historical).
     This is acceptable — replay tests pattern detection logic, not historical capital state.
 
@@ -40,7 +40,7 @@ from dotenv import load_dotenv
 from supabase import create_client
 
 from detect_ict_patterns import ICTDetector, Bar, HTFZone
-from merdian_utils import compute_kelly_lots, LOT_SIZES
+from merdian_utils import compute_kelly_lots, lot_size_for
 
 from replay.replay_clock import IST, parse_replay_ts, replay_today_ist, to_iso_utc
 from replay.replay_execution_log import ExecutionLog
@@ -453,9 +453,9 @@ def main(args: argparse.Namespace, log_handle: ExecutionLog) -> int:
             dte_days = 2
         atm_iv_pct = atm_iv if atm_iv else 0.0
 
-        lots_t1 = compute_kelly_lots(current_capital, "TIER1", symbol, current_spot, atm_iv_pct, dte_days)
-        lots_t2 = compute_kelly_lots(current_capital, "TIER2", symbol, current_spot, atm_iv_pct, dte_days)
-        lots_t3 = compute_kelly_lots(current_capital, "TIER3", symbol, current_spot, atm_iv_pct, dte_days)
+        lots_t1 = compute_kelly_lots(current_capital, "TIER1", symbol, current_spot, atm_iv_pct, dte_days, expiry=next_exp)
+        lots_t2 = compute_kelly_lots(current_capital, "TIER2", symbol, current_spot, atm_iv_pct, dte_days, expiry=next_exp)
+        lots_t3 = compute_kelly_lots(current_capital, "TIER3", symbol, current_spot, atm_iv_pct, dte_days, expiry=next_exp)
 
         fetch_with_retry(lambda: (
             sb.table("ict_zones_replay")
@@ -470,7 +470,7 @@ def main(args: argparse.Namespace, log_handle: ExecutionLog) -> int:
             .execute()
         ))
 
-        lot_size = LOT_SIZES.get(symbol, 65)
+        lot_size = lot_size_for(symbol, next_exp)
         log(f"  Kelly lots (lot_size={lot_size}, dte={dte_days}d, "
             f"iv={atm_iv_pct:.1f}%, spot={current_spot:,.0f}) "
             f"T1:{lots_t1} T2:{lots_t2} T3:{lots_t3} "

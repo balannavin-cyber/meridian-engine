@@ -71,7 +71,7 @@ Session DATA1, Thu 24 Dec 2026, written from 17:19 IST (clock). First cut from d
 
 Carried here from the DATA1 report: the lane's row in `STREAMS.md` and the PK Protocol table; `!docs/research/data/` in `.gitignore`; Data Inventory section 12 (futures rows and span, the chain table's span, the dropped post-close bars, still missing for the chain).
 
-## 5. Limits on use of the rebuilt series, `data1_series_5m` (the engine's rulings, 28 to 30 Dec 2026)
+## 5. Limits on use of the rebuilt series, `data1_series_5m` (the engine's rulings, 28 to 31 Dec 2026)
 
 Every month is used in a registered experiment only. These limits bind every study.
 
@@ -80,9 +80,51 @@ Every month is used in a registered experiment only. These limits bind every stu
 | L1 | Net sign, every month | Not usable by itself. A blank is "no clear sign", a state of its own; those runs are never dropped |
 | L2 | Next expiry (7 April 2026) on 25 and 27 March 2026 | Loaded, but left out of any study by default. A study that wants these rows says so before it runs, and gives the carried share |
 | L3 | ATM IV, front, 21 August 2025, 15:00 to 15:10 | Not to be used. `LATE_EXPIRY` already covers these rows |
-| L4 | Our net sign beside `hist_gamma_metrics` (DX-18) | No study compares the two until the cause of September is known |
+| L4 | Our net sign beside `hist_gamma_metrics` (DX-18) | No study compares the two until the cause of September and October is known (engine, 31 Dec) |
 | L5 | Window width of the walls on an expiry day (`wall_window_pts`) | Not proven; not to be used as a reading. A study on expiry-day walls states this (DX-17) |
 | L6 | DEX, skew and the walls to the stop on expiry days | Unchecked; labelled in the rows |
 | L7 | Rows with `LATE_EXPIRY` | Used by nobody |
+| L8 | Rows with `SPECIAL_SESSION` (21 October 2025) | Used by nobody. 23 October stays usable, although its previous close comes from that session; a study of open-interest change that uses 23 October says so |
+| L9 | 1 to 16 April 2025, label `SHORT_CARRY` | Every series built on open interest: totals, their change, walls, max pain, gamma, pin, DEX, net sign. The totals may miss contracts that had not yet traded. A study that uses these days states it |
 
-Proposed 31 Dec, waiting for the engine: L8 (`SPECIAL_SESSION`, used by nobody) and L9 (`SHORT_CARRY`, to be stated by a study); `DATA1_last_five_months_report_2026-12-31.md`, section 6.
+## 6. What `public.data1_series_5m` holds (31 Dec 2026): the older year of NIFTY, whole
+
+**34,824 rows, 246 sessions, 1 April 2025 to 27 March 2026; front and next expiry, 71 marks a day from 09:20 to 15:10; build `data1-v1`.** Every month was built twice, identical; A1, A2, A3, A4 and B hold; each loaded and read back. Accepted by the engine: seven months loaded; the last five on their reports, their read-back sent 31 Dec.
+
+| Month | Rows | Sessions | Net sign on | Loaded | Report, git only (`docs/research/data/`) |
+|---|---|---|---|---|---|
+| April 2025 | 2,698 | 19 | 1,169 | 31 Dec | `DATA1_last_five_months_report_2026-12-31.md` |
+| May 2025 | 2,982 | 21 | 1,323 | 30 Dec | `DATA1_five_months_report_2026-12-30.md` |
+| June 2025 | 2,982 | 21 | 1,149 | 28 Dec | `DATA1_step5_build_report_2026-12-28.md` |
+| July 2025 | 3,266 | 23 | 1,530 | 31 Dec | `DATA1_last_five_months_report_2026-12-31.md` |
+| August 2025 | 2,698 | 19 | 1,175 | 30 Dec | `DATA1_five_months_report_2026-12-30.md` |
+| September 2025 | 3,124 | 22 | 1,295 | 29 Dec | `DATA1_step5_build_report_2025-09_2026-12-28.md` |
+| October 2025 | 2,874 | 21 | 1,244 | 31 Dec | `DATA1_last_five_months_report_2026-12-31.md` |
+| November 2025 | 2,698 | 19 | 1,108 | 30 Dec | `DATA1_five_months_report_2026-12-30.md` |
+| December 2025 | 3,124 | 22 | 1,302 | 31 Dec | `DATA1_last_five_months_report_2026-12-31.md` |
+| January 2026 | 2,840 | 20 | 1,186 | 30 Dec | `DATA1_five_months_report_2026-12-30.md` |
+| February 2026 | 2,982 | 21 | 1,282 | 31 Dec | `DATA1_last_five_months_report_2026-12-31.md` |
+| March 2026, to the 27th | 2,556 | 18 | 943 | 30 Dec | `DATA1_five_months_report_2026-12-30.md` |
+
+April, October and February carry code `48ca4ac1` (`data1_build2.py`: sessions from the table's days, two labels more), the others `c2254df5`; on June and September the two give the same figures.
+
+**How a reading is made:** the head of `data1_build.py`. In short: the last finished bar of each contract; a contract without a bar yet that day enters with its last open interest of the ten sessions before; the change is against the previous session's close and starts at 10:00; volatility, gamma and DEX are solved on our own forward. **The older vendor's open interest is about right to the minute, not surely so** (NEW-17).
+
+**The labels** (a row carries all that apply; the table refuses a missing or a wrong one):
+
+| Label | When | What it does |
+|---|---|---|
+| `OPENING` | Before 10:00 | Open-interest change is blank |
+| `LATE_EXPIRY` | Expiry day, 30 minutes or less to the stop: 15:00, 15:05, 15:10 | Solved and stored; no figure of the row is used (R2) |
+| `THIN_FWD`, `THIN`, `THIN_ATM` | Too few fresh prices for the forward, the chain, the ATM | Everything solved is blank, the walls too. Open interest and max pain stay |
+| `FILLED_HIGH` | Filled strikes hold over 20 % of gross gamma | Label only |
+| `NEAR_TIE` | The pin's runner-up holds 95 % or more of the leader | Label only |
+| `WALL_NEAR_TIE` | The same for a wall, 98 % | Label only |
+| `NET_SMALL` | Net under 2.5 % of our gross, 5.0 % on the expiry day | The sign is blank |
+| `SKEW_NOT_CHECKED` | Skew of the expiring contract on its expiry day | Label only |
+| `DEX_NOT_CHECKED` | DEX of the expiring contract on its expiry day: G4 left it out | Label only |
+| `WALL_STOP_NOT_CHECKED` | The move-to-stop walls | Label only |
+| `NO_PREV_CLOSE` | The contract had no reading in the previous session | The change is blank |
+| `FWD_NOT_PROVEN` | September to November 2026 only | Never in the older year |
+| `SHORT_CARRY` | Fewer than ten sessions before it: 1 to 16 April 2025 | See L9 |
+| `SPECIAL_SESSION` | 21 October 2025, Muhurat | See L8 |

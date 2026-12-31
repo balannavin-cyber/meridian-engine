@@ -111,11 +111,25 @@ Project files of the data lane: 13.
 
 Project files of the data lane: 15.
 
-## Addition, Thu 31 Dec 2026
+## Sweep 3: Thu 31 Dec 2026, checked against `origin/main` `81e8f15`; carried out on the engine's word on the list
 
-| Project path | Action | Note |
-|---|---|---|
-| `claude/data/DATA1_five_months_report_2026-12-30.md` | TO BE ADDED on the merge | git `docs/research/data/`, on `main` by pull request #200 (`1432836`) |
-| `claude/data/DATA1_last_five_months_report_2026-12-31.md` | TO BE ADDED on the merge | git `docs/research/data/`, in the same pull request |
+Git path of every row: `docs/research/data/`, same file name.
 
-The sweep that is due follows the same merge: files whose event has come leave after the test in H4.
+| Project path | Bytes in git | Action | Note |
+|---|---|---|---|
+| `claude/data/DATA1_G1b_verdict_2026-12-26.md` | 9141 | LEAVES | event come (H3); what a chat needs is in the register (H4) |
+| `claude/data/DATA1_G3_verdict_2026-12-26.md` | 9647 | LEAVES | event come (H3); what a chat needs is in the register (H4) |
+| `claude/data/DATA1_net_verdict_2026-12-27.md` | 8988 | LEAVES | event come (H3); what a chat needs is in the register (H4) |
+| `claude/data/DATA1_G1c_verdict_2026-12-28.md` | 3591 | LEAVES | event come (H3); what a chat needs is in the register (H4) |
+| `claude/data/DATA1_SP1_verdict_2026-12-28.md` | 3074 | LEAVES | event come (H3); what a chat needs is in the register (H4) |
+| `claude/data/DATA1_step5_proposal_2026-12-28.md` | 8985 | LEAVES | event come (H3); what a chat needs is in the register (H4) |
+| `claude/data/DATA1_step5_build_report_2026-12-28.md` | 6283 | LEAVES | event come (H3); what a chat needs is in the register (H4) |
+| `claude/data/DATA1_step5_build_report_2025-09_2026-12-28.md` | 4687 | LEAVES | event come (H3); what a chat needs is in the register (H4) |
+| `claude/data/DATA1_W1_verdict_2026-12-28.md` | 2146 | LEAVES | event come (H3); what a chat needs is in the register (H4) |
+| `claude/data/DATA1_remaining_months_2026-12-29.md` | 12053 | LEAVES | event come (H3); what a chat needs is in the register (H4) |
+| `claude/data/DATA_register.md`, `DATA_plan_v0.1_2026-12-24.md`, `PK_INDEX_data.md` | | REPLACED | in place, from `main` |
+| `claude/data/DATA1_G2c_verdict_2026-12-26.md`, `DATA1_G5_verdict_2026-12-26.md` | | KEPT | their form is reused for SENSEX |
+
+Not added after all: the reports on the ten months of 30 and 31 Dec, and the September proposal; git holds them, the register carries what is needed.
+
+Project files of the data lane after this sweep: 5, and the brief, which is the engine's.

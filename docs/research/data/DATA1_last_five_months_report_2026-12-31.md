@@ -101,3 +101,11 @@ No table change is needed: `661b7fe9...` was applied on 30 Dec and read back rig
 | 2026-02 | 2,982 | 21 | 1 Feb, 27 Feb | 1,282 | 123, 86 | 0 | 0 |
 
 The seven months already in stay as they are: 19,880 rows.
+
+## 8. ACCEPTED and LOADED, 31 Dec 2026
+
+- **The engine, 06:03 IST:** the five reports accepted, after its own recount from the twelve files. L8 accepted, with one addition: 23 October stays usable, and a study of open-interest change that uses it says so. L9 accepted and made wider: every series built on open interest. L4 now reads "until the cause of September and October is known". DX-18: the lead stays a lead; its test is written before anything more is looked at.
+- **The loads, 06:24 to 06:25 IST, from the Local PC, `main` at `a835d0d`,** on the engine's word of 06:22: December, July, October, February, April, one by one. A3 ok on each; 14,944 rows added; none only in the file, none only in the table; all sums equal.
+- **Switching the role on took two tries:** the first statement was refused with a syntax error and changed nothing. A new password was made for the second.
+- `data1_w` off, read back `false`. The S3 copies are deleted.
+- **The read-back equals section 7 on every figure.** 34,824 rows, 246 sessions, 1 April 2025 to 27 March 2026; the seven earlier months unchanged, 19,880 rows.

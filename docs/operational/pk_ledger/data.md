@@ -110,3 +110,12 @@ Project files of the data lane: 13.
 | `claude/data/DATA1_remaining_months_2026-12-29.md` | ADDED | git `docs/research/data/`, on `main` at `1696e83` |
 
 Project files of the data lane: 15.
+
+## Addition, Thu 31 Dec 2026
+
+| Project path | Action | Note |
+|---|---|---|
+| `claude/data/DATA1_five_months_report_2026-12-30.md` | TO BE ADDED on the merge | git `docs/research/data/`, on `main` by pull request #200 (`1432836`) |
+| `claude/data/DATA1_last_five_months_report_2026-12-31.md` | TO BE ADDED on the merge | git `docs/research/data/`, in the same pull request |
+
+The sweep that is due follows the same merge: files whose event has come leave after the test in H4.

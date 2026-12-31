@@ -111,3 +111,7 @@ It imports the first builder unchanged and differs from it in the three points o
 **Table:** `DATA1_step5_window_last_four_PROPOSED.sql`: 1 April 2025 to 27 March 2026 without a gap, the two labels, and the two rules. Rehearsed with both real files: of every day of 2025 and 2026, both indices, only these 361 days, NIFTY, are taken, each with exactly the label its rule demands. It refuses to run before the six-months change.
 
 **Tests:** `tests/test_data1_month.py`, 16 of 16, each caught on a broken copy. Among them: on the artificial market no figure differs between the versions; a Sunday session that the first version loses is built, carried from, and confirmed by A4; one changed figure makes the comparison fail.
+
+## 9. State, 31 Dec 2026
+
+All ten months are built and every check holds. May, August, November, January and March are loaded and accepted (30 Dec). December, July, October, February and April are built and not loaded: `DATA1_last_five_months_report_2026-12-31.md`.

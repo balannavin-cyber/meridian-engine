@@ -442,3 +442,10 @@ September's build report is accepted; its table change and load have their word.
 **The four Fyers weeks and December: pulled and cut 29 Dec, complete; accepted by the engine 30 Dec.** 7,181 contracts, none refused or lost. 806,119 rows (sha256 `6197fd5a...`) and 682 rows of December's lost contracts (`1e15b6e3...`): 16 Dec 27,400 call and put, 27,450 call; 30 Dec 17,000 call. All 195,165 rows loaded before are there again and equal. **The fifth lost contract is recorded as "no bars at Fyers, by exclusion"**: every contract of its expiry was asked for without an error, and none with bars is missing; a contract wrongly answered as "no data" would leave no trace. The engine's condition on December is met.
 
 **Order set by the engine for the evening of 30 Dec, each step on its word:** the overlap change and the load of both files; the merge of pull request #198; the June and September comparisons; December's build, only if both read EQUAL.
+
+## 24. 30 and 31 Dec 2026: seven months in the table, the last five built
+
+- **Loaded and accepted, 30 Dec:** May, August, November 2025, January, March 2026; and the four Fyers weeks with December's lost contracts (`DATA1_five_months_report_2026-12-30.md`, section 7). The engine's limits on use are in the register, section 5.
+- **The second builder version against June and September: both `EQUAL`,** 48 columns; accepted by the engine.
+- **The last table change, `661b7fe9...`: applied 30 Dec.** The window is 1 April 2025 to 27 March 2026 without a gap.
+- **December, July, October 2025, February 2026, April 2025: built 30 Dec, all checks hold, NOT LOADED** (`DATA1_last_five_months_report_2026-12-31.md`). The older year of NIFTY is built whole, 246 sessions. The loads wait for the engine's word.

@@ -27,7 +27,7 @@ Session DATA1, Thu 24 Dec 2026, written from 17:19 IST (clock). First cut from d
 | DX-15 | Days left out of every gate | SENSEX 25, 28, 29 Sep and 16 to 19 Nov (open interest); SENSEX 28 Apr 2025 (no stored spot; found by SP1, 28 Dec); 2 Oct (holiday rows); 21 Oct (no capture); 16 Apr and SENSEX 3 Jun (another source) | None: S14 holds the same ranges | HELD |
 | DX-16 | Next expiry, 31 Aug to 22 Sep 2026 | Nothing. The Fyers table ends 28 Aug; our own capture took one expiry until 22 Sep | None | PULLED and loaded 26 Dec (part C, 10 expiries). NIFTY passed G1a; SENSEX did not. **Engine, 26 Dec:** NIFTY OI may be used; SENSEX OI is out; prices on both wait for question D |
 | DX-17 | The walls' window on expiry days: which is wider, ours or the stored one, and why | Gate W1, 3 and 9 Nov 2026, NIFTY: widths a median 60.57 % apart, largest 203.97 %; the walls still agree on 138 of 138 runs | The direction, and the cause. Likely, not shown: ours counts the seconds to the stop, the stored ATM IV is the vendor's | **OPEN** (engine, 28 Dec). Needed before anything rests on the width. It does not hold the load |
-| DX-18 | Why our net and `hist_gamma_metrics` agree less in September than in June 2025 | Same sign on 79.1 % of readings against 95.4 %; 17, 22 and 29 September stand out (19, 21 and 26 %) | The cause. Likely, not shown: the old method has no forward from prices | **OPEN.** Shown without a line; it does not hold the load. The engine needs it for OPEN-1G. By days to expiry: `DATA1_remaining_months_2026-12-29.md`, section 6 |
+| DX-18 | Why our net and `hist_gamma_metrics` agree less in September than in June 2025 | Same sign on 79.1 % of readings against 95.4 %; 17, 22 and 29 September stand out (19, 21 and 26 %) | The cause. Likely, not shown: the old method has no forward from prices | **OPEN.** All twelve months built: April 94.3, May 97.1, June 95.4, July 96.4, August 95.0, September 79.1, October 82.4, November 91.8, December 95.7, January 95.4, February 98.5, March 95.8 %; September and October are low. **Engine, 30 Dec: no study compares our net sign with the old table's until the cause is known.** By days to expiry, and a lead: `DATA1_last_five_months_report_2026-12-31.md`, section 5 |
 
 ## 2. Findings of the reading pass
 
@@ -51,7 +51,7 @@ Session DATA1, Thu 24 Dec 2026, written from 17:19 IST (clock). First cut from d
 | TD-DATA1-NEW-16 | **On some days since September 2026 our parity forward lies 5 to 9 points below the future that expires with it**: 28 and 29 Sep, 18 and 23 Nov (quote mids), 26 Oct (last trades). In the older year it is within 1 point in the middle, 5.4 at most | N2 fails on our own quotes, on expiry days and before 10:00. By the gate's scale, 8.6 points are about 4 % of gross in net on an expiry day. **Diagnosis, 28 Dec: no fault found on our side.** Not the options' spread, clock, one side's quotes or a carry; the future really stood dearer than the options' forward. Why is not known (`DATA1_net_verdict_2026-12-27.md`, section 5) |
 | TD-DATA1-NEW-17 | **The older vendor is sometimes one minute ahead of Fyers on open interest, almost never behind:** 68 of 50,840 readings against 7, in four weeks of NIFTY | **Engine, 28 Dec: a trace.** The older year uses the bar finished one minute before the mark, and the rebuilt series states the limit. Which vendor has the right minute is not known |
 | TD-DATA1-NEW-18 | **DEFECT: `hist_spot_bars_1m` has no SENSEX row in the session of 28 April 2025.** NIFTY has all of that day. Found by gate SP1 | Anything that pairs SENSEX options with spot is empty that day. **Engine, 28 Dec:** the rebuilt series is filled from Fyers' closes with its own source stamp. The stored table is not changed by this lane |
-| TD-DATA1-NEW-19 | **The builder and check A4 look at weekdays only, and Sunday 1 February 2026 was a full session** (186,770 NIFTY option bars held) | February 2026 would lack that day, and 2 February's open-interest change would start from the wrong close. No month built so far is touched. February waits for the second builder version, written 29 Dec, not yet run (`DATA1_remaining_months_2026-12-29.md`, section 8) |
+| TD-DATA1-NEW-19 | **The builder and check A4 look at weekdays only, and Sunday 1 February 2026 was a full session** (186,770 NIFTY option bars held) | With the first version February 2026 would lack that day, and 2 February's open-interest change would start from the wrong close. No other month is touched. **Cured by the second version, `data1_build2.py`; built 30 Dec: 142 rows on 1 February, and all of 2 February starts from it** (`DATA1_last_five_months_report_2026-12-31.md`, section 2) |
 
 ## 3. Rulings (all given 24 Dec 2026; the engine's wording is in plan section 8)
 
@@ -70,3 +70,19 @@ Session DATA1, Thu 24 Dec 2026, written from 17:19 IST (clock). First cut from d
 ## 4. Handed to the engine on 24 Dec, for its own registers
 
 Carried here from the DATA1 report: the lane's row in `STREAMS.md` and the PK Protocol table; `!docs/research/data/` in `.gitignore`; Data Inventory section 12 (futures rows and span, the chain table's span, the dropped post-close bars, still missing for the chain).
+
+## 5. Limits on use of the rebuilt series, `data1_series_5m` (the engine's rulings, 28 to 30 Dec 2026)
+
+Every month is used in a registered experiment only. These limits bind every study.
+
+| # | What | Limit |
+|---|---|---|
+| L1 | Net sign, every month | Not usable by itself. A blank is "no clear sign", a state of its own; those runs are never dropped |
+| L2 | Next expiry (7 April 2026) on 25 and 27 March 2026 | Loaded, but left out of any study by default. A study that wants these rows says so before it runs, and gives the carried share |
+| L3 | ATM IV, front, 21 August 2025, 15:00 to 15:10 | Not to be used. `LATE_EXPIRY` already covers these rows |
+| L4 | Our net sign beside `hist_gamma_metrics` (DX-18) | No study compares the two until the cause of September is known |
+| L5 | Window width of the walls on an expiry day (`wall_window_pts`) | Not proven; not to be used as a reading. A study on expiry-day walls states this (DX-17) |
+| L6 | DEX, skew and the walls to the stop on expiry days | Unchecked; labelled in the rows |
+| L7 | Rows with `LATE_EXPIRY` | Used by nobody |
+
+Proposed 31 Dec, waiting for the engine: L8 (`SPECIAL_SESSION`, used by nobody) and L9 (`SHORT_CARRY`, to be stated by a study); `DATA1_last_five_months_report_2026-12-31.md`, section 6.

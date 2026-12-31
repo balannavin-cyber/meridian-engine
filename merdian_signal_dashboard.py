@@ -933,7 +933,8 @@ class Handler(BaseHTTPRequestHandler):
                     raise ValueError("trade_id and exit_price required")
                 from merdian_trade_logger import close_trade as _close
                 pnl = _close(tid, float(price))
-                pnl_str = f"INR {pnl:+,.0f}" if pnl is not None else "N/A"
+                pnl_str = (f"INR {pnl:+,.0f}" if pnl is not None else
+                           "N/A: P&L not computed (lot size unknown, or no such trade); capital not updated")
                 body = json.dumps({"ok": True, "pnl": pnl, "pnl_str": pnl_str}).encode()
             except Exception as e:
                 body = json.dumps({"ok": False, "error": str(e)}).encode()

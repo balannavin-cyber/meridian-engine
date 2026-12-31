@@ -21,6 +21,9 @@ What each cell would catch (Rule 0):
   K8 show_price=False: the NIFTY price line still appears in the output, the ledger notes or the page context;
      and with the default it does appear (the control)
   K9 main() does not pass the Kite reader (kite.connect.paid_until) and does not map --no-price to show_price=False
+  K10 show_price=False and Dhan's answers carry no NIFTY price: the raw answers (here the SENSEX level 73709.69 and
+      an intraday open 73001.55) still reach the output, the ledger notes or the page; the line must read only
+      "no NIFTY price" / "no intraday bars" (engine, 31 Dec 06:07 IST). With the default they do appear (the control)
 Run: python3 tests/test_preopen_kite_paid_until.py   (exit 0 PASS, 1 FAIL)
 """
 from __future__ import annotations
@@ -82,8 +85,20 @@ def cells(P) -> dict[str, bool]:
                                                dhan=Dhan(fail={"expiry": [RuntimeError("Dhan HTTP error | status=400 | 806 DH-902 not subscribed")]}, ltp=22850.0))
         shown = "NIFTY LTP" in out2 and "NIFTY LTP" in (fin2[2] or "")
         c["K8"] = hidden and shown
+        class NoNifty(Dhan):
+            def get_ltp(self, ids, exchange_segment):
+                self._maybe("ltp"); return {"data": {"IDX_I": {"51": {"last_price": 73709.69}}}}
+
+            def _post(self, path, payload):
+                self._maybe("intraday"); return {"open": [73001.55], "close": []}
+        rc, sent, warned, fin, out = case(P, kite_until="2026-12-31", dhan=NoNifty(), show_price=False)
+        blob = " ".join((out, fin[2] or "", fin[3] or "", str(sent)))
+        hidden = ("73709" not in blob and "73001" not in blob and "no NIFTY price" in blob
+                  and "no intraday bars" in blob and rc == 1)
+        rc2, sent2, warned2, fin2, out2 = case(P, kite_until="2026-12-31", dhan=NoNifty())
+        c["K10"] = hidden and "73709" in out2
     except TypeError as e:
-        for k in ("K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8"):
+        for k in ("K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8", "K10"):
             c.setdefault(k, False)
         print(f"  (run() lacks the new arguments: {e})")
     return c
@@ -105,6 +120,10 @@ MUTANTS = {
                         '            delivered_w = [warn(t, {}) for t, _ in due][-1]\n', ["K3"]),
     "Q3 price shown anyway": ("        if show_price and results[\"Dhan LTP\"][0] and closes:\n",
                               "        if results[\"Dhan LTP\"][0] and closes:\n", ["K8"]),
+    "Q5 raw answer shown": ('            ok, ltp, cls = False, "ERROR: no NIFTY price" + (f" {str(ltp)[:MAX_ERR]}" if show_price else ""), "ERROR"\n',
+                            '            ok, ltp, cls = False, f"ERROR: no NIFTY price {str(ltp)[:MAX_ERR]}", "ERROR"\n', ["K10"]),
+    "Q6 raw bars shown": ('            ok, bars, cls = False, f"ERROR: no intraday bars for {prev}" + (f" {str(bars)[:MAX_ERR]}" if show_price else ""), "ERROR"\n',
+                          '            ok, bars, cls = False, f"ERROR: no intraday bars for {prev} {str(bars)[:MAX_ERR]}", "ERROR"\n', ["K10"]),
     "Q4 Kite notice dropped": ("        notices.append((lvl, text, KITE_PAID_UNTIL_KEY))\n", "        pass\n", ["K1", "K2", "K6"]),
 }
 

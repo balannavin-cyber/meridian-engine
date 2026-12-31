@@ -116,7 +116,8 @@ def run(now_utc: datetime, *, dhan_factory: Callable[[], Any], kite_factory: Cal
         read_kite_paid_until: Optional[Callable[[], Any]] = None,
         show_price: bool = True) -> int:
     """show_price=False leaves out the NIFTY price-against-close line everywhere (output, ledger notes, page context):
-    for a --check pasted on or after a Q1-R reserved day (engine caution, 30 Dec 2026)."""
+    for a --check pasted on or after a Q1-R reserved day (engine caution, 30 Dec 2026). It also keeps Dhan's raw answer
+    out of the "no NIFTY price" and "no intraday bars" errors, which can carry the SENSEX level (engine, 31 Dec)."""
     """Return the process exit code. Every path ends in exactly one ledger finalisation."""
     ist = now_utc.astimezone(IST)
     try:
@@ -146,7 +147,7 @@ def run(now_utc: datetime, *, dhan_factory: Callable[[], Any], kite_factory: Cal
 
         ok, ltp, cls = _attempt(lambda: dhan.get_ltp(list(INDEX.values()), exchange_segment="IDX_I"), sleep)
         if ok and _ltp_of(ltp, INDEX["NIFTY"]) is None:
-            ok, ltp, cls = False, f"ERROR: no NIFTY price {str(ltp)[:MAX_ERR]}", "ERROR"
+            ok, ltp, cls = False, "ERROR: no NIFTY price" + (f" {str(ltp)[:MAX_ERR]}" if show_price else ""), "ERROR"
         results["Dhan LTP"] = (ok, "ok" if ok else ltp); classes += [cls] if not ok else []
 
         prev = prev_trading_day(ist.date().isoformat())
@@ -156,7 +157,7 @@ def run(now_utc: datetime, *, dhan_factory: Callable[[], Any], kite_factory: Cal
         ok, bars, cls = _attempt(lambda: dhan._post("/v2/charts/intraday", payload), sleep)
         closes = bars.get("close") if ok and isinstance(bars, dict) else None
         if ok and not closes:
-            ok, bars, cls = False, f"ERROR: no intraday bars for {prev} {str(bars)[:MAX_ERR]}", "ERROR"
+            ok, bars, cls = False, f"ERROR: no intraday bars for {prev}" + (f" {str(bars)[:MAX_ERR]}" if show_price else ""), "ERROR"
         results["Dhan intraday"] = (ok, "ok" if ok else bars); classes += [cls] if not ok else []
 
         if show_price and results["Dhan LTP"][0] and closes:

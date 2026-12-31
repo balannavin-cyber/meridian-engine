@@ -449,3 +449,9 @@ September's build report is accepted; its table change and load have their word.
 - **The second builder version against June and September: both `EQUAL`,** 48 columns; accepted by the engine.
 - **The last table change, `661b7fe9...`: applied 30 Dec.** The window is 1 April 2025 to 27 March 2026 without a gap.
 - **December, July, October 2025, February 2026, April 2025: built 30 Dec, all checks hold, NOT LOADED** (`DATA1_last_five_months_report_2026-12-31.md`). The older year of NIFTY is built whole, 246 sessions. The loads wait for the engine's word.
+
+## 25. 31 Dec 2026: step 5 is complete for NIFTY's older year
+
+The last five months are accepted and loaded (`DATA1_last_five_months_report_2026-12-31.md`, section 8). The table holds twelve months, 34,824 rows, 246 sessions; what it holds, its labels and the limits on its use are in the register, sections 5 and 6.
+
+**Next, each on the engine's word:** the page for DX-18, written before anything is looked at; the drop of the proof rows of `data1_overlap_bars` (part C stays); step 4, SENSEX's own gates.

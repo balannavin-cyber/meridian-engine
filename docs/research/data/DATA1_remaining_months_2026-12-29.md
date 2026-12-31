@@ -115,3 +115,5 @@ It imports the first builder unchanged and differs from it in the three points o
 ## 9. State, 31 Dec 2026
 
 All ten months are built and every check holds. May, August, November, January and March are loaded and accepted (30 Dec). December, July, October, February and April are built and not loaded: `DATA1_last_five_months_report_2026-12-31.md`.
+
+**31 Dec, 06:25 IST: the last five are loaded and accepted too. This list is finished.**

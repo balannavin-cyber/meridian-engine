@@ -1,7 +1,7 @@
 <!-- pk: lane=data; git=meridian-engine:docs/research/data/DATA1_SENSEX_step4_2026-12-31.md -->
 # Step 4, SENSEX: the gates, the periods, the pass lines and the closed days. 31 Dec 2026
 
-**The seven gates, their order, lines and closed days are ACCEPTED by the engine, 31 Dec 2026, 07:12 IST, with three changes, all in the text now (marked *engine*). No SENSEX price, chain or gate figure was read for this page before they were.** What has been run and pulled since: sections 7 and 9 to 11; the state is section 12. The form of every gate is the one NIFTY passed. No line is made easier.
+**The seven gates, their order, lines and closed days are ACCEPTED by the engine, 31 Dec 2026, 07:12 IST, with three changes, all in the text now (marked *engine*). No SENSEX price, chain or gate figure was read for this page before they were.** What has been run and pulled since: sections 7 and 9 to 11; the state is section 13. The form of every gate is the one NIFTY passed. No line is made easier.
 
 ## 1. What SENSEX has passed already, and what is out
 
@@ -182,14 +182,34 @@ The window SQL was applied and read back (fourteen windows, none for NIFTY only)
 - **S1f and S1v have both passed. Confirmed by the engine, 31 Dec, 20:31 IST:** the change on the first session of a new SENSEX front may be built in the older year, from 10:00. The builder is still not touched before all seven gates are ruled on.
 - **The narrowest line** is the change on expiry days, 97.13 % against 95.
 
-## 12. State
+## 12. S3's definitions, written 31 Dec 2026, before S2 was run
 
-| Point | State, 31 Dec 2026, 20:39 IST |
+Script `data1_s3.py`, test `tests/test_data1_s3.py`; the exact text is the script's head. NIFTY's code runs unchanged (`data1_g3_own.py`, `data1_solve.py`, sha256 checked). Three things are set in memory: the symbol, the scope line, and the net sign, which has no line here (section 4).
+
+- **Expected runs:** 13 ordinary days (6 to 30 October without the 20th and 21st) and 4 expiry days: 104 and 819, 32 and 244; 1,199 in all. 5 October is shown, not judged. **If S2 shows a missing day, the days go to the engine before S3 runs;** the numbers do not change after the event.
+- **No control on 19, 22 and 30 October:** their neighbour is the 20th, or the month's end. So three of four expiry days have one.
+- **One refusal more than NIFTY's form:** it stops if one mark has stored rows of two expiries.
+
+**What the vendor's five decimals do by themselves,** from scales, before any SENSEX gamma was read. Made-up open interest, 4,000 draws a case, volatility 12 %, strikes 50 apart at 25,000 and 100 apart at 82,000:
+
+| Time to the stop | Near-ties, NIFTY / SENSEX, % | Pin turned by rounding, SENSEX, % of runs | Gross moved, median, NIFTY / SENSEX, % |
+|---|---|---|---|
+| 6 days | 8.0 / 9.1 | 0.02 | 0.09 / 0.23 |
+| 3 days | 7.3 / 9.3 | 0.05 | 0.07 / 0.24 |
+| 1 day and 5 hours | 6.6 / 8.0 | 0.00 | 0.07 / 0.19 |
+| 6 hours | 4.1 / 6.2 | 0.00 | 0.05 / 0.14 |
+
+So rounding cannot explain a miss of S3. The shares of near-ties depend on the made-up open interest; only the comparison of the two indices is meant.
+
+## 13. State
+
+| Point | State, 31 Dec 2026, 20:49 IST |
 |---|---|
 | Gates, order, lines, closed days; S1f; the future as referee | Accepted; the counts are enough (section 7) |
 | S1v | **PASS** |
 | S1 and S1f | **PASS, both; accepted** |
 | The pull and the cut | Complete |
-| The window SQL; the load of "gates" | Done and read back. No further load before the engine has seen the disk's limit |
-| S2 | Definitions and script written, `data1_s2.py`; with the engine; not run |
-| S3, S6, S4, S5, S7 | Not begun |
+| The window SQL; the load of "gates" | Done and read back. Disk: 61 % of about 89 GB, settled by the engine; before any load its size in MB is said, and none goes past 80 % (about 71 GB) without its word |
+| S2 | Definitions **accepted**, 31 Dec, 20:46 IST; its one run and the near-tie count have the engine's word for tonight. If 5, 6 or 7 October are missing, the expected numbers stay and the engine rules |
+| S3 | Definitions and script written, `data1_s3.py` (section 12); with the engine; not run before S2 is ruled on |
+| S6, S4, S5, S7 | Not begun; this order is the accepted one |

@@ -31,7 +31,7 @@ A data-lane file `claude/data/<name>` lives in git at `docs/research/data/<name>
 
 The reports on the last ten months (`DATA1_five_months_report_2026-12-30.md`, `DATA1_last_five_months_report_2026-12-31.md`) and the September proposal were never put in project knowledge; an earlier version of this pointer listed them by mistake or in advance. They are in git.
 
-Never in project knowledge, git only: the checks and their SQL, the pull, cut and load scripts, the table SQL, the G1a comparison and diagnosis, the record of question D (`DATA1_D_copied_bars_2026-12-26.md`).
+Never in project knowledge, git only: DX-18's test, output and verdict (its result is in the register, limit L4); SENSEX's page `DATA1_SENSEX_step4_2026-12-31.md`, which carries step 4's gates, results and state; the checks and their SQL, the pull, cut and load scripts, the table SQL, the G1a comparison and diagnosis, the record of question D (`DATA1_D_copied_bars_2026-12-26.md`).
 
 ## 3. Held in project knowledge now, and what lets each go
 
@@ -41,5 +41,4 @@ Never in project knowledge, git only: the checks and their SQL, the pull, cut an
 | `DATA_plan_v0.1_2026-12-24.md` | Gates, pass lines, order, the engine's rulings | Replaced in place; leaves when the last gate is ruled on |
 | `DATA1_G2c_verdict_2026-12-26.md` | The gate behind the accepted walls and OI change; its form is reused for SENSEX | SENSEX's own test is written and cites it from git |
 | `DATA1_G5_verdict_2026-12-26.md` | Volatility gate, NIFTY; its form is reused for SENSEX | SENSEX's own test is written and cites it from git |
-| `DATA1_DX18_test_2026-12-31.md` | The test of DX-18, waiting for the engine | Its result is recorded |
 | `PK_INDEX_data.md` (this file) | The pointer | Never; replaced in place |

@@ -138,4 +138,5 @@ Project files of the data lane after this sweep: 5, and the brief, which is the 
 
 | Project path | Action | Note |
 |---|---|---|
-| `claude/data/DATA1_DX18_test_2026-12-31.md` | ADDED on the merge | git `docs/research/data/`, in the same pull request |
+| `claude/data/DATA1_DX18_test_2026-12-31.md` | NOT ADDED | its result came the same day and is in the register (DX-18, L4) |
+| `claude/data/DATA_register.md`, `DATA_plan_v0.1_2026-12-24.md`, `PK_INDEX_data.md` | REPLACED on the merge | in place, from `main` |

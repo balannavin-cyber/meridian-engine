@@ -1,7 +1,7 @@
 <!-- pk: lane=data; git=meridian-engine:docs/research/data/DATA1_SENSEX_step4_2026-12-31.md -->
 # Step 4, SENSEX: the gates, the periods, the pass lines and the closed days. 31 Dec 2026
 
-**The seven gates, their order, lines and closed days are ACCEPTED by the engine, 31 Dec 2026, 07:12 IST, with three changes, all in the text now (marked *engine*). No SENSEX price, chain or gate figure was read for this page. Nothing is pulled or run yet: the pull waits for the counts of section 7 and for the engine's word on the definitions of S1.** The form of every gate is the one NIFTY passed. No line is made easier.
+**The seven gates, their order, lines and closed days are ACCEPTED by the engine, 31 Dec 2026, 07:12 IST, with three changes, all in the text now (marked *engine*). No SENSEX price, chain or gate figure was read for this page before they were.** What has been run and pulled since: sections 7 and 9 to 11; the state is section 12. The form of every gate is the one NIFTY passed. No line is made easier.
 
 ## 1. What SENSEX has passed already, and what is out
 
@@ -107,7 +107,7 @@ Read-only, SQL editor, before 08:30 or after 15:55 IST. They return days, times,
 2. **Our own chain,** SENSEX, 8 October to 13 November 2026: sessions, runs a day, expiries, runs after 15:35 and the expiries in them.
 3. **The SENSEX future,** each day of S5 by name and month: the number of marks with a bar that has volume and began 1 to 5 minutes before.
 
-The SQL of 2 and 3 is `DATA1_SENSEX_counts.sql`. **It waits for the engine's reading.** Tried on a scratch PostgreSQL 16 with made-up rows: a bar without volume, a bar at the mark itself and a day of another front are not counted.
+The SQL of 2 and 3 is `DATA1_SENSEX_counts.sql`. Tried on a scratch PostgreSQL 16 with made-up rows: a bar without volume, a bar at the mark itself and a day of another front are not counted.
 
 **What they gave, 31 Dec 2026, before 07:25 IST, each run once:**
 
@@ -124,11 +124,70 @@ The SQL of 2 and 3 is `DATA1_SENSEX_counts.sql`. **It waits for the engine's rea
 
 The builder needs a SENSEX form: open interest and all that rests on it on the front row only, a label for that, the spot fill of 28 April 2025, and the table's own rules for both. That is a new version with its own tests, for the engine to read. One month first (June 2025), then the others, each built twice and checked as NIFTY's were.
 
-## 9. State
+## 9. S1v, the older vendor's closing reading: PASS, accepted by the engine, 31 Dec 2026
 
-| Point | State, 31 Dec 2026 |
+Run in the SQL editor before 17:24 IST, `DATA1_S1v_compare.sql` (`941caf36...`). Open interest of the contract that is next on the day, at 15:30, older vendor against Fyers.
+
+| Day | Contract | Gap, call and put side, % (line 0.6) | Control, call and put, % | Older vendor, call and put | Fyers, call and put | Legs carried, each |
+|---|---|---|---|---|---|---|
+| 17 June 2025 | 24 June | 0.103, 0.121 | 67.290, 58.694 | 2,637,640, 1,695,580 | 2,640,360, 1,697,640 | 6 |
+| 18 September 2025 | 25 September | 0.000, 0.000 | 67.866, 67.109 | 3,762,040, 3,857,280 | 3,762,040, 3,857,280 | 12 |
+| 18 December 2025 | 24 December | 0.000, 0.007 | 54.458, 60.280 | 4,880,220, 3,646,140 | 4,880,220, 3,646,400 | 37 |
+| 12 March 2026 | 19 March | 0.070, 0.000 | 65.846, 64.651 | 3,505,080, 2,871,720 | 3,507,520, 2,871,720 | 27 |
+
+No leg is held by one vendor only; the last bar is 15:29 at both on all four days. **A pass was likely beforehand** (G1b), only the last twenty minutes were new, and four days are few. **It is one half:** the change on the first session of a new front stays blank in the older year until S1f passes too.
+
+## 10. The pull and the cut, 31 Dec 2026
+
+**The pull:** 17:40 to 18:58 IST, one login. 13,718 contracts, no error, no empty open interest, no part left out; every expiry the expected one. **The cut:** complete.
+
+| Part | Rows | Days |
+|---|---|---|
+| NOV26 | 328,714 | 30 October (15:40 only) and the nine sessions; 8 November left out. Last bar behind each 15:40 reading: 15:39 |
+| CLOSES, 8, 15, 22, 29 October | 168, 161, 196, 184 | The next contract at 15:40; last bar 15:39 on all four. The rows loaded on 26 December for these days (15,743, 15,472, 17,000, 16,164) are all there and equal |
+| Eight weeks | 187,842 April, 194,300 May, 190,414 July, 159,194 August, 229,992 October, 232,020 November 2025, 199,166 January, 278,623 February 2026 | Five each |
+
+```
+df21f23b6f78ee5f1cfccf35465bdde09ae2bdf0a5df1c2c46905b67ed5721f3  gates_SENSEX.csv.gz  rows 329423
+7d265e33ae079a9e826cb7c5023b9c2ac2890235dfc1e7a6ed29ce2e52743a3c  weeks_SENSEX.csv.gz  rows 1671551
+```
+
+- **Ten contracts that the loaded file lacks are not lost:** 2 on 15, 7 on 22 and 1 on 29 October. Their first bar of the day begins between 15:31 and 15:35; that file ends at 15:30.
+- **The eight weeks stay on the PC,** `C:\fyers_test\data1_sensex_cut`, with their manifest, until the first SENSEX month is proposed (*engine*).
+- **The database, 31 Dec:** 53 GB; the proof table 1,009 MB. The gates' rows add about 62 MB, the weeks about 313 MB.
+
+## 11. S1 and S1f: both PASS, 31 Dec 2026, evening; with the engine
+
+The window SQL was applied and read back (fourteen windows, none for NIFTY only). The load of "gates": 329,423 rows added, the table's count the same; `data1_w` off, read back false; the proof table holds NIFTY 3,726,486 and SENSEX 1,988,852 rows. Each gate ran once. **Every column as returned: `DATA1_S1_S1f_output_2026-12-31.txt`.**
+
+| S1 | Closing, largest gap, call and put, % (line 0.6) | Change from 10:00, % of run-sides (95) | Both walls, % of runs (98) | Max pain, % (95), farthest | Formula | Control: closing, change, walls, max pain |
+|---|---|---|---|---|---|---|
+| Ordinary days, 497 runs | 0.034, 0.019 | 98.57 of 630 | 100.00 | 99.40, 1 strike | 100 | 47.776, 0.00, 15.96, 3.05 |
+| Expiry days, 138 runs | 0.200, 0.279 | 97.13 of 244 | 100.00 | 97.83, 1 strike | 100 | 32.130, 0.00, 0.72, 0.00 |
+
+| S1f, close of | Closing gap, call and put, % (0.6) | Change on the first session, % (95 over all) | Control, closing, % |
+|---|---|---|---|
+| **5 November** | 0.062, 0.024 | 100.00 | 66.565 |
+| **12 November** | 0.150, 0.197 | 100.00 | 66.306 |
+| 8 October | 0.026, 0.087 | 100.00 | 65.603 |
+| 15 October | 0.029, 0.050 | 98.41 | 64.456 |
+| 22 October | 0.040, 0.090 | 99.21 | 80.767 |
+| 29 October | 0.058, 0.183 | 98.41 | 63.669 |
+| All six | | 99.34 of 756; control 0.00 | |
+
+- October was likely to pass, by G1a; only 5 and 12 November were not looked at before in any form.
+- **Before 10:00 the change is weaker:** 91.25 % of run-sides on ordinary and 84.38 % on expiry days. Shown, not judged; it stays blank there.
+- Near-ties: 9.7 and 17.4 % of runs. S1 does not show how many runs passed only by that rule.
+- S1 rests on two expiry days. S1f covers one reading and nothing else of the next expiry.
+- **S1f and S1v have both passed.** The engine is asked to confirm that the change on the first session of a new front may be built in the older year.
+
+## 12. State
+
+| Point | State, 31 Dec 2026, 20:35 IST |
 |---|---|
-| Gates, order, lines, closed days | Accepted |
-| Sessions by name; S1f; the future as referee | Written in, as ruled |
-| The SQL of counts 2 and 3 | With the engine |
-| The pull | Waits for the counts and for the engine's word on S1's definitions (the head of its script) |
+| Gates, order, lines, closed days; S1f; the future as referee | Accepted; the counts are enough (section 7) |
+| S1v | **PASS** |
+| S1 and S1f | **PASS, both**; with the engine |
+| The pull and the cut | Complete |
+| The window SQL; the load of "gates" | Done and read back. No further load before the engine has seen the disk's limit |
+| S2, S3, S4, S5, S6, S7 | Not begun |

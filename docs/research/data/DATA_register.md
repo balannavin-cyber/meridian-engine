@@ -86,6 +86,7 @@ Every month is used in a registered experiment only. These limits bind every stu
 | L7 | Rows with `LATE_EXPIRY` | Used by nobody |
 | L8 | Rows with `SPECIAL_SESSION` (21 October 2025) | Used by nobody. 23 October stays usable, although its previous close comes from that session; a study of open-interest change that uses 23 October says so |
 | L9 | 1 to 16 April 2025, label `SHORT_CARRY` | Every series built on open interest: totals, their change, walls, max pain, gamma, pin, DEX, net sign. The totals may miss contracts that had not yet traded. A study that uses these days states it |
+| L10 | SENSEX, open interest, gates S1, S1f and S1v (31 Dec): what the passes rest on | S1 has two expiry days, and the expiry-day change passed at 97.13 % against a line of 95. The change before 10:00 stays blank. S1f covers one reading only, the close of the contract that becomes the front, and S1v four days. **The change on the first session of a new front may be built in the older year, from 10:00** (engine, 31 Dec); nothing else of the next expiry's open interest |
 
 ## 6. What `public.data1_series_5m` holds (31 Dec 2026): the older year of NIFTY, whole
 

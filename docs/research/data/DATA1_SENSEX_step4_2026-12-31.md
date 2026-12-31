@@ -156,7 +156,7 @@ df21f23b6f78ee5f1cfccf35465bdde09ae2bdf0a5df1c2c46905b67ed5721f3  gates_SENSEX.c
 - **The eight weeks stay on the PC,** `C:\fyers_test\data1_sensex_cut`, with their manifest, until the first SENSEX month is proposed (*engine*).
 - **The database, 31 Dec:** 53 GB; the proof table 1,009 MB. The gates' rows add about 62 MB, the weeks about 313 MB.
 
-## 11. S1 and S1f: both PASS, 31 Dec 2026, evening; with the engine
+## 11. S1 and S1f: both PASS, accepted by the engine, 31 Dec 2026, 20:31 IST
 
 The window SQL was applied and read back (fourteen windows, none for NIFTY only). The load of "gates": 329,423 rows added, the table's count the same; `data1_w` off, read back false; the proof table holds NIFTY 3,726,486 and SENSEX 1,988,852 rows. Each gate ran once. **Every column as returned: `DATA1_S1_S1f_output_2026-12-31.txt`.**
 
@@ -177,17 +177,19 @@ The window SQL was applied and read back (fourteen windows, none for NIFTY only)
 
 - October was likely to pass, by G1a; only 5 and 12 November were not looked at before in any form.
 - **Before 10:00 the change is weaker:** 91.25 % of run-sides on ordinary and 84.38 % on expiry days. Shown, not judged; it stays blank there.
-- Near-ties: 9.7 and 17.4 % of runs. S1 does not show how many runs passed only by that rule.
+- Near-ties: 9.7 and 17.4 % of runs. How many runs passed only by that rule is counted apart, for the record (*engine*): `DATA1_S1_ties.sql`, not run yet.
 - S1 rests on two expiry days. S1f covers one reading and nothing else of the next expiry.
-- **S1f and S1v have both passed.** The engine is asked to confirm that the change on the first session of a new front may be built in the older year.
+- **S1f and S1v have both passed. Confirmed by the engine, 31 Dec, 20:31 IST:** the change on the first session of a new SENSEX front may be built in the older year, from 10:00. The builder is still not touched before all seven gates are ruled on.
+- **The narrowest line** is the change on expiry days, 97.13 % against 95.
 
 ## 12. State
 
-| Point | State, 31 Dec 2026, 20:35 IST |
+| Point | State, 31 Dec 2026, 20:39 IST |
 |---|---|
 | Gates, order, lines, closed days; S1f; the future as referee | Accepted; the counts are enough (section 7) |
 | S1v | **PASS** |
-| S1 and S1f | **PASS, both**; with the engine |
+| S1 and S1f | **PASS, both; accepted** |
 | The pull and the cut | Complete |
 | The window SQL; the load of "gates" | Done and read back. No further load before the engine has seen the disk's limit |
-| S2, S3, S4, S5, S6, S7 | Not begun |
+| S2 | Definitions and script written, `data1_s2.py`; with the engine; not run |
+| S3, S6, S4, S5, S7 | Not begun |

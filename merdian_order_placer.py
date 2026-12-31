@@ -69,7 +69,8 @@ RUNTIME_DIR     = BASE_DIR / "runtime"
 SCRIP_CACHE     = RUNTIME_DIR / "dhan_scrip_master.csv"
 SCRIP_CACHE_AGE = 86400  # refresh daily
 
-LOT_SIZE        = {"NIFTY": 75, "SENSEX": 20}
+# No fallback lot size (FX-67, 31 Dec 2026): the order quantity comes from the scrip master's
+# SEM_LOT_UNITS for the exact contract, or the order is refused.
 
 # Dhan exchange ID and segment by symbol (from scrip master inspection)
 # Segment is 'D' for derivatives. Exchange is NSE/BSE.
@@ -212,10 +213,15 @@ def find_security(
 
             # Match found
             security_id = row.get("SEM_SMST_SECURITY_ID", "").strip()
+            units = (row.get("SEM_LOT_UNITS") or "").strip()
             try:
-                lot_size = int(float(row.get("SEM_LOT_UNITS", LOT_SIZE.get(symbol, 75))))
+                lot_size = int(float(units))
             except (ValueError, TypeError):
-                lot_size = LOT_SIZE.get(symbol, 75)
+                lot_size = 0
+            if lot_size <= 0:
+                raise RuntimeError(
+                    f"REFUSED: no lot size for {ts} (SEM_LOT_UNITS={units!r}) in {SCRIP_CACHE}. "
+                    f"No order placed; place or square off on the Dhan app.")
 
             log(f"Found: {ts} | security_id={security_id} | lot_size={lot_size}")
             return {

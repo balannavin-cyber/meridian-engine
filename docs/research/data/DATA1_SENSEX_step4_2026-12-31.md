@@ -1,7 +1,7 @@
 <!-- pk: lane=data; git=meridian-engine:docs/research/data/DATA1_SENSEX_step4_2026-12-31.md -->
-# Step 4, SENSEX: the gates, the periods, the pass lines and the closed days. PROPOSED, 31 Dec 2026
+# Step 4, SENSEX: the gates, the periods, the pass lines and the closed days. 31 Dec 2026
 
-**For the engine's reading. No SENSEX price, chain or gate figure was read for this page. Nothing is pulled, run or built before it is accepted; counts only until then.** The form of every gate is the one NIFTY passed. No line is made easier.
+**The seven gates, their order, lines and closed days are ACCEPTED by the engine, 31 Dec 2026, 07:12 IST, with three changes, all in the text now (marked *engine*). No SENSEX price, chain or gate figure was read for this page. Nothing is pulled or run yet: the pull waits for the counts of section 7 and for the engine's word on the definitions of S1.** The form of every gate is the one NIFTY passed. No line is made easier.
 
 ## 1. What SENSEX has passed already, and what is out
 
@@ -19,7 +19,7 @@
 
 | # | Gate | What it proves | Days | Form taken from |
 |---|---|---|---|---|
-| S1 | Open interest: closing reading, change since the previous close, walls, max pain. Front | The method on Fyers bars against our own chain | 2 to 13 November 2026, anchor 30 October | G2c; max pain from G2 |
+| S1 | Open interest: closing reading, change since the previous close, walls, max pain. Front. Beside it **S1f**, section 5a | The method on Fyers bars against our own chain | 2 to 13 November 2026, anchor 30 October | G2c; max pain from G2 |
 | S2 | Gamma, formula half. Front | Our reading of the chain and rule v1.2 give the stored rows | October 2026 | G3, first half |
 | S3 | Gamma, own solve: gross, pin, top share. Front | The solve on last trades | October 2026 | G3, second half |
 | S4 | Net gamma and DEX on the vendor's forward. Front | Everything but the forward | 2 to 13 November 2026 | N1, G4 |
@@ -36,9 +36,16 @@
 | Fyers bars, 5 to 30 October 2026, 19 days | Loaded in the proof table |
 | Fyers bars, four weeks of the older year (June, September, December 2025, March 2026) | Loaded |
 | **Fyers bars, 30 October (closing reading only) and 2 to 13 November 2026, to the contract's stop at 15:40** | **To be pulled** |
+| **Fyers bars from 15:30 to 15:40 on 8, 15, 22 and 29 October 2026, the contract that is next on that day** (section 5a, *engine*) | **To be pulled in the same login** |
 | **Eight more weeks of the older year, for check B of the later builds** | **To be pulled**, the weeks NIFTY used: 21 to 25 April, 19 to 23 May, 14 to 18 July, 18 to 22 August, 13 to 17 October, 10 to 14 November 2025, 19 to 23 January, 9 to 13 February 2026 |
 
 One login, one sitting, outside market hours, through `data1_pull.py`, at most 300 calls a minute. The number of contracts prints before the first one. The proof table must take the new days first: SQL to the engine. **The tables are not loaded before their gate's definitions are accepted.**
+
+**The sessions of S1, S4 and S7, by name** (*engine*): **2, 3, 4, 5, 6, 9, 11, 12 and 13 November 2026**, nine, as for NIFTY. Expiry days expected: 5 and 12 November. Count 2 confirms both before the pull; a session that our own chain lacks is dropped and named.
+- **Sunday 8 November (Muhurat)** is not in our capture. It is left out on both sides, and the cut drops its bars if Fyers sends them.
+- **Tuesday 10 November** was a holiday.
+- **The previous close of Monday 9 November is Friday 6 November's closing reading, on both sides of the comparison:** our own 15:40 run of the 6th, and the bars to 15:40 of the 6th. A contract not yet traded on the 9th carries its reading of the 6th. So the change of the 9th contains Sunday's session as well. The comparison is fair, because both sides do the same; it is not the exchange's own change of that day. In the rebuilt older year the special session is held, and its close is used.
+- **The previous close of 11 November is the 9th's.**
 
 **Why November and not October for S1:** the shared puller dropped October's bars from 15:30 on, and the change needs the reading at the stop. NIFTY failed G2b for that reason.
 
@@ -67,9 +74,14 @@ One login, one sitting, outside market hours, through `data1_pull.py`, at most 3
 
 ## 5. Three places where SENSEX is not NIFTY
 
-**a. The first session of a new front.** Its previous close was read while the contract was still the next expiry, so today's ruling leaves the change blank on that day (engine, 26 Dec), about one session in five. **S1 tests that reading on a line of its own:** the closing reading of the next contract on its predecessor's last day, within 0.6 % on both sides; and the change on the first session, within 0.6 % on 95 % of run-sides. Expected first sessions in the period: 6 and 13 November. **Two sessions are few: a PASS lets the engine rule, no more. A miss leaves it blank for good.**
+**a. The first session of a new front: a new gate, S1f** (*engine*). Its previous close was read while the contract was still the next expiry, so today's ruling leaves the change blank on that day (26 Dec), about one session in five.
+- **Sessions, six:** the closes of 8, 15, 22 and 29 October and 5 and 12 November, each with the first session after it: 9, 16, 23 and 30 October, 6 and 13 November. An October session counts only if our own chain has runs after 15:35 on the closing day (count 2).
+- **Lines:** the closing reading of the contract that is next on that day, within 0.6 % on both sides on **every** session; and the change on the first session after it, 10:00 to 15:10, within 0.6 % of the side on 95 % of run-sides.
+- **At least five sessions judged.** Fewer: shown, no verdict, and the change stays blank on such days.
+- **What a PASS covers:** that one closing reading, for the change on the first session of a new front. **Nothing else of the next expiry's open interest**, which stays out by G1a.
+- **Control:** the closing reading of the session before must miss.
 
-**b. The future may be too thin to be a referee.** Fyers fills quiet minutes with copies. In S5 a future's bar counts only if it has volume and is at most 5 minutes old; a day is judged with 30 such marks or more. **Fewer than 10 judged ordinary days or 3 judged expiry days in V: NOT PROVEN, which is not a pass.** Net gamma and DEX are then not built for SENSEX, and another referee would be a new gate, written first. A count of the days comes before the run.
+**b. The future may be too thin to be a referee.** Fyers fills quiet minutes with copies. In S5 a future's bar counts only if it has volume and is at most 5 minutes old; a day is judged with 30 such marks or more. **Needed in V, set by the engine before any count: at least 20 judged ordinary days and 5 judged expiry days, from at least 6 different months. Otherwise NOT PROVEN, which is not a pass,** and net gamma and DEX are not built for SENSEX. The days of one month are not independent, and the sign of net hangs on this gate. Another referee would be a new gate, written first. Count 3 comes before the run. Q is judged by itself and does not stand in for V.
 
 **c. The next expiry is thin in the older year** (TD-DATA1-NEW-6: 1 to 21 legs at 11:00 on the thinnest days). S6 is judged in October 2026, when it is deeper. So a PASS there does not say that front less next can be built on most days of 2025. The `THIN` rules decide each run, and the engine's coverage line each month. Check S17 counts it beforehand.
 
@@ -87,22 +99,24 @@ One login, one sitting, outside market hours, through `data1_pull.py`, at most 3
 
 The contamination register is read again before each run.
 
-## 7. What may be counted before this page is accepted
+## 7. The three counts, before anything is pulled
 
-Three counts, read-only, in the SQL editor outside market hours. They return days, legs and bars, and no price:
-1. **S17**, as written in `DATA1_checks_2026-12-24.md`: depth of the next expiry on the third session of each month.
-2. Our own chain, SENSEX, 30 October to 13 November 2026: sessions, runs a day, expiries, runs after 15:35.
-3. SENSEX futures: for each day of S5, the number of marks with a bar that has volume and is at most 5 minutes old.
+Read-only, SQL editor, before 08:30 or after 15:55 IST. They return days, times, expiries, legs and bars, and no price:
+1. **S17**, as written in `DATA1_checks_2026-12-24.md`. Allowed by the engine.
+2. **Our own chain,** SENSEX, 8 October to 13 November 2026: sessions, runs a day, expiries, runs after 15:35 and the expiries in them.
+3. **The SENSEX future,** each day of S5 by name and month: the number of marks with a bar that has volume and began 1 to 5 minutes before.
 
-**This lane writes the SQL for 2 and 3 on the engine's word. None has been run.**
+The SQL of 2 and 3 is `DATA1_SENSEX_counts.sql`. **It waits for the engine's reading.** Tried on a scratch PostgreSQL 16 with made-up rows: a bar without volume, a bar at the mark itself and a day of another front are not counted.
 
 ## 8. After the gates
 
 The builder needs a SENSEX form: open interest and all that rests on it on the front row only, a label for that, the spot fill of 28 April 2025, and the table's own rules for both. That is a new version with its own tests, for the engine to read. One month first (June 2025), then the others, each built twice and checked as NIFTY's were.
 
-## 9. Asked of the engine
+## 9. State
 
-1. Accept or change this page: gates, days, lines, order.
-2. Section 5a: is the line for the first session wanted, on two sessions only?
-3. Section 5b: are 10 and 3 days enough for the forward? NIFTY had 42 and 11.
-4. The three counts of section 7.
+| Point | State, 31 Dec 2026 |
+|---|---|
+| Gates, order, lines, closed days | Accepted |
+| Sessions by name; S1f; the future as referee | Written in, as ruled |
+| The SQL of counts 2 and 3 | With the engine |
+| The pull | Waits for the counts and for the engine's word on S1's definitions (the head of its script) |

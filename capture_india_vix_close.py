@@ -12,7 +12,7 @@ PROPOSED (engine review owed; no cron line exists). Engine rulings of 29 and 30 
 Each run reads the last WINDOW_DAYS calendar days of daily candles and INSERTS a row for every trading day in that
 window, up to the previous trading day, that the table does not hold. It never changes a row: the insert carries
 on_conflict=trade_date with resolution=ignore-duplicates, so it needs the unique index on trade_date (the PROPOSED
-DDL, sql/2026-12-30_fx10_india_vix_history_source_PROPOSED.sql) and fails loudly without it. created_at is set
+DDL, sql/2026-12-30_fx10_india_vix_history_source_APPLIED.sql) and fails loudly without it. created_at is set
 by the writer, never left empty.
 
 Refusals and checks:

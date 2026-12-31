@@ -179,6 +179,11 @@ MARKER_TABLE = "market_spot_session_markers"
 MARKER_DATE_COL = "trade_date_ist"
 MARKER_MIN_ROWS = 2
 
+# FX-10 2.6 (FIX1, engine ruling 31 Dec 2026): the official India VIX close, one row per trading day,
+# written by capture_india_vix_close.py at 08:53 IST Mon-Fri for the trading day before.
+VIX_TABLE = "india_vix_history"
+VIX_DATE_COL = "trade_date"
+
 OK, WARN, FAIL, NA = "OK", "WARN", "FAIL", "NOT AUDITABLE"
 MARK = {OK: "[ OK ]", WARN: "[WARN]", FAIL: "[FAIL]", NA: "[ -- ]"}
 # NA means "this check cannot speak", NOT "this check passed". It is ranked least
@@ -520,6 +525,37 @@ def check_reference_freshness(url, headers, sess_date, day0, verbose=False):
     return v, f"  {MARK[v]} {table:<28} {detail}"
 
 
+def check_vix_close_freshness(url, headers, sess_date):
+    """VIX CLOSE -- is the official India VIX close held for the trading day BEFORE sess_date?
+
+    Catches capture_india_vix_close.py not running at all, which its own morning check cannot see.
+    This check runs at 00:45 UTC (06:15 IST) with --date prev for session D. The writer of that
+    morning runs at 08:53 IST and writes D, after this check; so the row that must already be held
+    is the trading day before D, written the morning before. That day comes from the V18E calendar
+    engine (core.trading_calendar_gate.previous_trading_day, offline), never from date arithmetic,
+    and a fail-open answer is named on the line. Reads trade_date and counts only: no close is read
+    or printed. Returns (verdict, printable_line): OK when held, WARN when not or on a read error.
+    """
+    from core.trading_calendar_gate import previous_trading_day
+    prev, prov = previous_trading_day(sess_date.isoformat())
+    nxt = (datetime.strptime(prev, "%Y-%m-%d").date() + timedelta(days=1)).isoformat()
+    label = "VIX CLOSE"
+    fo = f"  (calendar {prov}: the day may be wrong)" if prov.startswith("fail-open") else ""
+    try:
+        n = count_rows(url, headers, VIX_TABLE, VIX_DATE_COL, prev, nxt)
+        newest = edge_ts(url, headers, VIX_TABLE, VIX_DATE_COL, "1970-01-01", "2999-01-01", "desc")
+    except Exception as e:
+        return WARN, f"  {MARK[WARN]} {label:<28} {VIX_TABLE} query error: {str(e)[:60]}"
+    if n >= 1:
+        v, detail = OK, (f"{VIX_TABLE} holds {prev}, the trading day before {sess_date} "
+                         f"(newest {str(newest)[:10]}){fo}")
+    else:
+        v, detail = WARN, (f"{VIX_TABLE} does NOT hold {prev}, the trading day before {sess_date} -- "
+                           f"newest {str(newest)[:10] if newest else 'none'} -- "
+                           f"capture_india_vix_close.py did not write it (FX-10){fo}")
+    return v, f"  {MARK[v]} {label:<28} {detail}"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", help="session date YYYY-MM-DD (IST), or 'prev' for the "
@@ -749,6 +785,9 @@ def main():
     mv, mline = check_marker_freshness(url, headers, sess_date, day0, args.verbose)
     print(mline)
     results.append(mv)
+    vv, vline = check_vix_close_freshness(url, headers, sess_date)
+    print(vline)
+    results.append(vv)
 
     # ---- VERDICT ------------------------------------------------------------
     code = exit_code_for(results)

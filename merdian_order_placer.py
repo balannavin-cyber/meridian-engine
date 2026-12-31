@@ -45,6 +45,8 @@ try:
 except ImportError:
     pass
 
+from merdian_utils import lot_size_for, UnknownLotSize
+
 try:
     from supabase import create_client
     SUPABASE = create_client(
@@ -238,6 +240,34 @@ def find_security(
 
 # ── Order Placement ───────────────────────────────────────────────────────────
 
+def _check_lot_size(symbol: str, expiry_date: str, transaction: str, sec: dict) -> None:
+    """FX-67 (engine ruling 31 Dec 2026 20:09 IST): the scrip master's SEM_LOT_UNITS against
+    merdian_utils.lot_size_for(symbol, expiry).
+
+    MERIDIAN only buys options, so BUY opens a position and SELL squares one off.
+      BUY  -- refused (RuntimeError, nothing sent) when the two differ, or when lot_size_for
+              does not know the contract.
+      SELL -- goes by SEM_LOT_UNITS, with a WARN naming both, in either of those cases: an open
+              position is closed at the quantity the exchange's own record gives.
+    Any other transaction is refused.
+    """
+    exch = sec["lot_size"]
+    try:
+        ours = lot_size_for(symbol, expiry_date)
+        why = None if ours == exch else f"scrip master SEM_LOT_UNITS={exch}, lot_size_for={ours}"
+    except UnknownLotSize as e:
+        ours, why = None, f"scrip master SEM_LOT_UNITS={exch}, lot_size_for unknown ({e})"
+    if transaction == "BUY":
+        if why:
+            raise RuntimeError(f"REFUSED opening order {symbol} {sec['trading_symbol']}: {why}. "
+                               f"Nothing sent.")
+    elif transaction == "SELL":
+        if why:
+            log(f"[WARN] square-off {symbol} {sec['trading_symbol']} at SEM_LOT_UNITS={exch}: {why}")
+    else:
+        raise RuntimeError(f"REFUSED: transaction {transaction!r} is neither BUY nor SELL. Nothing sent.")
+
+
 def place_order(
     symbol: str,
     strike: int,
@@ -258,6 +288,7 @@ def place_order(
     transaction = transaction.upper()
 
     sec = find_security(symbol, strike, expiry_date, option_type)
+    _check_lot_size(symbol, expiry_date, transaction, sec)
     quantity = lots * sec["lot_size"]
 
     payload = {

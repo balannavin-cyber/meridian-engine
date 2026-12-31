@@ -109,6 +109,17 @@ Read-only, SQL editor, before 08:30 or after 15:55 IST. They return days, times,
 
 The SQL of 2 and 3 is `DATA1_SENSEX_counts.sql`. **It waits for the engine's reading.** Tried on a scratch PostgreSQL 16 with made-up rows: a bar without volume, a bar at the mark itself and a day of another front are not counted.
 
+**What they gave, 31 Dec 2026, before 07:25 IST, each run once:**
+
+| Count | Result |
+|---|---|
+| S17, pairs within 2 % traded in the last 15 minutes at 11:00 (the rule needs 5) | SENSEX front 24 to 32, middle 30; SENSEX next 7 to 30, middle 20.5; NIFTY next 17 to 21, middle 19 |
+| 2, our own chain | 24 sessions from 8 October to 13 November; in November exactly the nine named; expiry days 5 and 12. Every session has 71 runs from 09:20 to 15:10 and 2 after 15:35, both expiries in them. So S1f has all six sessions |
+| 3, the future, V | **45 judged ordinary days, 12 judged expiry days, 12 months**, against 20, 5 and 6. Marks 59 to 71 of 71, middle 70. It can be the referee; whether it agrees with our forward is S5's question |
+| 3, the future, Q | 12 ordinary and 4 expiry days in 4 months, all judged; 60 to 71 marks |
+
+**The pull:** `data1_sensex_pull.py`, with the window for the proof table in `DATA1_SENSEX_window_PROPOSED.sql`. The older year's expiries were read from the expiry days on record (`pin_proof/gamma_inputs/_partB5_raw.txt`), not from the calendar rule; the week of 18 to 22 August 2025 goes from Tuesday to Thursday (19 and 26 August, 4 September).
+
 ## 8. After the gates
 
 The builder needs a SENSEX form: open interest and all that rests on it on the front row only, a label for that, the spot fill of 28 April 2025, and the table's own rules for both. That is a new version with its own tests, for the engine to read. One month first (June 2025), then the others, each built twice and checked as NIFTY's were.

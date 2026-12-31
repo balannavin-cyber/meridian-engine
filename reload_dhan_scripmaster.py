@@ -39,6 +39,14 @@ except ImportError:  # pragma: no cover
 #      month. Dry-run reports it; --apply ABORTS before any write if it fails,
 #      unless --force is given. This is the "verify June contracts resolve"
 #      check from the S56 plan, enforced in code.
+#   5. FX-68 (FIX1, engine ruling 31 Dec 2026 20:47 IST; TD-FOI3-NEW-1). Runs every
+#      weekday at 07:00 IST (was the 1st and 15th, so the third future was missing
+#      after each monthly expiry). Every run writes a script_execution_log row, failed
+#      runs too; every failure exits non-zero so the cron line's `|| bin/eod_alert.sh`
+#      fires. A download shorter than its Content-Length is refused before any write.
+#      A live count that differs from the rows loaded after the swap is a failure
+#      (exit 1), not a WARN. The live table changes only through the swap RPC, so a
+#      refused or cut-off load leaves it as it was.
 #
 # Prereq (one-time DDL, see swap_dhan_scripmaster() + dhan_scripmaster_staging).
 # ============================================================================
@@ -144,6 +152,10 @@ def resolve_source(args: argparse.Namespace) -> Tuple[str, bool]:
     resp = requests.get(url, timeout=FETCH_TIMEOUT_SECONDS)
     if resp.status_code >= 300:
         raise SupabaseError(f"Fetch failed | status={resp.status_code} | url={url}")
+    declared = resp.headers.get("Content-Length")
+    if declared is not None and declared.isdigit() and int(declared) != len(resp.content):
+        raise ValidationError(f"Download cut off: {len(resp.content)} bytes received, "
+                              f"Content-Length {declared} -- refusing to load")
     fd, tmp_path = tempfile.mkstemp(prefix="dhan_scripmaster_", suffix=".csv")
     with os.fdopen(fd, "wb") as f:
         f.write(resp.content)
@@ -334,7 +346,7 @@ def atomic_swap() -> int:
 # main
 # ---------------------------------------------------------------------------
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Reload public.dhan_scripmaster (AWS, atomic).")
     p.add_argument("--apply", action="store_true",
                    help="Actually reload. Default is dry-run (read + validate + report only).")
@@ -342,16 +354,40 @@ def parse_args() -> argparse.Namespace:
                    help="Proceed even if the contract-resolution gate fails (stale CSV).")
     p.add_argument("--csv", default=None, help="Local CSV path override (skips fetch).")
     p.add_argument("--url", default=None, help="Fetch URL override.")
-    return p.parse_args()
+    return p.parse_args(argv)
 
 
-def main() -> int:
-    args = parse_args()
+def _ledger(dry_run: bool):
+    from core.execution_log import ExecutionLog
+    return ExecutionLog(script_name="reload_dhan_scripmaster.py", dry_run=dry_run,
+                        notes="FX-68 daily reload of dhan_scripmaster from the Dhan detailed CSV")
+
+
+def main(argv: Optional[List[str]] = None, log_factory=None) -> int:
+    """One run, one script_execution_log row (FX-68). Returns the exit code: 0 on success or a
+    passed dry run, 1 on any failure (refused, cut off, write failed, counts disagree, error),
+    2 when a required setting is missing."""
+    args = parse_args(argv)
     print_header()
+    log = (log_factory or _ledger)(not args.apply)
+    try:
+        require_env("SUPABASE_URL", SUPABASE_URL)
+        require_env("SUPABASE_SERVICE_ROLE_KEY", SUPABASE_SERVICE_ROLE_KEY)
+    except ConfigError as exc:
+        print(f"[ERROR] {exc}", file=sys.stderr)
+        return log.exit_with_reason("DEPENDENCY_MISSING", exit_code=2, error_message=str(exc))
+    try:
+        return _run(args, log)
+    except (ValidationError, SupabaseError, FileNotFoundError, RuntimeError) as exc:
+        print(f"[ERROR] {exc}", file=sys.stderr)
+        return log.exit_with_reason("DATA_ERROR", exit_code=1, error_message=str(exc)[:300])
+    except Exception as exc:  # noqa: BLE001 -- any other failure is still a closed ledger row
+        print(f"[ERROR] {type(exc).__name__}: {exc}", file=sys.stderr)
+        return log.exit_with_reason("CRASH", exit_code=1,
+                                    error_message=f"{type(exc).__name__}: {str(exc)[:280]}")
 
-    require_env("SUPABASE_URL", SUPABASE_URL)
-    require_env("SUPABASE_SERVICE_ROLE_KEY", SUPABASE_SERVICE_ROLE_KEY)
 
+def _run(args: argparse.Namespace, log) -> int:
     csv_path, is_temp = resolve_source(args)
     try:
         rows = read_csv_rows(csv_path)
@@ -359,7 +395,7 @@ def main() -> int:
 
         if not args.apply:
             print("[DRY-RUN] Validation passed. No writes performed. Re-run with --apply to reload.")
-            return 0
+            return log.complete(notes=f"dry run: {len(rows)} rows would load")
 
         clear_staging()
         load_staging(rows)
@@ -374,17 +410,14 @@ def main() -> int:
         live = count_table(LIVE_TABLE)
         print(f"[VERIFY] live {LIVE_TABLE} now holds {live} rows.")
         if live != len(rows):
-            print(f"[WARN] live count {live} != loaded {len(rows)} -- inspect manually.")
+            raise ValidationError(f"live count {live} != loaded {len(rows)} after the swap -- inspect manually")
+        log.record_write(LIVE_TABLE, live)
         print("[DONE] public.dhan_scripmaster reloaded atomically.")
-        return 0
+        return log.complete(notes=f"{live} rows")
     finally:
         if is_temp and os.path.exists(csv_path):
             os.remove(csv_path)
 
 
 if __name__ == "__main__":
-    try:
-        raise SystemExit(main())
-    except Exception as exc:
-        print(f"[ERROR] {exc}", file=sys.stderr)
-        raise
+    raise SystemExit(main())

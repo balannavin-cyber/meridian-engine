@@ -44,9 +44,13 @@ T_OPTIONS = "09:00"
 T_CLOSED_CHECK = "09:20"   # never declare CLOSED before 09:20 IST (review 2026-11-01, item 4)
 CLOSED_CHECK_SETTLE_S = 60 # ... and only after the feed has been connected this long (late/boot starts)
 T_SESSION_START = "09:15"
-T_SESSION_END = "15:30"
-T_STOP = "15:40"
-DRAIN_SECONDS = 15 * 60    # 15:40 stop -> uploads drained until 15:55
+# T0.2 (operator ruling 2026-12-10): from 2026-12-07 non-expiring index contracts trade to 15:45. A contract expiring
+# today (weekly option, or a monthly future on its own expiry day) and the spot index stop at T_EXPIRING_END: their
+# silence after it is expected, never a gap (session.instrument_end). stop = close + 10, the derive() rule.
+T_EXPIRING_END = "15:30"
+T_SESSION_END = "15:45"
+T_STOP = "15:55"
+DRAIN_SECONDS = 15 * 60    # 15:55 stop -> uploads drained until 16:10
 RESOLVE_RETRY_S = 30
 TOKEN_PROBE_AFTER_S = 60   # disconnected this long -> kite.profile() probe (review finding 3)
 TOKEN_PROBE_EVERY_S = 60

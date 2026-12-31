@@ -145,8 +145,8 @@ def main():
     rid = now_utc.strftime("%Y%m%dT%H%M%SZ")
     now_ist = now_utc.astimezone(IST)
     if (not a.allow_market_hours and now_ist.isoweekday() <= 5
-            and (8, 30) <= (now_ist.hour, now_ist.minute) < (15, 45)):
-        print("REHEARSAL REFUSED: Mon-Fri 08:30-15:45 IST belongs to the live recorder")
+            and (8, 30) <= (now_ist.hour, now_ist.minute) < (16, 0)):
+        print("REHEARSAL REFUSED: Mon-Fri 08:30-16:00 IST belongs to the live recorder")
         return 2
 
     if a.calibrate:
@@ -190,6 +190,9 @@ def main():
         config.T_RESOLVE_GIVEUP = hm(start + timedelta(minutes=5))
         config.T_STOP = hm(stop)
         config.T_SESSION_END = hm(stop)
+        # T0.2: the expiring end moves with the stop, so a rehearsal has no 15:30-15:45 extension window and
+        # verify_rehearsal.py's independent gap recompute (all packets, start..stop) stays exact
+        config.T_EXPIRING_END = hm(stop)
     config.CLOSED_CHECK_SETTLE_S = 5
     if a.seg_seconds:
         config.SEG_SECONDS = a.seg_seconds

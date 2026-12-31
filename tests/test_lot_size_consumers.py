@@ -22,6 +22,15 @@ What each cell would catch (CLAUDE.md rule 0):
   C7 order placer find_security: the size is the scrip master's SEM_LOT_UNITS (25); with
      the column blank it refuses (raises), never a fallback figure                        -- red on main (75/20)
   C8 none of the four modules still defines or imports LOT_SIZE                           -- red on main
+  Engine ruling 31 Dec 2026 20:09 IST, the order placer against lot_size_for (C10-C13 red on 09dc703):
+  C9  an opening BUY where SEM_LOT_UNITS (25) equals lot_size_for (25) is sent, quantity lots x 25
+      (passes on 09dc703; guards against the check refusing a good order)
+  C10 an opening BUY where SEM_LOT_UNITS (20) differs from lot_size_for (25) is refused naming both;
+      nothing is sent
+  C11 a square-off SELL with the same difference is sent at SEM_LOT_UNITS (20), with a warning
+      naming both
+  C12 an opening BUY of a contract lot_size_for does not know is refused; nothing is sent
+  C13 a square-off SELL of such a contract is sent at SEM_LOT_UNITS, with a warning
 Run: python3 tests/test_lot_size_consumers.py   (exit 0 PASS, 1 FAIL)
 """
 import ast
@@ -229,7 +238,62 @@ def c8():
     assert bad == [], bad
 
 
-for n, f in [("C1", c1), ("C2", c2), ("C3", c3), ("C4", c4), ("C5", c5), ("C6", c6), ("C7", c7), ("C8", c8)]:
+class Posted:
+    status_code = 200
+
+    def json(self):
+        return {"orderId": "o-1", "orderStatus": "TRANSIT"}
+
+
+def order(lot_units, expiry, txn):
+    op = load("merdian_order_placer")
+    tmp = Path(tempfile.mkdtemp()) / "scrip.csv"
+    tmp.write_text(HEAD + f"BSE,D,OPTIDX,CE,SENSEX-X-85000-CE,{expiry} 14:30:00,85000.00000,123,{lot_units}\n")
+    op.SCRIP_CACHE = tmp
+    op.load_scrip_master = lambda force=False: []
+    sent = []
+    op.requests.post = lambda url, headers=None, json=None, timeout=None: (sent.append(json), Posted())[1]
+    out = io.StringIO()
+    err = None
+    with contextlib.redirect_stdout(out):
+        try:
+            op.place_order("SENSEX", 85000, expiry, "CE", 2, txn)
+        except Exception as e:  # noqa: BLE001 -- the cell inspects it
+            err = e
+    return sent, out.getvalue(), err
+
+
+def c9():
+    sent, _, err = order("25", "2027-01-07", "BUY")
+    assert err is None and len(sent) == 1 and sent[0]["quantity"] == 50, (err, sent)
+
+
+def c10():
+    sent, _, err = order("20", "2027-01-07", "BUY")
+    assert sent == [] and err is not None, (sent, err)
+    assert "20" in str(err) and "25" in str(err), str(err)
+
+
+def c11():
+    sent, log, err = order("20", "2027-01-07", "SELL")
+    assert err is None and len(sent) == 1 and sent[0]["quantity"] == 40, (err, sent)
+    warn = [l for l in log.splitlines() if "WARN" in l]
+    assert warn and "20" in warn[0] and "25" in warn[0], log
+
+
+def c12():
+    sent, _, err = order("20", "2025-12-30", "BUY")
+    assert sent == [] and err is not None, (sent, err)
+
+
+def c13():
+    sent, log, err = order("20", "2025-12-30", "SELL")
+    assert err is None and len(sent) == 1 and sent[0]["quantity"] == 40, (err, sent)
+    assert any("WARN" in l for l in log.splitlines()), log
+
+
+for n, f in [("C1", c1), ("C2", c2), ("C3", c3), ("C4", c4), ("C5", c5), ("C6", c6), ("C7", c7), ("C8", c8),
+             ("C9", c9), ("C10", c10), ("C11", c11), ("C12", c12), ("C13", c13)]:
     cell(n, f)
 
 bad = [r for r in results if not r[1]]

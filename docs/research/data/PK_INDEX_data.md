@@ -2,7 +2,7 @@
 
 # Data lane (MR-DATA): pointer (what is in project knowledge, and where everything else is)
 
-One file, replaced in place (PK Protocol v1.2, H5). Last sweep: Thu 31 Dec 2026, checked against `origin/main` `81e8f15`; carried out on the engine's word.
+One file, replaced in place (PK Protocol v1.2, H5). Last sweep: Thu 31 Dec 2026, checked against `origin/main` `81e8f15`; carried out 31 Dec, 06:45 IST, on the engine's and the operator's word, after a comparison with git.
 
 Repository: `https://github.com/balannavin-cyber/meridian-engine`. Read a moved file with `git show origin/main:<path>`.
 
@@ -41,4 +41,5 @@ Never in project knowledge, git only: the checks and their SQL, the pull, cut an
 | `DATA_plan_v0.1_2026-12-24.md` | Gates, pass lines, order, the engine's rulings | Replaced in place; leaves when the last gate is ruled on |
 | `DATA1_G2c_verdict_2026-12-26.md` | The gate behind the accepted walls and OI change; its form is reused for SENSEX | SENSEX's own test is written and cites it from git |
 | `DATA1_G5_verdict_2026-12-26.md` | Volatility gate, NIFTY; its form is reused for SENSEX | SENSEX's own test is written and cites it from git |
+| `DATA1_DX18_test_2026-12-31.md` | The test of DX-18, waiting for the engine | Its result is recorded |
 | `PK_INDEX_data.md` (this file) | The pointer | Never; replaced in place |

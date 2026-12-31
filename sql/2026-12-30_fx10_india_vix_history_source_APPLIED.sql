@@ -1,6 +1,10 @@
 -- =====================================================================================================================
 -- FX-10 (fix lane, FIX1), 30 Dec 2026: india_vix_history gets a source column and a unique index on trade_date.
--- STATUS: PROPOSED. Not applied. The engine reviews it; the operator runs it, in the Supabase SQL editor, one
+-- STATUS: APPLIED 31 Dec 2026, between 16:49 and 16:51 IST (operator, Supabase SQL editor, on the engine's word;
+-- results reported 16:51 IST). STEP 1a as below, unchanged from #201 at 5b70476. Read-back: (a) 1957 / 175 / 1782 / 0;
+-- (b) india_vix_history_pkey, india_vix_history_trade_date_key; (c) three tables, has_comment true; (d) true.
+-- Not to be run again: STEP 1a's ADD COLUMN and CREATE UNIQUE INDEX fail on a second run (nothing changed).
+-- Before it was applied (kept as written): PROPOSED; the operator runs it, in the Supabase SQL editor, one
 -- statement (or one DO block) per run, only on the engine's word, AFTER the TD-S71-NEW-3 reader fix is on the box
 -- and BEFORE capture_india_vix_close.py first runs with --apply (its insert names on_conflict=trade_date and fails
 -- without the index).
@@ -65,6 +69,8 @@ $fx10$;
 
 -- ---------------------------------------------------------------------------------------------------------------------
 -- STEP 2. READ BACK, one statement per run. Expected: 1,957 / 175 / 1,782 / 0; the index exists; four comments.
+-- (c) gained ORDER BY 1 and (d) was added on 31 Dec 2026 (engine, 16:49 IST): the header promised four comments and
+-- the read-back checked three. Both were run as written here at the apply.
 -- ---------------------------------------------------------------------------------------------------------------------
 SELECT count(*) AS n,
        count(*) FILTER (WHERE source LIKE 'fyers_history_daily%') AS fyers,
@@ -77,7 +83,13 @@ SELECT indexname FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'in
 SELECT c.relname, obj_description(c.oid, 'pg_class') IS NOT NULL AS has_comment
 FROM pg_class c
 WHERE c.oid IN ('public.india_vix_history'::regclass, 'public.india_vix_daily'::regclass,
-                'public.vix_percentile_reference'::regclass);
+                'public.vix_percentile_reference'::regclass)
+ORDER BY 1;
+
+SELECT col_description('public.india_vix_history'::regclass,
+       (SELECT attnum FROM pg_attribute
+         WHERE attrelid = 'public.india_vix_history'::regclass AND attname = 'source')) IS NOT NULL
+       AS source_has_comment;
 
 -- ---------------------------------------------------------------------------------------------------------------------
 -- ROLLBACK of STEP 1a, for the record only. Not to be run unless the engine says so, and then as its own run:

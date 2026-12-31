@@ -6,7 +6,7 @@
 -- WHAT IS KNOWN BEFOREHAND, so that nobody takes it for news: G1a (26 Dec) judged SENSEX's next expiry on October's days by daily medians over the marks. Its side
 --            line (0.3 %) failed on 8 of 14 days, but on none of the four expiry days: medians, call and put side, 8 Oct 0.041 and 0.148 %, 15 Oct 0.042 and 0.091,
 --            22 Oct 0.042 and 0.058, 29 Oct 0.073 and 0.259. So a pass is likely in October. The reading of 15:40 itself was never compared; those bars were not
---            pulled. 5 and 12 November are new days altogether, and are shown apart.
+--            pulled. 5 and 12 NOVEMBER ARE THE ONLY SESSIONS NOT LOOKED AT IN ANY FORM.
 --
 -- PAIRS      closing day C and first session F, contract X:
 --              8 Oct, 9 Oct, 15 Oct    15 Oct, 16 Oct, 22 Oct    22 Oct, 23 Oct, 29 Oct    29 Oct, 30 Oct, 5 Nov    5 Nov, 6 Nov, 12 Nov    12 Nov, 13 Nov, 19 Nov
@@ -27,8 +27,10 @@
 --            in the control nor as "an earlier pulled session" under BARS. The change on 23 October starts from the 22nd and is not affected.
 --            The bars' last reading of an October session before C is that of 15:30, of 4 and 11 November that of 15:40: those October minutes were not pulled.
 -- SHOWN      how much open interest stands on legs of X without a bar on C; the last bar's time; the gap at 15:30 beside the gap at 15:40 for the four October days.
+-- ORDER      the results of 5 and 12 November stand first, before the verdict and before October's. The verdict text says in words: "October was likely to pass, by G1a; only 5 and
+--            12 November were not looked at before in any form" (engine, 31 Dec).
 -- VERDICT    PASS only if both lines hold and the control misses both. A MISS leaves the change of a new front's first session blank for good; no line moves.
 -- WHAT A PASS COVERS: the change since the previous close on the first session of a new SENSEX front, from 10:00, built from Fyers bars that run to the contract's stop.
---            For the older year two more things are needed, and are not shown here: the older vendor's closing reading in place of Fyers' (G1b judged the next expiry at the
---            half-hour marks to 15:00, not at the close), and the stop at 15:30. The engine rules on them when the months are proposed.
+--            FOR THE OLDER YEAR IT IS NOT ENOUGH: there the bars are the older vendor's and the stop is 15:30. That is gate S1v (DATA1_S1v_compare.sql). The change on the first
+--            session of a new front may be built there only if S1f AND S1v pass; if one fails it stays blank (engine, 31 Dec).
 select 'DATA1_S1f_compare.sql: definitions only, for the engine''s reading. Nothing is compared yet.' as state;

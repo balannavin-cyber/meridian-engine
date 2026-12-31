@@ -1,0 +1,27 @@
+-- MR-DATA gate S1v (engine, 31 Dec 2026, 07:30 IST, point 4): SENSEX, THE CLOSING READING OF THE CONTRACT THAT BECOMES THE FRONT, OLDER VENDOR AGAINST FYERS. READ ONLY.
+-- THE HEAD OF THE SCRIPT: THE DEFINITIONS, written 31 Dec 2026, before any closing reading of these days was compared. Needs no pull: both vendors' bars are loaded.
+-- A gate of its own beside S1f. S1f shows that Fyers' closing reading is our own; S1v shows that the older vendor's is Fyers'.
+--
+-- WHAT IS KNOWN BEFOREHAND: G1b's second run (26 Dec) compared the two vendors on the next expiry of these four days, at the marks from 09:20 to 15:10. Medians, call and put side:
+--            17 Jun 0.016 and 0.118 %, 18 Sep 0.005 and 0.000, 18 Dec 0.001 and 0.000, 12 Mar 0.001 and 0.005. SO A PASS IS LIKELY. The last twenty minutes were never compared.
+--
+-- THE FOUR   the SENSEX expiry days of the four weeks loaded on 26 Dec, with the contract X that is next on that day, and the session before for the control:
+--              17 June 2025       X = 24 June 2025          before: 16 June 2025
+--              18 September 2025  X = 25 September 2025     before: 17 September 2025
+--              18 December 2025   X = 24 December 2025      before: 17 December 2025
+--              12 March 2026      X = 19 March 2026         before: 11 March 2026
+--            Each has a later session loaded for both vendors: 18 June, 19 September, 19 December, 13 March. Not needed: only the closing reading is judged.
+-- OLDER      hist_option_bars_1m: each leg of X, the last bar of the day that began before 15:30 (its label is IST written as UTC); else its last reading of an earlier session of
+--            that week; else 0.
+-- FYERS      data1_overlap_bars: each leg of X, the reading of 15:30, which is the last bar finished by then; else its last reading of an earlier session of that week; else 0.
+-- LEGS       all legs of X that either vendor holds on that day or earlier that week, so a leg that one of them lacks counts in full.
+-- LINE       |older - Fyers| / Fyers, total open interest a side, in %. At most 0.6 on BOTH sides on EVERY ONE of the four. One miss fails the gate.
+-- JUDGED     a day counts if each vendor has a bar of X that began between 15:25 and 15:30 on that day. Fyers fills a minute without a trade with a copy, the older vendor has no bar
+--            there; one leg is enough. ALL FOUR MUST BE JUDGED; fewer is NO VERDICT, and the day is named with its reason.
+-- CONTROL    the older vendor's last reading of the session before, in place of that of the day. On EVERY ONE of the four at least one side must be over 0.6 %. If not: no verdict.
+-- SHOWN      legs held by one vendor only, and their open interest; how many legs carry an earlier session's reading; the last bar's time for each vendor.
+-- VERDICT    PASS only if the line holds on all four and the control misses on all four. No line moves on a miss.
+-- WHAT A PASS COVERS: for SENSEX's older year, the previous close on the first session of a new front, taken from the older vendor with the stop at 15:30. Together with a PASS of S1f
+--            the change on that session may be built, from 10:00. Nothing else of the next expiry's open interest: that stays out by gate G1a. Four days in four months are few; the
+--            verdict says so.
+select 'DATA1_S1v_compare.sql: definitions only, for the engine''s reading. Nothing is compared yet.' as state;

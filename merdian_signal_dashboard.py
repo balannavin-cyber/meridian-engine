@@ -12,6 +12,8 @@ from urllib.parse import urlparse, parse_qs
 from dotenv import load_dotenv
 from supabase import create_client
 
+from merdian_utils import lot_size_for, UnknownLotSize
+
 load_dotenv()
 sb = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
 
@@ -24,7 +26,7 @@ except ImportError:
 IST      = ZoneInfo("Asia/Kolkata")
 PORT     = 8766
 SYMBOLS  = ["NIFTY", "SENSEX"]
-LOT_SIZE = {"NIFTY": 65, "SENSEX": 20}
+# Lot size: merdian_utils.lot_size_for(symbol, expiry), from the signal's expiry (FX-67, 31 Dec 2026).
 
 # ENH-86 v1: extended to 7-tuples (pat, cond, wr, tier, note, ev, n).
 # `ev` is a string (units vary: "+pts" for live edges from Exp 41B,
@@ -143,7 +145,7 @@ def build(sym):
     cap  = fetch_capital(sym)
     spt  = fetch_spot(sym)
 
-    d = {"symbol": sym, "lot_size": LOT_SIZE[sym]}
+    d = {"symbol": sym, "lot_size": None}
     d["spot"] = float(spt["spot"]) if spt else None
 
     cap_val = float(cap["capital"]) if cap else 200_000
@@ -196,6 +198,11 @@ def build(sym):
     # TD-032 fix: unconditional -- zone presence cannot override action.
     d["opt_type"] = "PE" if action == "BUY_PE" else "CE" if action == "BUY_CE" else None
 
+    try:
+        d["lot_size"] = lot_size_for(sym, d["expiry"])
+    except UnknownLotSize:
+        d["lot_size"] = None
+
     tier = d["tier"]
     d["active_lots"] = d.get({"TIER1":"lots_t1","TIER2":"lots_t2","TIER3":"lots_t3"}.get(tier,"lots_t3"))
 
@@ -207,8 +214,8 @@ def build(sym):
     d["premium"] = prem; d["premium_src"] = psrc
 
     lots = d["active_lots"]
-    if prem and lots and prem > 0:
-        lc = prem * LOT_SIZE[sym]
+    if prem and lots and prem > 0 and d["lot_size"]:
+        lc = prem * d["lot_size"]
         d["lot_cost"] = lc
         d["deployed"]  = lc * lots
         d["alloc"]     = d["capital_eff"] * {"TIER1":.50,"TIER2":.40,"TIER3":.20}.get(tier,.20)
@@ -343,7 +350,7 @@ def card(d):
             f'<div class="ei"><span class="lb">DTE</span><span class="vl dv">{dte if dte is not None else "—"}</span></div>'
             f'<div class="ei"><span class="lb">ATM IV</span><span class="vl">{f"{iv:.1f}%" if iv else "—"}</span></div>'
             f'<div class="ei"><span class="lb">Premium ({psrc})</span><span class="vl pm">{inr(prem)}</span></div>'
-            f'<div class="ei"><span class="lb">Lot cost ({LOT_SIZE[sym]}u)</span><span class="vl pm">{inr(lc)}</span></div>'
+            f'<div class="ei"><span class="lb">Lot cost ({str(d["lot_size"]) + "u" if d.get("lot_size") else "lot size unknown"})</span><span class="vl pm">{inr(lc)}</span></div>'
             f'</div>'
             + (f'<div class="dr"><span class="lb">Allocation</span><span class="vl">{inr(alloc)}</span></div>' if alloc else '')
             + (f'<div class="dr hi"><span class="lb">Deployed ({d["active_lots"]} lots)</span><span class="vl dh">{inr(dep)}</span></div>' if dep else '')
@@ -891,7 +898,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not sym or not price:
                     raise ValueError("symbol and entry_price required")
                 from merdian_trade_logger import (
-                    fetch_latest_signal, get_active_lots, log_trade, LOT_SIZE
+                    fetch_latest_signal, get_active_lots, log_trade
                 )
                 sig = fetch_latest_signal(sym)
                 if not sig:
@@ -924,9 +931,10 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if not tid or not price:
                     raise ValueError("trade_id and exit_price required")
-                from merdian_trade_logger import close_trade as _close, LOT_SIZE
+                from merdian_trade_logger import close_trade as _close
                 pnl = _close(tid, float(price))
-                pnl_str = f"INR {pnl:+,.0f}" if pnl is not None else "N/A"
+                pnl_str = (f"INR {pnl:+,.0f}" if pnl is not None else
+                           "N/A: P&L not computed (lot size unknown, or no such trade); capital not updated")
                 body = json.dumps({"ok": True, "pnl": pnl, "pnl_str": pnl_str}).encode()
             except Exception as e:
                 body = json.dumps({"ok": False, "error": str(e)}).encode()

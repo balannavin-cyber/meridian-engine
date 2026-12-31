@@ -26,6 +26,8 @@ except ImportError:
 import requests
 from supabase import create_client
 
+from merdian_utils import lot_size_for, UnknownLotSize
+
 SUPABASE = create_client(
     os.environ["SUPABASE_URL"],
     os.environ["SUPABASE_SERVICE_ROLE_KEY"]
@@ -35,7 +37,7 @@ IST              = ZoneInfo("Asia/Kolkata")
 POLL_INTERVAL    = 30   # seconds
 TELEGRAM_TOKEN   = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
-LOT_SIZE         = {"NIFTY": 65, "SENSEX": 20}
+# Lot size: merdian_utils.lot_size_for(symbol, expiry), from the trade's expiry (FX-67, 31 Dec 2026).
 
 def now_utc():
     return datetime.now(timezone.utc)
@@ -79,19 +81,30 @@ def fire_alert(alert):
     strike    = alert["strike"]
     opt_type  = alert["option_type"]
     lots      = alert["lots"]
-    lot_size  = LOT_SIZE.get(sym, 65)
     exit_time = datetime.fromisoformat(alert["exit_ts"]).astimezone(IST).strftime("%H:%M IST")
+    tid8      = alert["trade_id"][:8] if alert.get("trade_id") else "N/A"
 
-    entry_price = float(trade["entry_price"]) if trade else 0
-    deployed    = entry_price * lot_size * lots
+    # The deployed amount needs the trade's entry price and its contract's lot size. Either
+    # missing -> it is said to be unknown; the alert itself always fires (FX-67).
+    entry_price = float(trade["entry_price"]) if trade else None
+    try:
+        lot_size = lot_size_for(sym, trade.get("expiry_date") if trade else None)
+    except UnknownLotSize:
+        lot_size = None
+    if entry_price is not None and lot_size:
+        entry_txt    = f"INR {entry_price:,.1f}"
+        deployed_txt = f"INR {entry_price * lot_size * lots:,.0f}"
+    else:
+        entry_txt    = f"INR {entry_price:,.1f}" if entry_price is not None else "unknown (no trade row)"
+        deployed_txt = "unknown (" + ("no trade row" if trade is None else "lot size unknown") + ")"
 
     # Console alert
     print(f"\n  {'!'*60}")
     print(f"  ⚡ EXIT NOW — {sym} {strike} {opt_type}")
     print(f"  Lots: {lots}  |  Exit at: {exit_time}")
-    print(f"  Entry: INR {entry_price:,.1f}  |  Deployed: INR {deployed:,.0f}")
+    print(f"  Entry: {entry_txt}  |  Deployed: {deployed_txt}")
     print(f"  CLOSE POSITION on Dhan app NOW")
-    print(f"  Then: python merdian_trade_logger.py --close {alert['trade_id'][:8]}")
+    print(f"  Then: python merdian_trade_logger.py --close {tid8}")
     print(f"  {'!'*60}\n")
 
     # Telegram alert
@@ -99,10 +112,10 @@ def fire_alert(alert):
         f"*⚡ MERDIAN EXIT ALERT*\n\n"
         f"*{sym}* {strike} {opt_type} × {lots} lots\n"
         f"Exit at: {exit_time}\n"
-        f"Entry price: INR {entry_price:,.1f}\n"
-        f"Deployed: INR {deployed:,.0f}\n\n"
+        f"Entry price: {entry_txt}\n"
+        f"Deployed: {deployed_txt}\n\n"
         f"Close on Dhan app immediately.\n"
-        f"Then log: `python merdian_trade_logger.py --close {alert['trade_id'][:8] if alert.get('trade_id') else 'N/A'}`"
+        f"Then log: `python merdian_trade_logger.py --close {tid8}`"
     )
     send_telegram(tg_msg)
 

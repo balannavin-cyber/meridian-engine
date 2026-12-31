@@ -29,12 +29,14 @@ except ImportError:
 
 from supabase import create_client
 
+from merdian_utils import lot_size_for, UnknownLotSize
+
 SUPABASE = create_client(
     os.environ["SUPABASE_URL"],
     os.environ["SUPABASE_SERVICE_ROLE_KEY"]
 )
 IST      = ZoneInfo("Asia/Kolkata")
-LOT_SIZE = {"NIFTY": 65, "SENSEX": 20}
+# Lot size: merdian_utils.lot_size_for(symbol, expiry), by contract expiry (FX-67, 31 Dec 2026).
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -72,7 +74,6 @@ def log_trade(symbol, strike, expiry, option_type, lots, entry_price, signal_ts,
     """Write trade_log + exit_alerts rows."""
     now      = datetime.now(timezone.utc)
     exit_ts  = now + timedelta(minutes=30)
-    lot_size = LOT_SIZE.get(symbol.upper(), 65)
 
     # trade_log
     trade = {
@@ -108,24 +109,43 @@ def log_trade(symbol, strike, expiry, option_type, lots, entry_price, signal_ts,
     return trade_id, exit_ts
 
 def close_trade(trade_id, exit_price):
-    """Update trade_log with exit price and compute PnL."""
+    """Close a trade_log row; return its P&L, or None when no P&L could be computed.
+
+    The P&L is at the lot size of the contract traded, lot_size_for(symbol, the row's
+    expiry_date) (FX-67). trade_log.expiry_date is nullable (information_schema, read
+    31 Dec 2026 20:37 IST), so the size can be unknown. Then, by engine ruling 31 Dec 2026
+    20:09 IST, the close is still recorded -- exit price, exit time, status CLOSED -- with
+    pnl empty and "lot size unknown" added to the notes, the exit alert is marked FIRED,
+    capital_tracker is NOT touched, and None is returned.
+    """
     trade = SUPABASE.table("trade_log").select("*").eq("id", trade_id).limit(1).execute().data
     if not trade:
         return None
     t = trade[0]
-    lot_size = LOT_SIZE.get(t["symbol"], 65)
-    pnl = (exit_price - float(t["entry_price"])) * int(t["lots"]) * lot_size
+    try:
+        lot_size = lot_size_for(t["symbol"], t.get("expiry_date"))
+        pnl = (exit_price - float(t["entry_price"])) * int(t["lots"]) * lot_size
+        unknown = None
+    except UnknownLotSize as e:
+        pnl, unknown = None, str(e)
     now = datetime.now(timezone.utc)
-    SUPABASE.table("trade_log").update({
+    row = {
         "exit_price": float(exit_price),
-        "pnl":        round(pnl, 2),
+        "pnl":        round(pnl, 2) if pnl is not None else None,
         "status":     "CLOSED",
         "exit_ts":    now.isoformat(),
-    }).eq("id", trade_id).execute()
+    }
+    if unknown:
+        prior = (t.get("notes") or "").strip()
+        row["notes"] = ((prior + " | ") if prior else "") + (
+            f"{unknown}; P&L not computed; capital_tracker not updated (FX-67)")
+    SUPABASE.table("trade_log").update(row).eq("id", trade_id).execute()
     SUPABASE.table("exit_alerts").update({
         "status":   "FIRED",
         "fired_at": now.isoformat(),
     }).eq("trade_id", trade_id).execute()
+    if pnl is None:
+        return None
     # Update capital
     try:
         cap_rows = SUPABASE.table("capital_tracker").select("capital").eq("symbol", t["symbol"]).limit(1).execute().data
@@ -180,7 +200,11 @@ def cli_log_trade(symbol, auto_confirm=False):
     spot       = sig.get("spot")
     lots       = get_active_lots(sig)
     opt_type   = "PE" if action == "BUY_PE" else "CE"
-    lot_size   = LOT_SIZE.get(symbol, 65)
+    try:
+        lot_size = lot_size_for(symbol, expiry)
+    except UnknownLotSize as e:
+        lot_size = None
+        print(f"  [WARN] {e}")
     sig_ts     = sig.get("ts")
     conf       = sig.get("confidence_score", 0)
 
@@ -191,7 +215,7 @@ def cli_log_trade(symbol, auto_confirm=False):
     print(f"  Strike:     {strike} {opt_type}")
     print(f"  Expiry:     {expiry}  (DTE {dte})")
     print(f"  Spot:       {spot:,.1f}  |  ATM IV: {iv:.1f}%" if spot and iv else "  Spot/IV: unavailable")
-    print(f"  Lots:       {lots}  (lot size {lot_size} units)")
+    print(f"  Lots:       {lots}  (lot size {lot_size if lot_size else 'UNKNOWN'} units)")
     print(f"  Signal at:  {sig_ts[11:16]} IST")
     print(f"  {'='*60}")
 
@@ -211,11 +235,13 @@ def cli_log_trade(symbol, auto_confirm=False):
         print("  Invalid price. Cancelled.")
         return
 
-    lot_cost   = entry_price * lot_size
-    deployed   = lot_cost * lots
-
-    print(f"\n  Lot cost:   INR {lot_cost:,.0f}")
-    print(f"  Deployed:   INR {deployed:,.0f}  ({lots} lots)")
+    if lot_size:
+        lot_cost   = entry_price * lot_size
+        deployed   = lot_cost * lots
+        print(f"\n  Lot cost:   INR {lot_cost:,.0f}")
+        print(f"  Deployed:   INR {deployed:,.0f}  ({lots} lots)")
+    else:
+        print(f"\n  Lot cost:   UNKNOWN (lot size unknown for {symbol} expiry {expiry})")
     print(f"  Exit at:    T+30m from now")
 
     if not auto_confirm:
@@ -251,7 +277,12 @@ def cli_close_trade(trade_id_prefix):
     except ValueError:
         print("  Invalid price."); return
     pnl = close_trade(t["id"], exit_price)
-    lot_size = LOT_SIZE.get(t["symbol"], 65)
+    if pnl is None:
+        print(f"\n  ✓ Trade closed (exit price, time and status recorded).")
+        print(f"  P&L NOT computed: lot size unknown for {t['symbol']} expiry {t.get('expiry_date')}.")
+        print(f"  capital_tracker NOT updated.\n")
+        return
+    lot_size = lot_size_for(t["symbol"], t.get("expiry_date"))
     pnl_str = f"INR {pnl:+,.0f}"
     print(f"\n  ✓ Trade closed.")
     print(f"  PnL: {pnl_str}  ({t['lots']} lots × {lot_size} units × INR {exit_price - float(t['entry_price']):+,.1f})")

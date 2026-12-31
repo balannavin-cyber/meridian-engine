@@ -1,0 +1,33 @@
+-- MR-DATA gate S1 (page DATA1_SENSEX_step4_2026-12-31.md): SENSEX, front expiry, 2 to 13 November 2026. READ ONLY. Supabase SQL editor.
+-- THE HEAD OF THE SCRIPT: THE DEFINITIONS, written 31 Dec 2026, before any SENSEX bar of November was pulled and before any SENSEX open interest was
+-- compared for this gate. The body follows after the engine's word on them. The form is gate G2c's (DATA1_G2c_compare.sql); max pain is gate G2's.
+-- WHAT IS NOT NIFTY'S HERE: front only; the change of 6 and 13 November is judged by S1f and not here; max pain stands in the same gate.
+--
+-- SESSIONS   2, 3, 4, 5, 6, 9, 11, 12, 13 November 2026 (our own chain holds exactly these: count 2, 31 Dec). Expiry days 5 and 12. 30 October gives only its 15:40
+--            reading. Sunday 8 November (Muhurat) is not in our capture and is left out of the bars too.
+-- PREVIOUS   the session before in this list, on both sides: 2 Nov from 30 Oct; 9 Nov from 6 Nov; 11 Nov from 9 Nov.
+-- FRONT      the nearest expiry of the stored run of that day, the expiring contract on its own day.
+-- RUN        a stored chain within 60 seconds after a 5-minute mark, 09:20 to 15:10 (to 15:00 on the expiry day); and the 15:40 run.
+--            EXPECTED: 7 ordinary days x 71 = 497 runs, 2 expiry days x 69 = 138. Under 90 % of either judged: that group is INCONCLUSIVE.
+-- BAR OI     Fyers' last finished bar of that day at the mark; else the leg's last reading of an earlier pulled session; else 0. The strikes are those of our own
+--            stored run. Open interest that Fyers holds on a strike we do not store is counted and shown, not judged.
+-- LINES, each for ordinary days and for expiry days apart:
+--   CLOSING  |bars at 15:40 - our 15:40 run| / our run, in %, a side. At most 0.6 on EVERY day and side, 30 October included.
+--   CHANGE   side total at the mark less the side total at the previous session's 15:40, stored against stored and bars against bars. The difference of the two
+--            changes is at most 0.6 % of the side's stored open interest at the mark. 10:00 to 15:10. At least 95 % of run-sides.
+--            Judged on 2, 3, 4, 9, 11 (ordinary, 630 run-sides expected) and 5, 12 November (expiry, 244). NOT on 6 and 13 November: the front was the next expiry
+--            the session before, and its closing reading is what S1f tests. Shown there. 09:20 to 09:55: shown.
+--   WALLS    the bars' put wall AND call wall equal the stored chain's, all runs 09:20 to 15:10. On a near-tie (the runner-up at 98 % or more of the leader) the bars'
+--            wall may be either of the two strikes. At least 98 % of runs. From 10:00: shown.
+--            Window, the same on both sides: spot plus and minus band x spot x ATM IV x sqrt(max(dte, 1) / 252), with spot, ATM IV and dte of gex_cycle_history for
+--            that run, and the band of the parameter wall.band.SENSEX, 1.5 if there is none. The band used is printed.
+--   MAX PAIN the strike with the least total payout over the strikes of the stored run, the lower one on a tie; bars against stored chain. The same strike on at least
+--            95 % of runs, and never more than one strike of the stored list away.
+--   FORMULA  the stored chain through this code against the Board's stored put wall, call wall and max pain. 100 % of runs that have a stored row.
+-- NO WINDOW  a run without a stored row or without a stored ATM IV has no window: counted, not judged. Over 10 % of a group: that group is INCONCLUSIVE on the walls.
+-- CONTROL    the same against the next session's bars (13 November has none). In each group every one of the four lines must be missed: closing (the smallest day over
+--            0.6), change, walls, max pain. A line whose control does not miss it has no verdict.
+-- VERDICT    PASS for a group only if every line holds, the formula is 100 % and every control misses. The gate passes only with both groups. No line moves on a miss.
+-- WHAT A PASS COVERS: SENSEX, front expiry, Fyers bars that run to the contract's stop, from 10:00 for the change. Not the next expiry; not the older vendor
+--            (G1b covers that); not the rebuilt window of our own ATM IV (S7).
+select 'DATA1_S1_compare.sql: definitions only, for the engine''s reading. Nothing is compared yet.' as state;

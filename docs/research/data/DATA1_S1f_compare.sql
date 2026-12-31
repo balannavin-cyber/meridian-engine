@@ -1,0 +1,29 @@
+-- MR-DATA gate S1f (page DATA1_SENSEX_step4_2026-12-31.md, section 5a): SENSEX, THE FIRST SESSION OF A NEW FRONT. READ ONLY. Supabase SQL editor.
+-- THE HEAD OF THE SCRIPT: THE DEFINITIONS, written 31 Dec 2026, before the missing minutes were pulled and before any of these readings was compared.
+-- The new gate that the engine's ruling of 26 Dec 2026 asked for. It covers ONE reading: the last open interest of the contract that becomes the front, taken on the
+-- day the old front expires. Nothing else of the next expiry's open interest: that stays out by gate G1a.
+--
+-- WHAT IS KNOWN BEFOREHAND, so that nobody takes it for news: G1a (26 Dec) judged SENSEX's next expiry on October's days by daily medians over the marks. Its side
+--            line (0.3 %) failed on 8 of 14 days, but on none of the four expiry days: medians, call and put side, 8 Oct 0.041 and 0.148 %, 15 Oct 0.042 and 0.091,
+--            22 Oct 0.042 and 0.058, 29 Oct 0.073 and 0.259. So a pass is likely in October. The reading of 15:40 itself was never compared; those bars were not
+--            pulled. 5 and 12 November are new days altogether, and are shown apart.
+--
+-- PAIRS      closing day C and first session F, contract X:
+--              8 Oct, 9 Oct, 15 Oct    15 Oct, 16 Oct, 22 Oct    22 Oct, 23 Oct, 29 Oct    29 Oct, 30 Oct, 5 Nov    5 Nov, 6 Nov, 12 Nov    12 Nov, 13 Nov, 19 Nov
+--            X is the next expiry of our own chain on C and its front on F (count 2, 31 Dec: both are held, and X is in the runs after 15:35 on all six).
+-- STORED     our own 15:40 run of C, contract X: total open interest a side.
+-- BARS       the strikes of that run; for each leg Fyers' last bar of C finished by 15:40; else its last reading of an earlier pulled session; else 0.
+-- CLOSING    |bars - stored| / stored, in %, a side. At most 0.6 on BOTH sides of EVERY judged session. One miss fails the gate.
+-- CHANGE     on F, 10:00 to 15:10 (63 marks, 126 run-sides a session): side total of X at the mark less its closing reading of C, stored against stored and bars against
+--            bars. The difference of the two changes at most 0.6 % of the side's stored open interest at the mark. At least 95 % of run-sides over all judged
+--            sessions together. By session: shown. 09:20 to 09:55: shown.
+-- JUDGED     a session counts if our own 15:40 run of C holds X, if Fyers has a bar of X finished between 15:35 and 15:40 on C, and if at least 57 of the 63 marks of F
+--            have a stored run. AT LEAST FIVE SESSIONS, otherwise NO VERDICT: shown, and the change stays blank on such days.
+-- CONTROL    the bars' last reading of X on the session before C in place of that of C. It must miss both lines: on every judged session at least one side over 0.6 %, and
+--            the change under 95 %. If it does not, there is no verdict.
+-- SHOWN      how much open interest stands on legs of X without a bar on C; the last bar's time; the gap at 15:30 beside the gap at 15:40 for the four October days.
+-- VERDICT    PASS only if both lines hold and the control misses both. A MISS leaves the change of a new front's first session blank for good; no line moves.
+-- WHAT A PASS COVERS: the change since the previous close on the first session of a new SENSEX front, from 10:00, built from Fyers bars that run to the contract's stop.
+--            For the older year two more things are needed, and are not shown here: the older vendor's closing reading in place of Fyers' (G1b judged the next expiry at the
+--            half-hour marks to 15:00, not at the close), and the stop at 15:30. The engine rules on them when the months are proposed.
+select 'DATA1_S1f_compare.sql: definitions only, for the engine''s reading. Nothing is compared yet.' as state;

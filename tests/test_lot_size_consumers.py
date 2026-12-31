@@ -12,7 +12,10 @@ is reached); the order placer reads a scrip master written by the test to a temp
 
 What each cell would catch (CLAUDE.md rule 0):
   C1 trade logger close_trade: a SENSEX trade expiring 7 Jan 2027 books P&L at 25 units  -- red on main (20)
-  C2 close_trade on a trade with no expiry raises UnknownLotSize and writes nothing       -- red on main (65)
+  C2 close_trade on a trade with no expiry (trade_log.expiry_date is nullable, read 31 Dec 2026
+     20:37 IST): the close is recorded -- exit price, exit time, status CLOSED -- with pnl empty
+     and "lot size unknown" in the notes; exit_alerts FIRED; capital_tracker NOT written; returns
+     None                                                                       -- red on main (65)
   C3 exit monitor: Deployed for a SENSEX 7 Jan trade is at 25 units, in the console and
      the Telegram text                                                                    -- red on main (20)
   C4 exit monitor with no trade row still fires the alert, and says the deployed amount is
@@ -31,6 +34,10 @@ What each cell would catch (CLAUDE.md rule 0):
       naming both
   C12 an opening BUY of a contract lot_size_for does not know is refused; nothing is sent
   C13 a square-off SELL of such a contract is sent at SEM_LOT_UNITS, with a warning
+  Engine ruling 20:09 IST (a), the logger (red on 65c7b2c, which refused the close):
+  C14 the CLI close of a trade with no expiry says the P&L was not computed and capital_tracker
+      was NOT updated
+  C15 the dashboard's /close_trade answer says the same when no P&L comes back
 Run: python3 tests/test_lot_size_consumers.py   (exit 0 PASS, 1 FAIL)
 """
 import ast
@@ -138,16 +145,45 @@ def c1():
 
 def c2():
     tl = load("merdian_trade_logger")
-    U = unknown_lot_size()
-    assert U is not None, "merdian_utils has no UnknownLotSize"
-    reset({"trade_log": [dict(SENSEX_JAN, expiry_date=None)], "capital_tracker": []})
+    reset({"trade_log": [dict(SENSEX_JAN, expiry_date=None, notes="Manual entry.")],
+           "capital_tracker": [{"capital": 1_000_000}]})
+    got = tl.close_trade("t-1", 110.0)
+    assert got is None, got
+    rows = [p for t, op, p in FAKE.writes if t == "trade_log" and op == "update"]
+    assert len(rows) == 1, FAKE.writes
+    r = rows[0]
+    assert r["exit_price"] == 110.0 and r["status"] == "CLOSED" and r.get("exit_ts"), r
+    assert "pnl" in r and r["pnl"] is None, r
+    assert "lot size unknown" in r.get("notes", "") and "Manual entry." in r.get("notes", ""), r
+    assert [p for t, op, p in FAKE.writes if t == "exit_alerts"], FAKE.writes
+    assert not [w for w in FAKE.writes if w[0] == "capital_tracker"], FAKE.writes
+
+
+def c14():
+    import builtins
+    tl = load("merdian_trade_logger")
+    trade = dict(SENSEX_JAN, expiry_date=None, notes="")
+    reset({"trade_log": [trade], "capital_tracker": [{"capital": 1_000_000}]})
+    tl.fetch_open_trades = lambda: [trade]
+    old = builtins.input
+    builtins.input = lambda *a: "110"
+    out = io.StringIO()
     try:
-        tl.close_trade("t-1", 110.0)
-    except U:
-        pass
-    else:
-        raise AssertionError("close_trade booked a P&L with no expiry")
-    assert FAKE.writes == [], FAKE.writes
+        with contextlib.redirect_stdout(out):
+            tl.cli_close_trade("t-1")
+    finally:
+        builtins.input = old
+    text = out.getvalue()
+    assert "not computed" in text.lower() and "capital_tracker NOT updated" in text, text
+
+
+def c15():
+    src = (REPO / "merdian_signal_dashboard.py").read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    hits = [ast.get_source_segment(src, n) for n in ast.walk(tree)
+            if isinstance(n, ast.Assign) and any(getattr(t, "id", None) == "pnl_str" for t in n.targets)]
+    assert hits, "no pnl_str in the dashboard"
+    assert any("capital not updated" in h for h in hits), hits
 
 
 def fire(alert, trade_rows):
@@ -293,7 +329,8 @@ def c13():
 
 
 for n, f in [("C1", c1), ("C2", c2), ("C3", c3), ("C4", c4), ("C5", c5), ("C6", c6), ("C7", c7), ("C8", c8),
-             ("C9", c9), ("C10", c10), ("C11", c11), ("C12", c12), ("C13", c13)]:
+             ("C9", c9), ("C10", c10), ("C11", c11), ("C12", c12), ("C13", c13),
+             ("C14", c14), ("C15", c15)]:
     cell(n, f)
 
 bad = [r for r in results if not r[1]]

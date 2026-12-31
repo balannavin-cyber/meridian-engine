@@ -21,6 +21,9 @@ day is held in merdian_parameters as PAID_UNTIL_KEY (text, ISO date). From NOTIC
 WARN once per run; past it, a WARN "out of date, enter the new one" if this run's Dhan checks all passed (the operator
 has renewed and the row is old), and otherwise the text "lapsed N days ago" joins the probe's own CRITICAL. A missing
 or unreadable date sends a WARN: a lost row must not read as fine. The notice never changes the exit or the verdict.
+Kite Connect has the same notice (engine order, 30 Dec 2026): KITE_PAID_UNTIL_KEY, judged against this run's Kite
+check, not Dhan's. Notices due on the same run go out as ONE warning. --no-price leaves out the NIFTY price-against-close
+line everywhere (output, ledger notes, page context), for a --check pasted on or after a Q1-R reserved day.
 
 Ledger: one script_execution_log row per run (SUCCESS / HOLIDAY_GATE exit 0; TOKEN_EXPIRED or DATA_ERROR
 exit 1). Sender: telegram_utils.send_critical, which since S97-I (44b8b96) delivers and logs any refusal.
@@ -41,6 +44,7 @@ INDEX = {"NIFTY": 13, "SENSEX": 51}          # Dhan IDX_I security ids (ingest_o
 RETRY_S = 5
 MAX_ERR = 200
 PAID_UNTIL_KEY = "dhan.data_api.paid_until"
+KITE_PAID_UNTIL_KEY = "kite.connect.paid_until"          # Kite Connect, the same notice (engine order, 30 Dec 2026)
 NOTICE_DAYS = 7
 
 
@@ -56,24 +60,26 @@ def classify(err: Exception) -> str:
     return "ERROR"
 
 
-def subscription_notice(today: date, paid_until: Any, dhan_ok: bool) -> tuple[Optional[str], str]:
-    """(level, text): level None (nothing to send), 'WARN' or 'CRITICAL'. CRITICAL only past the date with Dhan
-    access refused or unchecked (engine ruling b, 30 Dec 2026)."""
+def subscription_notice(today: date, paid_until: Any, dhan_ok: bool, name: str = "Dhan data API",
+                        key: str = PAID_UNTIL_KEY) -> tuple[Optional[str], str]:
+    """(level, text): level None (nothing to send), 'WARN' or 'CRITICAL'. CRITICAL only past the date with that
+    service's access refused or unchecked (engine ruling b, 30 Dec 2026). `dhan_ok` is the access verdict of the service
+    named -- Dhan's checks for the Dhan date, Kite's for the Kite date."""
     try:
         d = date.fromisoformat(str(paid_until).strip()) if paid_until else None
     except ValueError:
         d = None
     if d is None:
-        return "WARN", f"Dhan data API end date not set ({PAID_UNTIL_KEY})."
+        return "WARN", f"{name} end date not set ({key})."
     left = (d - today).days
     if left > NOTICE_DAYS:
-        return None, f"Dhan data API paid until {d}, {left} days left"
+        return None, f"{name} paid until {d}, {left} days left"
     if left >= 0:
-        return "WARN", f"Dhan data API paid until {d}: {left} days left. Renew before then."
+        return "WARN", f"{name} paid until {d}: {left} days left. Renew before then."
     if dhan_ok:
-        return "WARN", (f"Dhan data API paid until {d} is {-left} days past, but access works: the end date is out "
-                        f"of date, enter the new one ({PAID_UNTIL_KEY}).")
-    return "CRITICAL", f"Dhan data API paid until {d}: lapsed {-left} days ago."
+        return "WARN", (f"{name} paid until {d} is {-left} days past, but access works: the end date is out "
+                        f"of date, enter the new one ({key}).")
+    return "CRITICAL", f"{name} paid until {d}: lapsed {-left} days ago."
 
 
 def _attempt(fn: Callable[[], Any], sleep: Callable[[float], None]) -> tuple[bool, Any, str]:
@@ -106,7 +112,11 @@ def run(now_utc: datetime, *, dhan_factory: Callable[[], Any], kite_factory: Cal
         prev_trading_day: Callable[[str], str], log: Any,
         sleep: Callable[[float], None] = time.sleep,
         read_paid_until: Optional[Callable[[], Any]] = None,
-        warn: Optional[Callable[[str, dict], bool]] = None) -> int:
+        warn: Optional[Callable[[str, dict], bool]] = None,
+        read_kite_paid_until: Optional[Callable[[], Any]] = None,
+        show_price: bool = True) -> int:
+    """show_price=False leaves out the NIFTY price-against-close line everywhere (output, ledger notes, page context):
+    for a --check pasted on or after a Q1-R reserved day (engine caution, 30 Dec 2026)."""
     """Return the process exit code. Every path ends in exactly one ledger finalisation."""
     ist = now_utc.astimezone(IST)
     try:
@@ -149,7 +159,7 @@ def run(now_utc: datetime, *, dhan_factory: Callable[[], Any], kite_factory: Cal
             ok, bars, cls = False, f"ERROR: no intraday bars for {prev} {str(bars)[:MAX_ERR]}", "ERROR"
         results["Dhan intraday"] = (ok, "ok" if ok else bars); classes += [cls] if not ok else []
 
-        if results["Dhan LTP"][0] and closes:
+        if show_price and results["Dhan LTP"][0] and closes:
             last, prev_close = _ltp_of(ltp, INDEX["NIFTY"]), float(closes[-1])
             moved = abs(last - prev_close) >= 0.01
             info.append(f"NIFTY LTP {last:.2f} vs {prev} close {prev_close:.2f}: "
@@ -168,29 +178,37 @@ def run(now_utc: datetime, *, dhan_factory: Callable[[], Any], kite_factory: Cal
 
     failed = {k: v for k, (ok, v) in results.items() if not ok}
 
-    # ---- paid-until notice (TD-S110-NEW-10 part 1): never changes the exit or the verdict ----
-    notice_level, notice_text = None, ""
-    if read_paid_until is not None:
+    # ---- paid-until notices (TD-S110-NEW-10 part 1; Kite Connect added 30 Dec): never change the exit or verdict ----
+    def _read(fn):
         try:
-            paid_until = read_paid_until()
+            return fn()
         except Exception:                                     # noqa: BLE001 -- a missing row reads as "not set"
-            paid_until = None
+            return None
+    today = ist.date()
+    notices: list[tuple[Optional[str], str, str]] = []          # (level, text, parameter key)
+    if read_paid_until is not None:
         dhan_ok = dhan is not None and all(ok for k, (ok, _) in results.items() if k.startswith("Dhan"))
-        notice_level, notice_text = subscription_notice(ist.date(), paid_until, dhan_ok)
-        info.append(notice_text)
+        lvl, text = subscription_notice(today, _read(read_paid_until), dhan_ok)
+        notices.append((lvl, text, PAID_UNTIL_KEY))
+    if read_kite_paid_until is not None:
+        kite_ok = results.get("Kite token (profile)", (False, ""))[0]
+        lvl, text = subscription_notice(today, _read(read_kite_paid_until), kite_ok, "Kite Connect", KITE_PAID_UNTIL_KEY)
+        notices.append((lvl, text, KITE_PAID_UNTIL_KEY))
+    info += [text for _, text, _ in notices]
+    due = [(text, key) for lvl, text, key in notices if lvl]
     lines = [f"{k}: {'OK' if ok else 'FAIL - ' + v}" for k, (ok, v) in results.items()]
     summary = "; ".join(lines + info)
     print(f"[PROBE] {ist:%Y-%m-%d %H:%M} IST  " + summary)
     if not failed:
-        if notice_level and warn is not None:
-            delivered_w = warn(notice_text, {"key": PAID_UNTIL_KEY})
+        if due and warn is not None:                          # one warning for every notice due on this run
+            delivered_w = warn(" ".join(t for t, _ in due), {"keys": ", ".join(k for _, k in due)})
             print(f"[SENT] WARN paid-until notice (delivered={bool(delivered_w)})")
         return log.complete(notes=summary[:1000])
 
     head = (f"Pre-open access check {ist:%H:%M} IST FAILED: {', '.join(failed)}. "
             "The 09:15 session will not capture from a failed broker.")
-    if notice_level:
-        head += f" {notice_text}"
+    for text, _ in due:
+        head += f" {text}"
     delivered = send(head, {"checks": " | ".join(lines), "info": " | ".join(info) or "-"})
     print(f"[SENT] CRITICAL pre-open probe (delivered={bool(delivered)})")
     reason = ("TOKEN_EXPIRED" if "TOKEN" in classes                 # S100_SUBSCRIPTION_LAPSED: token first --
@@ -212,6 +230,11 @@ def main() -> int:
     def read_paid_until():
         return get_parameter_text(PAID_UNTIL_KEY)
 
+    def read_kite_paid_until():
+        return get_parameter_text(KITE_PAID_UNTIL_KEY)
+
+    show_price = "--no-price" not in sys.argv[1:]
+
     def kite_factory():
         from kiteconnect import KiteConnect
         k = KiteConnect(api_key=os.environ["ZERODHA_API_KEY"])
@@ -228,12 +251,14 @@ def main() -> int:
         return run(datetime.now(timezone.utc), dhan_factory=DhanClient, kite_factory=kite_factory,
                    send=lambda m, c: print(f"[CHECK] would page: {m} | {c}") or True,
                    is_trading_day=lambda: True, prev_trading_day=lambda d: previous_trading_day(d)[0], log=_Print(),
-                   read_paid_until=read_paid_until, warn=lambda m, c: print(f"[CHECK] would warn: {m}") or True)
+                   read_paid_until=read_paid_until, warn=lambda m, c: print(f"[CHECK] would warn: {m}") or True,
+                   read_kite_paid_until=read_kite_paid_until, show_price=show_price)
     log = ExecutionLog(script_name=SCRIPT_NAME, expected_writes={})
     return run(datetime.now(timezone.utc), dhan_factory=DhanClient, kite_factory=kite_factory,
                send=lambda m, c: send_critical(m, context=c), is_trading_day=is_trading_day_today,
                prev_trading_day=lambda d: previous_trading_day(d)[0], log=log,
-               read_paid_until=read_paid_until, warn=lambda m, c: send_warning(m, context=c))
+               read_paid_until=read_paid_until, warn=lambda m, c: send_warning(m, context=c),
+               read_kite_paid_until=read_kite_paid_until, show_price=show_price)
 
 
 if __name__ == "__main__":

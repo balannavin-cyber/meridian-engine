@@ -39,6 +39,21 @@ except ImportError:  # pragma: no cover
 #      month. Dry-run reports it; --apply ABORTS before any write if it fails,
 #      unless --force is given. This is the "verify June contracts resolve"
 #      check from the S56 plan, enforced in code.
+#   5. FX-68 (FIX1, engine ruling 31 Dec 2026 20:47 IST; TD-FOI3-NEW-1). Runs every
+#      weekday at 07:00 IST (was the 1st and 15th, so the third future was missing
+#      after each monthly expiry). Every run writes a script_execution_log row, failed
+#      runs too; every failure exits non-zero so the cron line's `|| bin/eod_alert.sh`
+#      fires. A download shorter than its Content-Length is refused before any write.
+#      A live count that differs from the rows loaded after the swap is a failure
+#      (exit 1), not a WARN. The live table changes only through the swap RPC, so a
+#      refused or cut-off load leaves it as it was.
+#   6. FX-68, engine review of 1 Jan 2027 13:27 IST. The fetch asks for the file
+#      uncompressed (Accept-Encoding: identity), and the length check runs only on an
+#      uncompressed reply: with Content-Encoding set, Content-Length counts the packed
+#      bytes while requests hands back the unpacked body. A row floor guards a cut-off
+#      file that carries no Content-Length: refused before any write when the new file
+#      has fewer than ROW_FLOOR_PCT % of the rows now in the live table (an empty live
+#      table passes); --force overrides it.
 #
 # Prereq (one-time DDL, see swap_dhan_scripmaster() + dhan_scripmaster_staging).
 # ============================================================================
@@ -68,6 +83,7 @@ SWAP_RPC = "swap_dhan_scripmaster"
 REQUEST_TIMEOUT_SECONDS = 120
 FETCH_TIMEOUT_SECONDS = 180
 CHUNK_SIZE = 1000
+ROW_FLOOR_PCT = 80   # engine ruling 1 Jan 2027 13:27 IST
 
 
 class ConfigError(RuntimeError):
@@ -141,9 +157,17 @@ def resolve_source(args: argparse.Namespace) -> Tuple[str, bool]:
 
     url = args.url or os.getenv("DHAN_SCRIPMASTER_URL", "").strip() or DEFAULT_SCRIPMASTER_URL
     print(f"[STEP] Fetching scrip master: {url}")
-    resp = requests.get(url, timeout=FETCH_TIMEOUT_SECONDS)
+    resp = requests.get(url, headers={"Accept-Encoding": "identity"}, timeout=FETCH_TIMEOUT_SECONDS)
     if resp.status_code >= 300:
         raise SupabaseError(f"Fetch failed | status={resp.status_code} | url={url}")
+    declared = resp.headers.get("Content-Length")
+    packed = resp.headers.get("Content-Encoding", "identity").strip().lower() not in ("", "identity")
+    if packed:
+        print(f"[INFO] Reply is {resp.headers.get('Content-Encoding')}-encoded despite identity asked; "
+              f"length check skipped, the row floor still applies")
+    elif declared is not None and declared.isdigit() and int(declared) != len(resp.content):
+        raise ValidationError(f"Download cut off: {len(resp.content)} bytes received, "
+                              f"Content-Length {declared} -- refusing to load")
     fd, tmp_path = tempfile.mkstemp(prefix="dhan_scripmaster_", suffix=".csv")
     with os.fdopen(fd, "wb") as f:
         f.write(resp.content)
@@ -334,7 +358,7 @@ def atomic_swap() -> int:
 # main
 # ---------------------------------------------------------------------------
 
-def parse_args() -> argparse.Namespace:
+def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Reload public.dhan_scripmaster (AWS, atomic).")
     p.add_argument("--apply", action="store_true",
                    help="Actually reload. Default is dry-run (read + validate + report only).")
@@ -342,24 +366,67 @@ def parse_args() -> argparse.Namespace:
                    help="Proceed even if the contract-resolution gate fails (stale CSV).")
     p.add_argument("--csv", default=None, help="Local CSV path override (skips fetch).")
     p.add_argument("--url", default=None, help="Fetch URL override.")
-    return p.parse_args()
+    return p.parse_args(argv)
 
 
-def main() -> int:
-    args = parse_args()
+def _ledger(dry_run: bool):
+    from core.execution_log import ExecutionLog
+    return ExecutionLog(script_name="reload_dhan_scripmaster.py", dry_run=dry_run,
+                        notes="FX-68 daily reload of dhan_scripmaster from the Dhan detailed CSV")
+
+
+def main(argv: Optional[List[str]] = None, log_factory=None) -> int:
+    """One run, one script_execution_log row (FX-68). Returns the exit code: 0 on success or a
+    passed dry run, 1 on any failure (refused, cut off, write failed, counts disagree, error),
+    2 when a required setting is missing."""
+    args = parse_args(argv)
     print_header()
+    log = (log_factory or _ledger)(not args.apply)
+    try:
+        require_env("SUPABASE_URL", SUPABASE_URL)
+        require_env("SUPABASE_SERVICE_ROLE_KEY", SUPABASE_SERVICE_ROLE_KEY)
+    except ConfigError as exc:
+        print(f"[ERROR] {exc}", file=sys.stderr)
+        return log.exit_with_reason("DEPENDENCY_MISSING", exit_code=2, error_message=str(exc))
+    try:
+        return _run(args, log)
+    except (ValidationError, SupabaseError, FileNotFoundError, RuntimeError) as exc:
+        print(f"[ERROR] {exc}", file=sys.stderr)
+        return log.exit_with_reason("DATA_ERROR", exit_code=1, error_message=str(exc)[:300])
+    except Exception as exc:  # noqa: BLE001 -- any other failure is still a closed ledger row
+        print(f"[ERROR] {type(exc).__name__}: {exc}", file=sys.stderr)
+        return log.exit_with_reason("CRASH", exit_code=1,
+                                    error_message=f"{type(exc).__name__}: {str(exc)[:280]}")
 
-    require_env("SUPABASE_URL", SUPABASE_URL)
-    require_env("SUPABASE_SERVICE_ROLE_KEY", SUPABASE_SERVICE_ROLE_KEY)
 
+def check_row_floor(n_new: int, force: bool) -> None:
+    """Refuse a file with fewer than ROW_FLOOR_PCT % of the rows now live (before any write)."""
+    live = count_table(LIVE_TABLE)
+    if live == 0:
+        print(f"[CHECK] row floor: live {LIVE_TABLE} is empty -- any file passes")
+        return
+    ok = n_new * 100 >= live * ROW_FLOOR_PCT
+    print(f"[CHECK] row floor: new {n_new} vs live {live} = {100.0 * n_new / live:.2f} % "
+          f"(floor {ROW_FLOOR_PCT} %) -- {'OK' if ok else 'BELOW'}")
+    if not ok:
+        msg = (f"Row floor FAILED: new file has {n_new} rows, {100.0 * n_new / live:.2f} % of the "
+               f"{live} live rows (floor {ROW_FLOOR_PCT} %)")
+        if force:
+            print(f"[WARN] {msg} -- proceeding due to --force")
+        else:
+            raise ValidationError(msg + "  (refusing to load; override with --force)")
+
+
+def _run(args: argparse.Namespace, log) -> int:
     csv_path, is_temp = resolve_source(args)
     try:
         rows = read_csv_rows(csv_path)
         summarize_and_validate(rows, force=args.force)
+        check_row_floor(len(rows), force=args.force)
 
         if not args.apply:
             print("[DRY-RUN] Validation passed. No writes performed. Re-run with --apply to reload.")
-            return 0
+            return log.complete(notes=f"dry run: {len(rows)} rows would load")
 
         clear_staging()
         load_staging(rows)
@@ -374,17 +441,14 @@ def main() -> int:
         live = count_table(LIVE_TABLE)
         print(f"[VERIFY] live {LIVE_TABLE} now holds {live} rows.")
         if live != len(rows):
-            print(f"[WARN] live count {live} != loaded {len(rows)} -- inspect manually.")
+            raise ValidationError(f"live count {live} != loaded {len(rows)} after the swap -- inspect manually")
+        log.record_write(LIVE_TABLE, live)
         print("[DONE] public.dhan_scripmaster reloaded atomically.")
-        return 0
+        return log.complete(notes=f"{live} rows")
     finally:
         if is_temp and os.path.exists(csv_path):
             os.remove(csv_path)
 
 
 if __name__ == "__main__":
-    try:
-        raise SystemExit(main())
-    except Exception as exc:
-        print(f"[ERROR] {exc}", file=sys.stderr)
-        raise
+    raise SystemExit(main())

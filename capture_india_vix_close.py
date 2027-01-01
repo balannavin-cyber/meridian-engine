@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """FX-10 (fix lane, FIX1): the standing writer of the official India VIX close into public.india_vix_history.
 
-PROPOSED (engine review owed; no cron line exists). Engine rulings of 29 and 30 Dec 2026:
+LIVE from 31 Dec 2026: #201 merged (fddea12); DDL applied 16:49-16:51 IST; 23 days backfilled (read back 17:07 IST);
+cron 23 3 * * 1-5 UTC installed about 17:09 IST (engine). Engine rulings of 29 and 30 Dec 2026:
   source  Dhan POST /v2/charts/historical, IDX_I security 21, daily (adopted 30 Dec on the source check: 175 common
           days with Fyers, 0 over 0.05, largest 0.0100). Every row carries source = 'dhan_charts_historical_daily'.
   time    cron 23 03 * * 1-5 UTC = 08:53 IST Mon-Fri (2b: at 08:50 the chain cycle and the CAS-close job already
@@ -11,8 +12,8 @@ PROPOSED (engine review owed; no cron line exists). Engine rulings of 29 and 30 
 
 Each run reads the last WINDOW_DAYS calendar days of daily candles and INSERTS a row for every trading day in that
 window, up to the previous trading day, that the table does not hold. It never changes a row: the insert carries
-on_conflict=trade_date with resolution=ignore-duplicates, so it needs the unique index on trade_date (the PROPOSED
-DDL, sql/2026-12-30_fx10_india_vix_history_source_APPLIED.sql) and fails loudly without it. created_at is set
+on_conflict=trade_date with resolution=ignore-duplicates, so it needs the unique index on trade_date (the DDL,
+sql/2026-12-30_fx10_india_vix_history_source_APPLIED.sql, applied 31 Dec 2026) and fails loudly without it. created_at is set
 by the writer, never left empty.
 
 Refusals and checks:

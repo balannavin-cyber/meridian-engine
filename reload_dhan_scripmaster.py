@@ -47,6 +47,13 @@ except ImportError:  # pragma: no cover
 #      A live count that differs from the rows loaded after the swap is a failure
 #      (exit 1), not a WARN. The live table changes only through the swap RPC, so a
 #      refused or cut-off load leaves it as it was.
+#   6. FX-68, engine review of 1 Jan 2027 13:27 IST. The fetch asks for the file
+#      uncompressed (Accept-Encoding: identity), and the length check runs only on an
+#      uncompressed reply: with Content-Encoding set, Content-Length counts the packed
+#      bytes while requests hands back the unpacked body. A row floor guards a cut-off
+#      file that carries no Content-Length: refused before any write when the new file
+#      has fewer than ROW_FLOOR_PCT % of the rows now in the live table (an empty live
+#      table passes); --force overrides it.
 #
 # Prereq (one-time DDL, see swap_dhan_scripmaster() + dhan_scripmaster_staging).
 # ============================================================================
@@ -76,6 +83,7 @@ SWAP_RPC = "swap_dhan_scripmaster"
 REQUEST_TIMEOUT_SECONDS = 120
 FETCH_TIMEOUT_SECONDS = 180
 CHUNK_SIZE = 1000
+ROW_FLOOR_PCT = 80   # engine ruling 1 Jan 2027 13:27 IST
 
 
 class ConfigError(RuntimeError):
@@ -149,11 +157,15 @@ def resolve_source(args: argparse.Namespace) -> Tuple[str, bool]:
 
     url = args.url or os.getenv("DHAN_SCRIPMASTER_URL", "").strip() or DEFAULT_SCRIPMASTER_URL
     print(f"[STEP] Fetching scrip master: {url}")
-    resp = requests.get(url, timeout=FETCH_TIMEOUT_SECONDS)
+    resp = requests.get(url, headers={"Accept-Encoding": "identity"}, timeout=FETCH_TIMEOUT_SECONDS)
     if resp.status_code >= 300:
         raise SupabaseError(f"Fetch failed | status={resp.status_code} | url={url}")
     declared = resp.headers.get("Content-Length")
-    if declared is not None and declared.isdigit() and int(declared) != len(resp.content):
+    packed = resp.headers.get("Content-Encoding", "identity").strip().lower() not in ("", "identity")
+    if packed:
+        print(f"[INFO] Reply is {resp.headers.get('Content-Encoding')}-encoded despite identity asked; "
+              f"length check skipped, the row floor still applies")
+    elif declared is not None and declared.isdigit() and int(declared) != len(resp.content):
         raise ValidationError(f"Download cut off: {len(resp.content)} bytes received, "
                               f"Content-Length {declared} -- refusing to load")
     fd, tmp_path = tempfile.mkstemp(prefix="dhan_scripmaster_", suffix=".csv")
@@ -387,11 +399,30 @@ def main(argv: Optional[List[str]] = None, log_factory=None) -> int:
                                     error_message=f"{type(exc).__name__}: {str(exc)[:280]}")
 
 
+def check_row_floor(n_new: int, force: bool) -> None:
+    """Refuse a file with fewer than ROW_FLOOR_PCT % of the rows now live (before any write)."""
+    live = count_table(LIVE_TABLE)
+    if live == 0:
+        print(f"[CHECK] row floor: live {LIVE_TABLE} is empty -- any file passes")
+        return
+    ok = n_new * 100 >= live * ROW_FLOOR_PCT
+    print(f"[CHECK] row floor: new {n_new} vs live {live} = {100.0 * n_new / live:.2f} % "
+          f"(floor {ROW_FLOOR_PCT} %) -- {'OK' if ok else 'BELOW'}")
+    if not ok:
+        msg = (f"Row floor FAILED: new file has {n_new} rows, {100.0 * n_new / live:.2f} % of the "
+               f"{live} live rows (floor {ROW_FLOOR_PCT} %)")
+        if force:
+            print(f"[WARN] {msg} -- proceeding due to --force")
+        else:
+            raise ValidationError(msg + "  (refusing to load; override with --force)")
+
+
 def _run(args: argparse.Namespace, log) -> int:
     csv_path, is_temp = resolve_source(args)
     try:
         rows = read_csv_rows(csv_path)
         summarize_and_validate(rows, force=args.force)
+        check_row_floor(len(rows), force=args.force)
 
         if not args.apply:
             print("[DRY-RUN] Validation passed. No writes performed. Re-run with --apply to reload.")

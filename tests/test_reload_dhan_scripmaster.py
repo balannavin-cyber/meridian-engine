@@ -22,9 +22,20 @@ What each cell would catch (CLAUDE.md rule 0):
   R7 an unexpected error (the fetch raises): exit 1, and the ledger row is closed, not left RUNNING
                                                                                                  -- red on main
   R8 a dry run writes nothing, exits 0, ledger DRY_RUN                                           -- red on main
+Engine review of #226, 1 Jan 2027 13:27 IST (R9-R11 red on e99555e; R12-R14 pass there and guard the
+floor against refusing a good load):
+  R9  a good reply that Dhan sends gzip-compressed (Content-Length counts the packed bytes, requests
+      unpacks the body) is accepted, not refused as cut off
+  R10 the fetch asks for the file uncompressed (Accept-Encoding: identity)
+  R11 a file with fewer than 80 % of the rows now in the live table (here 79.0 %) is refused before
+      any write -- the guard for a cut-off file that carries no Content-Length
+  R12 exactly 80 % is accepted
+  R13 an empty live table is accepted
+  R14 --force loads the 79 % file
 Run: python3 tests/test_reload_dhan_scripmaster.py   (exit 0 PASS, 1 FAIL)
 """
 import contextlib
+import gzip
 import importlib.util
 import io
 import os
@@ -73,8 +84,9 @@ class Net:
     """Records every request. Staging count is the rows posted unless overridden."""
 
     def __init__(self, csv, fail_chunk=None, staged_override=None, live_override=None, cut=False,
-                 fetch_raises=False):
-        self.calls, self.staged, self.live = [], 0, 7777
+                 fetch_raises=False, live=2500, gzipped=False, no_length=False):
+        self.calls, self.staged, self.live = [], 0, live
+        self.gzipped, self.no_length, self.fetch_headers = gzipped, no_length, None
         self.csv, self.fail_chunk, self.cut, self.fetch_raises = csv.encode(), fail_chunk, cut, fetch_raises
         self.staged_override, self.live_override = staged_override, live_override
         self.chunks = 0
@@ -82,9 +94,15 @@ class Net:
     def get(self, url, headers=None, params=None, timeout=None, **k):
         self.calls.append(("GET", url))
         if "/rest/v1/" not in url:
+            self.fetch_headers = dict(headers or {})
             if self.fetch_raises:
                 raise ConnectionError("no route to host")
             body = self.csv[: len(self.csv) // 2] if self.cut else self.csv
+            if self.gzipped:
+                return Resp(200, body, {"Content-Length": str(len(gzip.compress(self.csv))),
+                                        "Content-Encoding": "gzip"})
+            if self.no_length:
+                return Resp(200, body, {})
             return Resp(200, body, {"Content-Length": str(len(self.csv))})
         n = self.staged if url.endswith("_staging") else self.live
         if url.endswith("_staging") and self.staged_override is not None:
@@ -131,12 +149,12 @@ class Ledger:
         return exit_code
 
 
-def run(net, apply=True):
+def run(net, apply=True, force=False):
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     m.requests = types.SimpleNamespace(get=net.get, post=net.post, delete=net.delete)
     led = Ledger()
-    argv = ["--apply"] if apply else []
+    argv = (["--apply"] if apply else []) + (["--force"] if force else [])
     out = io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
         try:
@@ -212,7 +230,46 @@ def r8():
     assert net.writes() == [] and code == 0 and led.ends == [("COMPLETE", 0)], (net.writes(), code, led.ends)
 
 
-for n, f in [("R1", r1), ("R2", r2), ("R3", r3), ("R4", r4), ("R5", r5), ("R6", r6), ("R7", r7), ("R8", r8)]:
+def r9():
+    net = Net(GOOD, gzipped=True)
+    code, led, out = run(net)
+    assert code == 0 and led.ends == [("COMPLETE", 0)], (code, led.ends, out[-300:])
+
+
+def r10():
+    net = Net(GOOD)
+    run(net)
+    h = {k.lower(): v for k, v in (net.fetch_headers or {}).items()}
+    assert h.get("accept-encoding") == "identity", net.fetch_headers
+
+
+def r11():
+    net = Net(GOOD, live=3165)           # 2500 / 3165 = 78.99 %
+    code, led, _ = run(net)
+    assert net.writes() == [], net.writes()
+    assert code == 1 and led.ends == [("DATA_ERROR", 1)], (code, led.ends)
+
+
+def r12():
+    net = Net(GOOD, live=3125)           # 2500 / 3125 = 80.00 %
+    code, led, _ = run(net)
+    assert code == 0 and led.ends == [("COMPLETE", 0)], (code, led.ends)
+
+
+def r13():
+    net = Net(GOOD, live=0)
+    code, led, _ = run(net)
+    assert code == 0 and led.ends == [("COMPLETE", 0)], (code, led.ends)
+
+
+def r14():
+    net = Net(GOOD, live=3165)
+    code, led, _ = run(net, force=True)
+    assert code == 0 and led.ends == [("COMPLETE", 0)], (code, led.ends)
+
+
+for n, f in [("R1", r1), ("R2", r2), ("R3", r3), ("R4", r4), ("R5", r5), ("R6", r6), ("R7", r7), ("R8", r8),
+             ("R9", r9), ("R10", r10), ("R11", r11), ("R12", r12), ("R13", r13), ("R14", r14)]:
     cell(n, f)
 
 bad = [r for r in results if not r[1]]

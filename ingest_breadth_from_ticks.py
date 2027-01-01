@@ -26,6 +26,14 @@ Instrumentation (added Session 7, 2026-04-23; S100_R40_BREADTH, ruling S100-I):
   Cron starts this every minute and a run takes ~160-180 s, so ~3 runs overlap; that is LEFT AS IS here:
   scripts/eod_health_check.py:119 floors market_breadth_intraday at 350 rows/day, which only the
   overlapping runs reach. The fix is a faster run, not a lock (tracker 2.2 R40 residual).
+
+FX-70 C3 (FIX1; engine ruling 2 Jan 2027 05:13 IST): a previous close counts only if it was loaded TODAY (IST date of
+equity_intraday_last.ts, core.prev_close_today). On Fri 1 Jan 2027 the 09:05 load failed and from 11:25 to 13:23 IST
+this script measured breadth against the closes loaded on 31 Dec: wrong rows, not late ones. When ticks exist and no
+close was loaded today, nothing is written (neither table), the ledger reads SKIPPED_NO_INPUT, and one alert a day
+goes out through bin/eod_alert.sh (none before 09:15 IST, when yesterday's closes are still expected). When some
+closes are today's and some older, only today's count, and coverage falls as it should. Goes live with C1
+(refresh_equity_intraday_last.py --if-needed), never alone.
 """
 from __future__ import annotations
 import os
@@ -35,6 +43,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from supabase import create_client
+
+from core.prev_close_today import alert_once as _alert_once_impl, loaded_today
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
@@ -49,6 +59,15 @@ TICK_WINDOW_MINUTES = 10
 
 # Minimum coverage to write latest_market_breadth_intraday
 MIN_COVERAGE_PCT = 50.0  # Lower than Dhan (was 95%) - WebSocket is more reliable
+
+
+def _now_utc() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def alert_stale_closes_once(script: str, detail: str, now: datetime) -> bool:
+    """FX-70 C3: one alert a day through bin/eod_alert.sh (core.prev_close_today.alert_once)."""
+    return _alert_once_impl(script, detail, now)
 
 
 def log(msg: str) -> None:
@@ -79,8 +98,8 @@ def main() -> int:
         return xlog.exit_with_reason("HOLIDAY_GATE", exit_code=0)
 
     sb = create_client(SUPABASE_URL, SUPABASE_KEY)
-    now_utc = datetime.now(timezone.utc)
-    now_ist = datetime.now(IST)
+    now_utc = _now_utc()
+    now_ist = now_utc.astimezone(IST)
     window_start = (now_utc - timedelta(minutes=TICK_WINDOW_MINUTES)).isoformat()
 
     # Track actual writes across the invocation for telemetry
@@ -137,13 +156,14 @@ def main() -> int:
     log("Fetching previous closes from equity_intraday_last...")
 
     prev_closes: dict[str, float] = {}
+    not_today = 0
     # equity_intraday_last stores ticker as 'NSE:SYMBOL'
     # We need to match against our symbol names
 
     offset = 0
     while True:
         r = sb.table("equity_intraday_last").select(
-            "ticker,last_price"
+            "ticker,last_price,ts"
         ).range(offset, offset + page_size - 1).execute()
 
         if not r.data:
@@ -154,13 +174,24 @@ def main() -> int:
             sym = ticker.replace("NSE:", "").replace("BSE:", "")
             price = row.get("last_price")
             if sym and price:
+                if not loaded_today(row.get("ts"), now_utc):   # FX-70 C3
+                    not_today += 1
+                    continue
                 prev_closes[sym] = float(price)
 
         if len(r.data) < page_size:
             break
         offset += page_size
 
-    log(f"  Previous closes available: {len(prev_closes)}")
+    log(f"  Previous closes loaded today: {len(prev_closes)} (older, not used: {not_today})")
+    if not prev_closes:
+        detail = f"{not_today} closes are from an earlier day; {len(latest_ltp)} stocks had ticks."
+        log(f"  No previous close was loaded today - nothing written (FX-70). {detail}")
+        alert_stale_closes_once("ingest_breadth_from_ticks.py", detail, now_utc)
+        return xlog.exit_with_reason(
+            "SKIPPED_NO_INPUT", exit_code=0,
+            notes=f"previous closes not loaded today ({not_today} older); nothing written (FX-70)",
+        )
 
     # Step 3: Compute breadth
     advances = 0

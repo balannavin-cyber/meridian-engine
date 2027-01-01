@@ -341,8 +341,38 @@ def compute_vwap_slope(current_vwap: float | None, prev_vwap: float | None) -> f
     return current_vwap - prev_vwap
 
 
+# FX-70 C3 (engine ruling 2 Jan 2027 05:13 IST): the same recency floor build_market_state_snapshot_local.py applies
+# to its breadth read (MERDIAN_BREADTH_RECENCY_FLOOR_MIN, default 15 min, ADR-018 D2). With the feed down this script
+# kept writing the previous day's last breadth change. A row older than the floor counts as absent; a row with no or
+# an unparseable ts passes through, as in the state builder.
+BREADTH_RECENCY_FLOOR_MIN_DEFAULT = 15
+
+
+def _breadth_floor_min() -> float:
+    try:
+        return float(os.getenv("MERDIAN_BREADTH_RECENCY_FLOOR_MIN", str(BREADTH_RECENCY_FLOOR_MIN_DEFAULT)))
+    except (TypeError, ValueError):
+        return float(BREADTH_RECENCY_FLOOR_MIN_DEFAULT)
+
+
+def _fresh_breadth_rows(rows: list[dict[str, Any]], now: datetime) -> list[dict[str, Any]]:
+    floor = _breadth_floor_min()
+    out = []
+    for row in rows:
+        ts = parse_ts(row.get("ts"))
+        if ts is not None:
+            if ts.tzinfo is None:
+                ts = ts.replace(tzinfo=timezone.utc)
+            if (now - ts).total_seconds() / 60.0 > floor:
+                print(f"[recency-floor] STALE market_breadth_intraday row ts={row.get('ts')} > {floor:.0f} min "
+                      f"-> treated as absent (FX-70)", file=sys.stderr, flush=True)
+                break          # rows are newest first: every later row is older still
+        out.append(row)
+    return out
+
+
 def compute_breadth_deltas() -> tuple[float | None, int | None]:
-    rows = get_latest_breadth_rows(limit=2)
+    rows = _fresh_breadth_rows(get_latest_breadth_rows(limit=2), now_utc())
     if not rows:
         return None, None
 

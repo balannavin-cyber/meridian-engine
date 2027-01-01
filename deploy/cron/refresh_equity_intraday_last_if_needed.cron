@@ -1,0 +1,5 @@
+# FX-70 C1 (FIX1; engine ruling 2 Jan 2027 05:13 IST). Box cron is UTC; IST = UTC + 5:30. Beside the unchanged
+# 09:05 IST line (35 3 * * 1-5 ... refresh_equity_intraday_last.py). Every 5 minutes; the script itself runs the
+# refresh only on a trading day, 09:10-15:25 IST, when today has no SUCCESS for it, and otherwise exits 0 at once.
+# flock keeps two runs from overlapping. Goes live together with FX-70 C3, never alone.
+*/5 3-9 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; flock -n /tmp/refresh_equity_intraday_last.lock timeout 120 /usr/bin/python3 refresh_equity_intraday_last.py --if-needed ) >> logs/refresh_equity_intraday_last.log 2>&1

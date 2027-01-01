@@ -15,10 +15,18 @@ Contract:
   - Writes its script_execution_log row through core.execution_log (S102_TD_S77_NEW_8: was a
     hand-rolled insert with no opening RUNNING row, no status / kind)
   - Fails loudly on partial data or Kite errors
+
+FX-70 C1 (FIX1; engine ruling 2 Jan 2027 05:13 IST): --if-needed. On Fri 1 Jan 2027 the 09:05 run failed (the Kite
+login came at 11:24 IST) and nothing ran it again until 13:23 by hand, so breadth used the day before's closes. With
+--if-needed the run goes ahead only on a trading day, between 09:10 and 15:25 IST, when script_execution_log holds no
+SUCCESS for this script today (IST). Otherwise it exits 0 at once: no Kite call, no ledger row. A ledger read that
+fails exits 1, also without a Kite call. Cron runs it every 5 minutes beside the unchanged 09:05 line, so a late login
+is followed by fresh closes within about 5 minutes. It goes live with C3 (the breadth writers count only closes
+loaded today), never alone.
 """
 import os
 import sys
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, time, timezone, timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -51,22 +59,62 @@ def _classify_exit_reason(ok: bool, err: str) -> str:
     return "DATA_ERROR"
 
 
+SCRIPT_NAME = "refresh_equity_intraday_last.py"
+IF_NEEDED_FROM, IF_NEEDED_TO = time(9, 10), time(15, 25)
+
+
+def if_needed_skip(sb, now_ist: datetime, is_trading_day) -> "int | None":
+    """FX-70 C1. None: no SUCCESS today, go on and refresh. An int: exit with it now (no Kite call, no ledger row)."""
+    day = now_ist.date().isoformat()
+    if not is_trading_day(day):
+        log(f"--if-needed: {day} is not a trading day; nothing to do")
+        return 0
+    t = now_ist.time()
+    if t < IF_NEEDED_FROM or t > IF_NEEDED_TO:
+        log(f"--if-needed: {t.strftime('%H:%M')} IST is outside {IF_NEEDED_FROM.strftime('%H:%M')}-"
+            f"{IF_NEEDED_TO.strftime('%H:%M')}; nothing to do")
+        return 0
+    try:
+        r = (sb.table("script_execution_log").select("id")
+             .eq("script_name", SCRIPT_NAME).eq("trade_date", day).eq("exit_reason", "SUCCESS")
+             .limit(1).execute())
+    except Exception as e:  # noqa: BLE001 -- say why, and do not call Kite
+        log(f"--if-needed: ledger read failed ({type(e).__name__}); not refreshing")
+        return 1
+    if r.data:
+        log(f"--if-needed: closes already loaded today ({day}); nothing to do")
+        return 0
+    log(f"--if-needed: no SUCCESS today ({day}); refreshing now")
+    return None
+
+
 # Floor kept from the hand-rolled row (contract_met = ok and rows >= 1000); the old row also stated an
 # expected 1300 that the contract never used.
 EXPECTED_MIN_ROWS = 1000
 
 
-def main() -> int:
-    from core.execution_log import ExecutionLog  # S102_TD_S77_NEW_8
-    xlog = ExecutionLog(
-        script_name="refresh_equity_intraday_last.py",
+def main(argv=None, sb=None, kite=None, xlog_factory=None, is_trading_day=None, now=None) -> int:
+    argv = sys.argv[1:] if argv is None else list(argv)
+    now_ist = (now or datetime.now(timezone.utc)).astimezone(IST)
+    if sb is None:
+        sb = create_client(SUPABASE_URL, SUPABASE_KEY)
+    if "--if-needed" in argv:
+        if is_trading_day is None:
+            from core.trading_calendar_gate import is_trading_day
+        skip = if_needed_skip(sb, now_ist, is_trading_day)
+        if skip is not None:
+            return skip
+    if xlog_factory is None:
+        from core.execution_log import ExecutionLog as xlog_factory  # S102_TD_S77_NEW_8
+    xlog = xlog_factory(
+        script_name=SCRIPT_NAME,
         expected_writes={"equity_intraday_last": EXPECTED_MIN_ROWS},
-        notes="prev_close refresh via Kite ohlc()",
+        notes="prev_close refresh via Kite ohlc()" + (" (--if-needed, FX-70)" if "--if-needed" in argv else ""),
     )
     started_at = datetime.now(timezone.utc)
-    sb = create_client(SUPABASE_URL, SUPABASE_KEY)
-    kite = KiteConnect(api_key=API_KEY)
-    kite.set_access_token(ACCESS_TOKEN)
+    if kite is None:
+        kite = KiteConnect(api_key=API_KEY)
+        kite.set_access_token(ACCESS_TOKEN)
 
     log("=" * 60)
     log("refresh_equity_intraday_last — prev_close from Kite REST")

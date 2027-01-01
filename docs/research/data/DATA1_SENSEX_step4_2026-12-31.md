@@ -1,7 +1,7 @@
 <!-- pk: lane=data; git=meridian-engine:docs/research/data/DATA1_SENSEX_step4_2026-12-31.md -->
 # Step 4, SENSEX: the gates, the periods, the pass lines and the closed days. 31 Dec 2026
 
-**The seven gates, their order, lines and closed days are ACCEPTED by the engine, 31 Dec 2026, 07:12 IST, with three changes, all in the text now (marked *engine*). No SENSEX price, chain or gate figure was read for this page before they were.** What has been run and pulled since: sections 7, 9 to 11 and 13; the state is section 14. The form of every gate is the one NIFTY passed. No line is made easier.
+**The seven gates, their order, lines and closed days are ACCEPTED by the engine, 31 Dec 2026, 07:12 IST, with three changes, all in the text now (marked *engine*). No SENSEX price, chain or gate figure was read for this page before they were.** What has been run and pulled since: sections 7, 9 to 11 and 13; the state is section 15. The form of every gate is the one NIFTY passed. No line is made easier.
 
 ## 1. What SENSEX has passed already, and what is out
 
@@ -201,7 +201,7 @@ Script `data1_s3.py`, test `tests/test_data1_s3.py`; the exact text is the scrip
 
 So rounding cannot explain a miss of S3. The shares of near-ties depend on the made-up open interest; only the comparison of the two indices is meant.
 
-## 13. S2, the formula half: PASS, 31 Dec 2026; with the engine
+## 13. S2, the formula half: PASS, accepted by the engine, 1 Jan 2027, 13:13 IST
 
 Run once, 20:53 to 20:57 IST, production box, `~/data1-code` at `5da758f`, script `00e9ffd9...`. Output: `DATA1_S2_output_2026-12-31.txt`, sha256 `5467aa29...`, equal to the file on the box.
 
@@ -214,17 +214,29 @@ Run once, 20:53 to 20:57 IST, production box, `~/data1-code` at `5da758f`, scrip
 
 - All 18 sessions are there, 5 to 7 October included. The control differs on 845 of 845 runs.
 - **Three runs have no stored V2 row:** one each on 6, 15 and 22 October, from 10:00. Counted, not judged; the cause was not looked for. So S3 can read at most 1,196 of its 1,199.
-- **The order:** the engine wanted the near-tie count first. S2 was started before this lane had seen that count. Neither feeds the other.
+- **The order:** the engine wanted the near-tie count first. S2 was started before this lane had seen that count. Neither feeds the other, and both stand (*engine*). When the count was run is still to be written in, from the operator.
 
-## 14. State
+## 14. S6's definitions, written 1 Jan 2027, before S3 was run
 
-| Point | State, 1 Jan 2027, 13:07 IST |
+Script `data1_s6.py`, test `tests/test_data1_s6.py`; the exact text is the script's head. NIFTY's G5 runs unchanged (`data1_g5.py`, sha256 checked); the symbol and the scope line are set in memory. Lines: section 4.
+
+- **Expected runs:** front 112 and 882 on ordinary days, 32 and 244 on expiry days; next 144 and 1,134. 2,548 in all, 18 sessions, 5 October included.
+- **Skew of the expiring contract on its own expiry day** is shown and not judged, as for NIFTY. The next contract's skew is judged on every day.
+- **No open interest and no vendor figure is read,** so the next expiry's failed open interest (G1a) does not touch it.
+- **Each quantity has its own verdict in each group.** A FAIL stops that quantity there and no other.
+- **19 and 22 October are each other's control:** the day between them without quotes is no session here.
+- **The weak place is the next expiry:** too few trades near spot, or quotes too wide to be a reference, on more than 10 % of runs gives INCONCLUSIVE. That is said beforehand, and the rule is not loosened for it.
+
+## 15. State
+
+| Point | State, 1 Jan 2027, 13:15 IST |
 |---|---|
 | Gates, order, lines, closed days; S1f; the future as referee | Accepted; the counts are enough (section 7) |
 | S1v | **PASS** |
 | S1 and S1f | **PASS, both; accepted** |
 | The pull and the cut | Complete |
 | The window SQL; the load of "gates" | Done and read back. Disk: 61 % of about 89 GB, settled by the engine; before any load its size in MB is said, and none goes past 80 % (about 71 GB) without its word |
-| S2 | **PASS** (section 13); with the engine |
-| S3 | Definitions and script written, `data1_s3.py` (section 12); with the engine; not run before S2 is ruled on |
-| S6, S4, S5, S7 | Not begun; this order is the accepted one |
+| S2 | **PASS, accepted** (section 13) |
+| S3 | Definitions and script **accepted as written** (section 12). Merged as #225 (`d1911a6`) by mistake before the engine's reading, read afterwards; it stays. One run has the engine's word: 1 January, started between 15:55 and 16:15 IST |
+| S6 | Definitions and script written, `data1_s6.py` (section 14); with the engine; not run before S3 is ruled on |
+| S4, S5, S7 | Not begun; this order is the accepted one |

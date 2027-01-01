@@ -19,10 +19,12 @@ Mutants M1-M6 each remove one part; a mutant whose named cells all pass means th
 from __future__ import annotations
 
 import contextlib
+import importlib.util
 import io
 import os
 import sys
 import types
+from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -90,8 +92,13 @@ def load(src: str, name: str, db: DB, trading=True, gate_raises=False):
         if gate_raises: raise RuntimeError("calendar down")
         return trading
     gate.is_trading_day_today = _g
+    # FX-70 C3: the writer imports core.prev_close_today; the real module (pure, no network) is used.
+    spec = importlib.util.spec_from_file_location("core.prev_close_today", REPO / "core" / "prev_close_today.py")
+    pct = importlib.util.module_from_spec(spec)
+    if spec.loader and (REPO / "core" / "prev_close_today.py").exists():
+        spec.loader.exec_module(pct)
     sys.modules.update({"supabase": sup, "dotenv": dot, "core": core, "core.execution_log": el,
-                        "core.trading_calendar_gate": gate})
+                        "core.trading_calendar_gate": gate, "core.prev_close_today": pct})
     os.environ.setdefault("SUPABASE_URL", "https://offline.invalid")
     os.environ.setdefault("SUPABASE_SERVICE_ROLE_KEY", "offline-dummy-not-a-credential")
     mod = types.ModuleType(name); mod.__file__ = str(WRITER); sys.modules[name] = mod
@@ -105,7 +112,9 @@ def ticks(n_up=60, n_down=40):
 
 
 def prev(syms):
-    return [{"ticker": f"NSE:{s}", "last_price": 100.0} for s in syms]
+    # FX-70 C3: a close counts only if it was loaded today, so the fixture closes carry today's ts.
+    now = datetime.now(timezone.utc).isoformat()
+    return [{"ticker": f"NSE:{s}", "last_price": 100.0, "ts": now} for s in syms]
 
 
 def run(src, i, db, **kw):

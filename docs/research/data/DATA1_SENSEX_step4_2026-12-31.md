@@ -1,7 +1,7 @@
 <!-- pk: lane=data; git=meridian-engine:docs/research/data/DATA1_SENSEX_step4_2026-12-31.md -->
 # Step 4, SENSEX: the gates, the periods, the pass lines and the closed days. 31 Dec 2026
 
-**The seven gates, their order, lines and closed days are ACCEPTED by the engine, 31 Dec 2026, 07:12 IST, with three changes, all in the text now (marked *engine*). No SENSEX price, chain or gate figure was read for this page before they were.** What has been run and pulled since: sections 7 and 9 to 11; the state is section 13. The form of every gate is the one NIFTY passed. No line is made easier.
+**The seven gates, their order, lines and closed days are ACCEPTED by the engine, 31 Dec 2026, 07:12 IST, with three changes, all in the text now (marked *engine*). No SENSEX price, chain or gate figure was read for this page before they were.** What has been run and pulled since: sections 7, 9 to 11 and 13; the state is section 14. The form of every gate is the one NIFTY passed. No line is made easier.
 
 ## 1. What SENSEX has passed already, and what is out
 
@@ -177,7 +177,7 @@ The window SQL was applied and read back (fourteen windows, none for NIFTY only)
 
 - October was likely to pass, by G1a; only 5 and 12 November were not looked at before in any form.
 - **Before 10:00 the change is weaker:** 91.25 % of run-sides on ordinary and 84.38 % on expiry days. Shown, not judged; it stays blank there.
-- Near-ties: 9.7 and 17.4 % of runs. How many runs passed only by that rule is counted apart, for the record (*engine*): `DATA1_S1_ties.sql`, not run yet.
+- Near-ties: 9.7 and 17.4 % of runs. **How many runs passed only by that rule: none,** of 497 and of 138 (`DATA1_S1_ties.sql`, run once; `DATA1_S1_ties_output.txt`). Near-ties, put and call: 26 and 25 on ordinary days, 13 and 11 on expiry days. The walls pass at 100 % without the rule too.
 - S1 rests on two expiry days. S1f covers one reading and nothing else of the next expiry.
 - **S1f and S1v have both passed. Confirmed by the engine, 31 Dec, 20:31 IST:** the change on the first session of a new SENSEX front may be built in the older year, from 10:00. The builder is still not touched before all seven gates are ruled on.
 - **The narrowest line** is the change on expiry days, 97.13 % against 95.
@@ -201,15 +201,30 @@ Script `data1_s3.py`, test `tests/test_data1_s3.py`; the exact text is the scrip
 
 So rounding cannot explain a miss of S3. The shares of near-ties depend on the made-up open interest; only the comparison of the two indices is meant.
 
-## 13. State
+## 13. S2, the formula half: PASS, 31 Dec 2026; with the engine
 
-| Point | State, 31 Dec 2026, 20:49 IST |
+Run once, 20:53 to 20:57 IST, production box, `~/data1-code` at `5da758f`, script `00e9ffd9...`. Output: `DATA1_S2_output_2026-12-31.txt`, sha256 `5467aa29...`, equal to the file on the box.
+
+| Group | Expected | Judged | Equal |
+|---|---|---|---|
+| Ordinary days, before 10:00 | 112 | 112 | 112 |
+| Ordinary days, from 10:00 | 882 | 881 | 881 |
+| Expiry days, before 10:00 | 32 | 32 | 32 |
+| Expiry days, from 10:00 | 244 | 242 | 242 |
+
+- All 18 sessions are there, 5 to 7 October included. The control differs on 845 of 845 runs.
+- **Three runs have no stored V2 row:** one each on 6, 15 and 22 October, from 10:00. Counted, not judged; the cause was not looked for. So S3 can read at most 1,196 of its 1,199.
+- **The order:** the engine wanted the near-tie count first. S2 was started before this lane had seen that count. Neither feeds the other.
+
+## 14. State
+
+| Point | State, 1 Jan 2027, 13:07 IST |
 |---|---|
 | Gates, order, lines, closed days; S1f; the future as referee | Accepted; the counts are enough (section 7) |
 | S1v | **PASS** |
 | S1 and S1f | **PASS, both; accepted** |
 | The pull and the cut | Complete |
 | The window SQL; the load of "gates" | Done and read back. Disk: 61 % of about 89 GB, settled by the engine; before any load its size in MB is said, and none goes past 80 % (about 71 GB) without its word |
-| S2 | Definitions **accepted**, 31 Dec, 20:46 IST; its one run and the near-tie count have the engine's word for tonight. If 5, 6 or 7 October are missing, the expected numbers stay and the engine rules |
+| S2 | **PASS** (section 13); with the engine |
 | S3 | Definitions and script written, `data1_s3.py` (section 12); with the engine; not run before S2 is ruled on |
 | S6, S4, S5, S7 | Not begun; this order is the accepted one |

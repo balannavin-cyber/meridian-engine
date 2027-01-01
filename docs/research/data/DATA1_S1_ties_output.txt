@@ -1,0 +1,5 @@
+DATA1_S1_ties.sql (27e8729f...), Supabase SQL editor, once; the operator's paste of 1 Jan 2027, 13:06 IST, as columns
+days           runs  near_tie_put  near_tie_call  by_rule_put  by_rule_call  by_rule_runs  strict_pct  walls_ok  on_days
+ordinary days   497            26             25            0             0             0      100.00    100.00  null
+expiry days     138            13             11            0             0             0      100.00    100.00  null
+all             635            39             36            0             0             0      100.00    100.00  null

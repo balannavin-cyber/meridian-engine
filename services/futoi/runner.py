@@ -36,6 +36,18 @@ MIN_DISTINCT_LTP = 5
 # has drifted out from under us and attempting it now would write a stale minute under a fresh ts."
 CATCHUP_S = 20
 
+# Quote retry (engine ruling, 2 Jan 2027, item 3b). After a failed quote call, wait RETRY_WAIT_S and
+# call once more within the same minute. "A retry must never make the next minute late": a retry is
+# started only if, at its worst -- RETRY_WAIT_S of waiting plus a full call of RETRY_CALL_BUDGET_S
+# (= live.DHAN_TIMEOUT_S, the urlopen timeout; pinned by guard quote-retry-timing) -- it still ends
+# RETRY_MIN_LEFT_S before the NEXT grid point's :30 target. RETRY_MIN_LEFT_S is CATCHUP_S: the
+# write and the heartbeat's count read keep the same 20 s the catch-up rule already allows them.
+# So at least 5 + 10 + 20 = 35 s must remain; a first call that fails at once (60 s left) is
+# retried, one that times out at 10 s (50 s left) is retried, one still hanging at 26 s is not.
+RETRY_WAIT_S = 5
+RETRY_CALL_BUDGET_S = 10
+RETRY_MIN_LEFT_S = CATCHUP_S
+
 _SYMBOLS = ("NIFTY", "SENSEX")
 
 
@@ -123,6 +135,62 @@ def no_response_points(counters):
     grid = rows_mod.compute_grid(day)
     times = [grid[i][0] for i in idx if i < len(grid)]
     return len(idx), times
+
+
+def _failure_lists(failures_by_idx, nr_idx, day_iso):
+    """(no_response_detail, retried_ok) in grid order. failures_by_idx: {grid index: {"first",
+    "retry"}}; nr_idx: the no-response grid indices. A failed first request whose index is in
+    nr_idx is an unanswered point -> no_response_detail {"ist","first","retry"}; one whose retry
+    answered is retried_ok {"ist","first"}. With no day there is no grid to name points by, so "ist" is None
+    (the same rule as no_response_points)."""
+    grid = rows_mod.compute_grid(day_iso) if day_iso else None
+    detail, rescued = [], []
+    for idx in sorted(failures_by_idx):
+        f = failures_by_idx[idx]
+        ist = grid[idx][0] if grid is not None and idx < len(grid) else None
+        if idx in nr_idx:
+            detail.append({"ist": ist, "first": f.get("first"), "retry": f.get("retry")})
+        elif f.get("retry") == "ok":
+            rescued.append({"ist": ist, "first": f.get("first")})
+    return detail, rescued
+
+
+def failure_details(counters):
+    """The day's failure detail across every instance (a restart's instances included)."""
+    g = counters.get("G", G_GRID_POINTS)
+    bits = union_counters(counters)["no_response_bits"]
+    nr_idx = {i for i in range(g) if (bits >> i) & 1}
+    merged = {}
+    for inst in counters.get("instances", []):
+        for k, v in (inst.get("failures") or {}).items():
+            merged[int(k)] = v
+    return _failure_lists(merged, nr_idx, counters.get("day"))
+
+
+def _call_classified(dhan, body, gp):
+    """One quote request -> (cls, http_status, body_text, exc_name)."""
+    try:
+        resp = dhan.call(body, grid_point=gp, second=rows_mod.GRID_SECOND)
+    except Exception as exc:  # noqa: BLE001 -- classified, not a crash
+        return quote_source.classify_exception(exc), None, None, quote_source.exception_name(exc)
+    http_status = resp.get("http_status")
+    body_text = resp.get("body")
+    return quote_source.classify(http_status, body_text), http_status, body_text, None
+
+
+def _retry_decision(clock, clock_impl, day_iso, gp_list, idx):
+    """"retry" | "off" | "not_tried_late". The retry runs under the real clock only: it exists to
+    protect the live minute, and "never make the next minute late" needs a wall clock to hold to.
+    Under clock="sim" (the replay and the stage-1 guards) every point still gets one request and
+    its failure class, with retry "off". Under the real clock it is "retry" unless fewer than
+    RETRY_WAIT_S + RETRY_CALL_BUDGET_S + RETRY_MIN_LEFT_S seconds remain before the next grid
+    point's :30 target; the last grid point has no next minute to make late."""
+    if clock != "real" or clock_impl is None:
+        return "off"
+    if idx + 1 >= len(gp_list):
+        return "retry"
+    left = -clock_impl.seconds_late(day_iso, gp_list[idx + 1])
+    return "retry" if left >= RETRY_WAIT_S + RETRY_CALL_BUDGET_S + RETRY_MIN_LEFT_S else "not_tried_late"
 
 
 def check_invariants(counters):
@@ -232,7 +300,7 @@ def _peak_rss_kb():
 def _write_heartbeat(day_dir, day_iso, state, grid_point, contracts_resolved, attempted_n,
                       no_response_n, reason=None, rows_written=0, write_state="none",
                       rows_read_error=None, exit_code=None, rows_expected_so_far=None,
-                      no_response_ist=None):
+                      no_response_ist=None, no_response_detail=None, retried_ok=None):
     path = os.path.join(day_dir, "heartbeat.json")
     payload = {
         "state": state, "reason": reason, "pid": os.getpid(), "day": day_iso,
@@ -242,13 +310,14 @@ def _write_heartbeat(day_dir, day_iso, state, grid_point, contracts_resolved, at
         "rows_read_error": rows_read_error, "exit_code": exit_code,
         "peak_rss_kb": _peak_rss_kb(), "rows_expected_so_far": rows_expected_so_far,
         "no_response_ist": no_response_ist,
+        "no_response_detail": no_response_detail, "retried_ok": retried_ok,
         "write": {"state": write_state},
     }
     _atomic_write_json(path, payload)
 
 
 def _persist_instance(counters_path, counters, instance_id, attempted, no_response, b_count,
-                       l_count, verdict_written=False):
+                       l_count, verdict_written=False, failures=None):
     g = counters.get("G", G_GRID_POINTS)
     w = _hex_width(g)
     instances = [i for i in counters.get("instances", []) if i.get("instance_id") != instance_id]
@@ -257,6 +326,7 @@ def _persist_instance(counters_path, counters, instance_id, attempted, no_respon
         "attempted": "%0*x" % (w, _bits_to_int(attempted)),
         "no_response": "%0*x" % (w, _bits_to_int(no_response)),
         "b": b_count, "l": l_count,
+        "failures": {str(k): v for k, v in sorted((failures or {}).items())},
     })
     counters["instances"] = instances
     if verdict_written:
@@ -558,6 +628,7 @@ def _run_grid(day_iso, dhan, out, day_dir, counters_path, counters, resolved, co
     start_idx = gp_list.index(resume_from) if resume_from else 0
     instance_id = str(uuid.uuid4())
     attempted, no_response = set(), set()
+    failures = {}
     b_count = 0
     consecutive_transient = consecutive_db_skip = consecutive_auth = 0
     rows_written_session = 0
@@ -586,10 +657,13 @@ def _run_grid(day_iso, dhan, out, day_dir, counters_path, counters, resolved, co
         # heartbeat field is unchanged.
         responded = attempted - no_response
         rows_expected_so_far = sum(n_sched[i] for i in responded) - b_count
+        hb_detail, hb_rescued = _failure_lists(failures, no_response, day_iso)
         _write_heartbeat(day_dir, day_iso, "cycling", gp_now, contracts_resolved, len(attempted),
                           len(no_response), hb_reason, hb_rows_written, rows_read_error=hb_rows_error,
-                          rows_expected_so_far=rows_expected_so_far)
-        _persist_instance(counters_path, counters, instance_id, attempted, no_response, b_count, 0)
+                          rows_expected_so_far=rows_expected_so_far,
+                          no_response_detail=hb_detail, retried_ok=hb_rescued)
+        _persist_instance(counters_path, counters, instance_id, attempted, no_response, b_count, 0,
+                           failures=failures)
 
     if kill_after:
         idx_kill = gp_list.index(kill_after)
@@ -646,15 +720,22 @@ def _run_grid(day_iso, dhan, out, day_dir, counters_path, counters, resolved, co
         client_id, token = cred_reader()
         scheduled = _scheduled_flat(flat, day_iso, gp)
         body = _body_for(scheduled)
-        http_status = body_text = None
-        try:
-            resp = dhan.call(body, grid_point=gp, second=rows_mod.GRID_SECOND)
-        except Exception as exc:  # noqa: BLE001 -- classified, not a crash
-            cls = quote_source.classify_exception(exc)
-        else:
-            http_status = resp.get("http_status")
-            body_text = resp.get("body")
-            cls = quote_source.classify(http_status, body_text)
+        cls, http_status, body_text, exc_name = _call_classified(dhan, body, gp)
+        if cls != "ok":
+            # Engine ruling, 2 Jan 2027 (item 3): record the FIRST call's class, retry once within
+            # the minute if the next minute cannot be made late, and record the retry's outcome.
+            first_desc = quote_source.describe(cls, http_status, exc_name)
+            decision = _retry_decision(clock, clock_impl, day_iso, gp_list, idx)
+            if decision == "retry":
+                pause = getattr(clock_impl, "pause", None)
+                if pause is not None:
+                    pause(RETRY_WAIT_S)
+                client_id, token = cred_reader()  # re-read before every request, the retry too
+                cls, http_status, body_text, exc_name = _call_classified(dhan, body, gp)
+                retry_desc = "ok" if cls == "ok" else quote_source.describe(cls, http_status, exc_name)
+            else:
+                retry_desc = decision
+            failures[idx] = {"first": first_desc, "retry": retry_desc}
 
         attempted.add(idx)
 
@@ -788,10 +869,11 @@ def _finalize_verdict(out, day_dir, counters_path, counters, contracts_resolved,
     # clock times in no_response_ist. Clause 2 allows up to MAX_DHAN_SKIPPED_GRID_POINTS such
     # points, so a day can read "pass" with minutes missing; this is where that becomes visible.
     nr_n, nr_ist = no_response_points(counters)
+    nr_detail, nr_rescued = failure_details(counters)
     _write_heartbeat(day_dir, counters.get("day", ""), "verdict", None, contracts_resolved, 0, nr_n,
                       reason=(reason if reason is not None else "pass"), rows_written=rows_written,
                       exit_code=code, rows_expected_so_far=rows_expected_final(counters),
-                      no_response_ist=nr_ist)
+                      no_response_ist=nr_ist, no_response_detail=nr_detail, retried_ok=nr_rescued)
     if passed:
         _close_ledger(ledger, "SUCCESS", 0)
     else:

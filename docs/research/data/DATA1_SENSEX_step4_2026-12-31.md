@@ -1,7 +1,7 @@
 <!-- pk: lane=data; git=meridian-engine:docs/research/data/DATA1_SENSEX_step4_2026-12-31.md -->
 # Step 4, SENSEX: the gates, the periods, the pass lines and the closed days. 31 Dec 2026
 
-**The seven gates, their order, lines and closed days are ACCEPTED by the engine, 31 Dec 2026, 07:12 IST, with three changes, all in the text now (marked *engine*). No SENSEX price, chain or gate figure was read for this page before they were.** What has been run and pulled since: sections 7, 9 to 11, 13, 15 and 16; the state is section 18. The form of every gate is the one NIFTY passed. No line is made easier.
+**The seven gates, their order, lines and closed days are ACCEPTED by the engine, 31 Dec 2026, 07:12 IST, with three changes, all in the text now (marked *engine*). No SENSEX price, chain or gate figure was read for this page before they were.** What has been run and pulled since: sections 7, 9 to 11, 13, 15, 16 and 18; the state is section 20. The form of every gate is the one NIFTY passed. No line is made easier.
 
 ## 1. What SENSEX has passed already, and what is out
 
@@ -248,7 +248,7 @@ Run once, 05:31:58 to 05:37:24 IST, production box, `~/data1-code` at `468b979`,
 | Front less next, points | 0.100 / 0.055 | 0.083 / 0.097 | - | 0.5 |
 | Expected move, % | 0.290 / 0.164 | 0.480 / 0.369 | 0.444 / 0.294 | 2.0 |
 
-- **The miss stands:** no second run, no line moved, no diagnosis now. In the build, the front's put skew on ordinary days is blank before 10:00, with a label of its own (proposed: `SKEW_PUT_OPENING`), and is not filled from a later reading.
+- **The miss stands:** no second run, no line moved, no diagnosis now. In the build, the front's put skew on ordinary days is blank before 10:00, with the label `SKEW_PUT_OPENING`, and is not filled from a later reading.
 - **Accepted as methods,** SENSEX, Fyers bars, stored spot: ATM IV and expected move, front and next, from 09:20; front less next from 09:20; on ordinary days the front's call skew from 09:20 and its put skew from 10:00; the next expiry's skew with the label `WEAK CONTROL`. The expiring contract's skew on its expiry day stays `SKEW_NOT_CHECKED`.
 - **The front's skew passes close to its line;** how a study may use it: register, L12.
 - **What was said beforehand was wrong on the weak place:** the next expiry was not it. At most 24 of its 1,134 runs from 10:00 are blank, and none lacks a reference. The miss came in the front, which was called likely to pass.
@@ -264,9 +264,37 @@ Script `data1_s4.py`, test `tests/test_data1_s4.py`; the exact text is the scrip
 - **13 November has no control:** its contract is the front on no other day here.
 - **A PASS allows nothing by itself.** Net gamma and DEX need S5 as well.
 
-## 18. State
+## 18. S4, net gamma and DEX on the vendor's forward: FAIL, both series, 2 Jan 2027; with the engine
 
-| Point | State, 2 Jan 2027, 05:40 IST |
+Definitions accepted as written, 06:04 IST. Run once, 06:04 to 06:08 IST, production box, `~/data1-code` at `a216b7c`, script `62e88fce...`, exit 0. Output: `DATA1_S4_output_2027-01-02.txt`, sha256 `1b6f2b91...`, equal to the file on the box. All 1,132 expected runs read, no blank, every control misses.
+
+| Group | Verdict | Median, % of gross (line) | Within the wide line, % of runs (95) | 95th percentile | Sign right, of tested |
+|---|---|---|---|---|---|
+| Net gamma, ordinary days, before 10:00 | **FAIL** | 0.956 (1.0) | **85.71** within 2.5 | 3.304 | 42 of 42 |
+| Net gamma, ordinary days, from 10:00 | **FAIL** | 0.738 (1.0) | **88.89** within 2.5 | 3.379 | 341 of 341 |
+| Net gamma, expiry days, before 10:00 | PASS | 1.221 (2.0) | 100.00 within 5.0 | 2.694 | 15 of 15 |
+| Net gamma, expiry days, from 10:00 | PASS | 0.826 (2.0) | 100.00 within 5.0 | 2.840 | 82 of 82 |
+| DEX, before 10:00 | **FAIL** | 0.697 (none) | **89.29** within 3.0 | 4.246 | 53 of 53 |
+| DEX, from 10:00 | PASS | 0.799 (none) | 98.64 within 3.0 | 2.328 | 433 of 433 |
+
+- **The miss stands.** No second run, no other rate, no line moved.
+- **Against the forecast:** the median came as said (about 0.75), the 95th percentile did not (about 2.2 said, 3.3 and 3.4 found). "It should pass, not by much" was wrong.
+- **DEX's sign lines prove nothing,** as said: the control has every sign right too.
+- **Not excused by rounding** (section 4). It would not be the whole of it in any case: DEX does not use the vendor's gamma and misses before 10:00 as well. The cause is not known.
+
+## 19. S5's definitions, written 2 Jan 2027, before S4's result was seen
+
+Script `data1_s5.py`, test `tests/test_data1_s5.py`; the exact text is the script's head. NIFTY's N2 runs unchanged (`data1_net.py`, part `forward`). Set in memory: the index in its three questions, `volume > 0` for the future, and the named days. Lines: section 4; the counts that V needs: section 5b.
+
+- **The days, by name** (count 3). V, expiry days marked X: 23, 24, 25, 28, 29X April; 21, 22, 23, 26, 27X May; 18, 19, 20, 23, 24X June; 23, 24, 25, 28, 29X July; 20, 21, 22, 25, 26X August; 19, 22, 23, 24, 25X September; 24, 27, 28, 29, 30X October; 21, 24, 25, 26, 27X November; 19, 22, 23, 24X December 2025; 23, 27, 28, 29X January; 20, 23, 24, 25, 26X February; 20, 23, 24, 25X March 2026. Q: 26, 27X August; 18, 21, 22, 23, 24X September; 23, 26, 27, 28, 29X October; 20, 23, 25, 26X November 2026.
+- **28 April 2025** has no stored spot. Fyers' index closes of gate SP1 pick the strikes there, on that day only.
+- **V and Q have separate verdicts;** V below 20 ordinary days, 5 expiry days or 6 months is NOT PROVEN.
+- **Shown:** how old the future's last trade is at the marks.
+- **Said beforehand:** in V the run line (0.085 %) is the tight place, if the future does not trade every minute. In Q a miss on expiry days and before 10:00 is likely, as for NIFTY (TD-DATA1-NEW-16).
+
+## 20. State
+
+| Point | State, 2 Jan 2027, 06:17 IST |
 |---|---|
 | Gates, order, lines, closed days; S1f; the future as referee | Accepted; the counts are enough (section 7) |
 | S1v | **PASS** |
@@ -276,5 +304,6 @@ Script `data1_s4.py`, test `tests/test_data1_s4.py`; the exact text is the scrip
 | S2 | **PASS, accepted** (section 13) |
 | S3 | **PASS, accepted** (section 15) |
 | S6 | **FAIL,** the front's put skew on ordinary days before 10:00; 23 others PASS, accepted (section 16) |
-| S4 | Definitions and script written, `data1_s4.py` (section 17); with the engine; not run |
-| S5, S7 | Not begun; this order is the accepted one |
+| S4 | **FAIL,** net gamma on ordinary days, DEX before 10:00 (section 18); with the engine |
+| S5 | Definitions and script written, `data1_s5.py` (section 19); with the engine; not run |
+| S7 | Not begun; this order is the accepted one |

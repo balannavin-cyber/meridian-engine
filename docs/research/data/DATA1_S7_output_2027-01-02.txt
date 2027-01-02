@@ -1,0 +1,29 @@
+STARTED 02 Jan 2027 08:29:37 IST
+GATE S7, SENSEX, the walls on our own window. 2 to 13 November 2026
+SCOPE: SENSEX, front expiry, 2 to 13 November 2026, Fyers bars, stored spot. Walls on a window from OUR ATM IV against the stored walls.
+S7 front, ordinary days   FAIL       runs  497  walls the same  90.95 % (98)   from 10:00  90.48 %   control  11.74 %   no stored window 0   window against stored: median 3.96 %, largest 11.50 %
+      misses 45, of which right with the stored window: 45
+      2026-11-02 13:05 2026-11-05: ours (73000.0, 75500.0), stored ((74000.0, None), (75500.0, None))
+      2026-11-02 13:20 2026-11-05: ours (73000.0, 75500.0), stored ((74000.0, None), (75500.0, None))
+      2026-11-02 13:25 2026-11-05: ours (73000.0, 75500.0), stored ((74000.0, None), (75500.0, None))
+      2026-11-02 14:00 2026-11-05: ours (73000.0, 75500.0), stored ((74000.0, None), (75500.0, None))
+      2026-11-02 14:05 2026-11-05: ours (73000.0, 75500.0), stored ((74000.0, None), (75500.0, None))
+      2026-11-02 14:10 2026-11-05: ours (73000.0, 75500.0), stored ((74000.0, None), (75500.0, None))
+      2026-11-02 14:15 2026-11-05: ours (73000.0, 75500.0), stored ((74000.0, None), (75500.0, None))
+      2026-11-03 13:25 2026-11-05: ours (76000.0, 78500.0), stored ((76000.0, None), (78000.0, None))
+      2026-11-03 13:50 2026-11-05: ours (76000.0, 78500.0), stored ((76000.0, 75000.0), (78000.0, None))
+      2026-11-03 13:55 2026-11-05: ours (75000.0, 78500.0), stored ((75000.0, None), (78000.0, None))
+      2026-11-03 14:00 2026-11-05: ours (75000.0, 78500.0), stored ((75000.0, None), (78000.0, None))
+      2026-11-03 14:05 2026-11-05: ours (75000.0, 78500.0), stored ((75000.0, None), (78000.0, None))
+      2026-11-03 14:10 2026-11-05: ours (75000.0, 78500.0), stored ((75000.0, None), (78000.0, None))
+      2026-11-03 14:15 2026-11-05: ours (75000.0, 78500.0), stored ((75000.0, None), (78000.0, None))
+      2026-11-09 09:30 2026-11-12: ours (78000.0, 81000.0), stored ((79000.0, None), (81000.0, None))
+S7 front, expiry days     PASS       runs  138  walls the same  99.28 % (98)   from 10:00 100.00 %   control   5.07 %   no stored window 0   window against stored: median 60.80 %, largest 198.19 %
+      misses 1, of which right with the stored window: 1
+      2026-11-12 09:20 2026-11-12: ours (80000.0, 84000.0), stored ((81000.0, None), (84000.0, 83000.0))
+
+GATE S7, line 98 % of runs
+front, ordinary days   expected  497  judged  497  without a stored window   0  FAIL
+front, expiry days     expected  138  judged  138  without a stored window   0  PASS
+GATE S7 FAIL
+RUN COMPLETE 08:33:45 IST

@@ -1,0 +1,48 @@
+STARTED 02 Jan 2027 06:04:20 IST
+GATE S4, SENSEX, net gamma and DEX on the vendor's forward. 2 to 13 November 2026
+day         runs  gamma blank   DEX front / next (not asked)  blank
+2026-11-02    71            0          71 /    0      0   
+2026-11-03    71            0          71 /    0      0   
+2026-11-04    71            0          71 /    0      0   
+2026-11-05    69            0           0 /    0      0   
+2026-11-06    71            0          71 /    0      0
+2026-11-09    71            0          71 /    0      0   
+2026-11-11    71            0          71 /    0      0   
+2026-11-12    69            0           0 /    0      0   
+2026-11-13    71            0          71 /    0      0   
+
+SCOPE: SENSEX, front expiry, 2 to 13 November 2026, Fyers bars, stored spot, on the VENDOR'S forward (spot plus 10 % a year). Gaps in % of the stored gross.
+
+N1, NET GAMMA, front
+ordinary days, before 10:00        FAIL         runs   56  blank   0  median  0.956  95th pct  3.304  within 2.5:  85.71 %  sign right 42 of 42   missed or open: share
+   control                         MISSES       runs   48  blank   0  median 20.492  95th pct 85.874  within 2.5:   6.25 %  sign right 40 of 40
+   shown: ours on our own forward               runs   56  blank   0  median  1.846  95th pct  4.254  within 2.5:  80.36 %  sign right 41 of 42
+expiry days, before 10:00          PASS         runs   16  blank   0  median  1.221  95th pct  2.694  within 5.0: 100.00 %  sign right 15 of 15
+   control                         MISSES       runs   16  blank   0  median  9.473  95th pct 31.198  within 5.0:  31.25 %  sign right 15 of 15
+   shown: ours on our own forward               runs   16  blank   0  median  1.898  95th pct  6.518  within 5.0:  93.75 %  sign right 15 of 15
+ordinary days, from 10:00          FAIL         runs  441  blank   0  median  0.738  95th pct  3.379  within 2.5:  88.89 %  sign right 341 of 341   missed or open: share
+   control                         MISSES       runs  378  blank   0  median 23.389  95th pct 71.424  within 2.5:   4.50 %  sign right 265 of 304
+   shown: ours on our own forward               runs  441  blank   0  median  2.572  95th pct  5.849  within 2.5:  48.53 %  sign right 331 of 341
+expiry days, from 10:00            PASS         runs  122  blank   0  median  0.826  95th pct  2.840  within 5.0: 100.00 %  sign right 82 of 82
+   control                         MISSES       runs  122  blank   0  median  6.593  95th pct 15.457  within 5.0:  34.43 %  sign right 80 of 82
+   shown: ours on our own forward               runs  122  blank   0  median  3.021  95th pct  6.782  within 5.0:  80.33 %  sign right 82 of 82
+
+G4, DEX, front (without its expiry day)
+front, before 10:00                FAIL         runs   56  blank   0  median  0.697  95th pct  4.246  within 3.0:  89.29 %  sign right 53 of 53   missed or open: share
+   control                         MISSES       runs   48  blank   0  median 31.196  95th pct 77.414  within 3.0:   2.08 %  sign right 48 of 48
+   shown: ours on our own forward               runs   56  blank   0  median  7.831  95th pct 17.023  within 3.0:  17.86 %  sign right 53 of 53
+front, from 10:00                  PASS         runs  441  blank   0  median  0.799  95th pct  2.328  within 3.0:  98.64 %  sign right 433 of 433
+   control                         MISSES       runs  378  blank   0  median 18.297  95th pct 54.670  within 3.0:   8.20 %  sign right 378 of 378
+   shown: ours on our own forward               runs  441  blank   0  median  8.185  95th pct 13.484  within 3.0:   7.48 %  sign right 429 of 433
+
+GATE S4
+N1  NET GAMMA  ordinary days  before 10:00  expected   56  read   56  FAIL
+N1  NET GAMMA  expiry days    before 10:00  expected   16  read   16  PASS
+N1  NET GAMMA  ordinary days  from 10:00    expected  441  read  441  FAIL
+N1  NET GAMMA  expiry days    from 10:00    expected  122  read  122  PASS
+G4  DEX        front          before 10:00  expected   56  read   56  FAIL
+G4  DEX        front          from 10:00    expected  441  read  441  PASS
+N1, NET GAMMA: FAIL
+G4, DEX: FAIL
+GATE S4 FAIL
+RUN COMPLETE 06:08:52 IST

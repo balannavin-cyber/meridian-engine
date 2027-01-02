@@ -58,6 +58,9 @@ from zoneinfo import ZoneInfo
 
 IST = ZoneInfo("Asia/Kolkata")
 REPO = Path(__file__).resolve().parent
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
+from core.ts_parse import parse_pg_ts  # noqa: E402 -- every stored time; 3.10 refuses 1, 2, 4 and 5-digit fractions
 
 WINDOW_MIN = 10
 ADV_PCT, BIG_PCT, REGIME_AT = 0.05, 4.0, 20
@@ -187,18 +190,18 @@ def universe(sb) -> List[str]:
     return sorted({r["symbol"] for r in rows if r.get("exchange") == "NSE" and r.get("symbol")})
 
 
-def copy_closes(sb, day: date) -> Dict[str, float]:
-    """Closes from the copy whose ts falls on `day` (IST). Kept in memory only; never printed."""
-    out = {}
+def copy_closes(sb, day: date) -> Tuple[Dict[str, float], int]:
+    """Closes from the copy whose ts falls on `day` (IST), and the count of rows whose time could not be read.
+    The closes are kept in memory only, never printed; the count is printed by the caller, never dropped."""
+    out, unreadable = {}, 0
     for r in paged(sb, COPY_TABLE, "ticker,last_price,ts", order="ticker"):
-        ts = r.get("ts")
-        try:
-            d = datetime.fromisoformat(str(ts).replace("Z", "+00:00")).astimezone(IST).date()
-        except (TypeError, ValueError):
+        dt = parse_pg_ts(r.get("ts"))
+        if dt is None:
+            unreadable += 1
             continue
-        if d == day and r.get("last_price"):
+        if dt.astimezone(IST).date() == day and r.get("last_price"):
             out[str(r["ticker"]).replace("NSE:", "").replace("BSE:", "")] = float(r["last_price"])
-    return out
+    return out, unreadable
 
 
 def stored_rows(sb, day: date, t_from: time, t_to: time) -> List[dict]:
@@ -342,12 +345,12 @@ def _run_checked(a, day, sb, kr, prev_trading_day, out) -> int:
     out(f"FX-69 rebuild (READ-ONLY) date={day} range={a.t_from}-{a.t_to} IST closes={a.closes}"
         + (f" control_bump={a.control_bump}%" if a.control_bump is not None else ""))
     if a.p1:
-        cp = copy_closes(sb, day)
+        cp, unreadable = copy_closes(sb, day)
         prev_day, prov = prev_trading_day(day.isoformat())
         kc, failed = kr.daily_closes(sorted(cp), date.fromisoformat(prev_day))
         n, bad = p1_mismatches(kc, cp)
-        out(f"P1 previous day {prev_day} ({prov}): copy tickers loaded {day} = {n}; Kite daily closes read "
-            f"{len(kc)}; not read {len(failed)}; mismatches {len(bad)}")
+        out(f"P1 previous day {prev_day} ({prov}): copy tickers loaded {day} = {n}; copy rows with an unreadable "
+            f"time {unreadable}; Kite daily closes read {len(kc)}; not read {len(failed)}; mismatches {len(bad)}")
         if bad:
             out("P1 mismatch tickers: " + " ".join(bad))
         out(f"P1 {'PASS' if n > 0 and not bad else 'FAIL'}")
@@ -355,8 +358,8 @@ def _run_checked(a, day, sb, kr, prev_trading_day, out) -> int:
     syms = universe(sb)
     t_from, t_to = hm(a.t_from), hm(a.t_to)
     if a.closes == "copy":
-        prev = copy_closes(sb, day)
-        src = f"copy {COPY_TABLE}, tickers loaded {day}"
+        prev, unreadable = copy_closes(sb, day)
+        src = f"copy {COPY_TABLE}, tickers loaded {day}; copy rows with an unreadable time {unreadable}"
     else:
         prev_day, prov = prev_trading_day(day.isoformat())
         prev, pfail = kr.daily_closes(syms, date.fromisoformat(prev_day))
@@ -367,11 +370,20 @@ def _run_checked(a, day, sb, kr, prev_trading_day, out) -> int:
     stored = stored_rows(sb, day, t_from, t_to)
     out(f"universe {len(syms)}; previous closes {len(prev)} ({src}); minute candles for {len(candles)} "
         f"(not read {len(cfail)}); stored rows {len(stored)}; Kite calls {kr.calls}")
-    pairs = []
+    pairs, unreadable_rows = [], 0
     for st in stored:
-        ts = datetime.fromisoformat(st["ts"].replace("Z", "+00:00")).astimezone(IST)
+        dt = parse_pg_ts(st.get("ts"))
+        if dt is None:
+            unreadable_rows += 1
+            continue
+        ts = dt.astimezone(IST)
         t_min = (ts - datetime.combine(day, time(0, 0), IST)).total_seconds() / 60.0
         pairs.append((st, breadth_at(candles, prev, t_min)))
+    out(f"stored rows with an unreadable time {unreadable_rows}")
+    if unreadable_rows:
+        out("FX-69 STOPPED: a stored row's time could not be read, so the rows judged would not be the rows stored. "
+            "No verdict.")
+        return 1
     v = judge(pairs)
     out(f"rows {v['rows']}; not computable {v['not_computable']}; score within 2.0: {v['score_within_2']}; "
         f"largest score diff {v['score_max_diff']}")

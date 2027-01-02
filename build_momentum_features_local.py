@@ -14,6 +14,7 @@ from supabase import Client, create_client
 # ingest_option_chain_local.py: symbol is known at CLI parse time, so
 # ExecutionLog gets it at construction. No set_symbol() needed.
 from core.execution_log import ExecutionLog
+from core.ts_parse import parse_pg_ts
 
 
 # ============================================================
@@ -359,10 +360,8 @@ def _fresh_breadth_rows(rows: list[dict[str, Any]], now: datetime) -> list[dict[
     floor = _breadth_floor_min()
     out = []
     for row in rows:
-        ts = parse_ts(row.get("ts"))
+        ts = parse_pg_ts(row.get("ts"))     # not parse_ts: 3.10 refuses 1, 2, 4, 5-digit fractions (engine 2 Jan 08:43)
         if ts is not None:
-            if ts.tzinfo is None:
-                ts = ts.replace(tzinfo=timezone.utc)
             if (now - ts).total_seconds() / 60.0 > floor:
                 print(f"[recency-floor] STALE market_breadth_intraday row ts={row.get('ts')} > {floor:.0f} min "
                       f"-> treated as absent (FX-70)", file=sys.stderr, flush=True)

@@ -26,6 +26,13 @@ Engine review of #229, 2 Jan 2027 07:10 IST (R13-R15 red on 0d70ec0):
       further Kite call and no table read, and the line holds neither the token nor the reply text
   R14 a token refusal in the middle of a run stops at once: no retry, no further call, exit 2
   R15 a progress line every 200 stocks, counts only
+Engine 2 Jan 2027 08:43 IST (R16-R17 red on 677eeb1 under Python 3.10; 3.11+ accepts the forms, so green there
+proves nothing). The database drops trailing zeros from a time's fraction of a second, and 3.10's fromisoformat takes
+only 0, 3 or 6 digits. The tool now reads every stored time with core.ts_parse.parse_pg_ts:
+  R16 stored rows whose times carry fractions of 0-6 digits are all read and judged (the 08:20 Part 1 crash)
+  R17 copy rows whose times carry fractions of 0-6 digits are all counted on their day; a row whose time cannot be
+      read is skipped and the count of such rows is printed, never dropped in silence
+  R18 a stored row whose time cannot be read stops the run with exit 1 and no verdict, never a thinner judged set
 Run: python3 tests/test_fx69_breadth_rebuild.py   (exit 0 PASS, 1 FAIL)
 """
 import contextlib
@@ -410,9 +417,52 @@ def r15():
     assert len(prog) == 2 and "200/450" in prog[0] and "400/450" in prog[1], prog
 
 
+FRACS = ["", ".1", ".12", ".123", ".1234", ".12345", ".123456"]
+
+
+def with_frac(iso, frac):
+    """'2027-01-01T04:00:05+00:00' -> '2027-01-01T04:00:05.1234+00:00': the form the database sends."""
+    return iso[:19] + frac + iso[19:]
+
+
+def r16():
+    m = load()
+    minute, prev = syn_day()
+    instants = [T(9, 30 + 3 * k, 5) for k in range(len(FRACS))]
+    stored = stored_from(m, minute, prev, instants)
+    for r, f in zip(stored, FRACS):
+        r["ts"] = with_frac(r["ts"], f)
+    code, out, *_ = full_run(["--date", "2027-01-01", "--from", "09:20", "--to", "09:55"], minute, prev, stored)
+    assert code == 0 and "RESULT PASS" in out and "rows 7;" in out and "not computable 0" in out, out
+
+
+def r17():
+    m = load()
+    minute, prev = syn_day(8)
+    names = list(prev)
+    copy_rows = [{"ticker": f"NSE:{s}", "last_price": prev[s], "ts": with_frac("2027-01-01T07:53:25+00:00", f)}
+                 for s, f in zip(names, FRACS)]
+    copy_rows.append({"ticker": f"NSE:{names[7]}", "last_price": prev[names[7]], "ts": "not-a-time"})
+    code, out, *_ = full_run(["--date", "2027-01-01", "--p1"], minute, prev, [], copy_rows)
+    assert "copy tickers loaded 2027-01-01 = 7" in out and "copy rows with an unreadable time 1" in out \
+        and "P1 PASS" in out and code == 0, out
+
+
+def r18():
+    m = load()
+    minute, prev = syn_day()
+    stored = stored_from(m, minute, prev, INSTANTS)
+    ts = stored[2]["ts"]                                 # '2027-01-01T04:10:06+00:00'
+    stored[2]["ts"] = ts[:15] + "x" + ts[16:]            # '...T04:1x:06...': no parser reads it, and it still sorts
+    #                                                      inside the window, so the read returns it
+    code, out, *_ = full_run(["--date", "2027-01-01", "--from", "09:20", "--to", "09:55"], minute, prev, stored)
+    assert code == 1 and "stored rows with an unreadable time 1" in out and "No verdict" in out \
+        and "RESULT" not in out, out
+
+
 for n, f in [("R1", r1), ("R2", r2), ("R3", r3), ("R4", r4), ("R5", r5), ("R6", r6), ("R7", r7), ("R8", r8),
              ("R9", r9), ("R10", r10), ("R11", r11), ("R12", r12),
-             ("R13", r13), ("R14", r14), ("R15", r15)]:
+             ("R13", r13), ("R14", r14), ("R15", r15), ("R16", r16), ("R17", r17), ("R18", r18)]:
     cell(n, f)
 
 bad = [r for r in results if not r[1]]

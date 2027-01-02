@@ -19,6 +19,8 @@ from pathlib import Path
 from typing import Callable, Optional
 from zoneinfo import ZoneInfo
 
+from core.ts_parse import parse_pg_ts
+
 IST = ZoneInfo("Asia/Kolkata")
 REPO = Path(__file__).resolve().parents[1]
 RUNTIME = REPO / "runtime"
@@ -26,13 +28,13 @@ ALERT_NOT_BEFORE = time(9, 15)
 
 
 def _parse(ts: object) -> Optional[datetime]:
+    """A stored time -> aware UTC datetime, or None. Through core.ts_parse.parse_pg_ts: the database drops trailing
+    zeros from the fraction of a second and Python 3.10's fromisoformat takes only 0, 3 or 6 digits, so a bare
+    fromisoformat refused every close of a load on about one day in ten (engine 2 Jan 2027 08:43 IST). A naive time
+    is UTC, as before; garbage is None, as before."""
     if ts is None:
         return None
-    try:
-        d = datetime.fromisoformat(str(ts).strip().replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+    return parse_pg_ts(str(ts).strip())
 
 
 def loaded_today(ts: object, now: datetime) -> bool:

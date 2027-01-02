@@ -229,7 +229,7 @@ Script `data1_s6.py`, test `tests/test_data1_s6.py`; the exact text is the scrip
 
 ## 15. S3, our own gamma solve: PASS, accepted by the engine, 2 Jan 2027, 05:13 IST
 
-Run once, ended 05:08:46 IST, production box, `~/data1-code` at `d1911a6`, script `5b218290...`. The engine had moved the run from Friday 15:55. Output sha256 `e3b4cda6...`; the file itself is still to be put here. The figures below are the engine's reading of it.
+Run once, ended 05:08:46 IST, production box, `~/data1-code` at `d1911a6`, script `5b218290...`. The engine had moved the run from Friday 15:55. Output: `DATA1_S3_output_2027-01-02.txt`, sha256 `e3b4cda6...`, equal to the file on the box.
 
 - 1,196 of 1,199 runs read, as said beforehand; no blank; every control misses.
 - In the four groups: gross, median gap 0.80, 1.17, 0.79 and 0.94 % (line 5), within 10 % on 100 %; pin by the tie rule 100, 100, 100 and 99.59 % (line 95); top share 0.08 to 0.17 points (line 1).

@@ -414,7 +414,7 @@ Allowed by the engine, 08:05 IST. Script `data1_s4_diag2.py`, test `tests/test_d
 
 ## 27. State
 
-| Point | State, 2 Jan 2027, 08:50 IST |
+| Point | State, 2 Jan 2027, 09:25 IST |
 |---|---|
 | Gates, order, lines, closed days; S1f; the future as referee | Accepted; the counts are enough (section 7) |
 | S1v | **PASS** |
@@ -424,8 +424,8 @@ Allowed by the engine, 08:05 IST. Script `data1_s4_diag2.py`, test `tests/test_d
 | S2 | **PASS, accepted** (section 13) |
 | S3 | **PASS, accepted** (section 15) |
 | S6 | **FAIL,** the front's put skew on ordinary days before 10:00; 23 others PASS, accepted (section 16) |
-| S4 | **FAIL** (section 18); net gamma and DEX are not built, in any period. The diagnosis is run and accepted (section 21). A second one, for 6 and 11 November, is written, `data1_s4_diag2.py` (section 25); with the engine; not run |
+| S4 | **FAIL** (section 18); net gamma and DEX are not built, in any period. The diagnosis is run and accepted (section 21). A second one, for 6 and 11 November, is written, `data1_s4_diag2.py` (section 25); accepted as written, with the word for its one run |
 | S5 | **V, the older year: PASS, accepted. Q, August to November 2026: FAIL** (section 22) |
 | S7 | **FAIL on ordinary days, PASS on expiry days;** ruled on (section 24) |
 | All seven gates | Run. What they allow: section 26. All ruled on, 2 January 2027 |
-| The build of the older year | Proposed, `DATA1_SENSEX_build_proposal_2027-01-02.md`; with the engine. Nothing is built or loaded |
+| The build of the older year | **Accepted, 2 January, 09:09 IST,** `DATA1_SENSEX_build_proposal_2027-01-02.md`, section 9. The code, the table's SQL and the tests are written, for the engine's reading. Nothing is built, applied or loaded |

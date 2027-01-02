@@ -113,3 +113,32 @@ As for NIFTY; no line is new or moved.
 3. The order, June 2025 first.
 4. Weekend hours.
 5. The word to write the code, the table's SQL and their tests. Each comes for reading before anything runs.
+
+## 9. The engine's answer, 2 January 2027, 09:09 IST, and what was written for it
+
+**Accepted:** the blanks, the four labels and their rules, the order (each step on its separate word, the eight Fyers weeks too), no finer wall label now. **The word to write the code, the SQL and the tests. Nothing runs and no SQL is applied before the engine has read them.**
+
+| The engine's addition | Where it is |
+|---|---|
+| 1. `SKEW_NOT_CHECKED` stays as for NIFTY on the expiring contract's expiry day (section 3 above did not name it) | The table's rule `data1_series_expiry_day` names no index, so it binds SENSEX as it stands. Rehearsed with SENSEX rows both ways; check A5 reads it in the file |
+| 2. The expiry-day limit must be findable in the table | The table's comment: on SENSEX's expiry days the width of the wall window is not proven |
+| 3. Keep the two indices apart | Only the loader reads or writes the table, and each of its questions names the symbol. So does every question of the build and the checks (test `n_symbol`). Rehearsed: with a SENSEX month in the table NIFTY's rows, its counts by day and A3 are the same as without. The comment says that every query must name the symbol |
+| Weekend hours: by the trading calendar, not the weekday; a special session is a trading day; no start beside another heavy job, which the script names | `data1_month3.py hours`, asked before each month |
+| NIFTY's June, rebuilt by the new code, equals the loaded rows | `data1_month3.py compare 2025-06`. It reads the vendor's bars, so the real one runs on the box, on the engine's word. Offline the same comparison passes on the artificial market (tests `n_nifty`, `n_equal`) |
+
+**The files:**
+
+| File | What it is |
+|---|---|
+| `data1_build3.py` | The third version: the second one imported unchanged, then the cut and the labels, and the spot of 28 April 2025 |
+| `data1_month3.py` | The month list (June 2025 alone), the modes `count`, `compare`, `build`, `check`, `hours` |
+| `data1_sensex_run.sh` | One month after another, each built twice and checked, as for NIFTY, with the new hours |
+| `DATA1_step5_window_sensex_2025-06_PROPOSED.sql` | The table's change |
+| `tests/test_data1_month3.py`, `tests/test_data1_sensex_run.sh`, `tests/sql_rehearsal/data1_step5_sensex_rehearsal.py` | Their tests |
+
+**Three things found while writing:**
+- **The calendar gate calls a special session on a weekend closed** (ADR-020 Amendment A). Asked alone, it would let a heavy job start on such a day. So the script also reads the calendar's own list of special sessions, and on a listed day nothing starts at all.
+- **The gate allows a run when it cannot tell** (no settings, no network). Here that answer counts as a trading day: 15:55 to 05:00. The gate is asked in the production checkout, because its settings are there.
+- **A figure that only one side has fails the month,** as for NIFTY (check B). On SENSEX's next expiry, thin in the older year, one THIN blank on one side alone is enough for that. The rule is not loosened; it is said before the run.
+
+**A count before the build:** `count 2025-06` prints each day's expiries, bars and spot minutes, and no price. It settles 5 June, and it shows a day with one expiry only, on which the build would stop.

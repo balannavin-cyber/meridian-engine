@@ -134,3 +134,12 @@ April, October and February carry code `48ca4ac1` (`data1_build2.py`: sessions f
 | `FWD_NOT_PROVEN` | September to November 2026 only | Never in the older year |
 | `SHORT_CARRY` | Fewer than ten sessions before it: 1 to 16 April 2025 | See L9 |
 | `SPECIAL_SESSION` | 21 October 2025, Muhurat | See L8 |
+
+**For SENSEX only, not in the table yet** (accepted by the engine, 2 Jan 2027, 09:09 IST; proposal `DATA1_SENSEX_build_proposal_2027-01-02.md`). SENSEX has no net gamma, sign, DEX or walls to the stop in any row, and in the next row no open interest or anything that rests on it. **With two indices in the table every query must name the symbol.**
+
+| Label | When | What it does |
+|---|---|---|
+| `WALL_WINDOW_NOT_PROVEN` | Front row, ordinary day, a wall is given | No study uses these walls without saying so (L15) |
+| `SKEW_PUT_OPENING` | Front row, ordinary day, before 10:00 | The put side is blank (L12) |
+| `SKEW_WEAK_CONTROL` | Next row with a skew | Label only (L12) |
+| `NEXT_PRICES_ONLY` | Every next row | Open interest and all that rests on it are blank |

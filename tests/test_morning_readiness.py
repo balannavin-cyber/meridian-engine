@@ -186,8 +186,7 @@ def cells(m) -> dict[str, bool]:
 
 
 MUTANTS = {
-    "M1 reminder from 06:45": (('"kite_remind": [time(8, 0), time(8, 15), time(8, 30)]',
-                                '"kite_remind": [time(6, 45), time(8, 15), time(8, 30)]'), ["R1"]),
+    "M1 reminder from 06:45": (('KITE_REMIND_FIRST = time(8, 0)', 'KITE_REMIND_FIRST = time(6, 45)'), ["R1"]),
     "M2 latch not checked": (('if exists(TAPE_DIR / "WRITE_LATCH.json"):', 'if False:'), ["T12"]),
     "M3 RUNNING counts as clean": (('OK_EXITS = {"SUCCESS"}', 'OK_EXITS = {"SUCCESS", "RUNNING"}'), ["F2"]),
     "M4 silence ignored": (('if due and read(now.date(), other) is None:', 'if False:'), ["S1"]),

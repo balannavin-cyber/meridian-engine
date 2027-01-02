@@ -5,7 +5,7 @@ Plan: docs/research/s110/engine_morning_automation_plan_A_2026-12-09.md (v2, app
 09:34 IST). Event first, clock second (D5): the steps a Kite login causes run on the login (B1, later). These timed
 checks cover only what the login does not cause, plus a reminder that starts at 08:00 IST.
 
-    python3 morning_readiness.py kite_remind   # 08:00, 08:15, 08:30 IST: the engine's Kite token works today?
+    python3 morning_readiness.py kite_remind   # every 15 min 08:00-15:15 and 15:25 IST (FX-70): Kite token works?
     python3 morning_readiness.py dhan          # 08:25: Dhan profile answers 200 with the engine's token, and the
                                                #   NIFTY expiry list answers (data API; TD-S109-NEW-1 gap a)
     python3 morning_readiness.py retail_adopt  # 08:32: retail box adopted today's Kite token (after cutover)
@@ -38,9 +38,24 @@ IST = ZoneInfo("Asia/Kolkata")
 REPO = Path(__file__).resolve().parent
 STAMP_ROOT = REPO / "runtime" / "morning_readiness"
 
-# Scheduled times (IST). kite_remind runs three times; the latest one due counts for silence.
+# Scheduled times (IST). kite_remind: every 15 minutes from 08:00 to 15:15, and 15:25 (FX-70 C2, engine ruling
+# 2 Jan 2027 05:13 IST: after a late login on 1 Jan the reminders had stopped at 08:30). It is silent when the token
+# works, so a working token ends the reminders. The latest one due counts for silence.
+KITE_REMIND_FIRST = time(8, 0)
+KITE_REMIND_LAST = time(15, 25)
+RETAIL_TOKEN_CUTOFF = time(8, 45)
+
+
+def _kite_remind_slots() -> list[time]:
+    out, t = [], datetime.combine(date(2000, 1, 1), KITE_REMIND_FIRST)
+    while t.time() <= time(15, 15):
+        out.append(t.time())
+        t += timedelta(minutes=15)
+    return out + [KITE_REMIND_LAST]
+
+
 SCHEDULE: dict[str, list[time]] = {
-    "kite_remind": [time(8, 0), time(8, 15), time(8, 30)],
+    "kite_remind": _kite_remind_slots(),
     "dhan": [time(8, 25)],
     "retail_adopt": [time(8, 32)],
     "retail_verify": [time(8, 43)],
@@ -473,21 +488,37 @@ def run(check: str, now: datetime, *, is_trading_day: Callable[[str], bool], sen
             "\n".join(lines)
         write(day, check, "PASS" if red == 0 else "FAIL", [] if red == 0 else [f"{red} red"], now)
         return 0 if send(text, "INFO" if red == 0 else "CRITICAL") else 3
+    # Minute-level window (engine review 2 Jan 2027 05:55 IST): cron starts a second or two after the minute, so
+    # 15:25:02 is still the 15:25 slot.
+    if check == "kite_remind" and not (KITE_REMIND_FIRST <= now.time().replace(second=0, microsecond=0)
+                                       <= KITE_REMIND_LAST):
+        print(f"kite_remind: {now.strftime('%H:%M')} IST is outside {KITE_REMIND_FIRST.strftime('%H:%M')}-"
+              f"{KITE_REMIND_LAST.strftime('%H:%M')}; nothing sent")
+        return 0
     if check in RETAIL_CHECKS and not live():
         write(day, check, "SKIP", ["Kite callback not live yet"], now)
         print(f"{check}: SKIP (Kite callback not live yet)")
         return 0
     reasons = probe()
     gaps = missing_earlier(check, now, read)
+    # FX-70 (engine review 2 Jan 2027 05:55 IST): from the 09:30 summary on, which already reports every check that
+    # did not run, kite_remind speaks only about the token; otherwise one missing check would repeat every 15 minutes.
+    if check == "kite_remind" and now.time() >= SCHEDULE["summary"][0]:
+        gaps = []
     status = "PASS" if not reasons else "FAIL"
     write(day, check, status, reasons, now)
     print(f"{check}: {status} {len(reasons)} reason(s); {len(gaps)} earlier check(s) missing")
     if not reasons and not gaps:
         return 0
     if check == "kite_remind" and reasons:
-        last = now.time() >= time(8, 30)
-        text = ("Kite: the engine's token is not valid today. " + (KITE_HOW_LIVE if live() else KITE_HOW_MANUAL)
-                + (" — LAST reminder: the retail box stops taking a new token at 08:45." if last else "."))
+        if now.time() < time(8, 30):
+            tail = "."
+        elif now.time() < RETAIL_TOKEN_CUTOFF:
+            tail = " — LAST reminder: the retail box stops taking a new token at 08:45."
+        else:   # FX-70 C2: reminders go on to 15:25
+            tail = (f". It is {now.strftime('%H:%M')} IST: after the login the engine reloads the previous closes by "
+                    f"itself within 5 minutes (FX-70); the retail box does not take a token after 08:45.")
+        text = "Kite: the engine's token is not valid today. " + (KITE_HOW_LIVE if live() else KITE_HOW_MANUAL) + tail
     else:
         text = f"Morning check {check} {now.strftime('%H:%M')} IST: " + ("FAILED" if reasons else "passed")
     text += "".join(f"\n• {r}" for r in reasons + gaps)

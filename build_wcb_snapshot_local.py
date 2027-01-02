@@ -16,6 +16,7 @@ from gamma_engine_retry_utils import retry_call
 # script_execution_log because no ExecutionLog wrapper existed).
 from core.execution_log import ExecutionLog
 from core.ts_parse import parse_pg_ts  # S99_WCB_NO_INPUT
+from core.prev_close_today import today_start_utc  # FX-70 C3
 
 # S99_WCB_NO_INPUT (R2 / TD-S97-NEW-9, -10; rulings S99-H, S99-I). The snapshot is keyed on
 # latest_market_breadth_intraday.ts and upserted on (index_symbol, ts). When that ts has not
@@ -203,12 +204,16 @@ def fetch_live_ltp_from_ticks(sb: SupabaseClient, tickers: List[str]) -> List[Di
 # S103_WCB_PREV_FLOOR (ADR-023 D2 shape): a prior close older than WCB_PREV_CLOSE_MAX_AGE_DAYS is not a prior close
 # (LTIM's equity_intraday_last row was dated 2026-03-27 on 2026-10-30 and was being used as "yesterday's close").
 # Fails to absent: the constituent drops out (missing_daily), never a stale fallback.
+# FX-70 C3 (engine ruling 2 Jan 2027 05:13 IST): the floor is now the start of TODAY (IST), not 5 days back. On
+# 1 Jan 2027 the closes loaded on 31 Dec passed the 5-day floor and WCB from 11:25 to 13:23 IST was wrong. A close
+# counts only if it was loaded today; with none, 0 constituents are priced and nothing is written (S99_WCB_NO_INPUT).
+# WCB_PREV_CLOSE_MAX_AGE_DAYS stays for readers of the old name; it no longer sets the floor.
 WCB_PREV_CLOSE_MAX_AGE_DAYS = 5
 
 
 def fetch_prev_close_map(sb: SupabaseClient, tickers: List[str]) -> Dict[str, float]:
     out: Dict[str, float] = {}
-    floor = _now_utc() - timedelta(days=WCB_PREV_CLOSE_MAX_AGE_DAYS)
+    floor = today_start_utc(_now_utc())   # FX-70 C3: loaded today (IST), was 5 days back
     for r in fetch_latest_intraday_prices(sb, tickers):
         t = str(r.get("ticker") or "").strip().upper()
         v = to_float(r.get("last_price"))

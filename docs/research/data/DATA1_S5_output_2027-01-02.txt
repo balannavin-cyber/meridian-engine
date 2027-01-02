@@ -1,0 +1,113 @@
+STARTED 02 Jan 2027 07:21:28 IST
+GATE S5, SENSEX, our forward against the future that expires with the option. Days named: V 57, Q 16
+day         source      runs  blank   medians: ours less future, %   vendor's (10 %) less future, %   in points
+2025-04-23  V             64      0                         +0.0001                          +0.0683      +0.1   +54.8
+2025-04-24  V             60      0                         -0.0027                          +0.0577      -2.2   +46.2
+2025-04-25  V             70      0                         +0.0027                          +0.1327      +2.2  +106.2
+2025-04-28  V             69      0                         -0.0030                          +0.0530      -2.4   +42.1
+2025-04-29  V expiry      68      0                         -0.0048                          +0.0534      -3.8   +43.0
+2025-05-21  V             69      0                         -0.0055                          +0.0129      -4.4   +10.5
+2025-05-22  V             71      0                         -0.0138                          +0.0243     -11.2   +19.7
+2025-05-23  V             70      0                         -0.0078                          +0.0217      -6.3   +17.6
+2025-05-26  V             71      0                         -0.0084                          -0.0414      -6.9   -34.1
+2025-05-27  V expiry      69      0                         -0.0044                          +0.0593      -3.6   +48.4
+2025-06-18  V             69      0                         -0.0091                          +0.0533      -7.4   +43.5
+2025-06-19  V             63      0                         -0.0070                          +0.0438      -5.7   +35.6
+2025-06-20  V             69      0                         -0.0001                          -0.0016      -0.1    -1.3
+2025-06-23  V             70      0                         -0.0063                          -0.0104      -5.1    -8.5
+2025-06-24  V expiry      69      0                         -0.0089                          -0.0369      -7.4   -30.6
+2025-07-23  V             69      0                         -0.0109                          +0.0726      -9.0   +59.9
+2025-07-24  V             65      0                         -0.0038                          +0.0636      -3.1   +52.6
+2025-07-25  V             69      0                         -0.0063                          +0.0466      -5.2   +38.2
+2025-07-28  V             69      0                         -0.0065                          -0.0677      -5.3   -55.1
+2025-07-29  V expiry      69      0                         -0.0070                          -0.0078      -5.7    -6.4
+2025-08-20  V             67      0                         -0.0038                          +0.0896      -3.1   +73.1
+2025-08-21  V             71      0                         -0.0071                          +0.0745      -5.8   +61.1
+2025-08-22  V             65      0                         -0.0104                          +0.0405      -8.5   +33.1
+2025-08-25  V             70      0                         -0.0048                          -0.0351      -4.0   -28.7
+2025-08-26  V expiry      69      0                         -0.0057                          -0.0025      -4.7    -2.1
+2025-09-19  V             68      0                         -0.0157                          -0.0102     -13.0    -8.5
+2025-09-22  V             63      0                         -0.0122                          -0.1188     -10.1   -98.0
+2025-09-23  V             69      0                         -0.0097                          -0.1315      -8.0  -108.4
+2025-09-24  V             70      0                         -0.0101                          -0.0799      -8.3   -65.5
+2025-09-25  V expiry      69      0                         -0.0020                          -0.0524      -1.6   -42.9
+2025-10-24  V             71      0                         -0.0041                          +0.0129      -3.5   +10.9
+2025-10-27  V             66      0                         +0.0034                          -0.1489      +2.9  -126.0
+2025-10-28  V             68      0                         -0.0036                          -0.1237      -3.0  -105.0
+2025-10-29  V             71      0                         -0.0036                          -0.1332      -3.1  -113.1
+2025-10-30  V expiry      69      0                         -0.0113                          -0.0346      -9.6   -29.4
+2025-11-21  V             69      0                         -0.0085                          +0.0408      -7.3   +34.9
+2025-11-24  V             68      0                         +0.0002                          -0.0554      +0.1   -47.3
+2025-11-25  V             69      0                         -0.0082                          -0.0398      -7.0   -33.8
+2025-11-26  V             70      0                         -0.0033                          +0.0094      -2.8    +8.0
+2025-11-27  V expiry      69      0                         -0.0072                          +0.0013      -6.2    +1.1
+2025-12-19  V             69      0                         -0.0109                          +0.0329      -9.3   +28.0
+2025-12-22  V             59      0                         -0.0058                          +0.0028      -4.9    +2.4
+2025-12-23  V             64      0                         -0.0075                          +0.0209      -6.4   +17.9
+2025-12-24  V expiry      67      0                         -0.0042                          +0.0083      -3.6    +7.1
+2026-01-23  V             69      0                         -0.0182                          -0.0263     -15.0   -21.7
+2026-01-27  V             70      0                         -0.0178                          -0.1288     -14.5  -105.0
+2026-01-28  V             71      0                         -0.0111                          -0.0392      -9.1   -32.3
+2026-01-29  V expiry      69      1                         -0.0096                          -0.0255      -7.9   -21.0
+2026-02-20  V             71      0                         -0.0126                          +0.0390     -10.4   +32.2
+2026-02-23  V             69      0                         -0.0175                          +0.0149     -14.6   +12.4
+2026-02-24  V             68      0                         -0.0207                          -0.0348     -17.1   -28.9
+2026-02-25  V             71      0                         -0.0123                          -0.0318     -10.2   -26.3
+2026-02-26  V expiry      69      0                         -0.0062                          +0.0133      -5.1   +10.9
+2026-03-20  V             71      0                         -0.0206                          +0.0623     -15.5   +46.8
+2026-03-23  V             71      0                         -0.0213                          +0.0180     -15.6   +13.2
+2026-03-24  V             71      0                         -0.0089                          +0.0177      -6.5   +13.0
+2026-03-25  V expiry      69      0                         -0.0063                          +0.0185      -4.7   +13.8
+2026-08-26  Q             65      0                         -0.0115                          -0.1363      -8.9  -106.2
+2026-08-27  Q expiry      67      0                         -0.0137                          -0.0776     -10.6   -60.2
+2026-09-18  Q             60      0                         -0.0250                          +0.0548     -18.7   +40.9
+2026-09-21  Q             64      0                         -0.0058                          +0.0997      -4.3   +74.5
+2026-09-22  Q             53      0                         -0.0143                          +0.0360     -10.7   +27.0
+2026-09-23  Q             67      0                         -0.0043                          +0.0258      -3.2   +19.3
+2026-09-24  Q expiry      69      0                         -0.0068                          -0.0295      -5.1   -21.9
+2026-10-23  Q             69      0                         -0.0197                          -0.1323     -14.5   -97.7
+2026-10-26  Q             70      0                         -0.0191                          -0.2302     -13.9  -167.9
+2026-10-27  Q             66      0                         +0.0019                          +0.0108      +1.4    +7.9
+2026-10-28  Q             70      0                         -0.0162                          +0.0016     -11.9    +1.2
+2026-10-29  Q expiry      69      0                         -0.0109                          -0.0230      -8.0   -16.9
+2026-11-20  Q             71      0                         -0.0017                          +0.1682      -1.4  +139.3
+2026-11-23  Q             71      0                         -0.0378                          +0.1134     -31.8   +95.5
+2026-11-25  Q             71      0                         -0.0159                          -0.0406     -13.3   -34.0
+2026-11-26  Q expiry      69      0                         -0.0404                          -0.0364     -33.9   -30.6
+days not used: none
+
+SCOPE: SENSEX, days on which the front option and the future expire together. V = older vendor's bars, Q = our stored quotes. Gaps in % of the index.
+THE EIGHT GROUPS. V and Q have separate verdicts. A pass on Q with a fail on V points at the older vendor's prices or clock, not at the method.
+Spot for V: hist_spot_bars_1m, the last bar finished by the mark; on 28 April 2025 Fyers' index closes; for Q: the stored run's.
+V ordinary days, before 10:00    PASS         days within 0.035: 45 of 45   runs within 0.085: 99.44 % of 359   contest 17 of 17   blank 0
+   control: 9.50 % of 358 runs within 0.085: MISSES
+V ordinary days, from 10:00      PASS         days within 0.035: 45 of 45   runs within 0.085: 99.52 % of 2717   contest 13 of 13   blank 0
+   control: 8.08 % of 2600 runs within 0.085: MISSES
+V expiry days, before 10:00      PASS         days within 0.020: 12 of 12   runs within 0.085: 98.96 % of 96   contest 2 of 2 NOT TESTED   blank 0
+   control: 0.00 % of 96 runs within 0.085: MISSES
+V expiry days, from 10:00        PASS         days within 0.020: 12 of 12   runs within 0.085: 99.73 % of 728   contest 0 of 0 NOT TESTED   blank 1
+   control: 1.83 % of 711 runs within 0.085: MISSES
+Q ordinary days, before 10:00    FAIL         days within 0.035: 10 of 12   runs within 0.085: 94.44 % of 90   contest 6 of 7   blank 0   missed: day medians, runs, contest
+   control: 2.38 % of 84 runs within 0.085: MISSES
+Q ordinary days, from 10:00      FAIL         days within 0.035: 12 of 12   runs within 0.085: 94.91 % of 707   contest 7 of 7   blank 0   missed: runs
+   control: 5.22 % of 671 runs within 0.085: MISSES
+Q expiry days, before 10:00      FAIL         days within 0.020: 2 of 4   runs within 0.085: 96.88 % of 32   contest 0 of 0 NOT TESTED   blank 0   missed: day medians
+   control: 9.38 % of 32 runs within 0.085: MISSES
+Q expiry days, from 10:00        FAIL         days within 0.020: 3 of 4   runs within 0.085: 97.93 % of 242   contest 0 of 0 NOT TESTED   blank 0   missed: day medians
+   control: 3.48 % of 230 runs within 0.085: MISSES
+V: the future's last trade began, minutes before the mark: median 1; 1 minute on 68.1 % of 3925 marks, 3 or more on 13.8 %
+Q: the future's last trade began, minutes before the mark: median 1; 1 minute on 64.3 % of 1086 marks, 3 or more on 15.9 %
+
+GATE S5
+V  ordinary days  before 10:00  days expected 45  judged 45  PASS
+V  ordinary days  from 10:00    days expected 45  judged 45  PASS
+V  expiry days    before 10:00  days expected 12  judged 12  PASS
+V  expiry days    from 10:00    days expected 12  judged 12  PASS
+Q  ordinary days  before 10:00  days expected 12  judged 12  FAIL
+Q  ordinary days  from 10:00    days expected 12  judged 12  FAIL
+Q  expiry days    before 10:00  days expected  4  judged  4  FAIL
+Q  expiry days    from 10:00    days expected  4  judged  4  FAIL
+V, days judged: ordinary days 45 (needed 20), expiry days 12 (needed 5), months 12 (needed 6)
+GATE S5, V, the older vendor's bars: PASS
+GATE S5, Q, our own quotes: FAIL
+RUN COMPLETE 07:36:59 IST

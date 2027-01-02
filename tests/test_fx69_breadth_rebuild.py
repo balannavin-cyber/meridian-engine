@@ -19,6 +19,8 @@ What each cell would catch (CLAUDE.md rule 0). Every cell is red on 282dd0d, whe
   R9  read-only: no table is written, and the program has no --apply (argparse refuses it)
   R10 Kite calls are paced: a sleep of PACE_S between calls
   R11 the end-to-end run on a synthetic day whose stored rows were made by the live rule passes P2-P5 (RESULT PASS)
+  R12 market hours: on a trading day between 08:30 and 15:55 IST the program refuses before any read (box rule;
+      engine B6: no Kite pull before 15:55); at 16:00, or on a closed day at 11:00, it runs
 Run: python3 tests/test_fx69_breadth_rebuild.py   (exit 0 PASS, 1 FAIL)
 """
 import contextlib
@@ -251,7 +253,10 @@ def full_run(argv, minute, prev, stored, copy_rows=None):
              m.COPY_TABLE: copy_rows or []})
     kite = Kite(minute, prev)
     sleeps, lines = [], []
-    code = m.run(argv, db, kite, lambda d: ("2026-12-31", "rule-engine"), sleep=sleeps.append, out=lines.append)
+    kw = {}
+    if hasattr(m, "hours_refusal"):       # a fixed evening clock, so the cells never meet the market-hours refusal
+        kw = {"now": datetime(2027, 1, 4, 16, 30, tzinfo=IST), "is_trading_day": lambda d: True}
+    code = m.run(argv, db, kite, lambda d: ("2026-12-31", "rule-engine"), sleep=sleeps.append, out=lines.append, **kw)
     return code, "\n".join(lines), db, kite, sleeps
 
 
@@ -322,8 +327,28 @@ def r11():
     assert code == 0 and "RESULT PASS" in out and "rows 5;" in out, out
 
 
+def r12():
+    m = load()
+    if not hasattr(m, "hours_refusal"):
+        raise AssertionError("no hours_refusal")
+    t = lambda hh, mm: datetime(2027, 1, 4, hh, mm, tzinfo=IST)
+    assert m.hours_refusal(t(11, 0), lambda d: True) is not None
+    assert m.hours_refusal(t(8, 30), lambda d: True) is not None
+    assert m.hours_refusal(t(15, 55), lambda d: True) is not None
+    assert m.hours_refusal(t(16, 0), lambda d: True) is None
+    assert m.hours_refusal(t(11, 0), lambda d: False) is None
+    minute, prev = syn_day(10)
+    mm = load()
+    db = DB({"breadth_universe_members": [{"symbol": x, "exchange": "NSE"} for x in minute]})
+    kite = Kite(minute, prev)
+    lines = []
+    code = mm.run(["--date", "2027-01-01"], db, kite, lambda d: ("2026-12-31", "rule-engine"),
+                  sleep=lambda s: None, out=lines.append, now=t(11, 0), is_trading_day=lambda d: True)
+    assert code == 2 and kite.calls == 0, (code, kite.calls, lines)
+
+
 for n, f in [("R1", r1), ("R2", r2), ("R3", r3), ("R4", r4), ("R5", r5), ("R6", r6), ("R7", r7), ("R8", r8),
-             ("R9", r9), ("R10", r10), ("R11", r11)]:
+             ("R9", r9), ("R10", r10), ("R11", r11), ("R12", r12)]:
     cell(n, f)
 
 bad = [r for r in results if not r[1]]

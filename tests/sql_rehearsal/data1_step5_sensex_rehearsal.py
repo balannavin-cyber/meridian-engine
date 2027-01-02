@@ -16,7 +16,7 @@ def sensex():
     B3.use(); rows = []
     with gzip.open(D / "data1_series_2025-06.csv.gz", "rt", newline="") as f:
         for r in csv.DictReader(f):
-            x = {c: v if v != "" else None for c, v in r.items()}; x.update(symbol="SENSEX", expiry_rank=int(r["expiry_rank"]), labels=set(r["labels"].strip("{}").split(",")) - {""}, code_sha256=B.code_sha()); rows.append(B3.cut(x))
+            x = {c: v if v != "" else None for c, v in r.items()}; x.update(symbol="SENSEX", expiry_rank=int(r["expiry_rank"]), labels=set(r["labels"].strip("{}").split(",")) - {""}, code_sha256=B.code_sha()); x = B3.cut(x); rows.append(B3.no_change(x) if x["trade_date"] == "2025-06-06" else x)      # 6 June as the real month will have it: no change, NO_PREV_CLOSE
     B.SMALL = set(); return B.write(rows, "sensex.csv.gz"), rows
 
 

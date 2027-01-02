@@ -50,6 +50,16 @@ def n_source(m):                       # and only that day's rows say so
     D, B = m.data1_build3, m.data1_build; D.NO_SPOT = date(2025, 6, 11); D.fyers_spot = lambda: B.spots_at([(t, T.spot(4, t)) for t in range(550, 911)]); p = [b for _, b in pair(m)[0]]
     assert {b["trade_date"] for b in p if b["spot_source"] == "fyers_index_candles"} == {"2025-06-11"} and {b["spot_source"] for b in p if b["trade_date"] != "2025-06-11"} == {"hist_spot_bars_1m"}
 
+def n_gap(m):                          # a session with a spot and no option bar: the next day's change is blank, and no other day's. Without the spot it was no session, and nothing is blank
+    B, D = m.data1_build, m.data1_build3; B.MONTHS = {"2025-06": ("SENSEX", T.DAYS[2], T.DAYS[-1])}; mk = T.Market(m); own = own_day(mk.read, T.DAYS); D.use()
+    for traded in (True, False):
+        o = []; rows = B.build(lambda q: [] if "trade_date = date '2025-06-10'" in q or "hist_spot" in q and "'2025-06-10 09:1" in q and not traded else own(q), "2025-06", o.append)
+        f = lambda d: [x for x in rows if x["trade_date"] == d]; assert not f("2025-06-10") and len(rows) == 4 * 44
+        for d in ("2025-06-09", "2025-06-11", "2025-06-12", "2025-06-13"):
+            off = traded and d == "2025-06-11"; y = f(d); assert all(("NO_PREV_CLOSE" in x["labels"]) == off == (x["prev_close_ts"] is None) for x in y), (d, traded)
+            assert all((x["call_oi_chg"] is None) == (off or mark(x) < 600) and x["call_oi"] and x["max_pain"] for x in y if x["expiry_rank"] == 1), (d, traded)
+        assert any("NO CHANGE on 2025-06-11: the option table has nothing of the session of 2025-06-10" in t for t in o) == traded, o
+
 # ------------------------------------------------------------------------- the month
 def sx(m, want=(88, 66), **kw):
     m.data1_month3.MONTHS = {"2025-06": ("SENSEX", T.DAYS[2], T.DAYS[-1], T.DAYS[2:], want)}; mk = T.Market(m, **kw); mk.read = with_week(own_day(mk.read, T.DAYS)); return mk
@@ -115,7 +125,7 @@ def h_gate(m):                         # the real gate module's answers, from a 
     M = m.data1_month3; e = pathlib.Path("engine"); (e / "core").mkdir(parents=True); M.ENGINE = str(e.resolve()); g = e / "core/trading_calendar_gate.py"; j = e / "trading_calendar.json"; j.write_text(json.dumps({"holidays": [], "special_sessions": [{"date": "2026-11-08"}]}))
     g.write_text("import sys\ndef is_trading_day(d):\n    if d == '2027-01-04': print('[gate] no Supabase creds; failing open (allow run)', file=sys.stderr)\n    if d == '2027-01-05': raise SystemExit(1)\n    return d not in ('2027-01-02', '2026-11-08')\n")
     assert [M.gate(d) for d in ("2027-01-02", "2027-01-01", "2026-11-08", "2027-01-04", "2027-01-05")] == ["closed", "open", "special", "unknown", "unknown"]; j.unlink(); assert M.gate("2027-01-02") == "unknown"
-T.CELLS = [(n_nifty, B3, 'rows = [cut(x) if x["symbol"] == "SENSEX" else x for x in rows]', "rows = [cut(x) for x in rows]"), (n_equal, B3, 'if x["symbol"] == "SENSEX" else x for x in rows]', "for x in rows]"), (n_differs, M3, "and not any(bad.values()) ", ""), (n_symbol, B3, "return fyers_spot() if", 'sym = "NIFTY"; return fyers_spot() if'),
+T.CELLS = [(n_gap, B3, "if lost.get(x[\"trade_date\"]) else x for x in rows]", "if False else x for x in rows]"), (n_nifty, B3, 'rows = [cut(x) if x["symbol"] == "SENSEX" else x for x in rows]', "rows = [cut(x) for x in rows]"), (n_equal, B3, 'if x["symbol"] == "SENSEX" else x for x in rows]', "for x in rows]"), (n_differs, M3, "and not any(bad.values()) ", ""), (n_symbol, B3, "return fyers_spot() if", 'sym = "NIFTY"; return fyers_spot() if'),
            (n_never, B3, '"dex_net_cr", "dex_gross_cr", "put_wall_stop"', '"dex_net_cr", "put_wall_stop"'), (n_next, B3, 'NOT_NEXT = ("call_oi", ', "NOT_NEXT = ("), (n_rest, B3, 'y = dict(x, labels=set(x["labels"]) - GONE)', 'y = dict(x, labels=set(x["labels"]) - GONE, spot=1)'), (n_labels, B3, 'elif y["trade_date"] != y["expiry_date"]:', "else:"),
            (n_thin, B3, 'if y["put_wall"] is not None or y["call_wall"] is not None:', "if True:"), (n_spot, B3, 'sym == "SENSEX" and day == NO_SPOT', "day >= NO_SPOT"), (n_source, B3, 'x["trade_date"] == NO_SPOT.isoformat()', 'x["trade_date"] >= NO_SPOT.isoformat()'),
            (m_ok, M3, 'fy = {k: dict(B3.cut(f), judged=f["judged"])', 'fy = {k: dict(f, judged=f["judged"])'), (m_same, M3, "100 * abs(y[0] / y[1] - 1))\n        for c, name", "101 * abs(y[0] / y[1] - 1))\n        for c, name"), (m_wall, M3, '"walls": lambda x: (share(x) >= 98', '"walls": lambda x: (share(x) >= 8'), (m_lone, M3, 'g["lone " + c].append(k)', "pass"),

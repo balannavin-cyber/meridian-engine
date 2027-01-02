@@ -39,7 +39,7 @@ import data1_build_check as C  # noqa: E402
 import data1_build3 as B3  # noqa: E402
 import data1_month as M1  # noqa: E402
 
-CODE3 = "392e201a2356e44d4caae37812b26bdb2949ebfb01307a44016322cc3ba1548e"          # data1_build3.code_sha(): all three versions
+CODE3 = "0972f33558e4f20124eba66ca1477915ddab43406ea34e0695a0f19e3e8c4398"          # data1_build3.code_sha(): all three versions
 # month: index, first day, last day, the days of its Fyers week, and the runs check B must be able to judge there (front, next), stated before the run.
 # The rule is NIFTY's: 71 marks a day; not the week's first day, and not a contract's first pulled day. June: front 17 to 20 June; next 17, 19, 20 June (1 July was first pulled on the 18th)
 MONTHS = {"2025-06": ("SENSEX", date(2025, 6, 1), date(2025, 6, 30), M1.WEEK(2025, 6, 16, 20), (284, 213))}

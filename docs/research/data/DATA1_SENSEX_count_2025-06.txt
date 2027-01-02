@@ -1,0 +1,22 @@
+2025-06-02 Mon  marks with a spot 71 of 71   2025-06-03: 58980 bars, 09:15 to 15:29   2025-06-10: 18223 bars, 09:15 to 15:29
+2025-06-03 Tue  marks with a spot 71 of 71   2025-06-03: 57364 bars, 09:15 to 15:29   2025-06-10: 33719 bars, 09:15 to 15:29
+2025-06-04 Wed  marks with a spot 71 of 71   2025-06-10: 50948 bars, 09:15 to 15:29   2025-06-17: 3124 bars, 09:15 to 15:29
+2025-06-05 Thu  no option bar; marks with a spot 71
+2025-06-06 Fri  marks with a spot 71 of 71   2025-06-10: 60094 bars, 09:15 to 15:29   2025-06-17: 10931 bars, 09:15 to 15:29
+2025-06-09 Mon  marks with a spot 71 of 71   2025-06-10: 53155 bars, 09:15 to 15:29   2025-06-17: 14824 bars, 09:15 to 15:29
+2025-06-10 Tue  marks with a spot 71 of 71   2025-06-10: 58854 bars, 09:15 to 15:29   2025-06-17: 25580 bars, 09:15 to 15:29
+2025-06-11 Wed  marks with a spot 71 of 71   2025-06-17: 50309 bars, 09:15 to 15:29   2025-06-24: 7966 bars, 09:15 to 15:29
+2025-06-12 Thu  marks with a spot 71 of 71   2025-06-17: 52949 bars, 09:15 to 15:29   2025-06-24: 11083 bars, 09:15 to 15:29
+2025-06-13 Fri  marks with a spot 71 of 71   2025-06-17: 62929 bars, 09:15 to 15:29   2025-06-24: 14165 bars, 09:15 to 15:29
+2025-06-16 Mon  marks with a spot 71 of 71   2025-06-17: 59196 bars, 09:15 to 15:29   2025-06-24: 19428 bars, 09:15 to 15:29
+2025-06-17 Tue  marks with a spot 71 of 71   2025-06-17: 61345 bars, 09:15 to 15:29   2025-06-24: 26862 bars, 09:15 to 15:29
+2025-06-18 Wed  marks with a spot 71 of 71   2025-06-24: 52546 bars, 09:15 to 15:29   2025-07-01: 5849 bars, 09:15 to 15:29
+2025-06-19 Thu  marks with a spot 71 of 71   2025-06-24: 54494 bars, 09:15 to 15:29   2025-07-01: 5134 bars, 09:15 to 15:29
+2025-06-20 Fri  marks with a spot 71 of 71   2025-06-24: 57615 bars, 09:15 to 15:29   2025-07-01: 10536 bars, 09:15 to 15:29
+2025-06-23 Mon  marks with a spot 71 of 71   2025-06-24: 53875 bars, 09:15 to 15:29   2025-07-01: 16417 bars, 09:15 to 15:29
+2025-06-24 Tue  marks with a spot 71 of 71   2025-06-24: 58673 bars, 09:15 to 15:29   2025-07-01: 31517 bars, 09:15 to 15:29
+2025-06-25 Wed  marks with a spot 71 of 71   2025-07-01: 51882 bars, 09:15 to 15:29   2025-07-08: 4034 bars, 09:15 to 15:29
+2025-06-26 Thu  marks with a spot 71 of 71   2025-07-01: 58800 bars, 09:15 to 15:29   2025-07-08: 7930 bars, 09:15 to 15:29
+2025-06-27 Fri  marks with a spot 71 of 71   2025-07-01: 57954 bars, 09:15 to 15:29   2025-07-08: 9267 bars, 09:15 to 15:29
+2025-06-30 Mon  marks with a spot 71 of 71   2025-07-01: 56668 bars, 09:15 to 15:29   2025-07-08: 15194 bars, 09:15 to 15:29
+COUNT SENSEX 2025-06  sessions 20, at most 2840 rows; sessions with one expiry only 0

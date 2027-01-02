@@ -14,6 +14,9 @@ SENSEX only; a NIFTY row goes through untouched but for code_sha256:
        NEXT_PRICES_ONLY         next expiry
      NET_SMALL, DEX_NOT_CHECKED and WALL_STOP_NOT_CHECKED go with their figures. SKEW_NOT_CHECKED stays as for NIFTY: the expiring contract's skew on its expiry day.
      On SENSEX's expiry days the WIDTH of the wall window is not proven (L15); that carries no label, and the table's comment says it
+A SESSION THE VENDOR LACKS. On 5 June 2025 SENSEX traded (the stored spot has the whole day) and the option table has no bar. The builder would take 6 June's open-interest change from the close
+of 4 June, two sessions. So where a day with a stored spot lies between a day and the session its change starts from, that day's change is blank with NO_PREV_CLOSE: its previous session has no
+reading. The same kind of fault as TD-DATA1-NEW-19
 ONE INPUT OF ITS OWN: 28 April 2025 has no stored SENSEX spot. On that day alone Fyers' index closes are read, from the file of gate SP1, and spot_source says so.
 build_id stays data1-v1; code_sha256 covers all three versions.
 """
@@ -22,7 +25,7 @@ import gzip
 import hashlib
 import os
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 
 import data1_build as B
 import data1_build2 as B2
@@ -74,6 +77,16 @@ def spot_day(read, sym, day):
     return fyers_spot() if sym == "SENSEX" and day == NO_SPOT else STORED_SPOT(read, sym, day)
 
 
+def lacking(read, x):
+    """Days with a stored spot between the row's day and the session its change starts from: sessions of which the option table has nothing."""
+    a, b = x["prev_close_ts"].date(), date.fromisoformat(x["trade_date"])
+    return [d for d in (a + timedelta(n) for n in range(1, (b - a).days)) if spot_day(read, x["symbol"], d)]
+
+
+def no_change(x):
+    return dict(x, labels=x["labels"] | {"NO_PREV_CLOSE"}, prev_close_ts=None, call_oi_chg=None, put_oi_chg=None)
+
+
 def build(read, month, out=print):
     said, sha = [], code_sha()
     rows = B2.build(read, month, said.append)
@@ -82,11 +95,19 @@ def build(read, month, out=print):
         if x["symbol"] == "SENSEX" and x["trade_date"] == NO_SPOT.isoformat():
             x["spot_source"] = "fyers_index_candles"
     rows = [cut(x) if x["symbol"] == "SENSEX" else x for x in rows]
+    lost = {}
+    for x in rows:
+        if x["symbol"] == "SENSEX" and x["prev_close_ts"] is not None and x["trade_date"] not in lost:
+            lost[x["trade_date"]] = lacking(read, x)
+    rows = [no_change(x) if lost.get(x["trade_date"]) else x for x in rows]
     out(said[0])                                             # the second version's words, but the labels are counted again after the cut
     for d in sorted({x["trade_date"] for x in rows}):
         y = [x for x in rows if x["trade_date"] == d]
         c = Counter(l for x in y for l in x["labels"])
         out("%s  front %s  rows %3d of %d   %s" % (d, min(x["expiry_date"] for x in y), len(y), 2 * len(B.MARKS), "  ".join("%s %d" % (l, c[l]) for l in LABELS if c[l])))
+    for d, gone in sorted(lost.items()):
+        if gone:
+            out("   NO CHANGE on %s: the option table has nothing of the session of %s" % (d, ", ".join(map(str, gone))))
     for t in said:
         if t.startswith(("sessions ", "   NO ROW")) and t != said[0]:
             out(t)

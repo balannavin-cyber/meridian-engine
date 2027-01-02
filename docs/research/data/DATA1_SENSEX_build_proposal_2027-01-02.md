@@ -142,3 +142,13 @@ As for NIFTY; no line is new or moved.
 - **A figure that only one side has fails the month,** as for NIFTY (check B). On SENSEX's next expiry, thin in the older year, one THIN blank on one side alone is enough for that. The rule is not loosened; it is said before the run.
 
 **A count before the build:** `count 2025-06` prints each day's expiries, bars and spot minutes, and no price. It settles 5 June, and it shows a day with one expiry only, on which the build would stop.
+
+## 10. After the count, 2 January 2027: 5 June and the change of 6 June (PROPOSED, for the engine)
+
+**The count** (`DATA1_SENSEX_count_2025-06.txt`, sha256 `810114b6`): 20 sessions, at most 2,840 rows, two expiries on every one of them, 71 spot marks on every day. **5 June 2025: no option bar, and a whole day of spot.** So SENSEX traded and the vendor's option table lacks the day. The year has at most 34,682 rows.
+
+**What that does:** the builder takes the change from the last session the table holds. 6 June's change would start from the close of 4 June, two sessions back, with no label. It is the fault of TD-DATA1-NEW-19 once more.
+
+**The cure,** in `data1_build3.py`: where a day with a stored spot lies between a day and the session its change starts from, the change of that day is blank on all its rows, with `NO_PREV_CLOSE`. The label's words already say it: no reading in the previous session. The table's rule `data1_series_prev` holds as it is. Open interest itself, max pain and the walls stay; they use the last reading of the ten sessions before, as for any contract without a bar. NIFTY is not touched. Test `n_gap`; the rehearsal has 6 June in this form.
+
+**It is done before `compare`,** because the code's sha256 changes with it.

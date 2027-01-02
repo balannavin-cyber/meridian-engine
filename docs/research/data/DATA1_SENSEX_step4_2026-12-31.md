@@ -334,7 +334,7 @@ Run once, 06:50 to 06:59 IST, production box, `~/data1-code` at `2d2db1a`, scrip
 
 - **YES: GAMMA** (54 of 57 stay outside with only our gamma, 1 with only our open interest) **and ONE SIDE** (54 of 57 have the sign of their day; 6 and 11 November hold 7 of DEX's 12).
 - **No:** one day, new front, open interest, far strikes, rounding (4 of 57 come inside), our fill (0.0 %). So neither our open interest nor our fill is the cause.
-- **The engine's reading** (07:10 IST, changed 08:05 IST): for **11 November** another forward or clock at the vendor is likely and not proven. For **6 November** it is withdrawn: **cause open.** Its own guess of one bad day was wrong, and is recorded so at its wish.
+- **The engine's reading** (07:10 IST, changed 08:05 IST): for **11 November** another forward or clock at the vendor is likely and not proven (*withdrawn on 2 January, 10:27 IST, after the second diagnosis, section 25*). For **6 November** it is withdrawn: **cause open.** Its own guess of one bad day was wrong, and is recorded so at its wish.
 - **Why not on 6 November** (this lane's doubt, accepted by the engine): DEX does not follow there, 1 run of 71 outside and a median of 0.90 %, while net gamma lies 2.28 % off. In S4's own output a change of forward moves DEX about three times as much as net gamma (medians 8.2 against 2.6 %, ordinary days from 10:00; over all days, not for that day). ONE SIDE is YES because of 11 November, which holds 6 of DEX's 12: the rule was written too loosely.
 - **The vendor's five decimals:** 22,347 of 79,154 stored strike gammas have a sixth. Rule v1.2 takes the mean of call and put there, so this count says nothing about the legs.
 
@@ -381,7 +381,7 @@ Definitions accepted as written, 08:05 IST. Run once, 08:29 to 08:33 IST, produc
 - **The miss stands.** No second run, no line moved.
 - **All 45 misses are the window's width and nothing else:** with the stored window our open interest gives the right wall on every one. That agrees with S1. In the 15 misses that the output lists, our wall is always the farther strike, so our window was the wider one there.
 - **The forecast was wrong** ("likely to pass"). What was named as the risk is what happened: a large round strike at the edge of a slightly other window.
-- **The likely cause, not shown:** the clock. Ours counts to the contract's stop at 15:40. If the vendor counts to midnight, the same price gives our ATM IV about 3 % more at six days to expiry, 5 % at three, 14 % at one and 67 % on the expiry day at 11:00 (arithmetic, not data). The median of 60.80 % on expiry days is near that, and NIFTY's 60.57 % too (DX-17). Section 25, point (d), shows it.
+- **The likely cause, not shown:** the clock. Ours counts to the contract's stop at 15:40. If the vendor counts to midnight, the same price gives our ATM IV about 3 % more at six days to expiry, 5 % at three, 14 % at one and 67 % on the expiry day at 11:00 (arithmetic, not data). The median of 60.80 % on expiry days is near that, and NIFTY's 60.57 % too (DX-17). Section 25, point (d), showed it: midnight is supported on ordinary days and not proven, and on expiry days neither clock fits (TD-DATA1-NEW-20). No window changes because of it.
 - **Engine's ruling:** SENSEX's front walls may be built on our own window. Every ordinary-day row carries `WALL_WINDOW_NOT_PROVEN`, and no study uses those walls without saying so. Expiry-day rows need no such label; the limit on the width is stated in the coverage report. Why yes here and no for net gamma: here the cause is known and explains every miss.
 - **Offered, not taken up now:** a finer label for runs whose wall would change with a window up to 12 % narrower or wider, tested on October 2026 under a line of its own. S7 stays FAIL whatever comes of it.
 - **Neither window is the right one by nature.** The Board's rests on the vendor's volatility; ours would rest on ours, in every month alike.
@@ -399,6 +399,37 @@ Allowed by the engine, 08:05 IST. Script `data1_s4_diag2.py`, test `tests/test_d
 - **(d), shown and deciding nothing:** the vendor's total volatility against ours, by day and clock.
 - **Nothing follows from it by itself.** A fault would go to the operator through the engine (*engine*).
 
+### The result, run once on 2 January 2027, 09:51 to 09:55 IST
+
+Exit 0; output `DATA1_S4_DIAG2_output_2027-01-02.txt`, sha256 `16588a79`. Check: the stored legs by rule v1.2 against the stored net, largest difference 0. **Accepted by the engine, 10:27 IST. S4 stays FAIL. The question is closed; no third diagnosis.**
+
+| Day | Days to expiry | (a) Legs that agree, to 15:40 / to midnight | (b) Own net | (c) Outside: S4, with the vendor's own volatility | (d) Vendor's total volatility / ours |
+|---|---|---|---|---|---|
+| 2 Nov | 3 | 99.17 / 99.45 % | 0.47 / 0.58 | 1, 3 / 1 | 0.9691 / 1.0213 |
+| 3 Nov | 2 | 95.54 / 99.95 % | 0.54 / 0.48 | 0, 0 / 0 | 0.9559 / 1.0317 |
+| 4 Nov | 1 | 68.24 / 98.23 % | 1.04 / 0.82 | 0, 8 / 0 | 0.9029 / 1.0342 |
+| 5 Nov, expiry | 0 | 3.34 / 36.93 % | 4.39 / 1.36 | 0, 33 / 0 | 0.6902 / 1.2758 |
+| **6 Nov** | 6 | 99.73 / 99.81 % | 0.39 / 0.19 | 30, 19 / 35 | 0.9558 / 0.9825 |
+| 9 Nov | 3 | 98.88 / 99.28 % | 0.51 / 0.39 | 0, 0 / 0 | 1.0005 / 1.0541 |
+| **11 Nov** | 1 | 69.06 / 93.84 % | 1.19 / 1.09 | 26, 16 / 8 | 0.8990 / 1.0486 |
+| 12 Nov, expiry | 0 | 4.03 / 42.36 % | 2.60 / 0.47 | 0, 8 / 0 | 0.6849 / 1.0977 |
+| 13 Nov | 6 | 98.79 / 98.74 % | 0.24 / 0.20 | 0, 0 / 0 | 0.9799 / 1.0072 |
+
+- **6 November: CONSISTENT.** None of the three signs under either clock. The vendor's gamma follows its own volatility, so the difference from ours lies in the volatility. Its ratio in (d) is 2.5 % below that of 13 November under both clocks. Who is right is not shown.
+- **11 November: UNCLEAR.** None under 15:40; signs 1 and 3 under midnight. 4 November has the same one day to expiry and no run outside, so a clock error alone does not explain it. **Cause open;** "likely another forward or clock" (section 21) is withdrawn for this day too (*engine*).
+- **No fault in the vendor's data is shown,** so nothing goes to the operator.
+
+**The 7,394 legs in the band without a usable volatility** (the engine's question; counted by day, 2 January, the same legs, the sum agrees):
+
+| | 2 Nov | 3 Nov | 4 Nov | 5 Nov | **6 Nov** | 9 Nov | **11 Nov** | 12 Nov | 13 Nov |
+|---|---|---|---|---|---|---|---|---|---|
+| Legs | 0 | 1,591 | 1,306 | 1,111 | **1,136** | 915 | **594** | 446 | 295 |
+| % of the day's legs | 0 | 17.70 | 13.76 | 11.74 | **11.68** | 9.05 | **5.66** | 4.85 | 2.90 |
+
+- **Every one has a stored volatility above 100;** none is missing and none is below 1. 7,298 are puts in the money, 86 calls in the money, 10 out of the money.
+- **Neither day stands out.** The share falls day by day from 3 to 13 November, and both days lie on that slope. 3 and 4 November have more, and no run outside. 6 November does have more than its pair 13 November (11.68 against 2.90 %), 11 November less than its pair 4 November (5.66 against 13.76 %).
+- **They touch neither sign 1 nor sign 2:** (a) leaves them out, and (b) keeps the stored gamma for them. Why the vendor gives puts in the money such volatilities is not known, and not asked here.
+
 ## 26. What the gates allow for SENSEX's older year
 
 | Series | State |
@@ -414,7 +445,7 @@ Allowed by the engine, 08:05 IST. Script `data1_s4_diag2.py`, test `tests/test_d
 
 ## 27. State
 
-| Point | State, 2 Jan 2027, 09:25 IST |
+| Point | State, 2 Jan 2027, 11:15 IST |
 |---|---|
 | Gates, order, lines, closed days; S1f; the future as referee | Accepted; the counts are enough (section 7) |
 | S1v | **PASS** |
@@ -424,8 +455,8 @@ Allowed by the engine, 08:05 IST. Script `data1_s4_diag2.py`, test `tests/test_d
 | S2 | **PASS, accepted** (section 13) |
 | S3 | **PASS, accepted** (section 15) |
 | S6 | **FAIL,** the front's put skew on ordinary days before 10:00; 23 others PASS, accepted (section 16) |
-| S4 | **FAIL** (section 18); net gamma and DEX are not built, in any period. The diagnosis is run and accepted (section 21). A second one, for 6 and 11 November, is written, `data1_s4_diag2.py` (section 25); accepted as written, with the word for its one run |
+| S4 | **FAIL** (section 18); net gamma and DEX are not built, in any period. The diagnosis is run and accepted (section 21). A second one, for 6 and 11 November, is written, `data1_s4_diag2.py` (section 25); **run and accepted: 6 November CONSISTENT, 11 November UNCLEAR; closed** |
 | S5 | **V, the older year: PASS, accepted. Q, August to November 2026: FAIL** (section 22) |
 | S7 | **FAIL on ordinary days, PASS on expiry days;** ruled on (section 24) |
 | All seven gates | Run. What they allow: section 26. All ruled on, 2 January 2027 |
-| The build of the older year | **Accepted, 2 January, 09:09 IST,** `DATA1_SENSEX_build_proposal_2027-01-02.md`, section 9. The code, the table's SQL and the tests are written, for the engine's reading. Nothing is built, applied or loaded |
+| The build of the older year | **Accepted, 2 January, 09:09 IST,** `DATA1_SENSEX_build_proposal_2027-01-02.md`, section 9. The code, the table's SQL and the tests are accepted at `2a8f507` (10:03 IST). `count 2025-06` is run: 20 sessions, no option bar on 5 June. Nothing is built, applied or loaded |

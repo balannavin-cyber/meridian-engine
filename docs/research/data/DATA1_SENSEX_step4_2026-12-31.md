@@ -1,7 +1,7 @@
 <!-- pk: lane=data; git=meridian-engine:docs/research/data/DATA1_SENSEX_step4_2026-12-31.md -->
 # Step 4, SENSEX: the gates, the periods, the pass lines and the closed days. 31 Dec 2026
 
-**The seven gates, their order, lines and closed days are ACCEPTED by the engine, 31 Dec 2026, 07:12 IST, with three changes, all in the text now (marked *engine*). No SENSEX price, chain or gate figure was read for this page before they were.** What has been run and pulled since: sections 7, 9 to 11, 13, 15, 16, 18, 21 and 22; the state is section 24. The form of every gate is the one NIFTY passed. No line is made easier.
+**The seven gates, their order, lines and closed days are ACCEPTED by the engine, 31 Dec 2026, 07:12 IST, with three changes, all in the text now (marked *engine*). No SENSEX price, chain or gate figure was read for this page before they were.** What has been run and pulled since: sections 7, 9 to 11, 13, 15, 16, 18, 21, 22 and 24; what the gates allow is section 26, the state section 27. The form of every gate is the one NIFTY passed. No line is made easier.
 
 ## 1. What SENSEX has passed already, and what is out
 
@@ -23,7 +23,7 @@
 | S2 | Gamma, formula half. Front | Our reading of the chain and rule v1.2 give the stored rows | October 2026 | G3, first half |
 | S3 | Gamma, own solve: gross, pin, top share. Front | The solve on last trades | October 2026 | G3, second half |
 | S4 | Net gamma and DEX on the vendor's forward. Front | Everything but the forward | 2 to 13 November 2026 | N1, G4 |
-| S5 | Our forward against the future that expires with it | The forward | Section 3 | N2 |
+| S5 | **V, the older year: PASS, accepted. Q, August to November 2026: FAIL** (section 22) |
 | S6 | Volatility. Front and next | Last trades against our own quotes | October 2026 | G5 |
 | S7 | The walls on our own window. Front | The window from our own ATM IV | 2 to 13 November 2026 | W1 |
 
@@ -61,7 +61,7 @@ One login, one sitting, outside market hours, through `data1_pull.py`, at most 3
 | S2 | 100 % of runs within 1e-6 |
 | S3 | Gross: median 5 %, nine runs in ten within 10 %. Pin the same on 95 % of all runs, either tied strike counting. Top share: median 1 point. Net's sign: shown, no line; S4 and S5 judge it |
 | S4 | Net: median 1.0 % of gross and 2.5 % on 95 % of runs (expiry days 2.0 and 5.0); same sign on 95 % at or over the 95 % line. DEX: 3 % of gross on 95 % of runs; same sign on 95 % where net is 5 % or more |
-| S5 | Day median within 0.035 % of the index (expiry days 0.020 %) on 90 % of days; runs within 0.085 % on 95 %; ours nearer the future than the vendor's forward on 90 % of the days that tell them apart (at least 5) |
+| S5 | **V, the older year: PASS, accepted. Q, August to November 2026: FAIL** (section 22) |
 | S6 | ATM IV: median 2 %, and 5 % on 95 % of runs. Skew and front less next: median 0.5 points. Expected move: median 2 % |
 | S7 | Both walls the same on 98 % of runs, either tied strike counting |
 
@@ -282,6 +282,7 @@ Definitions accepted as written, 06:04 IST. Run once, 06:04 to 06:08 IST, produc
 - **DEX's sign lines prove nothing,** as said: the control has every sign right too.
 - **Not excused by rounding** (section 4). It would not be the whole of it in any case: DEX does not use the vendor's gamma and misses before 10:00 as well. The cause is not known.
 - **Engine:** nothing of S4 is accepted as a method yet, the passed groups included, until the diagnosis of section 20 is read. A new gate may follow only if the cause is in one day's data or in the vendor's rounding, with its own lines, on days not yet compared, never on these nine. If the cause is our method, the method is repaired first.
+- **Engine, 2 Jan, 08:05 IST: no new gate. SENSEX's net gamma and DEX are not built, in any period.** The reason: a new gate was allowed only if the cause lay in one day's data or in the vendor's rounding, and the diagnosis (section 21) answered no to both. The referee that this lane proposed, the same solve on our own quotes, would test last trades against quotes and little else.
 - **Shown, not judged:** on our own forward the net DEX lies about 8 % of gross (median) from the stored one, net gamma 1.8 to 3.0 %. So the stored SENSEX figures carry the vendor's forward, as DX-18 found for NIFTY. S5 says which forward is right: ours, in the older year (section 22).
 
 ## 19. S5's definitions, written 2 Jan 2027, before S4's result was seen
@@ -333,11 +334,11 @@ Run once, 06:50 to 06:59 IST, production box, `~/data1-code` at `2d2db1a`, scrip
 
 - **YES: GAMMA** (54 of 57 stay outside with only our gamma, 1 with only our open interest) **and ONE SIDE** (54 of 57 have the sign of their day; 6 and 11 November hold 7 of DEX's 12).
 - **No:** one day, new front, open interest, far strikes, rounding (4 of 57 come inside), our fill (0.0 %). So neither our open interest nor our fill is the cause.
-- **The engine's reading, not proven:** likely another forward or clock at the vendor on 6 and 11 November. Its own guess of one bad day was wrong, and is recorded so at its wish.
-- **This lane's doubt about 6 November.** DEX does not follow there: 1 run of 71 outside, median 0.90 %, while net gamma lies 2.28 % off. In S4's own output a change of forward moves DEX about three times as much as net gamma (medians 8.2 against 2.6 %, ordinary days from 10:00). So another forward alone does not fit that day. ONE SIDE is YES because of 11 November, which holds 6 of DEX's 12: the rule was written too loosely. The comparison of medians is over all days, not for that day. **The cause on 6 November is open.**
+- **The engine's reading** (07:10 IST, changed 08:05 IST): for **11 November** another forward or clock at the vendor is likely and not proven. For **6 November** it is withdrawn: **cause open.** Its own guess of one bad day was wrong, and is recorded so at its wish.
+- **Why not on 6 November** (this lane's doubt, accepted by the engine): DEX does not follow there, 1 run of 71 outside and a median of 0.90 %, while net gamma lies 2.28 % off. In S4's own output a change of forward moves DEX about three times as much as net gamma (medians 8.2 against 2.6 %, ordinary days from 10:00; over all days, not for that day). ONE SIDE is YES because of 11 November, which holds 6 of DEX's 12: the rule was written too loosely.
 - **The vendor's five decimals:** 22,347 of 79,154 stored strike gammas have a sixth. Rule v1.2 takes the mean of call and put there, so this count says nothing about the legs.
 
-## 22. S5, our forward against the future: V PASS, Q FAIL, 2 Jan 2027; with the engine
+## 22. S5, our forward against the future: V PASS, Q FAIL; accepted as read by the engine, 2 Jan 2027, 08:05 IST
 
 Definitions accepted as written, 07:10 IST. Run once, 07:21 to 07:36 IST, production box, `~/data1-code` at `2d2db1a`, script `4190c132...`, exit 0. Output: `DATA1_S5_output_2027-01-02.txt`, sha256 `5ccdb8c3...`, equal to the file on the box. Before it: no entry of the contamination register on any named day in the four tables it reads. All 73 named days were used; every control misses.
 
@@ -352,6 +353,7 @@ Definitions accepted as written, 07:10 IST. Run once, 07:21 to 07:36 IST, produc
 | Q, expiry days, before 10:00 | **FAIL** | **2 of 4** | 96.88 of 32 | none, not tested |
 | Q, expiry days, from 10:00 | **FAIL** | **3 of 4** | 97.93 of 242 | none, not tested |
 
+- **Engine:** our forward is accepted for SENSEX's front in the older year. On expiry days the comparison with the vendor's forward was not tested: 2 days and none. Any SENSEX row built for 26 August to November 2026 carries `FWD_NOT_PROVEN` in every group, ordinary days from 10:00 included. What S3 and S6 proved is not touched.
 - **V, the older year: our forward is the market's.** Day medians: 0.007 % of the index in the middle (5.8 points), 0.021 % at most. The vendor's forward (10 % a year) lies 0.039 % off in the middle and up to 0.149 %. V has its 45, 12 and 12.
 - **Q, September to November 2026 and two days of August: not proven in any group.** From 10:00 on ordinary days by a hair, 94.91 against 95. No line moves. **Worse than NIFTY,** which passed that group.
 - **Forecast:** right that V's day medians pass and that Q misses on expiry days and before 10:00. Wrong on V's run line, called tight: it held with room. Q's miss from 10:00 was not foreseen.
@@ -367,9 +369,50 @@ Script `data1_s7.py`, test `tests/test_data1_s7.py`; the exact text is the scrip
 - **A PASS does not prove the width of the window on an expiry day** (DX-17, L5).
 - **Said beforehand:** likely to pass. What can go wrong: a slightly other window takes in or leaves out a large strike at its edge, and SENSEX's strikes stand closer together.
 
-## 24. State
+## 24. S7, the walls on our own window: FAIL on ordinary days, PASS on expiry days, 2 Jan 2027; with the engine
 
-| Point | State, 2 Jan 2027, 07:47 IST |
+Definitions accepted as written, 08:05 IST. Run once, 08:29 to 08:33 IST, production box, `~/data1-code` at `cb59646`, script `1b9ecc65...`, exit 0. Output: `DATA1_S7_output_2027-01-02.txt`, sha256 `4334b1ac...`, equal to the file on the box. Before it: no entry of the contamination register in its tables and days.
+
+| Group | Verdict | Both walls the same, % of runs (98) | From 10:00, % | Control, % | Our window against the stored one: median, largest, % |
+|---|---|---|---|---|---|
+| Ordinary days, 497 runs | **FAIL** | **90.95** | 90.48 | 11.74 | 3.96, 11.50 |
+| Expiry days, 138 runs | PASS | 99.28 | 100.00 | 5.07 | 60.80, 198.19 |
+
+- **The miss stands.** No second run, no line moved.
+- **All 45 misses are the window's width and nothing else:** with the stored window our open interest gives the right wall on every one. That agrees with S1. In the 15 misses that the output lists, our wall is always the farther strike, so our window was the wider one there.
+- **The forecast was wrong** ("likely to pass"). What was named as the risk is what happened: a large round strike at the edge of a slightly other window.
+- **The likely cause, not shown:** the clock. Ours counts to the contract's stop at 15:40. If the vendor counts to midnight, the same price gives our ATM IV about 3 % more at six days to expiry, 5 % at three, 14 % at one and 67 % on the expiry day at 11:00 (arithmetic, not data). The median of 60.80 % on expiry days is near that, and NIFTY's 60.57 % too (DX-17). Section 25, point (d), shows it.
+- **Neither window is the right one by nature.** The Board's rests on the vendor's volatility; ours would rest on ours, in every month alike.
+
+## 25. A second diagnosis of S4's miss, 6 and 11 November: definitions, written 2 Jan 2027, before any figure of it was read
+
+Allowed by the engine, 08:05 IST. Script `data1_s4_diag2.py`, test `tests/test_data1_s4_diag2.py`; the exact text is the script's head. **It judges nothing and proposes no line and no gate.** The same nine days as S4.
+
+**The question:** is the vendor's stored gamma consistent with the vendor's own stored volatility on 6 and 11 November, as it is on the other days?
+
+- **How:** from each stored leg's own volatility the gamma is computed on S4's forward, rounded to five decimals, and laid beside the stored one. The vendor's clock is not known, so all is done twice: to 15:40 and to midnight. An answer stands only if both clocks give it.
+- **For each of the two days, against the other five ordinary days:** (1) the share of legs that agree within 0.00001 + 3 % lies below the lowest of the five; (2) net from the vendor's own volatility lies more than 1.5 times as far from the stored net as on the worst of the five; (3) with that net in place of the stored one, S4's outside runs of the day fall to half or fewer.
+- **All three under both clocks: FAULT IN THE VENDOR'S DATA. None under both: CONSISTENT,** and the difference from ours lies in the volatility. Anything else: UNCLEAR.
+- **Side by side:** 6 and 13 November, six days to expiry each; 11 and 4 November, one day each. A clock error alone would hit both of a pair.
+- **(d), shown and deciding nothing:** the vendor's total volatility against ours, by day and clock.
+- **Nothing follows from it by itself.** A fault would go to the operator through the engine (*engine*).
+
+## 26. What the gates allow for SENSEX's older year
+
+| Series | State |
+|---|---|
+| Open interest a side, front; its change since the previous close from 10:00, the first session of a new front included; max pain | Accepted: S1, S1f, S1v |
+| Gross gamma in the 5 % band, pin with `NEAR_TIE`, top share, front | Accepted: S3 (S2) |
+| ATM IV and expected move, front and next; front less next | Accepted: S6 |
+| Skew, front, ordinary days: call side; put side from 10:00 (`SKEW_PUT_OPENING` before). Next: with `WEAK CONTROL` | Accepted: S6, with L12 |
+| Our own forward, front | Accepted: S5, V |
+| **Put and call walls, front** | **Open interest right (S1), window not (S7, ordinary days): waits for the engine** |
+| Net gamma, its sign, DEX | **Not built** |
+| Skew of the expiring contract on its expiry day | `SKEW_NOT_CHECKED` |
+
+## 27. State
+
+| Point | State, 2 Jan 2027, 08:44 IST |
 |---|---|
 | Gates, order, lines, closed days; S1f; the future as referee | Accepted; the counts are enough (section 7) |
 | S1v | **PASS** |
@@ -379,6 +422,7 @@ Script `data1_s7.py`, test `tests/test_data1_s7.py`; the exact text is the scrip
 | S2 | **PASS, accepted** (section 13) |
 | S3 | **PASS, accepted** (section 15) |
 | S6 | **FAIL,** the front's put skew on ordinary days before 10:00; 23 others PASS, accepted (section 16) |
-| S4 | **FAIL,** net gamma on ordinary days, DEX before 10:00 (section 18). Its diagnosis is run and accepted (section 21). Nothing of S4 is accepted as a method |
-| S5 | **V, the older year: PASS. Q, September to November 2026: FAIL** (section 22); with the engine |
-| S7 | Definitions and script written, `data1_s7.py` (section 23); with the engine; not run |
+| S4 | **FAIL** (section 18); net gamma and DEX are not built, in any period. The diagnosis is run and accepted (section 21). A second one, for 6 and 11 November, is written, `data1_s4_diag2.py` (section 25); with the engine; not run |
+| S5 | **V, the older year: PASS, accepted. Q, August to November 2026: FAIL** (section 22) |
+| S7 | **FAIL on ordinary days, PASS on expiry days** (section 24); with the engine |
+| All seven gates | Run. What they allow: section 26. The builder is not touched before the engine has ruled on S7 |

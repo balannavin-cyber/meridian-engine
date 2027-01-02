@@ -369,7 +369,7 @@ Script `data1_s7.py`, test `tests/test_data1_s7.py`; the exact text is the scrip
 - **A PASS does not prove the width of the window on an expiry day** (DX-17, L5).
 - **Said beforehand:** likely to pass. What can go wrong: a slightly other window takes in or leaves out a large strike at its edge, and SENSEX's strikes stand closer together.
 
-## 24. S7, the walls on our own window: FAIL on ordinary days, PASS on expiry days, 2 Jan 2027; with the engine
+## 24. S7, the walls on our own window: FAIL on ordinary days, PASS on expiry days; recorded by the engine, 2 Jan 2027, 08:47 IST
 
 Definitions accepted as written, 08:05 IST. Run once, 08:29 to 08:33 IST, production box, `~/data1-code` at `cb59646`, script `1b9ecc65...`, exit 0. Output: `DATA1_S7_output_2027-01-02.txt`, sha256 `4334b1ac...`, equal to the file on the box. Before it: no entry of the contamination register in its tables and days.
 
@@ -382,6 +382,8 @@ Definitions accepted as written, 08:05 IST. Run once, 08:29 to 08:33 IST, produc
 - **All 45 misses are the window's width and nothing else:** with the stored window our open interest gives the right wall on every one. That agrees with S1. In the 15 misses that the output lists, our wall is always the farther strike, so our window was the wider one there.
 - **The forecast was wrong** ("likely to pass"). What was named as the risk is what happened: a large round strike at the edge of a slightly other window.
 - **The likely cause, not shown:** the clock. Ours counts to the contract's stop at 15:40. If the vendor counts to midnight, the same price gives our ATM IV about 3 % more at six days to expiry, 5 % at three, 14 % at one and 67 % on the expiry day at 11:00 (arithmetic, not data). The median of 60.80 % on expiry days is near that, and NIFTY's 60.57 % too (DX-17). Section 25, point (d), shows it.
+- **Engine's ruling:** SENSEX's front walls may be built on our own window. Every ordinary-day row carries `WALL_WINDOW_NOT_PROVEN`, and no study uses those walls without saying so. Expiry-day rows need no such label; the limit on the width is stated in the coverage report. Why yes here and no for net gamma: here the cause is known and explains every miss.
+- **Offered, not taken up now:** a finer label for runs whose wall would change with a window up to 12 % narrower or wider, tested on October 2026 under a line of its own. S7 stays FAIL whatever comes of it.
 - **Neither window is the right one by nature.** The Board's rests on the vendor's volatility; ours would rest on ours, in every month alike.
 
 ## 25. A second diagnosis of S4's miss, 6 and 11 November: definitions, written 2 Jan 2027, before any figure of it was read
@@ -406,13 +408,13 @@ Allowed by the engine, 08:05 IST. Script `data1_s4_diag2.py`, test `tests/test_d
 | ATM IV and expected move, front and next; front less next | Accepted: S6 |
 | Skew, front, ordinary days: call side; put side from 10:00 (`SKEW_PUT_OPENING` before). Next: with `WEAK CONTROL` | Accepted: S6, with L12 |
 | Our own forward, front | Accepted: S5, V |
-| **Put and call walls, front** | **Open interest right (S1), window not (S7, ordinary days): waits for the engine** |
+| Put and call walls, front, on our own window | Expiry days accepted; ordinary days with `WALL_WINDOW_NOT_PROVEN` (S7) |
 | Net gamma, its sign, DEX | **Not built** |
 | Skew of the expiring contract on its expiry day | `SKEW_NOT_CHECKED` |
 
 ## 27. State
 
-| Point | State, 2 Jan 2027, 08:44 IST |
+| Point | State, 2 Jan 2027, 08:50 IST |
 |---|---|
 | Gates, order, lines, closed days; S1f; the future as referee | Accepted; the counts are enough (section 7) |
 | S1v | **PASS** |
@@ -424,5 +426,6 @@ Allowed by the engine, 08:05 IST. Script `data1_s4_diag2.py`, test `tests/test_d
 | S6 | **FAIL,** the front's put skew on ordinary days before 10:00; 23 others PASS, accepted (section 16) |
 | S4 | **FAIL** (section 18); net gamma and DEX are not built, in any period. The diagnosis is run and accepted (section 21). A second one, for 6 and 11 November, is written, `data1_s4_diag2.py` (section 25); with the engine; not run |
 | S5 | **V, the older year: PASS, accepted. Q, August to November 2026: FAIL** (section 22) |
-| S7 | **FAIL on ordinary days, PASS on expiry days** (section 24); with the engine |
-| All seven gates | Run. What they allow: section 26. The builder is not touched before the engine has ruled on S7 |
+| S7 | **FAIL on ordinary days, PASS on expiry days;** ruled on (section 24) |
+| All seven gates | Run. What they allow: section 26. All ruled on, 2 January 2027 |
+| The build of the older year | Proposed, `DATA1_SENSEX_build_proposal_2027-01-02.md`; with the engine. Nothing is built or loaded |

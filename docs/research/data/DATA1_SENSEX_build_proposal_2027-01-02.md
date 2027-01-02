@@ -1,0 +1,115 @@
+<!-- pk: lane=data; git=meridian-engine:docs/research/data/DATA1_SENSEX_build_proposal_2027-01-02.md -->
+# SENSEX, the older year: build PROPOSAL, 2 January 2027
+
+Data lane (MR-DATA), session DATA1. Asked for by the engine, 2 Jan, 08:47 IST. **Nothing is built, loaded or written in code.** What may be built rests on the seven gates and the engine's rulings (`DATA1_SENSEX_step4_2026-12-31.md`, sections 24 and 26).
+
+## 1. What is built
+
+1 April 2025 to 27 March 2026, into the lane's table `data1_series_5m`, beside NIFTY. 71 marks a day from 09:20 to 15:10, two rows a mark: the front expiry and the next.
+
+| Series | Front row | Next row |
+|---|---|---|
+| Open interest a side; its change since the previous close, from 10:00, the first session of a new front included; max pain | Yes (S1, S1f, S1v) | **Blank** (G1a) |
+| Put and call walls, on our own window | Yes. Ordinary days with `WALL_WINDOW_NOT_PROVEN` (S7) | **Blank** |
+| Gross gamma in the 5 % band, pin with `NEAR_TIE`, top share | Yes (S3) | Blank, as for NIFTY |
+| ATM IV, expected move | Yes (S6) | Yes (S6) |
+| Front less next | Yes, where the next expiry can be solved | - |
+| Skew, call side | Yes | Yes, with `SKEW_WEAK_CONTROL` |
+| Skew, put side | Yes; ordinary days before 10:00 blank with `SKEW_PUT_OPENING` | Yes, with `SKEW_WEAK_CONTROL` |
+| Our own forward | Yes (S5, V) | Stored as an input of the volatility. Not tested on the next expiry, not a reading |
+| **Net gamma, its sign, DEX** | **Blank in every row** (S4) | Blank |
+| Walls to the stop, on expiry days | **Blank:** not among what the engine allowed | Blank |
+
+**Rows: at most 34,824,** as for NIFTY: 246 sessions, 142 rows a full day, 108 fewer on 21 October 2025. 34,682 if 5 June 2025 has no SENSEX bars at all: it has no front chain at 11:00 (check S01). The count is read before the month is built, and every mark without a row is named.
+
+| Month | Sessions, as NIFTY | Rows at most | Fyers week for check B | Loaded? |
+|---|---|---|---|---|
+| June 2025 | 21 | 2,982 | 16 to 20 June | Yes |
+| September 2025 | 22 | 3,124 | 15 to 19 September | Yes |
+| December 2025 | 22 | 3,124 | 15 to 19 December | Yes |
+| March 2026, to the 27th | 18 | 2,556 | 9 to 13 March | Yes |
+| April 2025 | 19 | 2,698 | 21 to 25 April | **No** |
+| May 2025 | 21 | 2,982 | 19 to 23 May | **No** |
+| July 2025 | 23 | 3,266 | 14 to 18 July | **No** |
+| August 2025 | 19 | 2,698 | 18 to 22 August | **No** |
+| October 2025 | 21 | 2,874 | 13 to 17 October | **No** |
+| November 2025 | 19 | 2,698 | 10 to 14 November | **No** |
+| January 2026 | 20 | 2,840 | 19 to 23 January | **No** |
+| February 2026 | 21 | 2,982 | 9 to 13 February | **No** |
+
+## 2. The order
+
+1. **June 2025 alone:** built twice, checked, reported, accepted, loaded, read back. It has the old expiry weekday, Tuesday.
+2. **September, December 2025 and March 2026,** in one run. September has the new weekday, Thursday. Their Fyers weeks are loaded, so steps 1 and 2 need no load of bars.
+3. **The eight weeks of Fyers bars** into the proof table.
+4. **The other eight months,** in one or two runs.
+5. **After the last month is accepted:** the proof table is copied out, compressed, with its sha256, and dropped (the engine's ruling of 31 December).
+
+Each step on the engine's separate word.
+
+## 3. Labels
+
+NIFTY's labels keep their rules. `NET_SMALL`, `DEX_NOT_CHECKED` and `WALL_STOP_NOT_CHECKED` cannot occur, because those figures are blank. `SHORT_CARRY` (1 to 16 April) and `SPECIAL_SESSION` (21 October) stand as for NIFTY. **Four new names, for SENSEX only:**
+
+| Label | When | What it does |
+|---|---|---|
+| `WALL_WINDOW_NOT_PROVEN` | Front row, ordinary day, a wall is given | Label only. No study uses these walls without saying so |
+| `SKEW_PUT_OPENING` | Front row, ordinary day, before 10:00 | The put side is blank |
+| `SKEW_WEAK_CONTROL` | Next row with a skew | Label only |
+| `NEXT_PRICES_ONLY` | Every next row | Open interest and all that rests on it are blank |
+
+**The finer wall label that the engine offered** (would the wall change with a window up to 12 % narrower or wider) **is not proposed now.** It needs a gate of its own in October. It can be added later without building again, if the marked runs are computed apart. The plain label stands until then.
+
+## 4. The code
+
+A third version, `data1_build3.py`, in the manner of the second: the builder `data1_build.py` is imported unchanged, and the rows it makes are then cut to what section 1 allows, with the labels of section 3. **No figure is calculated differently from NIFTY's.** Two inputs are SENSEX's own:
+- **28 April 2025** has no stored spot. Fyers' index closes of gate SP1 (`spot_fyers.csv.gz`) are used on that day only, with `fyers_index_candles` in `spot_source` (*engine, 28 Dec*).
+- **Sessions** are the days on which the option table has SENSEX bars, weekends too.
+
+**Tests that can fail for the reason they name:** a next row with open interest, a net gamma anywhere, a missing label, the put skew before 10:00, another spot source on any other day, and NIFTY's June rebuilt by the same code equal to the loaded rows.
+
+## 5. The table
+
+One SQL file, for the engine's review, applied by the operator. No row already there is touched; every one is tested against the changed rules.
+- **Days:** SENSEX, June 2025 only at first; a second file for the other months.
+- **Open interest, its carried share and max pain may be empty,** but only on SENSEX's next row, and there they must be.
+- **Net gamma, its sign, DEX and the walls to the stop must be empty on every SENSEX row.**
+- **The four labels, each with its rule:** none missing, none where the rule does not hold.
+- Rehearsed on a scratch PostgreSQL 16, with good rows that go in and broken rows that are refused by the rule named for them.
+
+## 6. What accepting a month means
+
+As for NIFTY; no line is new or moved.
+
+- **A1** rows and sessions; **A2** built twice, the same file; **A3** the table holds what the file holds; **A4** open interest by another road, front only, equal to the unit.
+- **B, the same code on Fyers' bars of the month's week:** front: walls 98 % (either tied strike); max pain 95 %, never more than one strike; change 95 %; gross median 5 % and nine in ten within 10 %; pin 95 %; top share 1 point; ATM IV median 2 % and 95 % within 5 %; skew and front less next median 0.5 points. Next: ATM IV and skew. Net gamma and DEX fall away. The runs it should judge are stated before each run; under 90 % is INCONCLUSIVE.
+- **C, reported:** the coverage of every series (90 % of runs on 90 % of days); every label and blank; each THIN blank with its time. **The engine's point on expiry days is stated there: the width of the walls' window is not proven.**
+- **D** falls away: it compared net gamma.
+
+**Said beforehand:**
+- **The next expiry is thin in the older year** (TD-DATA1-NEW-6). Its volatility, and front less next, may miss the coverage line in some months. Then they are kept and recorded as not usable by themselves.
+- Front less next, skew and gamma were proven in October 2026, the open interest's change and the walls in November. For the older year they rest on the same code, on S5's V and on G1b: one month or two of proof for twelve of use.
+- Check B compares two vendors on the same window. It does not show S7's miss again.
+
+## 7. Time and size
+
+| Step | Where | Time | Adds to the database |
+|---|---|---|---|
+| One month, built twice and checked | Production box, read-only, `ulimit -v 700000`, low priority | About 30 minutes, by NIFTY's runs (one build of December 2025 took 10) | 0; a file of about 0.35 MB |
+| All twelve months | The same, in four runs | About 6 hours in all | 0 |
+| The load of the year's rows | Operator's PC | Minutes | **About 17 MB**, as NIFTY's year |
+| The eight weeks of Fyers bars, 1,671,551 rows | Operator's PC | Minutes | **About 313 MB** |
+| **Together** | | | **About 330 MB** |
+| The proof table's drop, at the end | SQL editor | | Gives back about 1.4 GB |
+
+**Disk:** 54.2 GB of about 89 GB on 31 December, 61 %. With 330 MB it stays at 61 %, far under 80.
+
+**Hours:** on weekdays 15:55 to 05:45, loads outside 08:30 to 15:45, as before. **Asked: on Saturday and Sunday at any time,** if no other heavy job runs. The run script refuses by the clock today and would be changed for that.
+
+## 8. What the engine is asked
+
+1. The content of section 1, the blanks above all.
+2. The four label names.
+3. The order, June 2025 first.
+4. Weekend hours.
+5. The word to write the code, the table's SQL and their tests. Each comes for reading before anything runs.

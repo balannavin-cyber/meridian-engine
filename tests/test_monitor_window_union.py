@@ -9,7 +9,8 @@ control read (600, 610)). The alert daemon S98-E.1 relied on for the closing cyc
 2026-06-11 (box read 2026-10-24), so nothing watched them.
 
 Expected values are computed, not recalled (Rule 0): W1 parses the committed docs/registers/aws_crontab.txt
-(refreshed from `crontab -l` at 3706435) and checks it against an independent expansion written here.
+(refreshed from `crontab -l` at 3706435; again from the engine's read of 2 Jan 2027 06:20 IST,
+whose closing line `0,5,10,15 10` ends the union at 10:15 UTC) and checks it against an independent expansion written here.
 
 Mutants: M1 the union disabled (first line wins again), M2 the uniform-step check removed, M3 the weekday
 check removed. A mutant whose named cells all still pass means those cells assert nothing.
@@ -89,11 +90,11 @@ def cells(H) -> list[tuple[str, bool, str]]:
     live = CRONTAB.read_text(encoding="utf-8")
     st = independent_starts(live)
     exp = (st[0], st[-1], st[1] - st[0], (1, 2, 3, 4, 5))
-    chk("W0 independent expansion of the committed crontab: 2 lines, one 5-min run 03:00-10:10 UTC",
+    chk("W0 independent expansion of the committed crontab: 2 lines, one 5-min run 03:00-10:15 UTC",
         len([l for l in live.splitlines() if SCRIPT in l and not l.strip().startswith("#")]) == 2
-        and len({b - a for a, b in zip(st, st[1:])}) == 1 and exp[:3] == (180, 610, 5),
+        and len({b - a for a, b in zip(st, st[1:])}) == 1 and exp[:3] == (180, 615, 5),
         "the committed crontab changed -- re-derive before trusting W1")
-    chk("W1 live crontab -> union window (180, 610, 5, Mon-Fri)", shape(H.parse_orchestrator_window(live)) == exp,
+    chk("W1 live crontab -> union window (180, 615, 5, Mon-Fri)", shape(H.parse_orchestrator_window(live)) == exp,
         "first line only (595) or wrong union")
     chk("W2 control: the main line alone -> (180, 595, 5) = S99-B's baseline",
         shape(H.parse_orchestrator_window(MAIN)) == (180, 595, 5, (1, 2, 3, 4, 5)), "single-line path changed")
@@ -112,9 +113,9 @@ def cells(H) -> list[tuple[str, bool, str]]:
         "silent fallback, or no fallback")
     win = H.parse_orchestrator_window(live)
     mon = datetime(2026, 10, 26, tzinfo=UTC)
-    chk("W8 band covers the closing cycles: 09:58 and 10:12 UTC in, 10:15 out",
-        H.in_alert_window(mon.replace(hour=9, minute=58), win)[0] and H.in_alert_window(mon.replace(hour=10, minute=12), win)[0]
-        and not H.in_alert_window(mon.replace(hour=10, minute=15), win)[0], "closing cycles outside the band")
+    chk("W8 band covers the closing cycles: 09:58 and 10:17 UTC in, 10:20 out",
+        H.in_alert_window(mon.replace(hour=9, minute=58), win)[0] and H.in_alert_window(mon.replace(hour=10, minute=17), win)[0]
+        and not H.in_alert_window(mon.replace(hour=10, minute=20), win)[0], "closing cycles outside the band")
     chk("W9 one irregular line parses exactly as before ('0,5 3-9' -> 180, 545, step 5)",
         shape(H.parse_orchestrator_window("0,5 3-9 * * 1-5" + TAIL)) == (180, 545, 5, (1, 2, 3, 4, 5)),
         "the single-line path was changed by the union")
@@ -139,9 +140,9 @@ MUTANTS = {
     "M1 first line wins again": (
         "    if len(parsed) == 1:\n        return parsed[0][0]\n",
         "    if len(parsed) >= 1:\n        return parsed[0][0]\n",
-        {"W1 live crontab -> union window (180, 610, 5, Mon-Fri)",
+        {"W1 live crontab -> union window (180, 615, 5, Mon-Fri)",
          "W3 order does not matter: closing line above the main line -> (180, 610)",
-         "W8 band covers the closing cycles: 09:58 and 10:12 UTC in, 10:15 out",
+         "W8 band covers the closing cycles: 09:58 and 10:17 UTC in, 10:20 out",
          "W10 closing cycles missing at 10:12 UTC -> 'Orchestrator not firing' is sent"}),
     "M2 no uniform-step check": (
         "    if len(gaps) != 1:\n", "    if False:\n",

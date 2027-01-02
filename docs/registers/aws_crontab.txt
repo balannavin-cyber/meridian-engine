@@ -1,5 +1,9 @@
-	SHELL=/bin/bash
-50 2 * * 1-5 cd /home/ssm-user/meridian-engine && /usr/bin/python3 refresh_dhan_token.py >> cron.log 2>&1
+# Production crontab (ssm-user, i-0878c118835386ec2), read by the engine 2 Jan 2027 06:20 IST: the 84 lines below,
+# verbatim; 0 lines with a secret word. Recorded by the fix lane (FIX1) from fix_lane_record_2027-01-02.md. This is
+# what is live; the 08:50 CAS reconciliation line has no --auto-correct, deliberately: held on 4 Dec 2026 under S109,
+# when the auction moved (engine, 2 Jan 2027). Not installed from this file.
+SHELL=/bin/bash
+50 2 * * * cd /home/ssm-user/meridian-engine && /usr/bin/python3 refresh_dhan_token.py >> cron.log 2>&1
 41 3 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/python3 capture_market_spot_snapshot_local.py >> cron.log 2>&1
 */1 03,04,05,06,07,08,09 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/python3 capture_spot_1m_v2.py >> cron.log 2>&1
 0,5,10,15,20,25,30,35,40,45,50,55 03 * * 1-5 cd /home/ssm-user/meridian-engine && bash run_ingest.sh NIFTY FULL >> cron.log 2>&1
@@ -19,6 +23,7 @@
 4,9,14,19,24,29,34,39,44,49,54,59 03-09 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && python3 validate_compute_contracts.py >> logs/contract_check.log 2>&1
 30 02 * * 1-5 cd /home/ssm-user/meridian-engine && /usr/bin/python3 seed_trading_calendar.py >> /home/ssm-user/meridian-engine/cron.log 2>&1
 35 3 * * 1-5 cd /home/ssm-user/meridian-engine && /usr/bin/python3 refresh_equity_intraday_last.py >> logs/refresh_equity_intraday_last.log 2>&1
+*/5 3-9 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; flock -n /tmp/refresh_equity_intraday_last.lock timeout 120 /usr/bin/python3 refresh_equity_intraday_last.py --if-needed ) >> logs/refresh_equity_intraday_last.log 2>&1
 # S60: marker writer (TD-S60-NEW-1) — 16:10 IST, after postmarket capture
 0 11 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/python3 build_market_spot_session_markers.py >> logs/marker.log 2>&1
 0 14 * * 1-5 cd /home/ssm-user/meridian-engine && /usr/bin/python3 ingest_participant_positioning.py >> logs/participant_positioning.log 2>&1
@@ -32,26 +37,26 @@
 20 10 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/python3 detect_ict_patterns_runner.py NIFTY >> logs/ict_eod.log 2>&1
 22 10 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/python3 detect_ict_patterns_runner.py SENSEX >> logs/ict_eod.log 2>&1
 # S70: CAS settled-close bar (15:29 IST) -- ADR-022 D2. Auction freezes the index 15:15-15:28; the settled close lands in the 15:29 bar. Daily OHLC endpoint does not carry the same-day close (verified 18:32 IST), so intraday is the only source.
-50 10 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/python3 capture_cas_close.py >> logs/cas_close.log 2>&1
+# S109 HOLD from 2026-12-07 (auction moved to 15:30-15:40): 50 10 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/python3 capture_cas_close.py >> logs/cas_close.log 2>&1
 # S90: CAS close reconciliation vs Dhan daily (ADR-022 D2), 08:50 IST (after the 08:35 token refresh) over the last 7 days. Corrects a 15:29 bar ONLY when the daily close and the 16:00 snapshot agree (operator ruling 2026-10-06); otherwise reports.
-20 03 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/python3 backfill_cas_close_from_daily.py --from "$(TZ=Asia/Kolkata date -d '7 days ago' +\%F)" --to "$(TZ=Asia/Kolkata date -d yesterday +\%F)" --auto-correct >> logs/cas_recon.log 2>&1
+20 03 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/python3 backfill_cas_close_from_daily.py --from "$(TZ=Asia/Kolkata date -d '7 days ago' +\%F)" --to "$(TZ=Asia/Kolkata date -d yesterday +\%F)" >> logs/cas_recon.log 2>&1
 
 # S71 ADR-022 D1: CAS window coverage 15:30-15:40 IST (10:00-10:10 UTC).
 # Derivatives trade to 15:40 while spot is frozen; nothing observed this window.
 # Jobs 1/5/6/8 deliberately NOT extended - see D1 audit verdicts.
 # Consumers scope the 15:15-15:40 discontinuity on ts at read time (ADR-021 pattern);
 # no write-path marker - raw is the vendor payload verbatim and stays that way.
-0,5,10 10 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/python3 capture_index_futures_snapshot_local.py NIFTY >> cron.log 2>&1
-0,5,10 10 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/python3 capture_index_futures_snapshot_local.py SENSEX >> cron.log 2>&1
-0,5,10 10 * * 1-5 cd /home/ssm-user/meridian-engine && bash run_ingest.sh NIFTY FULL >> cron.log 2>&1
-0,5,10 10 * * 1-5 cd /home/ssm-user/meridian-engine && bash run_ingest.sh SENSEX FULL >> cron.log 2>&1
+0,5,10,15 10 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/python3 capture_index_futures_snapshot_local.py NIFTY >> cron.log 2>&1
+0,5,10,15 10 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/python3 capture_index_futures_snapshot_local.py SENSEX >> cron.log 2>&1
+0,5,10,15 10 * * 1-5 cd /home/ssm-user/meridian-engine && bash run_ingest.sh NIFTY FULL >> cron.log 2>&1
+0,5,10,15 10 * * 1-5 cd /home/ssm-user/meridian-engine && bash run_ingest.sh SENSEX FULL >> cron.log 2>&1
 0-10 10 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/python3 ingest_breadth_from_ticks.py >> cron.log 2>&1
 
 # S71: dhan_scripmaster reload. Futures contracts roll at expiry and the
 # resolver has NO fallback -- an expired table silently zeroes
 # index_futures_snapshots (2026-08-28). Loader is atomic (staging + RPC swap)
 # and its contract gate aborts before any write if NIFTY/SENSEX FUTIDX fail.
-30 01 1,15 * * cd /home/ssm-user/meridian-engine && source .env && /usr/bin/python3 reload_dhan_scripmaster.py --apply >> logs/scripmaster.log 2>&1
+30 1 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && ( ulimit -v 700000; /usr/bin/python3 reload_dhan_scripmaster.py --apply ) >> logs/scripmaster.log 2>&1 || bin/eod_alert.sh "reload_dhan_scripmaster FAILED - contract table not reloaded; see logs/scripmaster.log"
 52 10 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/python3 generate_pine_overlay.py >> cron.log 2>&1
 
 # S81: disk headroom guard (TD-S80-NEW-18). EVERY day, not 1-5 - the volume
@@ -59,12 +64,25 @@
 # on purpose: this is the one line that must not share the cron layer's failure
 # chain (S53), and it therefore also survives a dropped SHELL directive.
 15 02 * * * /home/ssm-user/meridian-engine/bin/disk_guard.sh >> /home/ssm-user/meridian-engine/logs/disk_guard.log 2>&1
-45 0 * * 2-6 cd /home/ssm-user/meridian-engine && source .env && python3 scripts/eod_health_check.py --date prev >> logs/eod_health_check.log 2>&1 || bin/eod_alert.sh "eod_health_check FAILED for the previous trading day - see logs/eod_health_check.log"
+45 0 * * 2-6 cd /home/ssm-user/meridian-engine && source .env && bash bin/eod_health_run.sh
 # S90 R1.2 contract runner, shadow (ADR-031; off switch: comment this line)
 */5 3-10 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/timeout 240 /usr/bin/python3 check_contracts_shadow.py --write >> logs/check_contracts_shadow.log 2>&1
 # S90 ENH-133 EOD reconciler (spec §5: 16:25 IST; skips current date => finalises previous trading date)
 55 10 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/timeout 600 /usr/bin/python3 reconcile_gex_cycle_history_session_local.py >> logs/reconcile_gex_cycle_history.log 2>&1
 # S90 / AM-1 tick freeze (TD-S90-NEW-4): copy market_ticks to ~/merdian_fixtures/ticks before pg_cron jobid 46 prunes rows older than 1 hour
 */5 3-10 * * 1-5 cd /home/ssm-user/meridian-engine && /usr/bin/timeout 120 /bin/bash scripts/freeze_market_ticks.sh >> logs/freeze_market_ticks.log 2>&1
-0,5,10 10 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && python3 run_merdian_shadow_runner_aws.py >> logs/orchestrator.log 2>&1
+0,5,10,15 10 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && python3 run_merdian_shadow_runner_aws.py >> logs/orchestrator.log 2>&1
 39 3 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && python3 preopen_probe.py >> logs/preopen_probe.log 2>&1
+# S109: trading runs to 15:30 from 2026-12-07; this run at 15:30 IST requests the 15:29 bar
+0 10 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/python3 capture_spot_1m_v2.py >> cron.log 2>&1
+30,45 2 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; timeout 120 python3 morning_readiness.py kite_remind ) >> logs/morning_readiness.log 2>&1
+0,15,30,45 3-9 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; timeout 120 python3 morning_readiness.py kite_remind ) >> logs/morning_readiness.log 2>&1
+55 9 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; timeout 120 python3 morning_readiness.py kite_remind ) >> logs/morning_readiness.log 2>&1
+55 2 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; timeout 120 python3 morning_readiness.py dhan ) >> logs/morning_readiness.log 2>&1
+22 3 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; timeout 120 python3 morning_readiness.py tape_live ) >> logs/morning_readiness.log 2>&1
+55 3 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; timeout 120 python3 morning_readiness.py first_cycle ) >> logs/morning_readiness.log 2>&1
+0 4 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; timeout 120 python3 morning_readiness.py summary ) >> logs/morning_readiness.log 2>&1
+2 3 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; timeout 120 python3 morning_readiness.py retail_adopt ) >> logs/morning_readiness.log 2>&1
+13 3 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; timeout 120 python3 morning_readiness.py retail_verify ) >> logs/morning_readiness.log 2>&1
+*/5 * * * * find /home/ssm-user/heartbeat.log -size +1000k -exec mv -f {} /home/ssm-user/heartbeat.log.1 \; 2>/dev/null; ( ulimit -v 200000; timeout 30 /usr/bin/python3 /home/ssm-user/meridian-engine/bin/meridian_heartbeat.py --lookup ssm.eu-north-1.amazonaws.com --agent-unit snap.amazon-ssm-agent.amazon-ssm-agent.service ) >> /home/ssm-user/heartbeat.log 2>&1
+23 3 * * 1-5 cd /home/ssm-user/meridian-engine && ( ulimit -v 700000; timeout 120 /usr/bin/python3 -B capture_india_vix_close.py --apply ) >> logs/capture_india_vix_close.log 2>&1 || bin/eod_alert.sh "India VIX close not written - see logs/capture_india_vix_close.log"

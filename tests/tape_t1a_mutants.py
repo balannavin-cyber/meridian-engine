@@ -7,7 +7,7 @@ tests/test_tape_t1a.py --root, and require FAIL. The control (unpatched copy) mu
 
   ( ulimit -v 2000000; python3 tests/tape_t1a_mutants.py [--repeat N] [--only M-T1A-...] )
 
-Last line: "TAPE T1A MUTANTS PASS (15/15 caught xN, 12/12 controls xN)" or FAIL. Exit 0 / 1.
+Last line: "TAPE T1A MUTANTS PASS (16/16 caught xN, 12/12 controls xN)" or FAIL. Exit 0 / 1.
 """
 import argparse
 import os
@@ -44,8 +44,12 @@ M = [
     ("M-T1A-JOINS-CHAIN", "proc-no-outcomes", CLI, "import argparse\n", 'import argparse\nCHAIN = "gex_strike_snapshots"\n'),
     ("M-T1A-RUNNER-IMPORTS", "proc-isolated", "services/tape_runner/recorder.py",
      "import json\n", "import json\nfrom services import tape_offline  # noqa\n"),
+    ("M-T1A-INSTALL-FIFTH-PATH", "proc-isolated", "services/tape_runner/install.sh",
+     "trading_calendar.py trading_calendar.json \\\n",
+     "trading_calendar.py trading_calendar.json services/tape_offline \\\n"),
     ("M-T1A-INSTALL-SHIPS-ALL", "proc-isolated", "services/tape_runner/install.sh",
-     "archive HEAD services/__init__.py services/tape_runner | tar", "archive HEAD services | tar"),
+     "archive HEAD services/__init__.py services/tape_runner trading_calendar.py trading_calendar.json \\\n",
+     "archive HEAD services \\\n"),
     ("M-T1A-SILENT-DROP", "proc-no-silent-drop", REP,
      '            self.disc("volume_regression", pk.bk)\n', "            pass\n"),
     ("M-T1A-SILENT-STALE", "proc-no-silent-drop", REP, "            self.disc(val[0], val[1])\n", "            pass\n"),

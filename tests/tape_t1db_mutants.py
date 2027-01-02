@@ -10,7 +10,7 @@ TAPE_T1DB_HEAD (the loader's code_sha lookup is injected from it by the test, ne
   python tests/tape_t1db_mutants.py [--repeat N] [--only M-T1DB-...]
   (Local, inside 08:30-15:45 IST on a weekday: set TAPE_RULE23_OVERRIDE_R1=1, operator ruling R-1, 2026-11-03)
 
-Last line: "TAPE T1DB MUTANTS PASS (10/10 caught xN, 9/9 controls xN)" or FAIL. Exit 0 / 1.
+Last line: "TAPE T1DB MUTANTS PASS (11/11 caught xN, 9/9 controls xN)" or FAIL. Exit 0 / 1.
 """
 import argparse
 import os
@@ -45,6 +45,9 @@ M = [
      '        client.insert("gex_strike_snapshots", [])\n        # 7. read back\n'),
     ("M-T1DB-RUNNER-IMPORTS", "t1db-isolated", "services/tape_runner/recorder.py",
      "import json\n", "import json\nfrom services.tape_db import load_day  # noqa\n"),
+    ("M-T1DB-INSTALL-FIFTH-PATH", "t1db-isolated", "services/tape_runner/install.sh",
+     "trading_calendar.py trading_calendar.json \\\n",
+     "trading_calendar.py trading_calendar.json services/tape_offline \\\n"),
 ]
 
 

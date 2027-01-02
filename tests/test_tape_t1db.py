@@ -468,7 +468,7 @@ def g_isolated():
     cells.append((not bad, "no services/tape_runner module imports or names services.tape_db / tape_offline: %s" % (bad or "none")))
     inst = src("services/tape_runner/install.sh")
     m = re.search(r"archive HEAD ([^|]*?) \|", inst)
-    cells.append((bool(m) and m.group(1).split() == ["services/__init__.py", "services/tape_runner"] and "tape_db" not in m.group(1) and "tape_offline" not in m.group(1),
+    cells.append((bool(m) and [t for t in m.group(1).split() if t != "\\"] == ["services/__init__.py", "services/tape_runner", "trading_calendar.py", "trading_calendar.json"] and "tape_db" not in m.group(1) and "tape_offline" not in m.group(1),
                   "install.sh archives only %s" % (m.group(1) if m else "?")))
     std = set(sys.stdlib_module_names)
     badtop = []

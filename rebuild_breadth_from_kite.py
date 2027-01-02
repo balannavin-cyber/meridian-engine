@@ -36,7 +36,10 @@ PASS LINES, fixed before any comparison (design 3, accepted 2 Jan 05:13 IST):
 OUTPUT: counts, differences, verdicts, tickers. Never a price, a close, an index level or a rupee figure. The proof
 runs on reserved index-days (Q1-R): the engine enters each run in the access record first.
 
-Kite: one instruments("NSE") call, then one historical_data call per member (and, with kite-daily or --p1, one more
+Kite: first one profile() call, which checks the login (engine review 2 Jan 2027 07:10 IST): refused -> one line
+naming the refusal's type only (never the token or Kite's reply text) and exit 2, before any other read. A token
+refusal later in the run stops it at once, with no retry, also exit 2. A progress line every PROGRESS_EVERY stocks
+(counts only). Then one instruments("NSE") call, then one historical_data call per member (and, with kite-daily or --p1, one more
 per member for the daily close), paced at PACE_S between calls. Run after 15:55 IST or at a weekend, with a valid
 token, under `ulimit -v 700000`. Kite gives candle times in IST; an aware datetime is converted to IST, a naive one is
 read as the IST clock.
@@ -62,6 +65,12 @@ P2_ROW, P2_SHARE, P2_MAX, P3_BAND, P4_MAX, P5_MAX = 2.0, 0.95, 5.0, 2.0, 3, 2.0
 PACE_S = 0.35            # Kite historical data: about 3 requests a second
 PAGE = 1000
 COPY_TABLE = "equity_intraday_last_copy_20270102"
+PROGRESS_EVERY = 200
+TOKEN_REFUSALS = {"TokenException"}   # kiteconnect.exceptions: the session or token is not accepted
+
+
+class TokenRefused(RuntimeError):
+    """Kite refused the token. Carries only the exception's type name, never its text."""
 
 Candles = Dict[str, Tuple[List[int], List[float]]]   # sym -> (minute starts since IST midnight, closes), sorted
 
@@ -204,16 +213,31 @@ class KiteReader:
         self.kite, self.sleep, self.out, self.calls = kite, sleep, out, 0
         self._tokens = None
 
-    def _call(self, fn, *a, **k):
-        for attempt in range(4):
+    def _call(self, fn, *a, retry=True, **k):
+        for attempt in range(4 if retry else 1):
             if self.calls:
                 self.sleep(PACE_S if attempt == 0 else 2 ** attempt)
             self.calls += 1
             try:
                 return fn(*a, **k)
-            except Exception as e:  # noqa: BLE001 -- retried, then counted
+            except Exception as e:  # noqa: BLE001 -- a token refusal stops the run; anything else is retried
+                if type(e).__name__ in TOKEN_REFUSALS:
+                    raise TokenRefused(type(e).__name__) from None
                 last = e
         raise last
+
+    def check_login(self) -> None:
+        """One authenticated call before any other read. Raises TokenRefused on any refusal."""
+        try:
+            self._call(self.kite.profile, retry=False)
+        except TokenRefused:
+            raise
+        except Exception as e:  # noqa: BLE001 -- any failure of the login check stops the run
+            raise TokenRefused(type(e).__name__) from None
+
+    def _progress(self, what: str, i: int, n: int, failed: int) -> None:
+        if i % PROGRESS_EVERY == 0:
+            self.out(f"progress {what}: {i}/{n} stocks read, {failed} not read")
 
     def tokens(self) -> Dict[str, int]:
         if self._tokens is None:
@@ -226,12 +250,15 @@ class KiteReader:
         tok, out, failed = self.tokens(), {}, []
         start = datetime.combine(day, t_from) - timedelta(minutes=WINDOW_MIN)
         end = datetime.combine(day, t_to)
-        for s in syms:
+        for i, s in enumerate(syms, 1):
+            self._progress("minute candles", i, len(syms), len(failed))
             if s not in tok:
                 failed.append(s)
                 continue
             try:
                 bars = self._call(self.kite.historical_data, tok[s], start, end, "minute")
+            except TokenRefused:
+                raise
             except Exception:  # noqa: BLE001
                 failed.append(s)
                 continue
@@ -242,13 +269,16 @@ class KiteReader:
 
     def daily_closes(self, syms: List[str], day: date) -> Tuple[Dict[str, float], List[str]]:
         tok, out, failed = self.tokens(), {}, []
-        for s in syms:
+        for i, s in enumerate(syms, 1):
+            self._progress("daily closes", i, len(syms), len(failed))
             if s not in tok:
                 failed.append(s)
                 continue
             try:
                 bars = self._call(self.kite.historical_data, tok[s], datetime.combine(day, time(0, 0)),
                                   datetime.combine(day, time(23, 59)), "day")
+            except TokenRefused:
+                raise
             except Exception:  # noqa: BLE001
                 failed.append(s)
                 continue
@@ -300,6 +330,15 @@ def run(argv, sb, kite, prev_trading_day, sleep=_time.sleep, out=print, now=None
         return 2
     day = date.fromisoformat(a.date)
     kr = KiteReader(kite, sleep=sleep, out=out)
+    try:
+        kr.check_login()
+        return _run_checked(a, day, sb, kr, prev_trading_day, out)
+    except TokenRefused as e:
+        out(f"FX-69 REFUSED: Kite did not accept the token ({e}); log in to Kite and run again. Nothing more read.")
+        return 2
+
+
+def _run_checked(a, day, sb, kr, prev_trading_day, out) -> int:
     out(f"FX-69 rebuild (READ-ONLY) date={day} range={a.t_from}-{a.t_to} IST closes={a.closes}"
         + (f" control_bump={a.control_bump}%" if a.control_bump is not None else ""))
     if a.p1:

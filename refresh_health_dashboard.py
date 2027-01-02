@@ -4,8 +4,10 @@
 import os
 import json
 import requests
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from dotenv import load_dotenv
+
+from core.ts_parse import parse_pg_ts  # FX-71
 
 load_dotenv('/home/ssm-user/meridian-engine/.env')
 
@@ -37,8 +39,13 @@ class DashboardRefresh:
     
     def get_minutes_old(self, ts_str: str) -> int:
         try:
-            ts = datetime.fromisoformat(ts_str.replace('Z', '+00:00'))
-            delta = self.ts - ts
+            # FX-71: parse_pg_ts reads every fraction width (3.10 reads only 0, 3 or 6 digits), and self.ts is a
+            # naive utcnow(), so it is made aware before the subtraction: naive minus aware raised TypeError, and
+            # the bare except turned every row's age into 999.
+            ts = parse_pg_ts(ts_str)
+            if ts is None:
+                return 999
+            delta = self.ts.replace(tzinfo=timezone.utc) - ts
             return int(delta.total_seconds() / 60)
         except:
             return 999

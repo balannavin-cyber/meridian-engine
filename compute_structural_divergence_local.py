@@ -53,6 +53,7 @@ except ImportError:
     load_dotenv = None
 
 from core.execution_log import ExecutionLog
+from core.ts_parse import parse_pg_ts
 
 IST = timezone(timedelta(hours=5, minutes=30))
 BUILDER_VERSION = "ENH_SDM_P2_V1"
@@ -82,12 +83,9 @@ def to_float(value: Any) -> Optional[float]:
 
 
 def parse_ts(value: Optional[str]) -> Optional[datetime]:
-    if not value:
-        return None
-    try:
-        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
-    except ValueError:
-        return None
+    """A stored time -> aware UTC datetime, or None. FX-71: through core.ts_parse.parse_pg_ts (3.10 reads only
+    0, 3 or 6-digit fractions)."""
+    return parse_pg_ts(value)
 
 
 class SupabaseRestClient:

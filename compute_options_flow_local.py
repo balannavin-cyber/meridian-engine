@@ -38,6 +38,7 @@ except Exception:
 #   Completion notes surface 'symbols=NIFTY+SENSEX' or 'symbols=NIFTY'
 #   so operators can filter by coverage.
 from core.execution_log import ExecutionLog
+from core.ts_parse import parse_pg_ts
 
 
 UTC = timezone.utc
@@ -65,16 +66,9 @@ def to_int(value: Any) -> Optional[int]:
 
 
 def parse_ts(value: Any) -> Optional[datetime]:
-    if not value:
-        return None
-    try:
-        text = str(value).replace("Z", "+00:00")
-        dt = datetime.fromisoformat(text)
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=UTC)
-        return dt.astimezone(UTC)
-    except Exception:
-        return None
+    """A stored time -> aware UTC datetime, or None. FX-71: through core.ts_parse.parse_pg_ts (3.10 reads only
+    0, 3 or 6-digit fractions; a failure here wrote the present time in place of the chain's)."""
+    return parse_pg_ts(value)
 
 
 def utc_now() -> datetime:

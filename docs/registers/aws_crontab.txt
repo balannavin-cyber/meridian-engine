@@ -1,6 +1,7 @@
 # Production crontab (ssm-user, i-0878c118835386ec2), read by the engine 2 Jan 2027 06:20 IST: the 84 lines below,
 # verbatim; 0 lines with a secret word. Recorded by the fix lane (FIX1) from fix_lane_record_2027-01-02.md. This is
-# what is live; the 08:50 CAS reconciliation line has no --auto-correct. Not installed from this file.
+# what is live; the 08:50 CAS reconciliation line has no --auto-correct, deliberately: held on 4 Dec 2026 under S109,
+# when the auction moved (engine, 2 Jan 2027). Not installed from this file.
 SHELL=/bin/bash
 50 2 * * * cd /home/ssm-user/meridian-engine && /usr/bin/python3 refresh_dhan_token.py >> cron.log 2>&1
 41 3 * * 1-5 cd /home/ssm-user/meridian-engine && source .env && /usr/bin/python3 capture_market_spot_snapshot_local.py >> cron.log 2>&1

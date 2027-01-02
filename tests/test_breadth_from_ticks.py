@@ -92,13 +92,18 @@ def load(src: str, name: str, db: DB, trading=True, gate_raises=False):
         if gate_raises: raise RuntimeError("calendar down")
         return trading
     gate.is_trading_day_today = _g
-    # FX-70 C3: the writer imports core.prev_close_today; the real module (pure, no network) is used.
+    # FX-70 C3: the writer imports core.prev_close_today, which imports core.ts_parse (engine 2 Jan 2027 08:43 IST);
+    # the real modules (pure, no network) are used, ts_parse first so prev_close_today finds it under the stub package.
+    tsp_spec = importlib.util.spec_from_file_location("core.ts_parse", REPO / "core" / "ts_parse.py")
+    tsp = importlib.util.module_from_spec(tsp_spec)
+    tsp_spec.loader.exec_module(tsp)
+    sys.modules.update({"core": core, "core.ts_parse": tsp})
     spec = importlib.util.spec_from_file_location("core.prev_close_today", REPO / "core" / "prev_close_today.py")
     pct = importlib.util.module_from_spec(spec)
     if spec.loader and (REPO / "core" / "prev_close_today.py").exists():
         spec.loader.exec_module(pct)
     sys.modules.update({"supabase": sup, "dotenv": dot, "core": core, "core.execution_log": el,
-                        "core.trading_calendar_gate": gate, "core.prev_close_today": pct})
+                        "core.trading_calendar_gate": gate, "core.prev_close_today": pct, "core.ts_parse": tsp})
     os.environ.setdefault("SUPABASE_URL", "https://offline.invalid")
     os.environ.setdefault("SUPABASE_SERVICE_ROLE_KEY", "offline-dummy-not-a-credential")
     mod = types.ModuleType(name); mod.__file__ = str(WRITER); sys.modules[name] = mod

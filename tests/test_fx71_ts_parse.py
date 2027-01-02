@@ -6,6 +6,7 @@ Python 3.10 fromisoformat takes only 0, 3 or 6 digits, so a bare fromisoformat f
 FX-69/FX-70 (#233) cured three places and a fourth; this cures the rest the production crontab can reach, in the
 engine's order, and adds a guard so a new one cannot come in unseen. Python 3.11 and later accept these forms, so
 cells S1-S4 are red on the old code only under 3.10; a green run on 3.11+ proves nothing about them.
+Site 5 (hist_spot_bars_1m.bar_ts) is left as it is: the engine's count found no bar time with a fraction.
 
 What each cell would catch (CLAUDE.md rule 0):
   G1 guard: a datetime.fromisoformat call in any program the production crontab starts (docs/registers/aws_crontab.txt,
@@ -47,6 +48,7 @@ LAUNCHERS = {"run_merdian_shadow_runner_aws.py"}     # starts its children by fi
 
 # (file, enclosing function) -> why a bare fromisoformat there is safe. Keyed by function, not line, so it does
 # not decay when a file is edited above the call. A new call in a listed function is still caught by the count.
+_SITE5 = "hist_spot_bars_1m.bar_ts carries no fraction (engine count A, 2 Jan 2027: 0 of 44,533 since 1 Oct)"
 SAFE = {
     ("core/ts_parse.py", "parse_pg_ts"): (1, "the shared parser itself: pads the fraction and the offset first"),
     ("check_contracts_shadow.py", "parse_ts"): (1, "pads the fraction to 6 digits first (FRAC_RE)"),
@@ -69,11 +71,11 @@ SAFE = {
     ("monitor_orchestrator_health.py", "*"): (3, "its own alert-state file, written by Python isoformat()"),
     ("validate_compute_contracts.py", "*"): (1, "its own alert-state file, written by Python isoformat()"),
     ("run_option_snapshot_intraday_runner.py", "_parse_iso_datetime"): (1, "its heartbeat file, written by Python"),
-    # Site 5: bar_ts of hist_spot_bars_1m. Safe only if every bar time is a whole second or has 0/3/6 digits;
-    # the engine's count ('5 check', FX-71 statement) decides. Until it is read, these stay listed AS PENDING.
-    ("backfill_cas_close_from_daily.py", "fetch_existing_close_bars"): (1, "PENDING site 5: bar_ts whole minutes?"),
-    ("build_ict_htf_zones.py", "*"): (1, "PENDING site 5: bar_ts whole minutes?"),
-    ("detect_ict_patterns_runner.py", "*"): (1, "PENDING site 5: bar_ts whole minutes?"),
+    # Site 5: bar_ts of hist_spot_bars_1m. Measured by the engine's count A, 2 Jan 2027: 44,533 bar times since
+    # 1 Oct 2026 and none carries a fraction of a second, in any month, so 3.10 reads every one.
+    ("backfill_cas_close_from_daily.py", "fetch_existing_close_bars"): (1, _SITE5),
+    ("build_ict_htf_zones.py", "*"): (1, _SITE5),
+    ("detect_ict_patterns_runner.py", "*"): (1, _SITE5),
 }
 
 
@@ -240,9 +242,6 @@ for n, f in [("G1", g1), ("G2", g2), ("S1", s1), ("S2", s2), ("S3", s3), ("S4", 
 bad = [r for r in results if not r[1]]
 for n, ok, why in results:
     print(f"  {'PASS' if ok else 'FAIL'}  {n}  {why[:400]}")
-pending = sorted({k[0] for k, v in SAFE.items() if v[1].startswith("PENDING")})
-if pending:
-    print("  listed as PENDING the site-5 count: " + ", ".join(pending))
 print(f"python {sys.version.split()[0]}")
 if bad:
     print(f"FX-71 TS PARSE FAIL ({len(bad)})")

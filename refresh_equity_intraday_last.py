@@ -69,7 +69,7 @@ def if_needed_skip(sb, now_ist: datetime, is_trading_day) -> "int | None":
     if not is_trading_day(day):
         log(f"--if-needed: {day} is not a trading day; nothing to do")
         return 0
-    t = now_ist.time()
+    t = now_ist.time().replace(second=0, microsecond=0)   # minute-level: cron starts seconds after the minute
     if t < IF_NEEDED_FROM or t > IF_NEEDED_TO:
         log(f"--if-needed: {t.strftime('%H:%M')} IST is outside {IF_NEEDED_FROM.strftime('%H:%M')}-"
             f"{IF_NEEDED_TO.strftime('%H:%M')}; nothing to do")

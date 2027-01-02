@@ -488,7 +488,10 @@ def run(check: str, now: datetime, *, is_trading_day: Callable[[str], bool], sen
             "\n".join(lines)
         write(day, check, "PASS" if red == 0 else "FAIL", [] if red == 0 else [f"{red} red"], now)
         return 0 if send(text, "INFO" if red == 0 else "CRITICAL") else 3
-    if check == "kite_remind" and not (KITE_REMIND_FIRST <= now.time() <= KITE_REMIND_LAST):
+    # Minute-level window (engine review 2 Jan 2027 05:55 IST): cron starts a second or two after the minute, so
+    # 15:25:02 is still the 15:25 slot.
+    if check == "kite_remind" and not (KITE_REMIND_FIRST <= now.time().replace(second=0, microsecond=0)
+                                       <= KITE_REMIND_LAST):
         print(f"kite_remind: {now.strftime('%H:%M')} IST is outside {KITE_REMIND_FIRST.strftime('%H:%M')}-"
               f"{KITE_REMIND_LAST.strftime('%H:%M')}; nothing sent")
         return 0
@@ -498,6 +501,10 @@ def run(check: str, now: datetime, *, is_trading_day: Callable[[str], bool], sen
         return 0
     reasons = probe()
     gaps = missing_earlier(check, now, read)
+    # FX-70 (engine review 2 Jan 2027 05:55 IST): from the 09:30 summary on, which already reports every check that
+    # did not run, kite_remind speaks only about the token; otherwise one missing check would repeat every 15 minutes.
+    if check == "kite_remind" and now.time() >= SCHEDULE["summary"][0]:
+        gaps = []
     status = "PASS" if not reasons else "FAIL"
     write(day, check, status, reasons, now)
     print(f"{check}: {status} {len(reasons)} reason(s); {len(gaps)} earlier check(s) missing")

@@ -1713,6 +1713,166 @@ def g_verdict_hb_no_response():
                   "no day (3, [])" % want_times)
 
 
+# ------------------------------------------------------------------------------------------- verdict-hb-failure-class / quote-retry
+
+def g_verdict_hb_failure_class():
+    """verdict-hb-failure-class (engine ruling, 2 Jan 2027, item 3a and 3b): for every grid point
+    whose FIRST quote call fails, the writer records the failure class -- the classifier's class
+    plus the HTTP status, or the exception's class name; never the body, the token or a header --
+    waits RETRY_WAIT_S and calls ONCE more within the same minute, and records whether the retry
+    answered. A retried point that answers is written as normal (not a no-response point); one that
+    fails again is a no-response point as before.
+
+    Stated before measuring (rule 0), real clock (now = each point's own :30 target, so 60 s
+    remain before the next one), whole day:
+      10:00 -> first call HTTP 429, retry 200 -> written; retried_ok [{10:00, dhan_throttle:429}]
+      11:00 -> both calls raise "dhan request failed: TimeoutError" -> no-response
+      12:00 -> both calls HTTP 503 -> no-response
+      every other point -> 200 on the first call, no retry
+    so 392 + 3 = 395 calls; no_response_n 2; no_response_ist ["11:00", "12:00"];
+    no_response_detail [{11:00, dhan_timeout:TimeoutError, dhan_timeout:TimeoutError},
+                        {12:00, dhan_5xx:503, dhan_5xx:503}]; reason "pass".
+    What would make it fail: no retry (392 calls, and 10:00 a no-response point:
+    QUOTE-RETRY-NEVER); the class not recorded (FAILURE-CLASS-DROPPED); the retry's own
+    class recorded as the first (FAILURE-CLASS-FROM-RETRY); the body leaking into the record.
+    Control, sim clock, same plan: 392 calls, no retry, no_response_ist ["10:00", "11:00",
+    "12:00"], each with its first class and retry "off" (the class is recorded on either clock)."""
+    from services.futoi import live, runner
+
+    bad = []
+    day_iso = "2026-11-28"
+    calls = []
+    plan = {"10:00": [(429, None), (200, None)],
+            "11:00": ["timeout", "timeout"],
+            "12:00": [(503, '{"secret_body": "DO-NOT-RECORD"}'), (503, '{"secret_body": "DO-NOT-RECORD"}')]}
+    seen = {}
+
+    base_clock = live.RealClock()
+    now_box = [None]
+
+    class _PlanDhan:
+        def call(self, body, grid_point=None, second=None):
+            calls.append(grid_point)
+            now_box[0] = base_clock.target_for(day_iso, grid_point)
+            n = seen.get(grid_point, 0)
+            seen[grid_point] = n + 1
+            step = plan.get(grid_point, [(200, None)] * 2)[min(n, 1)]
+            if step == "timeout":
+                raise RuntimeError("dhan request failed: TimeoutError")
+            return {"http_status": step[0], "body": step[1]}
+
+    now_box[0] = base_clock.target_for(day_iso, "09:15")
+    clock = live.RealClock(now_fn=lambda: now_box[0], sleep_fn=lambda d: None)
+    with tmp_out_dir() as out:
+        rc = runner.run_day(day_iso, dhan=_PlanDhan(), out=out, clock="real", clock_impl=clock)
+        hb = _runner_read_json(os.path.join(out, day_iso, "heartbeat.json")) or {}
+        raw = open(os.path.join(out, day_iso, "heartbeat.json"), encoding="utf-8").read()
+
+    if rc != 0 or hb.get("state") != "verdict" or hb.get("reason") != "pass":
+        bad.append("test setup error: rc=%r state=%r reason=%r, want 0/'verdict'/'pass'"
+                   % (rc, hb.get("state"), hb.get("reason")))
+    if len(calls) != 395:
+        bad.append("%d Dhan calls, want 395 = 392 + one retry at each of 10:00, 11:00, 12:00 "
+                   "(QUOTE-RETRY-NEVER)" % len(calls))
+    if hb.get("no_response_n") != 2 or hb.get("no_response_ist") != ["11:00", "12:00"]:
+        bad.append("no_response_n=%r no_response_ist=%r, want 2 and ['11:00', '12:00'] (a retry that "
+                   "answered must not count as no-response)" % (hb.get("no_response_n"), hb.get("no_response_ist")))
+    want_detail = [{"ist": "11:00", "first": "dhan_timeout:TimeoutError", "retry": "dhan_timeout:TimeoutError"},
+                   {"ist": "12:00", "first": "dhan_5xx:503", "retry": "dhan_5xx:503"}]
+    if hb.get("no_response_detail") != want_detail:
+        bad.append("no_response_detail=%r, want %r (FAILURE-CLASS-DROPPED / -FROM-RETRY)"
+                   % (hb.get("no_response_detail"), want_detail))
+    want_ok = [{"ist": "10:00", "first": "dhan_throttle:429"}]
+    if hb.get("retried_ok") != want_ok:
+        bad.append("retried_ok=%r, want %r" % (hb.get("retried_ok"), want_ok))
+    if "DO-NOT-RECORD" in raw or "secret_body" in raw:
+        bad.append("the response body reached the heartbeat (BODY-IN-RECORD)")
+
+    # Control: the sim clock records the class but does not retry.
+    calls.clear()
+    seen.clear()
+    with tmp_out_dir() as out_s:
+        runner.run_day(day_iso, dhan=_PlanDhan(), out=out_s, clock="sim")
+        hb_s = _runner_read_json(os.path.join(out_s, day_iso, "heartbeat.json")) or {}
+    want_sim = [{"ist": "10:00", "first": "dhan_throttle:429", "retry": "off"},
+                {"ist": "11:00", "first": "dhan_timeout:TimeoutError", "retry": "off"},
+                {"ist": "12:00", "first": "dhan_5xx:503", "retry": "off"}]
+    if len(calls) != 392 or hb_s.get("no_response_detail") != want_sim:
+        bad.append("sim control: %d calls, detail %r; want 392 and %r"
+                   % (len(calls), hb_s.get("no_response_detail"), want_sim))
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, ("395 calls; 10:00 rescued by its retry; 11:00 and 12:00 recorded with both classes; "
+                  "no body in the record; sim control records the class with retry off")
+
+
+def g_quote_retry_timing():
+    """quote-retry-timing (engine ruling, 2 Jan 2027, item 3b: "a retry must never make the next
+    minute late"). Under clock="real" a retry is started only if, at its worst -- RETRY_WAIT_S of
+    waiting plus a full RETRY_CALL_BUDGET_S call -- it still ends at least RETRY_MIN_LEFT_S before the
+    NEXT grid point's :30 target, i.e. only if at least 5 + 10 + 20 = 35 s remain. Otherwise the
+    point is recorded with retry "not_tried_late" and no second call is made.
+
+    Stated before measuring: (a) the 10:00 call fails at once (now = 10:00:30, 60 s left) -> one
+    retry, and the clock is asked to pause exactly 5 s; (b) the 10:00 call fails after 26 s
+    (now = 10:00:56, 34 s left) -> no retry, "not_tried_late", no pause; (c) the boundary, 25 s
+    (35 s left) -> retry. Also a parity pin: RETRY_CALL_BUDGET_S equals live.DHAN_TIMEOUT_S, the
+    urlopen timeout the budget stands for. What would make it fail: the time check removed
+    (RETRY-IGNORES-NEXT-MINUTE), the pause skipped or of another length, or the budget drifting
+    from the real timeout."""
+    from services.futoi import live, runner
+
+    bad = []
+    day_iso = "2026-11-28"
+    if runner.RETRY_CALL_BUDGET_S != live.DHAN_TIMEOUT_S:
+        bad.append("RETRY_CALL_BUDGET_S=%r but live.DHAN_TIMEOUT_S=%r -- the budget must be the real "
+                   "call timeout" % (runner.RETRY_CALL_BUDGET_S, live.DHAN_TIMEOUT_S))
+    base = live.RealClock()
+    t_1000 = base.target_for(day_iso, "10:00")
+
+    def run_case(delay_s):
+        now_box = [t_1000]
+        calls, sleeps = [], []
+
+        class _D:
+            def call(self, body, grid_point=None, second=None):
+                calls.append(grid_point)
+                if grid_point == "10:00" and calls.count("10:00") == 1:
+                    now_box[0] = now_box[0] + timedelta(seconds=delay_s)
+                    return {"http_status": 503, "body": None}
+                return {"http_status": 200, "body": None}
+
+        clock = live.RealClock(now_fn=lambda: now_box[0], sleep_fn=lambda d: sleeps.append(d))
+        with tmp_out_dir() as out:
+            runner.run_day(day_iso, dhan=_D(), out=out, clock="real", clock_impl=clock,
+                            resume_from="10:00", max_grid_points=1)
+            hb = _runner_read_json(os.path.join(out, day_iso, "heartbeat.json")) or {}
+        return calls, sleeps, hb
+
+    calls_a, sleeps_a, hb_a = run_case(0)
+    if calls_a != ["10:00", "10:00"]:
+        bad.append("(a) 60 s left: calls %r, want a retry ['10:00', '10:00']" % calls_a)
+    if sleeps_a.count(5) != 1:
+        bad.append("(a) the clock paused %r, want exactly one 5 s pause" % sleeps_a)
+    calls_b, sleeps_b, hb_b = run_case(26)
+    if calls_b != ["10:00"]:
+        bad.append("(b) 34 s left: calls %r, want no retry (RETRY-IGNORES-NEXT-MINUTE)" % calls_b)
+    if 5 in sleeps_b:
+        bad.append("(b) the clock paused 5 s although no retry was due: %r" % sleeps_b)
+    if (hb_b.get("retried_ok") or []) or not any(
+            d.get("retry") == "not_tried_late" for d in (hb_b.get("no_response_detail") or [])):
+        bad.append("(b) heartbeat detail %r / %r, want 10:00 with retry 'not_tried_late'"
+                   % (hb_b.get("no_response_detail"), hb_b.get("retried_ok")))
+    calls_c, _s, _h = run_case(25)
+    if calls_c != ["10:00", "10:00"]:
+        bad.append("(c) exactly 35 s left: calls %r, want a retry (boundary is >=)" % calls_c)
+
+    if bad:
+        return False, "; ".join(bad)
+    return True, "retry at 60 s and at exactly 35 s left, with one 5 s pause; none at 34 s; budget = real timeout"
+
+
 # ------------------------------------------------------------------------------------------- main
 
 GUARDS = [
@@ -1742,6 +1902,8 @@ GUARDS = [
     ("live-grid-schedule", g_live_grid_schedule),
     ("verdict-hb-expected", g_verdict_hb_expected),
     ("verdict-hb-no-response", g_verdict_hb_no_response),
+    ("verdict-hb-failure-class", g_verdict_hb_failure_class),
+    ("quote-retry-timing", g_quote_retry_timing),
 ]
 
 

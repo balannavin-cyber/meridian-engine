@@ -14,7 +14,7 @@ writer -- see `_futoi_selftest()`, which proves each one can fire a finding with
 all. This is the same discipline tape's `_w2b_selftest` (tests/test_tape_live.py:3432) uses, for the
 same reason: a fake that cannot fail makes every guard built over it vacuous (rule 0).
 
-  python3 tests/test_futoi_1m.py            # run all 17 guards
+  python3 tests/test_futoi_1m.py            # run all 16 guards
   python3 tests/test_futoi_1m.py --selftest # run only the fakes/helpers self-test
 
 Reads only tests/futoi/fixtures.json and this repo's tracked files. No database connection, no Dhan

@@ -105,6 +105,9 @@ GUARD_MODULE = {
     "verdict-hb-expected": "tests.test_futoi_1m_live",
     # MR-FOI5 engine ruling 3: Dhan no-response count and IST times in the verdict heartbeat.
     "verdict-hb-no-response": "tests.test_futoi_1m_live",
+    # engine ruling 2 Jan 2027: failure class per unanswered point, one retry within the minute
+    "verdict-hb-failure-class": "tests.test_futoi_1m_live",
+    "quote-retry-timing": "tests.test_futoi_1m_live",
 }
 
 # guards needing a monkeypatched module global beyond the always-on FUTOI_PKG_DIR redirect, because
@@ -613,12 +616,12 @@ MUTANTS = [
      'def _write_heartbeat(day_dir, day_iso, state, grid_point, contracts_resolved, attempted_n,\n'
      '                      no_response_n, reason=None, rows_written=0, write_state="none",\n'
      '                      rows_read_error=None, exit_code=None, rows_expected_so_far=None,\n'
-     '                      no_response_ist=None):\n'
+     '                      no_response_ist=None, no_response_detail=None, retried_ok=None):\n'
      '    path = os.path.join(day_dir, "heartbeat.json")\n',
      'def _write_heartbeat(day_dir, day_iso, state, grid_point, contracts_resolved, attempted_n,\n'
      '                      no_response_n, reason=None, rows_written=0, write_state="none",\n'
      '                      rows_read_error=None, exit_code=None, rows_expected_so_far=None,\n'
-     '                      no_response_ist=None):\n'
+     '                      no_response_ist=None, no_response_detail=None, retried_ok=None):\n'
      '    return\n    path = os.path.join(day_dir, "heartbeat.json")\n'),
     # persist() writes the heartbeat only at the first grid point (operator ruling, g4_survivors.md
     # #10 -- freezing two fields left attempted_n/no_response_n still varying, so the overall JSON
@@ -626,12 +629,14 @@ MUTANTS = [
     ("HB-NOT-UPDATED", "futoi-heartbeat", RUNNER,
      '        _write_heartbeat(day_dir, day_iso, "cycling", gp_now, contracts_resolved, len(attempted),\n'
      '                          len(no_response), hb_reason, hb_rows_written, rows_read_error=hb_rows_error,\n'
-     '                          rows_expected_so_far=rows_expected_so_far)\n',
+     '                          rows_expected_so_far=rows_expected_so_far,\n'
+     '                          no_response_detail=hb_detail, retried_ok=hb_rescued)\n',
      '        if not getattr(persist, "_called", False):\n'
      '            persist._called = True\n'
      '            _write_heartbeat(day_dir, day_iso, "cycling", gp_now, contracts_resolved, len(attempted),\n'
      '                              len(no_response), hb_reason, hb_rows_written, rows_read_error=hb_rows_error,\n'
-     '                              rows_expected_so_far=rows_expected_so_far)\n'),
+     '                              rows_expected_so_far=rows_expected_so_far,\n'
+     '                              no_response_detail=hb_detail, retried_ok=hb_rescued)\n'),
     ("VERDICT-NOT-IN-EXIT", "futoi-heartbeat", RUNNER,
      '    if u["M"] != 0:                                                      # clause 7\n'
      '        return False, "missed_grid_points", 4\n',
@@ -801,7 +806,8 @@ MUTANTS = [
     ("MISSED-NOT-COUNTED", "futoi-restart", RUNNER,
      '    m = g - _popcount_masked(a, g)\n', '    m = 0\n'),
     ("COUNTERS-NOT-PERSISTED", "futoi-restart", RUNNER,
-     '        _persist_instance(counters_path, counters, instance_id, attempted, no_response, b_count, 0)\n\n'
+     '        _persist_instance(counters_path, counters, instance_id, attempted, no_response, b_count, 0,\n'
+     '                           failures=failures)\n\n'
      '    if kill_after:\n',
      '\n    if kill_after:\n'),
     ("COUNTERS-OVERLAP-UNCHECKED", "futoi-restart", RUNNER,
@@ -1102,7 +1108,7 @@ MUTANTS = [
      '    _write_heartbeat(day_dir, counters.get("day", ""), "verdict", None, contracts_resolved, 0, nr_n,\n'
      '                      reason=(reason if reason is not None else "pass"), rows_written=rows_written,\n'
      '                      exit_code=code, rows_expected_so_far=rows_expected_final(counters),\n'
-     '                      no_response_ist=nr_ist)\n',
+     '                      no_response_ist=nr_ist, no_response_detail=nr_detail, retried_ok=nr_rescued)\n',
      '    pass\n'),
     ("REFUSAL-NO-LEDGER", "live-refusal-ledger", RUNNER,
      '        _close_ledger(ledger_factory(expected_writes=None), "DEPENDENCY_MISSING", 2,\n'
@@ -1154,8 +1160,30 @@ MUTANTS = [
      '    _write_heartbeat(day_dir, counters.get("day", ""), "verdict", None, contracts_resolved, 0, nr_n,\n',
      '    _write_heartbeat(day_dir, counters.get("day", ""), "verdict", None, contracts_resolved, 0, 0,\n'),
     ("VERDICT-HB-NR-TIMES-DROPPED", "verdict-hb-no-response", RUNNER,
-     '                      no_response_ist=nr_ist)\n',
-     '                      no_response_ist=None)\n'),
+     '                      no_response_ist=nr_ist, no_response_detail=nr_detail, retried_ok=nr_rescued)\n',
+     '                      no_response_ist=None, no_response_detail=nr_detail, retried_ok=nr_rescued)\n'),
+    # ---------------------------------------------------------------------------- engine ruling 2 Jan 2027 (failure class + one retry), 7
+    ("QUOTE-RETRY-NEVER", "verdict-hb-failure-class", RUNNER,
+     '    return "retry" if left >= RETRY_WAIT_S + RETRY_CALL_BUDGET_S + RETRY_MIN_LEFT_S else "not_tried_late"\n',
+     '    return "not_tried_late"\n'),
+    ("FAILURE-CLASS-DROPPED", "verdict-hb-failure-class", RUNNER,
+     '            failures[idx] = {"first": first_desc, "retry": retry_desc}\n',
+     '            pass\n'),
+    ("FAILURE-CLASS-FROM-RETRY", "verdict-hb-failure-class", RUNNER,
+     '            failures[idx] = {"first": first_desc, "retry": retry_desc}\n',
+     '            failures[idx] = {"first": retry_desc, "retry": retry_desc}\n'),
+    ("BODY-IN-RECORD", "verdict-hb-failure-class", RUNNER,
+     '                retry_desc = "ok" if cls == "ok" else quote_source.describe(cls, http_status, exc_name)\n',
+     '                retry_desc = "ok" if cls == "ok" else quote_source.describe(cls, http_status, body_text)\n'),
+    ("RETRY-IGNORES-NEXT-MINUTE", "quote-retry-timing", RUNNER,
+     '    return "retry" if left >= RETRY_WAIT_S + RETRY_CALL_BUDGET_S + RETRY_MIN_LEFT_S else "not_tried_late"\n',
+     '    return "retry"\n'),
+    ("RETRY-NO-PAUSE", "quote-retry-timing", RUNNER,
+     '                if pause is not None:\n                    pause(RETRY_WAIT_S)\n',
+     '                if pause is not None:\n                    pass\n'),
+    ("RETRY-BOUNDARY-STRICT", "quote-retry-timing", RUNNER,
+     '    return "retry" if left >= RETRY_WAIT_S + RETRY_CALL_BUDGET_S + RETRY_MIN_LEFT_S else "not_tried_late"\n',
+     '    return "retry" if left > RETRY_WAIT_S + RETRY_CALL_BUDGET_S + RETRY_MIN_LEFT_S else "not_tried_late"\n'),
     ("VERDICT-HB-NR-TIMES-OFF-BY-ONE", "verdict-hb-no-response", RUNNER,
      '    times = [grid[i][0] for i in idx if i < len(grid)]\n',
      '    times = [grid[i + 1][0] for i in idx if i + 1 < len(grid)]\n'),

@@ -53,6 +53,12 @@ class RealClock:
         if delta > 0:
             self._sleep(delta)
 
+    def pause(self, seconds):
+        """The quote retry's wait (engine ruling, 2 Jan 2027): the same injectable sleep as
+        wait_until, so a guard drives it without waiting."""
+        if seconds > 0:
+            self._sleep(seconds)
+
     def seconds_late(self, day_iso, grid_point):
         """now() minus this grid point's own :30 target, in seconds. Positive means the target has
         already passed; negative means it is still in the future."""

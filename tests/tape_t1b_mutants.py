@@ -9,7 +9,7 @@ The control (unpatched copy) must PASS.
   python tests/tape_t1b_mutants.py [--repeat N] [--only M-T1B-...]
   (Local, inside 08:30-15:45 IST on a weekday: set TAPE_RULE23_OVERRIDE_R1=1, operator ruling R-1, 2026-11-03)
 
-Last line: "TAPE T1B MUTANTS PASS (21/21 caught xN, 14/14 controls xN)" or FAIL. Exit 0 / 1.
+Last line: "TAPE T1B MUTANTS PASS (22/22 caught xN, 14/14 controls xN)" or FAIL. Exit 0 / 1.
 """
 import argparse
 import os
@@ -53,6 +53,9 @@ M = [
      '"code": code_info(), "inputs": inputs', '"code": code_info(), "generated": __import__("time").time(), "inputs": inputs'),
     ("M-T1B-RUNNER-IMPORTS", "t1b-isolated", "services/tape_runner/recorder.py",
      "import json\n", "import json\nfrom services import tape_chain  # noqa\n"),
+    ("M-T1B-INSTALL-FIFTH-PATH", "t1b-isolated", "services/tape_runner/install.sh",
+     "trading_calendar.py trading_calendar.json \\\n",
+     "trading_calendar.py trading_calendar.json services/tape_offline \\\n"),
     ("M-T1B-EXPORT-UPSERT", "export-select-only", "services/tape_chain/export_chain.py",
      "client.select(TABLE, columns=COLUMNS,", "client.upsert(TABLE, columns=COLUMNS,"),
 ]

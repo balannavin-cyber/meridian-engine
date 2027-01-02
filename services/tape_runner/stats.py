@@ -45,12 +45,39 @@ class DayStats:
         self.restarts = []
         self.closed = None
         self.closed_check = None
+        # T0.2 expected ends (docs/tape/T0_2_recorder_1545_plan.md s1.3). Liveness for gaps and minutes: before the
+        # expiring end (15:30) any packet of the symbol, exactly as before; from it to the symbol's end only packets of
+        # instruments whose own end is later (a non-expiring future / option). Expiring contracts and the index after
+        # their end are counted in after_end_packets and never reset the gap clock.
+        self.expected_end = {s: None for s in self.symbols}            # symbol end "HH:MM" (latest instrument end)
+        self.expected_end_by_role = {s: {} for s in self.symbols}      # {IDX, FUT, OPT: "HH:MM"}
+        self.ext_live_tokens = {s: 0 for s in self.symbols}            # subscribed instruments that trade past 15:30
+        self.after_end_packets = {s: 0 for s in self.symbols}
+        self.live_ns = {s: None for s in self.symbols}                 # last liveness packet (the gap clock)
+        self.live_minutes = {s: {} for s in self.symbols}              # "HH:MM" -> liveness packets
         win = session.window(day)
         self._start_ns = clk.ist_ns(day, win["session_start"])     # gap accounting window (not persisted)
         self._end_ns = clk.ist_ns(day, win["session_end"])
+        self._core_ns = clk.ist_ns(day, win["expiring_end"])
+        self._sym_end = {}
+
+    def set_ends(self, sym, by_role, sym_end, n_ext):
+        self.expected_end[sym] = sym_end
+        self.expected_end_by_role[sym] = dict(by_role)
+        self.ext_live_tokens[sym] = n_ext
+        self._sym_end.pop(sym, None)
+
+    def _sym_end_ns(self, sym):
+        """End of the symbol's gap / minutes window: its expected end once resolved, the session end before that."""
+        e = self._sym_end.get(sym)
+        if e is None:
+            hm = self.expected_end.get(sym)
+            e = self._sym_end[sym] = clk.ist_ns(self.day, hm) if hm else self._end_ns
+        return e
 
     # -- packets -----------------------------------------------------------------------
-    def on_packet(self, sym, role, in_band, recv_ns, skew_s, exch_day):
+    def on_packet(self, sym, role, in_band, recv_ns, skew_s, exch_day, end_ns=None):
+        """end_ns: the instrument's own end (session.instrument_end), None = the session end (no expiry rule)."""
         self.packets[sym] += 1
         m = clk.ist_hm(recv_ns)
         row = self.ppm[sym].setdefault(m, {"IDX": 0, "FUT": 0, "ATM3": 0, "ALL": 0})
@@ -59,7 +86,13 @@ class DayStats:
             row[role] += 1
         elif in_band:
             row["ATM3"] += 1
-        self._gap(sym, recv_ns)
+        end = self._end_ns if end_ns is None else end_ns
+        if recv_ns >= end:
+            self.after_end_packets[sym] += 1
+        if recv_ns < self._core_ns or recv_ns < end:
+            self._gap(sym, recv_ns)
+            self.live_ns[sym] = recv_ns
+            self.live_minutes[sym][m] = self.live_minutes[sym].get(m, 0) + 1
         self.last_ns[sym] = recv_ns
         if skew_s is not None:
             if exch_day != self.day:
@@ -74,11 +107,11 @@ class DayStats:
                     self.skew_min[sym] = skew_s
 
     def _gap(self, sym, now_ns, final=False):
-        start, end = self._start_ns, self._end_ns
+        start, end = self._start_ns, self._sym_end_ns(sym)
         if now_ns <= start:
             return
         now_c = min(now_ns, end)
-        prev = self.last_ns[sym]
+        prev = self.live_ns[sym]
         prev_c = start if prev is None or prev < start else prev
         if prev_c >= end:
             return
@@ -92,9 +125,19 @@ class DayStats:
                 self.gaps60[sym].append(g)
 
     def close_gaps(self, now_ns):
-        """At stop: a symbol silent until 15:30 gets its trailing gap."""
+        """At stop: a symbol silent until its expected end (15:45, or 15:30 when everything it records expires today)
+        gets its trailing gap."""
         for s in self.symbols:
             self._gap(s, now_ns, final=True)
+
+    def minutes(self, sym):
+        """(minutes_live, minutes_expected): minutes in [session start, symbol end) with >= 1 liveness packet."""
+        a = clk.ist_hm(self._start_ns)
+        b_ns = self._sym_end_ns(sym)
+        b = clk.ist_hm(b_ns)
+        expected = (b_ns - self._start_ns) // (60 * clk.NS)
+        live = sum(1 for m in self.live_minutes[sym] if a <= m < b)
+        return live, expected
 
     def note_subscribed(self, sym, minute, count):
         self.subscribed_count[sym][minute] = count

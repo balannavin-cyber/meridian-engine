@@ -6,6 +6,7 @@ callbacks (twisted thread in production, called directly in tests) share one loc
 
 Kite calls made here: profile, instruments, ltp, quote, and the ticker. Nothing else.
 """
+import datetime
 import json
 import os
 import re
@@ -44,6 +45,46 @@ def _rest_ist_day(v):
     return s[:10] if len(s) >= 10 else None
 
 
+def calendar_info():
+    """FX-01 (engine, 26 Dec): what the heartbeat shows every day about the shipped calendar, so a stale copy is
+    visible: the file's sha256 (first 12) and its last holiday date. Never raises; an unreadable file gives None."""
+    try:
+        import hashlib
+        import trading_calendar as tc
+        raw = tc.CALENDAR_FILE.read_bytes()
+        dates = [h.get("date") for h in json.loads(raw.decode("utf-8")).get("holidays", []) if h.get("date")]
+        return {"calendar_sha": hashlib.sha256(raw).hexdigest()[:12],
+                "calendar_last_holiday": max(dates) if dates else None}
+    except Exception as exc:  # noqa: BLE001 -- display only
+        return {"calendar_sha": None, "calendar_last_holiday": None, "calendar_error": type(exc).__name__}
+
+
+def calendar_verdict(day, win, log):
+    """FX-01 (fix lane, FIX1, design in FIX1 section 2): ("OPEN" | "CLOSED" | "ERROR", reason) for IST date ``day``.
+    1. A date in special_sessions.json (``win["special"]``) is OPEN: a special session overrides any closed day, and
+       the rule engine reads a weekend Muhurat as closed (ADR-020 Amendment A) while the recorder does record it.
+    2. Else the V18E rule engine over trading_calendar.json, the authority the trading_calendar table is seeded from
+       (CLAUDE.md rule 18). Offline by construction: the recorder holds no database credentials.
+    3. Any error (file missing, invalid json, import failure): "ERROR", logged CALENDAR_GATE_FAIL_OPEN, and the day
+       is recorded exactly as before this gate. Only a computed closure returns "CLOSED".
+    reason: "special" / "open" / "weekend" / "holiday: <name>" / "error: <type>". A closed day is never silent:
+    the reason goes to the log line and the heartbeat."""
+    if win.get("special"):
+        return "OPEN", "special"
+    try:
+        import trading_calendar as tc
+        if tc.get_session_config_for_date(day).is_open:
+            return "OPEN", "open"
+        if datetime.date.fromisoformat(day).weekday() >= 5:
+            return "CLOSED", "weekend"
+        hol = json.loads(tc.CALENDAR_FILE.read_text(encoding="utf-8")).get("holidays", [])
+        name = next((h.get("name") or "unnamed" for h in hol if h.get("date") == day), "unnamed")
+        return "CLOSED", "holiday: %s" % name
+    except Exception as exc:  # noqa: BLE001 -- fail-open is the contract; the type only
+        log("CALENDAR_GATE_FAIL_OPEN %s -- recording as usual" % type(exc).__name__)
+        return "ERROR", "error: %s" % type(exc).__name__
+
+
 class Recorder:
     def __init__(self, kite, ticker_factory, s3, clock, root=None, bucket=None, spool_cap=None,
                  threaded=False, secrets=(), log=None, symbols=None):
@@ -62,9 +103,11 @@ class Recorder:
         self.start_ns = clock.now_ns()
         self.day = clk.ist_date(self.start_ns)
         self.win = session.window(self.day, log=self.log)      # today's timeline (special_sessions.json overrides)
-        self.log("SESSION kind=%s label=%s open=%s close=%s start=%s closed_check=%s stop=%s" % (
+        self.log("SESSION kind=%s label=%s open=%s close=%s start=%s closed_check=%s stop=%s expiring_end=%s" % (
             "special" if self.win["special"] else "regular", self.win["label"], self.win["session_start"],
-            self.win["session_end"], self.win["start"], self.win["closed_check"], self.win["stop"]))
+            self.win["session_end"], self.win["start"], self.win["closed_check"], self.win["stop"],
+            self.win["expiring_end"]))
+        self._tok_end = {}               # token -> its end (epoch ns) under the expiry rule, set at resolve
         self._open_ns = clk.ist_ns(self.day, self.win["session_start"])
         self._close_ns = clk.ist_ns(self.day, self.win["session_end"])
         self.last_frame_ns = None        # any websocket frame, tick packet or 1-byte heartbeat (silence watchdog)
@@ -111,6 +154,7 @@ class Recorder:
         self.term_requested = False
         self.term_deadline_ns = None
         self._first_step = True
+        self.calendar = calendar_info()  # FX-01: shown in every heartbeat (sha, last holiday, today's reason)
         self.connected_since = None
 
         self.subscribed = {}
@@ -195,6 +239,7 @@ class Recorder:
             "last_frame_age_s": None if self.last_frame_ns is None else round((now - self.last_frame_ns) / clk.NS, 1),
             "frames_hb": self.frames_hb, "frames_other": self.frames_other,
             "frame_errors": self.stats.frame_errors,
+            "calendar": dict(self.calendar),
         }
         prev_min = clk.ist_hm(now - 60 * clk.NS)
         for s in self.symbols:
@@ -222,6 +267,10 @@ class Recorder:
             self._first_step = False
             if not clk.at(now, self.win["start"]):
                 return self._early_exit(now)
+            # FX-01 (fix lane, FIX1): a closed day is decided before the first Kite call.
+            verdict, self.calendar["calendar_reason"] = calendar_verdict(self.day, self.win, self.log)
+            if verdict == "CLOSED":
+                return self._calendar_closed(now)
         if not self.profiled:
             try:
                 self.kite.profile()
@@ -242,6 +291,8 @@ class Recorder:
                     self._heartbeat(now)
                     return config.EXIT_FAIL
                 self.next_resolve_ns = now + config.RESOLVE_RETRY_S * clk.NS
+            if self.universe is not None:
+                self._set_ends()           # never raises: a fault there falls back to session_end (EXPECTED_END_FAIL)
         if self.universe is not None and self.ticker is None:
             self._start_ticker(now)
         if self._token_probe_due(now):
@@ -274,6 +325,49 @@ class Recorder:
         if not self.threaded:
             self.uploader.process_once(now)
         return None
+
+    def _set_ends(self):
+        """Per-token and per-symbol expected ends from the resolved universe (session.instrument_end: the expiry rule
+        lives there, not here). Logged once per resolve; handed to the day stats for gaps and minutes.
+        Never raises: a fault anywhere here logs EXPECTED_END_FAIL <type> and falls back EXPLICITLY to every instrument
+        and every symbol ending at win["session_end"], with expected_end_by_role = {} so the daily report shows the
+        fallback. Recording and the watchdog are unaffected (the watchdog never reads these ends)."""
+        try:
+            core = self.win["expiring_end"]
+            tok_end, rows = {}, []
+            for sym, su in self.universe.symbols.items():
+                opt_exp = next((i.expiry for i in su.options.values()), None)   # resolve keeps ONE option expiry per symbol
+                by_role = {"IDX": session.instrument_end("IDX", None, self.day, self.win),
+                           "FUT": session.instrument_end("FUT", su.future.expiry, self.day, self.win),
+                           "OPT": session.instrument_end("OPT", opt_exp, self.day, self.win) if su.options else None}
+                n_ext = 0
+                for inst in [su.index, su.future] + list(su.options.values()):
+                    e = by_role[inst.role]
+                    tok_end[inst.token] = clk.ist_ns(self.day, e)
+                    n_ext += e > core
+                rows.append((sym, by_role, session.symbol_end(by_role.values()), n_ext))
+        except Exception as exc:  # noqa: BLE001 -- a fault in the expiry rule must never stop recording
+            self.log("EXPECTED_END_FAIL %s (fallback: every instrument and symbol ends at %s)"
+                     % (type(exc).__name__, self.win["session_end"]))
+            self._tok_end = {}
+            try:
+                end = self.win["session_end"]
+                end_ns = clk.ist_ns(self.day, end)
+                for sym, su in self.universe.symbols.items():
+                    insts = [su.index, su.future] + list(su.options.values())
+                    for inst in insts:
+                        self._tok_end[inst.token] = end_ns
+                    self.stats.set_ends(sym, {}, end, len(insts))
+            except Exception as exc2:  # noqa: BLE001 -- the fallback ends as a logged no-op, never a raise
+                self._tok_end = {}
+                self.log("EXPECTED_END_FALLBACK_FAIL %s (ends left unset: the stats default every instrument and "
+                         "symbol to %s)" % (type(exc2).__name__, self.win["session_end"]))
+            return
+        self._tok_end = tok_end
+        for sym, by_role, sym_end, n_ext in rows:
+            self.stats.set_ends(sym, by_role, sym_end, n_ext)
+            self.log("EXPECTED_END sym=%s idx=%s fut=%s opt=%s symbol=%s"
+                     % (sym, by_role["IDX"], by_role["FUT"], by_role["OPT"], sym_end))
 
     def _start_ticker(self, now):
         self.disconnected_since = now
@@ -358,6 +452,18 @@ class Recorder:
         self._heartbeat(self.clock.now_ns())
         self._save_state()
         self.log("STOP state=STOPPED uploads_left=%d" % len(left))
+        return config.EXIT_OK
+
+    def _calendar_closed(self, now):
+        """FX-01: today is a computed closed day (weekend or exchange holiday, trading_calendar.json through the
+        V18E rule engine). Ship any spool leftovers (<= 60 s), touch nothing at Kite, write no daily report, exit 0.
+        The 09:20 closed-day check stays as the second line for a holiday the calendar does not know."""
+        self.log("CALENDAR_CLOSED %s %s -- no Kite call, no session (calendar %s, last holiday %s)"
+                 % (self.day, self.calendar.get("calendar_reason"), self.calendar.get("calendar_sha"),
+                    self.calendar.get("calendar_last_holiday")))
+        self._drain(now + config.TERM_DRAIN_S * clk.NS)
+        self.state = "CALENDAR_CLOSED"
+        self._heartbeat(self.clock.now_ns())
         return config.EXIT_OK
 
     def _early_exit(self, now):
@@ -649,7 +755,7 @@ class Recorder:
         self.writer.write(sym, rec, now)
         ets = rec.get("exchange_timestamp")
         self.stats.on_packet(sym, role, inst.token in self.band.get(sym, ()), now, skew_seconds(rec),
-                             ets[:10] if isinstance(ets, str) else None)
+                             ets[:10] if isinstance(ets, str) else None, self._tok_end.get(inst.token))
         if role == "IDX":
             if isinstance(pkt.get("last_price"), (int, float)):
                 self.last_idx_price[sym] = pkt["last_price"]
@@ -802,6 +908,7 @@ class Recorder:
         syms = {}
         for s in self.symbols:
             ln = st.last_ns[s]
+            live, expected = st.minutes(s)
             syms[s] = {
                 "packets": st.packets[s],
                 "packets_per_minute": st.ppm[s],
@@ -813,13 +920,17 @@ class Recorder:
                 "subscribed_count": st.subscribed_count[s],
                 "last_packet_ist": clk.ist_iso(ln) if ln else None,
                 "clock_skew": st.skew_summary(s),
+                "expected_end": st.expected_end[s], "expected_end_by_role": st.expected_end_by_role[s],
+                "ext_live_tokens": st.ext_live_tokens[s], "after_end_packets": st.after_end_packets[s],
+                "minutes_expected": expected, "minutes_live": live,
             }
         return jsonable({
             "day": self.day, "generated_ist": clk.ist_iso(now), "phase": "T0",
             "process_start_ist": clk.ist_iso(self.start_ns), "classified": None,
             "closed": st.closed, "closed_check": st.closed_check, "restarts": st.restarts,
             "session": {"kind": "special" if self.win["special"] else "regular", "label": self.win["label"],
-                        "open": self.win["session_start"], "close": self.win["session_end"]},
+                        "open": self.win["session_start"], "close": self.win["session_end"],
+                        "expiring_end": self.win["expiring_end"]},
             "connects": st.connects, "reconnects": st.reconnects, "reconnect_attempts": st.reconnect_attempts,
             "disconnects": st.disconnects, "close_at_stop": st.close_at_stop,
             "watchdog_trips": st.watchdog_trips, "watchdog_errors": st.watchdog_errors, "watchdog": st.watchdog,

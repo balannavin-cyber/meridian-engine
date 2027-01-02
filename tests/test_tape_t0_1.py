@@ -227,27 +227,27 @@ def g_wd_window():
                   "quiet pre-open 08:55-09:15:14: trips=%d" % rec.stats.watchdog_trips))
     rec.step(at(clock, DN, "09:15:15"))
     cells.append((rec.stats.watchdog_trips == 1, "09:15:15 (15 s after the open): trips=%d" % rec.stats.watchdog_trips))
-    # B. after the close: silence from 15:29:40 -> no trip after 15:30:00; control: the same silence 15 s earlier trips
+    # B. after the close (15:45 from T0.2, operator ruling 2026-12-10): silence from 15:44:50 -> no trip at or after
+    #    15:45:00; control: the same silence 10 s earlier (from 15:44:40) trips at 15:44:55, inside the window
     rec, clock, t = boot_normal(DN)
     for hms in ("09:20", "12:00"):
         at(clock, DN, hms)
         beat(t, clock)
         rec.step(clock.now_ns())
-    at(clock, DN, "15:29:40")
+    at(clock, DN, "15:44:40")
     beat(t, clock)
     rec.step(clock.now_ns())
-    for hms in ("15:29:54", "15:29:55"):
+    for hms in ("15:44:54", "15:44:55"):
         rec.step(at(clock, DN, hms))
     cells.append((rec.stats.watchdog_trips == 1 and len(t.drops) == 1,
-                  "control: silence from 15:29:40, trip at 15:29:55 inside the window (trips=%d)" % rec.stats.watchdog_trips))
+                  "control: silence from 15:44:40, trip at 15:44:55 inside the window (trips=%d)" % rec.stats.watchdog_trips))
     rec, clock, t = boot_normal(DN)
-    at(clock, DN, "15:29:50")
+    at(clock, DN, "15:44:50")
     beat(t, clock)
     rec.step(clock.now_ns())
-    for hms in ("15:30:00", "15:30:30", "15:35", "15:39:59"):
-        rec.step(at(clock, DN, hms))
-    cells.append((rec.stats.watchdog_trips == 0 and not t.drops,
-                  "silence after 15:30 until 15:39:59: trips=%d" % rec.stats.watchdog_trips))
+    codes = [rec.step(at(clock, DN, hms)) for hms in ("15:45:00", "15:45:30", "15:50", "15:54:59")]
+    cells.append((rec.stats.watchdog_trips == 0 and not t.drops and codes == [None] * 4,
+                  "silence after 15:45 until 15:54:59, still recording: trips=%d codes=%s" % (rec.stats.watchdog_trips, codes)))
     # C. a restart at 11:00: connect at 11:00:05, no stale-stamp trip before 11:00:20
     rec, clock, tk = make_rec(DN, "11:00:00")
     rec.step(clock.now_ns())
@@ -510,7 +510,7 @@ def g_normal_day():
     from services.tape_runner import session
     cells = []
     want = {"start": "08:50", "resolve": "08:55", "options": "09:00", "closed_check": "09:20",
-            "session_start": "09:15", "session_end": "15:30", "stop": "15:40", "resolve_giveup": "09:10"}
+            "session_start": "09:15", "session_end": "15:45", "stop": "15:55", "resolve_giveup": "09:10"}   # T0.2 ruling
     for day in ("2026-11-02", DN, "2026-11-09"):
         for cal in (CAL_PATH, os.path.join(tmpdir(), "absent.json")):
             config.SPECIAL_SESSIONS_PATH = cal
@@ -586,7 +586,7 @@ def g_counters():
         t.deliver_pending_close()
         return orig(deadline)
     rec._drain = drain
-    clock.set(ist_ns(DN, "15:40"))
+    clock.set(ist_ns(DN, "15:55"))       # T0.2 (operator ruling 2026-12-10): regular stop 15:55
     code = rec.step(clock.now_ns())
     rep = json.loads(rec.uploader.s3.objects["session/%s/daily_report_%s.json" % (DN, DN)])
     ev = _events(rec)

@@ -75,7 +75,7 @@ def derive(entry):
     resolve = o + OFF_RESOLVE
     return {"start": _hm(o + OFF_START), "resolve": _hm(resolve), "options": _hm(o + OFF_OPTIONS),
             "closed_check": _hm(o + OFF_CLOSED), "session_start": entry["open"], "session_end": entry["close"],
-            "stop": _hm(c + OFF_STOP), "resolve_giveup": _hm(resolve + OFF_GIVEUP),
+            "expiring_end": entry["close"], "stop": _hm(c + OFF_STOP), "resolve_giveup": _hm(resolve + OFF_GIVEUP),
             "special": True, "label": entry["label"]}
 
 
@@ -85,8 +85,8 @@ def window(day, path=None, log=None):
     from . import config
     w = {"start": config.T_START, "resolve": config.T_RESOLVE, "options": config.T_OPTIONS,
          "closed_check": config.T_CLOSED_CHECK, "session_start": config.T_SESSION_START,
-         "session_end": config.T_SESSION_END, "stop": config.T_STOP, "resolve_giveup": config.T_RESOLVE_GIVEUP,
-         "special": False, "label": None}
+         "session_end": config.T_SESSION_END, "expiring_end": config.T_EXPIRING_END, "stop": config.T_STOP,
+         "resolve_giveup": config.T_RESOLVE_GIVEUP, "special": False, "label": None}
     try:
         entries = load(path or config.SPECIAL_SESSIONS_PATH)
     except FileNotFoundError:
@@ -99,6 +99,30 @@ def window(day, path=None, log=None):
         if e["date"] == day:
             return derive(e)
     return w
+
+
+def instrument_end(role, expiry, day, win):
+    """IST "HH:MM" at which instrument (role IDX / FUT / OPT, expiry "YYYY-MM-DD" or None) stops trading on ``day``,
+    under the window ``win``. THE expiry rule (T0.2, operator ruling 2026-12-10), in one place:
+      - special day: every instrument ends at the window close (the rule is not applied there);
+      - the spot index ends at win["expiring_end"] (continuous trading stops at 15:30; closing-auction packets after
+        it are counted, never taken as liveness);
+      - a future or option whose expiry IS today ends at win["expiring_end"];
+      - everything else ends at win["session_end"] (15:45).
+    expiry comes from instruments.resolve (front_expiry / the future's expiry); no calendar table."""
+    if win.get("special"):
+        return win["session_end"]
+    if role == "IDX":
+        return win["expiring_end"]
+    if expiry is not None and str(expiry)[:10] == day:
+        return win["expiring_end"]
+    return win["session_end"]
+
+
+def symbol_end(ends):
+    """The latest of a symbol's instrument ends ("HH:MM" strings; None entries ignored)."""
+    vals = [e for e in ends if e]
+    return max(vals) if vals else None
 
 
 def render_timer(entry):

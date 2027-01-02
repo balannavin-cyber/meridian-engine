@@ -391,7 +391,7 @@ def g_isolated():
     cells.append((not bad, "no services/tape_runner module imports tape_offline, tape_chain or merdian_compute: %s" % (bad or "none")))
     inst = src("services/tape_runner/install.sh")
     m = re.search(r"archive HEAD ([^|]*?) \|", inst)
-    cells.append((bool(m) and m.group(1).split() == ["services/__init__.py", "services/tape_runner"],
+    cells.append((bool(m) and [t for t in m.group(1).split() if t != "\\"] == ["services/__init__.py", "services/tape_runner", "trading_calendar.py", "trading_calendar.json"],
                   "install.sh archives only %s (so tape_offline / tape_chain are not shipped)" % (m.group(1) if m else "?")))
     std = set(sys.stdlib_module_names)
     badi = []

@@ -107,6 +107,7 @@ ENGINE_DIR = '/home/ssm-user/meridian-engine'
 load_dotenv(f'{ENGINE_DIR}/.env')
 
 sys.path.insert(0, ENGINE_DIR)
+from core.ts_parse import parse_pg_ts  # noqa: E402 -- FX-71; after ENGINE_DIR is on the path
 try:
     from telegram_utils import send_alert, send_critical, send_warning
 except ImportError:
@@ -501,9 +502,9 @@ class HealthMonitor:
         if rows:
             first = rows[0]
             try:
-                started = datetime.fromisoformat(str(first.get('started_at')).replace('Z', '+00:00'))
-                if started.tzinfo is None:
-                    started = started.replace(tzinfo=timezone.utc)
+                started = parse_pg_ts(first.get('started_at'))   # FX-71: 3.10 reads only 0, 3 or 6-digit fractions
+                if started is None:
+                    raise ValueError("unparseable started_at")
                 age = int((self.now - started).total_seconds() // 60)
             except Exception:                                 # noqa: BLE001
                 age = -1

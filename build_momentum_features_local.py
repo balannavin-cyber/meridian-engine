@@ -79,12 +79,9 @@ def now_utc() -> datetime:
 
 
 def parse_ts(value: str | None) -> datetime | None:
-    if not value:
-        return None
-    try:
-        return datetime.fromisoformat(value.replace("Z", "+00:00"))
-    except Exception:
-        return None
+    """A stored time -> aware UTC datetime, or None. FX-71: through core.ts_parse.parse_pg_ts, because the
+    database drops trailing zeros from the fraction and Python 3.10 reads only 0, 3 or 6 digits."""
+    return parse_pg_ts(value)
 
 
 def to_float(value: Any) -> float | None:

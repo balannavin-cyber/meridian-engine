@@ -21,6 +21,7 @@ except ImportError:
 # build_momentum_features_local.py: symbol known at CLI parse time,
 # no set_symbol() needed.
 from core.execution_log import ExecutionLog
+from core.ts_parse import parse_pg_ts
 
 
 def load_environment() -> None:
@@ -132,10 +133,10 @@ def _apply_recency_floor(row, table_label, floor_env_var, default_floor_min):
               % table_label, file=_sys.stderr, flush=True)
         return row, False
     try:
-        s = str(ts_raw).strip().replace("Z", "+00:00")
-        row_ts = datetime.fromisoformat(s)
-        if row_ts.tzinfo is None:
-            row_ts = row_ts.replace(tzinfo=timezone.utc)
+        row_ts = parse_pg_ts(   # FX-71: 3.10 reads only 0, 3 or 6-digit fractions
+            str(ts_raw).strip())
+        if row_ts is None:
+            raise ValueError("unparseable")
     except Exception:
         print("[recency-floor] %s: unparseable ts=%r; passing through"
               % (table_label, ts_raw), file=_sys.stderr, flush=True)

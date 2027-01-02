@@ -25,6 +25,8 @@ from datetime import date, timedelta
 from dotenv import load_dotenv
 from supabase import create_client
 
+from core.ts_parse import parse_pg_ts  # FX-71
+
 load_dotenv()
 
 MONTH_ABBR = ["jan", "feb", "mar", "apr", "may", "jun",
@@ -275,9 +277,9 @@ def fetch_positioning_landscape(sb, symbol: str):
     if out.get("ts"):
         try:
             from datetime import datetime, timezone
-            _t = datetime.fromisoformat(str(out["ts"]).replace("Z", "+00:00"))
-            if _t.tzinfo is None:
-                _t = _t.replace(tzinfo=timezone.utc)
+            _t = parse_pg_ts(out["ts"])   # FX-71: 3.10 reads only 0, 3 or 6-digit fractions
+            if _t is None:
+                raise ValueError("unparseable ts")
             _age = (datetime.now(timezone.utc) - _t).total_seconds() / 60.0
             if _age > POSITIONING_MAX_AGE_MIN:
                 print(
@@ -470,9 +472,9 @@ def fetch_current_spot(sb, symbol):
 
     def _age_min(ts_str):
         try:
-            t = datetime.fromisoformat(str(ts_str).replace("Z", "+00:00"))
-            if t.tzinfo is None:
-                t = t.replace(tzinfo=timezone.utc)
+            t = parse_pg_ts(ts_str)   # FX-71
+            if t is None:
+                return None
             return (datetime.now(timezone.utc) - t).total_seconds() / 60.0
         except Exception:
             return None
@@ -492,9 +494,9 @@ def fetch_current_spot(sb, symbol):
             _td_age = None
             _same_day = False
             try:
-                _t = datetime.fromisoformat(str(_ts_raw).replace("Z", "+00:00"))
-                if _t.tzinfo is None:
-                    _t = _t.replace(tzinfo=timezone.utc)
+                _t = parse_pg_ts(_ts_raw)   # FX-71
+                if _t is None:
+                    raise ValueError("unparseable ts")
                 _td_age = _trading_days_between(_t.date(), date.today())
                 # S72 fix-of-the-fix: the intraday wall-clock bound must key on the
                 # ACTUAL calendar day, not on a zero trading-day count. Friday ->

@@ -1,7 +1,7 @@
 <!-- pk: lane=data; git=meridian-engine:docs/research/data/DATA1_SENSEX_step4_2026-12-31.md -->
 # Step 4, SENSEX: the gates, the periods, the pass lines and the closed days. 31 Dec 2026
 
-**The seven gates, their order, lines and closed days are ACCEPTED by the engine, 31 Dec 2026, 07:12 IST, with three changes, all in the text now (marked *engine*). No SENSEX price, chain or gate figure was read for this page before they were.** What has been run and pulled since: sections 7, 9 to 11, 13, 15, 16 and 18; the state is section 20. The form of every gate is the one NIFTY passed. No line is made easier.
+**The seven gates, their order, lines and closed days are ACCEPTED by the engine, 31 Dec 2026, 07:12 IST, with three changes, all in the text now (marked *engine*). No SENSEX price, chain or gate figure was read for this page before they were.** What has been run and pulled since: sections 7, 9 to 11, 13, 15, 16 and 18; the state is section 21. The form of every gate is the one NIFTY passed. No line is made easier.
 
 ## 1. What SENSEX has passed already, and what is out
 
@@ -264,7 +264,7 @@ Script `data1_s4.py`, test `tests/test_data1_s4.py`; the exact text is the scrip
 - **13 November has no control:** its contract is the front on no other day here.
 - **A PASS allows nothing by itself.** Net gamma and DEX need S5 as well.
 
-## 18. S4, net gamma and DEX on the vendor's forward: FAIL, both series, 2 Jan 2027; with the engine
+## 18. S4, net gamma and DEX on the vendor's forward: FAIL, both series, recorded by the engine, 2 Jan 2027, 06:24 IST
 
 Definitions accepted as written, 06:04 IST. Run once, 06:04 to 06:08 IST, production box, `~/data1-code` at `a216b7c`, script `62e88fce...`, exit 0. Output: `DATA1_S4_output_2027-01-02.txt`, sha256 `1b6f2b91...`, equal to the file on the box. All 1,132 expected runs read, no blank, every control misses.
 
@@ -281,6 +281,8 @@ Definitions accepted as written, 06:04 IST. Run once, 06:04 to 06:08 IST, produc
 - **Against the forecast:** the median came as said (about 0.75), the 95th percentile did not (about 2.2 said, 3.3 and 3.4 found). "It should pass, not by much" was wrong.
 - **DEX's sign lines prove nothing,** as said: the control has every sign right too.
 - **Not excused by rounding** (section 4). It would not be the whole of it in any case: DEX does not use the vendor's gamma and misses before 10:00 as well. The cause is not known.
+- **Engine:** nothing of S4 is accepted as a method yet, the passed groups included, until the diagnosis of section 20 is read. A new gate may follow only if the cause is in one day's data or in the vendor's rounding, with its own lines, on days not yet compared, never on these nine. If the cause is our method, the method is repaired first.
+- **Shown, not judged:** on our own forward the net DEX lies about 8 % of gross (median) from the stored one, net gamma 1.8 to 3.0 %. So the stored SENSEX figures carry the vendor's forward, as DX-18 found for NIFTY. S5 says which forward is right.
 
 ## 19. S5's definitions, written 2 Jan 2027, before S4's result was seen
 
@@ -292,9 +294,32 @@ Script `data1_s5.py`, test `tests/test_data1_s5.py`; the exact text is the scrip
 - **Shown:** how old the future's last trade is at the marks.
 - **Said beforehand:** in V the run line (0.085 %) is the tight place, if the future does not trade every minute. In Q a miss on expiry days and before 10:00 is likely, as for NIFTY (TD-DATA1-NEW-16).
 
-## 20. State
+## 20. The diagnosis of S4's miss: definitions, written 2 Jan 2027, before any figure by day was seen
 
-| Point | State, 2 Jan 2027, 06:17 IST |
+Ordered by the engine, 06:24 IST. Script `data1_s4_diag.py`, test `tests/test_data1_s4_diag.py`; the exact text is the script's head. **It judges nothing and proposes no line.** The same nine days, runs, solve and 10 % a year as S4. It first checks that it has S4's own runs; if not, nothing below counts.
+
+- **(a)** The gap by day, with its sign and the days to expiry; outside runs by day and hour.
+- **(b)** One input at a time: only our gamma (delta), only our open interest, both.
+- **(c)** Where the gap sits: inside and outside the 5 % band, strikes without a vendor gamma, open interest, strikes without a stored row, filled strikes. And our gamma rounded to five decimals before the sum.
+- **(d)** 6 and 13 November, the first sessions of a new front, apart.
+
+| Name | What it would point to | When it is YES, on the 57 outside runs of net gamma's ordinary days |
+|---|---|---|
+| ONE DAY | One day's data | One day holds 80 % or more |
+| NEW FRONT | The reading carried from the day before | 6 and 13 November hold 80 % or more |
+| OPEN INTEREST | The bars' open interest | Half or more stay outside with only the open interest ours, and under half with only the gamma ours |
+| GAMMA | The gamma, not the open interest | The other way round |
+| FAR STRIKES | Net over all strikes against gross over the band | Strikes outside the band make half or more of the gap |
+| ROUNDING | The vendor's five decimals | Half or more come inside when ours is rounded too |
+| OUR FILL | **Our method** | Filled strikes make half or more of the gap |
+| ONE SIDE | Another forward or clock at the vendor on those days | GAMMA is YES, 90 % or more have their day's sign, and the same days hold half or more of DEX's outside runs |
+| NONE | The cause is not found here | No YES, or GAMMA alone |
+
+Several can be YES. A YES is a pointer, not a proof. ONE SIDE cannot tell a forward from a clock, and no other rate is tried.
+
+## 21. State
+
+| Point | State, 2 Jan 2027, 06:40 IST |
 |---|---|
 | Gates, order, lines, closed days; S1f; the future as referee | Accepted; the counts are enough (section 7) |
 | S1v | **PASS** |
@@ -304,6 +329,6 @@ Script `data1_s5.py`, test `tests/test_data1_s5.py`; the exact text is the scrip
 | S2 | **PASS, accepted** (section 13) |
 | S3 | **PASS, accepted** (section 15) |
 | S6 | **FAIL,** the front's put skew on ordinary days before 10:00; 23 others PASS, accepted (section 16) |
-| S4 | **FAIL,** net gamma on ordinary days, DEX before 10:00 (section 18); with the engine |
-| S5 | Definitions and script written, `data1_s5.py` (section 19); with the engine; not run |
-| S7 | Not begun; this order is the accepted one |
+| S4 | **FAIL,** net gamma on ordinary days, DEX before 10:00 (section 18). Its diagnosis is written, `data1_s4_diag.py` (section 20); with the engine; not run |
+| S5 | Definitions and script written, `data1_s5.py` (section 19); read after the diagnosis (*engine*); not run |
+| S7 | Not begun; it stays last |

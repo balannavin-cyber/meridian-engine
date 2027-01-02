@@ -21,6 +21,11 @@ What each cell would catch (CLAUDE.md rule 0). Every cell is red on 282dd0d, whe
   R11 the end-to-end run on a synthetic day whose stored rows were made by the live rule passes P2-P5 (RESULT PASS)
   R12 market hours: on a trading day between 08:30 and 15:55 IST the program refuses before any read (box rule;
       engine B6: no Kite pull before 15:55); at 16:00, or on a closed day at 11:00, it runs
+Engine review of #229, 2 Jan 2027 07:10 IST (R13-R15 red on 0d70ec0):
+  R13 the Kite login is checked first: one profile() call before any other read; refused -> one line, exit 2, no
+      further Kite call and no table read, and the line holds neither the token nor the reply text
+  R14 a token refusal in the middle of a run stops at once: no retry, no further call, exit 2
+  R15 a progress line every 200 stocks, counts only
 Run: python3 tests/test_fx69_breadth_rebuild.py   (exit 0 PASS, 1 FAIL)
 """
 import contextlib
@@ -111,9 +116,20 @@ class DB:
         return Q(self, t)
 
 
+class TokenException(Exception):
+    pass
+
+
 class Kite:
-    def __init__(self, minute, daily):
+    def __init__(self, minute, daily, refuse_login=False, refuse_after=None):
         self.minute, self.daily, self.calls = minute, daily, 0
+        self.refuse_login, self.refuse_after = refuse_login, refuse_after
+
+    def profile(self):
+        self.calls += 1
+        if self.refuse_login:
+            raise TokenException("Incorrect `api_key` or `access_token`. reply-text-XYZ")
+        return {"user_id": "AB1234"}
 
     def instruments(self, ex):
         self.calls += 1
@@ -122,6 +138,8 @@ class Kite:
 
     def historical_data(self, token, start, end, interval):
         self.calls += 1
+        if self.refuse_after is not None and self.calls > self.refuse_after:
+            raise TokenException("Incorrect `api_key` or `access_token`. reply-text-XYZ")
         sym = sorted(set(self.minute) | set(self.daily))[token]
         if interval == "day":
             return [{"date": datetime.combine(start.date(), time(0, 0), IST), "close": self.daily[sym]}] \
@@ -246,12 +264,12 @@ def stored_from(m, minute, prev, instants):
     return rows
 
 
-def full_run(argv, minute, prev, stored, copy_rows=None):
+def full_run(argv, minute, prev, stored, copy_rows=None, kite=None):
     m = load()
     db = DB({"breadth_universe_members": [{"symbol": s, "exchange": "NSE"} for s in minute],
              "breadth_intraday_history": stored,
              m.COPY_TABLE: copy_rows or []})
-    kite = Kite(minute, prev)
+    kite = kite or Kite(minute, prev)
     sleeps, lines = [], []
     kw = {}
     if hasattr(m, "hours_refusal"):       # a fixed evening clock, so the cells never meet the market-hours refusal
@@ -347,8 +365,54 @@ def r12():
     assert code == 2 and kite.calls == 0, (code, kite.calls, lines)
 
 
+class CountingDB(DB):
+    def __init__(self, rows):
+        super().__init__(rows)
+        self.reads = 0
+
+    def table(self, t):
+        self.reads += 1
+        return Q(self, t)
+
+
+def r13():
+    m = load()
+    minute, prev = syn_day(20)
+    kite = Kite(minute, prev, refuse_login=True)
+    db = CountingDB({"breadth_universe_members": [{"symbol": x, "exchange": "NSE"} for x in minute]})
+    lines = []
+    code = m.run(["--date", "2027-01-01", "--from", "09:20", "--to", "09:55"], db, kite,
+                 lambda d: ("2026-12-31", "rule-engine"), sleep=lambda s: None, out=lines.append,
+                 now=datetime(2027, 1, 4, 16, 30, tzinfo=IST), is_trading_day=lambda d: True)
+    out = "\n".join(lines)
+    assert code == 2 and kite.calls == 1 and db.reads == 0, (code, kite.calls, db.reads, out)
+    assert "reply-text-XYZ" not in out and "access_token" not in out and "test-token" not in out, out
+    assert sum("REFUSED" in ln for ln in lines) == 1, lines
+
+
+def r14():
+    m = load()
+    minute, prev = syn_day(60)
+    stored = stored_from(m, minute, prev, INSTANTS)
+    kite = Kite(minute, prev, refuse_after=5)          # profile, instruments, then 3 candle calls, then refused
+    code, out, db, kite, sleeps = full_run(["--date", "2027-01-01", "--from", "09:20", "--to", "09:55",
+                                            "--closes", "copy"], minute, prev, stored, kite=kite)
+    assert code == 2 and kite.calls == 6, (code, kite.calls, out)
+
+
+def r15():
+    m = load()
+    minute, prev = syn_day(450)
+    stored = stored_from(m, minute, prev, INSTANTS)
+    code, out, *_ = full_run(["--date", "2027-01-01", "--from", "09:20", "--to", "09:55", "--closes", "copy"],
+                             minute, prev, stored)
+    prog = [ln for ln in out.splitlines() if "progress" in ln]
+    assert len(prog) == 2 and "200/450" in prog[0] and "400/450" in prog[1], prog
+
+
 for n, f in [("R1", r1), ("R2", r2), ("R3", r3), ("R4", r4), ("R5", r5), ("R6", r6), ("R7", r7), ("R8", r8),
-             ("R9", r9), ("R10", r10), ("R11", r11), ("R12", r12)]:
+             ("R9", r9), ("R10", r10), ("R11", r11), ("R12", r12),
+             ("R13", r13), ("R14", r14), ("R15", r15)]:
     cell(n, f)
 
 bad = [r for r in results if not r[1]]

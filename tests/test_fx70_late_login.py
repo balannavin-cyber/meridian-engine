@@ -35,6 +35,15 @@ What each cell would catch (CLAUDE.md rule 0):
   W1 WCB drops a close loaded yesterday and keeps one loaded today                                   -- red on main
   M1 momentum: breadth rows older than 15 minutes give no breadth change                             -- red on main
   M2 momentum: two fresh rows give the change as before                                              -- passes on main
+Engine review of #228, 2 Jan 2027 05:55 IST (F9, L5, L7 red on b41d871; F10, L6, L8 pass there as guards):
+  F9  --if-needed at 15:25:30 IST still runs (cron starts seconds after the minute; minute-level window)
+  F10 --if-needed at 15:26:00 IST does not run
+  L5  a dead token at 15:25:02 IST sends the last reminder
+  L6  at 15:26:00 IST nothing is sent
+  L7  at 11:00 IST, a working token and an earlier check with no stamp: nothing is sent (from the 09:30 summary on,
+      kite_remind speaks only about the token)
+  L8  at 09:00 IST in the same case the missing check is reported as before (at 08:15 no other check is due yet,
+      so the earliest time this case exists is 08:28; 09:00 is used)
 Run: python3 tests/test_fx70_late_login.py   (exit 0 PASS, 1 FAIL)
 """
 import contextlib
@@ -264,10 +273,12 @@ class Store:
         self.s[check] = {"status": status}
 
 
-def remind(m, hh, mm, reasons):
+def remind(m, hh, mm, reasons, ss=0, drop=()):
     sent = []
     st = Store()
-    rc = quiet(m.run, "kite_remind", datetime(2027, 1, 1, hh, mm, tzinfo=m.IST), is_trading_day=lambda d: True,
+    for k in drop:
+        st.s.pop(k, None)
+    rc = quiet(m.run, "kite_remind", datetime(2027, 1, 1, hh, mm, ss, tzinfo=m.IST), is_trading_day=lambda d: True,
                send=lambda text, level: sent.append(text) or True, probe=lambda: list(reasons),
                read=st.read, write=st.write, live=lambda: True)
     return rc, sent
@@ -293,6 +304,36 @@ def l3():
 def l4():
     rc, sent = remind(mr(), 15, 40, ["kite: profile() failed"])
     assert rc == 0 and sent == [], sent
+
+
+def f9():
+    code, db = refresh(["--if-needed"], now=datetime(2027, 1, 1, 15, 25, 30, tzinfo=IST))
+    assert Kite.calls and upserted(db), (code, Kite.calls)
+
+
+def f10():
+    code, db = refresh(["--if-needed"], now=datetime(2027, 1, 1, 15, 26, 0, tzinfo=IST))
+    assert code == 0 and Kite.calls == [], (code, Kite.calls)
+
+
+def l5():
+    rc, sent = remind(mr(), 15, 25, ["kite: profile() failed"], ss=2)
+    assert rc == 1 and len(sent) == 1, (rc, sent)
+
+
+def l6():
+    rc, sent = remind(mr(), 15, 26, ["kite: profile() failed"])
+    assert rc == 0 and sent == [], (rc, sent)
+
+
+def l7():
+    rc, sent = remind(mr(), 11, 0, [], drop=("dhan",))
+    assert rc == 0 and sent == [], (rc, sent)
+
+
+def l8():
+    rc, sent = remind(mr(), 9, 0, [], drop=("dhan",))
+    assert len(sent) == 1 and "dhan did not run" in sent[0], (rc, sent)
 
 
 # ---------------------------------------------------------------------------------------------- C3, breadth
@@ -407,7 +448,8 @@ def m2():
 
 
 for n, f in [("F1", f1), ("F2", f2), ("F3", f3), ("F4", f4), ("F5", f5), ("F6", f6), ("F7", f7), ("F8", f8),
-             ("L1", l1), ("L2", l2), ("L3", l3), ("L4", l4),
+             ("F9", f9), ("F10", f10),
+             ("L1", l1), ("L2", l2), ("L3", l3), ("L4", l4), ("L5", l5), ("L6", l6), ("L7", l7), ("L8", l8),
              ("B1", b1), ("B2", b2), ("B3", b3), ("B4", b4), ("B5", b5), ("B6", b6),
              ("W1", w1), ("M1", m1), ("M2", m2)]:
     cell(n, f)

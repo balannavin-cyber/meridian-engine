@@ -272,13 +272,32 @@ def parse(argv):
     return ap.parse_args(argv)
 
 
+HOURS_FROM, HOURS_TO = time(8, 30), time(15, 55)
+
+
+def hours_refusal(now: datetime, is_trading_day) -> Optional[str]:
+    """Box rule and engine B6: nothing that reads the database heavily, and no Kite pull, 08:30-15:55 IST on a
+    trading day. Returns the reason to refuse, or None."""
+    n = now.astimezone(IST)
+    t = n.time().replace(second=0, microsecond=0)
+    if HOURS_FROM <= t <= HOURS_TO and is_trading_day(n.date().isoformat()):
+        return f"{t.strftime('%H:%M')} IST on a trading day ({n.date()}): not between 08:30 and 15:55"
+    return None
+
+
 def hm(s: str) -> time:
     h, m = s.split(":")
     return time(int(h), int(m))
 
 
-def run(argv, sb, kite, prev_trading_day, sleep=_time.sleep, out=print) -> int:
+def run(argv, sb, kite, prev_trading_day, sleep=_time.sleep, out=print, now=None, is_trading_day=None) -> int:
     a = parse(argv)
+    if is_trading_day is None:
+        from core.trading_calendar_gate import is_trading_day
+    why = hours_refusal(now or datetime.now(timezone.utc), is_trading_day)
+    if why:
+        out(f"FX-69 REFUSED: {why}. Nothing read.")
+        return 2
     day = date.fromisoformat(a.date)
     kr = KiteReader(kite, sleep=sleep, out=out)
     out(f"FX-69 rebuild (READ-ONLY) date={day} range={a.t_from}-{a.t_to} IST closes={a.closes}"
